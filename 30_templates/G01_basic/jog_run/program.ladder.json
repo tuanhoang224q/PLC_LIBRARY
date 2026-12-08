@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "jog_run",
+  "title": "Chạy nhấp (jog) và chạy liên tục",
+  "variables": [
+    {
+      "name": "JogPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RunLatch",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "JogPB": "X000",
+      "StartPB": "X001",
+      "StopOK": "X002",
+      "OverloadOK": "X003",
+      "KM": "Y000",
+      "RunLatch": "M0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Chạy liên tục tự giữ; nhấn JogPB huỷ tự giữ.",
+      "action": {
+        "kind": "coil",
+        "target": "RunLatch",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "JogPB",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "StartPB",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RunLatch",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Động cơ chạy khi tự giữ hoặc khi đang giữ JogPB.",
+      "action": {
+        "kind": "coil",
+        "target": "KM",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RunLatch",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "JogPB",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
+    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
+    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
+    "Nhấn JogPB khi đang chạy liên tục sẽ huỷ tự giữ: động cơ chạy theo nút jog rồi dừng khi nhả.",
+    "Trong PLC không có hiện tượng \"đua tiếp điểm\" của mạch relay jog cổ điển vì tự giữ được tính lại mỗi scan."
+  ]
+}

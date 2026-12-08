@@ -1,6 +1,6 @@
 ---
 doc_id: dec1b4fb1c24
-source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/DarioArzaba-PLC-Programming-Projects-Archive-186ddbb/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_StringToDTL_DE.pdf
+source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_StringToDTL_DE.pdf
 pages: 2
 ---
 

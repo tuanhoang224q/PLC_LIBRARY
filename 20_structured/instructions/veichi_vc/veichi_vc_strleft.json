@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_strleft",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STRLEFT",
+  "name": "Trích chuỗi từ bên trái",
+  "category": "character_string",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 231,
+      "page_end": 231,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.231).",
+        "Indexing: có dấu √ trên dòng operand (tr.231).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.231"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi trích",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.231).",
+        "Indexing: có dấu √ trên dòng operand (tr.231).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.231"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số ký tự trích",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.231).",
+        "Indexing: có dấu √ trên dòng operand (tr.231).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.231"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Trích S2 ký tự từ bên trái S1, lưu từ D; 0≤S2≤chiều dài S1. S2=0 ghi 00H tại D. Chuỗi kết thúc ở byte 00H đầu tiên. Thiếu 00H trong miền soft element báo \"The element number of the instruction operand is out of range\". Nếu số ký tự lẻ, ghi 00H ở high byte word cuối; nếu chẵn, ghi 0000H ở word tiếp theo (tr.231). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 7. Applicable model: VC3 VC5 (tr.231).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.231)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.231)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nSTRLEFT D10 D100 3"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → trích 3 ký tự bên trái D10, lưu D100 (tr.231)."
+    }
+  ]
+}

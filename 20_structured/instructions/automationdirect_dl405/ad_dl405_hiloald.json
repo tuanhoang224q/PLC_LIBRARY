@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_hiloald",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "HILOALD",
+  "name": "Hi/Lo Alarm - BCD Double",
+  "category": "analog",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 164,
+      "page_end": 165,
+      "note": "IB-424; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 8,
+      "page_end": 8,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "monitoring_value_bcd_double",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "Monitoring Value (BCD Double): The first V-Memory location of the 32-bit BCD value to monitor.",
+      "constraints": [
+        "Manual parameter: Monitoring Value (BCD Double)",
+        "Source p164",
+        "Address types: V",
+        "DL405 Range: All V Memory (p164)"
+      ]
+    },
+    {
+      "name": "high_high_limit",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "High-High Limit: The High-High alarm limit value (BCD double).",
+      "constraints": [
+        "Manual parameter: High-High Limit",
+        "Source p164",
+        "Address types: V, K",
+        "DL405 Range: K0-99999999; All V Memory (p164)"
+      ]
+    },
+    {
+      "name": "high_high_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "High-High Alarm: The High-High alarm output BIT.",
+      "constraints": [
+        "Manual parameter: High-High Alarm",
+        "Source p164",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: All Bit Memory (p164)"
+      ]
+    },
+    {
+      "name": "high_limit",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "High Limit: The High alarm limit value (BCD double).",
+      "constraints": [
+        "Manual parameter: High Limit",
+        "Source p164",
+        "Address types: V, K",
+        "DL405 Range: K0-99999999; All V Memory (p164)"
+      ]
+    },
+    {
+      "name": "high_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "High Alarm: The High alarm output BIT.",
+      "constraints": [
+        "Manual parameter: High Alarm",
+        "Source p164",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: All Bit Memory (p164)"
+      ]
+    },
+    {
+      "name": "low_limit",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "Low Limit: The Low alarm limit value (BCD double).",
+      "constraints": [
+        "Manual parameter: Low Limit",
+        "Source p164",
+        "Address types: V, K",
+        "DL405 Range: K0-99999999; All V Memory (p164)"
+      ]
+    },
+    {
+      "name": "low_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Low Alarm: The Low alarm output BIT.",
+      "constraints": [
+        "Manual parameter: Low Alarm",
+        "Source p164",
+        "Address types: X, Y, C, GX,GY,B",
+        "DL405 Range: All Bit Memory (p164)"
+      ]
+    },
+    {
+      "name": "low_low_limit",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "Low-Low Limit: The Low-Low alarm limit value (BCD double).",
+      "constraints": [
+        "Manual parameter: Low-Low Limit",
+        "Source p164",
+        "Address types: V, K",
+        "DL405 Range: K0-99999999; All V Memory (p164)"
+      ]
+    },
+    {
+      "name": "low_low_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Low-Low Alarm: The Low-Low alarm output BIT.",
+      "constraints": [
+        "Manual parameter: Low-Low Alarm",
+        "Source p164",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: All Bit Memory (p164)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The Hi/Lo Alarm - BCD Double IBox monitors the 32-bit BCD value that is stored in two successive V-Memory locations and sets the appropriate alarm states based on the alarm limit values. When you enter the alarm limit values you must ensure that the High-High limit ≥ the High limit ≥ the Low limit ≥ the Low-Low limit. The alarm limits are inclusive. For example, the High and High-High alarm bits will be ON when the Monitoring Value ≥ High-High limit and the Monitoring Value ≥ High limit. The Low and Low-Low alarm bits will be ON when the Monitoring Value ≤ Low limit and the Monitoring Value ≤ Low-Low limit.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-424 (TOC p8); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--| | SP1 --------[HILOALD: V2026; K90000; C40; K80000; C41; K20000; C42; K10000; C43]\n\nDirectSOFT LD, source example text (whitespace normalized):\np165: HILOALD Example In the following example, the HILOALD instruction is used to monitor a double word BCD value that is in V2026-V2027. If the value in V2026-V2027 meets/exceeds the high limit of K80000, C41 will turn ON. If the value continues to increase to meet/exceed the high-high limit of K90000, C40 will turn ON. Both bits would be ON in this case. The high and highhigh limits and alarms can be set to the same value if one “high” limit or alarm is desired to be used. If the value in V2026-V2027 meets or falls below the low limit of K20000, C42 will turn ON. If the value continues to decrease to meet or fall below the low-low limit of K10000, C43 will turn ON. Both bits would be ON in this case. The low and low-low limits and alarms can be set to the same value if one “low” limit or alarm is desired to be used.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_hiloald_p164_1.png (p164); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_hiloald_p165_1.png (p165)"
+    }
+  ]
+}

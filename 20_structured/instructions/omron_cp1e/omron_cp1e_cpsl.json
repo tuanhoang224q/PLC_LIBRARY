@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_cpsl",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "CPSL",
+  "name": "Double signed binary compare",
+  "category": "comparison",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 134,
+      "page_end": 136,
+      "note": "W483 instruction description; physical PDF pages."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 457,
+      "page_end": 457,
+      "note": "W483 alphabetical instruction index."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Comparison data 1, low word address; high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Comparison data 2, low word address; high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares two 32-bit signed binary values and reflects the result in auxiliary-area arithmetic flags.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; arithmetic flags may be changed by subsequent instructions."
+  },
+  "constraints": [
+    "Function code: 115",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_GT, P_GE, P_EQ, P_NE, P_LT, P_LE ON if the respective >, >=, =, <>, <, <= relationship holds, OFF otherwise.",
+    "P_ER and P_N OFF or unchanged.",
+    "Branch from the same input condition to the instruction consuming the arithmetic flag; do not insert an instruction that could change the flags.",
+    "Manual discrepancy: p.134 variation table and p.457 alphabetical index show no immediate refresh for CPSL; p.136 precautions describe !CPSL. The disputed variation is deferred.",
+    "Manual discrepancy: p.134 operand descriptions say CMP/CMPL instead of CPS/CPSL."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.136: CIO 0.00 enables CPSL D1 D5; branch P_GT to CIO 20.00, P_EQ to CIO 20.01, P_LT to CIO 20.02."
+    }
+  ]
+}

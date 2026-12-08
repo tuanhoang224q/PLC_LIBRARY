@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_nsll_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@NSLL",
+  "name": "Double shift N-bits left",
+  "category": "data_shift",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 177,
+      "page_end": 179,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Shift word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Control word; one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed.",
+        "Bits 7–0: shift count 00–20 hex; bits 11–8 always 0; upper hex digit 0 or 8. Mode 0 fills zeros; mode 8 fills with edge bit described by manual."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Shifts 32 bits in D and D+1 left by specified count; zero-fill or edge-bit fill; last bit shifted out goes to CY and others discarded. Count zero leaves data unchanged but flags are updated. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 582",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if shift count out of range, OFF otherwise; P_EQ ON if result zero; P_CY ON if 1 shifted into CY, OFF otherwise; P_N ON if leftmost result bit 1, OFF otherwise.",
+    "Manual discrepancy: control C is typed UDINT in operand table but size is one word and control diagram shows 16 bits."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.179 base example: CIO 0.00 enables 10-bit shift of CIO 100 and CIO 101 with W0=800A hex. Base LD instruction: NSLL 100 W0. Variant @NSLL is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

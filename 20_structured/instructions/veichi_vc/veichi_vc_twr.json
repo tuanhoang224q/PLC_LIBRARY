@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_twr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "TWR",
+  "name": "Ghi đồng hồ thời gian thực",
+  "category": "real_time_clock",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 162,
+      "page_end": 162,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.9.2, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu 7 word",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.162).",
+        "Indexing: có dấu √ (tr.162).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.162"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Ghi 7 word từ S vào SD60–SD66: năm 2000–2099, tháng 1–12, ngày 1–31, giờ 0–23, phút và giây 0–59, tuần 0–6. Dữ liệu phải theo solar calendar; khuyến nghị edge trigger. (tr.162). Step length: 3. Applicable model: VC1 VC2 VC3 VC5 (tr.162).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.162)."
+  },
+  "constraints": [
+    "Applicable model: VC1 VC2 VC3 VC5 (tr.162)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD   X10\nEU\nMOV  2004 D10\nMOV  12  D11\nMOV  7  D12\nMOV  9  D13\nMOV  53  D14\nMOV  30  D15\nMOV  2   D16\nLD   X11\nEU\nTWR  D10\nLD   M0\nTRD  D20"
+    },
+    {
+      "language": "LD",
+      "code": "Cạnh lên X10 nạp 7 word, cạnh lên X11 ghi clock, NO M0 đọc lại D20. (tr.162)."
+    }
+  ]
+}

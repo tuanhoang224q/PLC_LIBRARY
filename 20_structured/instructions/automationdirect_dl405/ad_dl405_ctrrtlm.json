@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrrtlm",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRRTLM",
+  "name": "CTRIO Run to Limit Mode",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 149,
+      "page_end": 151,
+      "note": "IB-1011; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: specifies a specific CTRIO module based on a user defined number (see CTRIO Config Ibox)",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p149",
+        "Address types: K",
+        "DL405 Range: K0-255 (p150)"
+      ]
+    },
+    {
+      "name": "output",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Output#: specifies a CTRIO output to be used by the instruction",
+      "constraints": [
+        "Manual parameter: Output#",
+        "Source p149",
+        "Address types: K",
+        "DL405 Range: K0-3 (p150)"
+      ]
+    },
+    {
+      "name": "frequency",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Frequency: specifies the output pulse rate (20Hz - 20KHz)",
+      "constraints": [
+        "Manual parameter: Frequency",
+        "Source p149",
+        "Address types: V,K",
+        "DL405 Range: K20-20000; See DL405 V-memory map - Data Words (p150)"
+      ]
+    },
+    {
+      "name": "limit",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Limit: the CTRIO’s Input(s) must be configured as Limit(s) for this function to operate",
+      "constraints": [
+        "Manual parameter: Limit",
+        "Source p149",
+        "Address types: V,K",
+        "DL405 Range: K0-FF; See DL405 V-memory map - Data Words (p150)"
+      ]
+    },
+    {
+      "name": "duty_cycle",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Duty Cycle: specifies the % of on time versus off time. This is a hex number. Default of 0 is 50%, also entering 50 will yield 50%. 50% duty cycle is defined as on half the time and off half the time",
+      "constraints": [
+        "Manual parameter: Duty Cycle",
+        "Source p149",
+        "Address types: V,K",
+        "DL405 Range: K0-99; See DL405 V-memory map - Data Words (p150)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p149",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words (p150)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: specifies a bit that will turn on once the instruction has successfully completed",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p149",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p150)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: specifies a bit that will turn on if the instruction does not complete successfully",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p149",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p150)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "# 1 22 33 44 S 66 77 8 9 10 11 12 13 14 A B C D CTRIO Run To Limit Mode, on a leading edge transition to this IBox, loads the Run to Limit command and given parameters on a specific Output resource. The CTRIO’s Input(s) must be configured as Limit(s) for this function to work. Valid Hexadecimal Limit Values: K00 - Rising Edge of Ch1/C K10 - Falling Edge of Ch1/C K20 - Both Edges of Ch1/C K01 - Rising Edge of Ch1/D K11 - Falling Edge of Ch1/D K21 - Both Edges of Ch1/D K02 - Rising Edge of Ch2/C K12 - Falling Edge of Ch2/C K22 - Both Edges of Ch2/C K03 - Rising Edge of Ch2/D K13 - Falling Edge of Ch2/D K23 - Both Edges of Ch2/D This IBox will take more than 1 PLC scan to execute. Either the Success or Error bit will turn on when the command is complete. If the Error Bit is on, you can use the CTRIO Read Error Code (CTRRDER) IBox to get extended error information. The Workspace register is for internal use by this IBox instruction and MUST NOT be used anywhere else in your program.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1011 (TOC p7); DL450/DL454 (D4-450/D4-454); DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; K2; V400; V2000-V2025; V2030-V2061]\nRung 2 |--|^| C0 --------[CTRRTLM: K1; K0; K1000; K0; K0; V401; C100; C101]\nRung 3 |--| | C100 --+--(OUT B2056.4)\n                         +--(OUT B2056.0)\n\nDirectSOFT LD, source example text (whitespace normalized):\np150: CTRRTLM Example Rung 1: This sets up the CTRIO card in slot 2 of the local base. Each CTRIO in the system will need a separate CTRIO I-box before any CTRxxxx I-boxes can be used for them. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2030 through V2061 for its output data. Rung 2: This CTRIO Run To Limit Mode IBox sets up Output #0 in CTRIO #1 to output pulses at a Frequency of 1000 Hz until Llimit #0 comes on. This example program requires that you load CTRRTLM_IBox.cwb into your Hx-CTRIO module. (example continued on next page) p151: CTRRTLM Example (con’t) Rung 3: If the Run To Limit Mode parameters are OK, set the Direction Bit and Enable the output.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrtlm_p149_1.png (p149); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrtlm_p150_1.png (p150); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrtlm_p150_2.png (p150); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrtlm_p151_1.png (p151)"
+    }
+  ]
+}

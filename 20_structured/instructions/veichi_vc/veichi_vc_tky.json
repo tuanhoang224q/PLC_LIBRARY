@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_tky",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "TKY",
+  "name": "Nhập số từ keypad",
+  "category": "peripheral",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 159,
+      "page_end": 160,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.8.10, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "10 bit input từ S",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y, M, S, SM, LM (tr.159–160).",
+        "Indexing: ô trống, chưa xác nhận (tr.159–160).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.159"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị nhập",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnLM, D, SD, C, T, V, Z, R (tr.159–160).",
+        "Indexing: có dấu √ (tr.159–160).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.159"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "11 bit trạng thái",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S, SM, LM (tr.159–160).",
+        "Indexing: ô trống, chưa xác nhận (tr.159–160).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.159"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "S..S+9 nhận phím số, D1 lưu số; D2..D2+9 giữ bit phím cuối tới phím kế tiếp, D2+10 ON khi đang nhấn. Nhấn đồng thời chỉ phím đầu hợp lệ; energy flow OFF giữ D1, xóa D2..D2+10; vượt 9999 tràn MSB trước. Chỉ một TKY trong program, manual cho dùng nhiều lần qua indexing. (tr.159–160). Step length: 7. Applicable model: VC2 VC3 VC5 (tr.159–160).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.159–160)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.159–160).",
+    "Manual ghi thứ tự 1,2,3,4 cho 2130; ví dụ thực tế X2,X1,X3,X0. (tr.159–160)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  M0\nTKY X0 D7999\nM1000"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → TKY X0 D7999 M1000; nhấn X2,X1,X3,X0 tạo 2130, M1010 ON khi nhấn. (tr.159–160)."
+    }
+  ]
+}

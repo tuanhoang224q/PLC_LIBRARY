@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_scale_x",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "SCALE_X",
+  "name": "Đổi thang giá trị",
+  "category": "conversion",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "MIN",
+      "direction": "in",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal"
+      ],
+      "description": "Cận dưới của khoảng.",
+      "constraints": []
+    },
+    {
+      "name": "VALUE",
+      "direction": "in",
+      "data_types": [
+        "Real",
+        "LReal"
+      ],
+      "description": "Giá trị đầu vào.",
+      "constraints": []
+    },
+    {
+      "name": "MAX",
+      "direction": "in",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal"
+      ],
+      "description": "Cận trên của khoảng.",
+      "constraints": []
+    },
+    {
+      "name": "OUT",
+      "direction": "out",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal"
+      ],
+      "description": "Kết quả.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Đổi thang theo công thức OUT = VALUE × (MAX − MIN) + MIN.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Trong LAD/FBD, chọn kiểu dữ liệu từ danh sách trên phần tử lệnh.",
+    "MIN, MAX và OUT phải cùng kiểu. VALUE kiểu Real hoặc LReal nên nằm trong khoảng 0.0 đến 1.0.",
+    "VALUE ngoài khoảng có thể cho OUT ngoài MIN và MAX với ENO bằng TRUE nếu kết quả vẫn nằm trong miền kiểu OUT.",
+    "Khi vượt miền kiểu OUT, ENO bằng 0 và OUT nhận phần ít có trọng số nhất của giá trị thực trung gian trước chuyển đổi cuối.",
+    "Nếu MAX ≤ MIN, ENO bằng 0 và OUT nhận phần ít có trọng số nhất của VALUE kiểu Real đủ độ rộng OUT.",
+    "Nếu VALUE là ±INF hoặc ±NaN, ENO bằng 0 và VALUE được ghi vào OUT."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Nối giá trị đã chuẩn hóa vào VALUE của SCALE_X. Đặt MIN = -30.0 và MAX = 70.0 để ghi nhiệt độ vào OUT."
+    },
+    {
+      "language": "ST",
+      "code": "#nhiet_do := SCALE_X(MIN:=-30.0, VALUE:=#chuan_hoa, MAX:=70.0);"
+    }
+  ]
+}

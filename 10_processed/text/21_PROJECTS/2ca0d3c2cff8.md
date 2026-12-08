@@ -1,6 +1,6 @@
 ---
 doc_id: 2ca0d3c2cff8
-source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/DarioArzaba-PLC-Programming-Projects-Archive-186ddbb/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_MergeBitsToDWord.pdf
+source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_MergeBitsToDWord.pdf
 pages: 2
 ---
 

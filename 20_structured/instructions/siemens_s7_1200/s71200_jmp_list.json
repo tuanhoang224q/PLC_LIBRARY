@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_jmp_list",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 274,
+      "page_end": 274,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "JMP_LIST",
+  "name": "Nhảy theo danh sách nhãn",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "K",
+      "direction": "in",
+      "data_types": [
+        "UInt"
+      ],
+      "description": "Chỉ số chọn nhãn đích.",
+      "constraints": []
+    },
+    {
+      "name": "DEST0_DESTn",
+      "direction": "out",
+      "data_types": [
+        "Label"
+      ],
+      "description": "Các nhãn đích theo thứ tự từ DEST0 đến DESTn.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "K bằng 0 chọn DEST0, K bằng 1 chọn DEST1 và tiếp tục theo thứ tự danh sách. Thực thi tiếp ở lệnh sau nhãn đã chọn.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Nếu K lớn hơn số nhãn trừ 1, không nhảy và thực thi mạng tiếp theo.",
+    "Hộp LAD/FBD ban đầu có hai đầu ra nhãn đích. Có thể thêm hoặc xóa đích."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp JMP_LIST với K là ChiSo. Gán nhãn Dich0 cho DEST0 và Dich1 cho DEST1."
+    },
+    {
+      "language": "ST",
+      "code": "CASE #chi_so OF\n    0: GOTO Dich0;\n    1: GOTO Dich1;\nEND_CASE;\nDich0: #ket_qua := 0;\nDich1: #da_den := TRUE;"
+    }
+  ]
+}

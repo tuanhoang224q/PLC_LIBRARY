@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f137_stmr",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F137 STMR",
+  "name": "16-bit auxiliary timer",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 79,
+      "page_end": 81,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Preset",
+      "constraints": [
+        "K1 to K32767",
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Process value",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Counts down 16-bit process value in 0.01 s units from preset S; sets OT and R900D at completion.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Input OFF clears D, OT and R900D."
+  },
+  "constraints": [
+    "Steps: 5",
+    "R900D read immediately after timer line; execute once per scan; memory areas must not overlap."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "F137 STMR DT30 DT40; manual also shows DT10 x 0.01 s to R5."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_dmpx_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 232,
+      "page_end": 236,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@DMPX",
+  "name": "Data encoder",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "First source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "1 to 4 words or one/two 16-word ranges; all source words in same data area."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Result word; selected digits/bytes written.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed."
+      ]
+    },
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Control word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "Hex digits from most to least significant: mode 0 (16-to-4) or 1 (256-to-8), bit selection 0 highest address or 1 lowest address, count minus one, first result digit/byte. Mode 0: count-minus-one and start each 0 to 3; mode 1: each 0 or 1."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Encodes the highest- or lowest-address ON bit of each source word or 16-word range into the selected digit/byte of R. Writes from right to left with wrap. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 077",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if any source word contains 0000 hex (manual wording) or C outside specified ranges; OFF otherwise.",
+    "p.234 diagram labels leftmost control digit 0 despite mode 1 in p.233 and p.234 prose. p.236 initial #0300 example conflicts with count field in p.232 and is under 256-to-8 heading although split examples use 16-to-4. P_ER wording about any zero word is ambiguous for 16-word blocks."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.235 LD: CIO 0.00 enables DMPX 100 D100 #0021. Highest ON bits in CIO 100 through 102 encoded starting at result digit 1. p.236 separates zero-containing source data into DMPX(077) D0 D100 #0000 through DMPX(077) D3 D100 #0003. The manual lists @DMPX as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

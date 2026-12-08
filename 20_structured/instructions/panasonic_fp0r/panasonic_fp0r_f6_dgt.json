@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f6_dgt",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F6 DGT",
+  "name": "Digit transfer",
+  "category": "data_transfer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 215,
+      "page_end": 218,
+      "note": "Instruction detail, operand table and LD diagrams; physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 23,
+      "page_end": 23,
+      "note": "Instruction list and step count."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 869,
+      "page_end": 869,
+      "note": "Normal and differential execution."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared extracted text, PDF operand table glyph positions, LD diagram and instruction list.",
+    "limitations": [
+      "LD is a textual transcription of the source diagram. No ST or IL supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word.",
+      "constraints": [
+        "Applicable devices: WX WY WR WL SV EV DT LD I SWR SDT K H",
+        "Index modification marked in device table."
+      ]
+    },
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Hexadecimal specification H[destination digit][count minus 1][source digit] each 0-3.",
+      "constraints": [
+        "Applicable devices: WX WY WR WL SV EV DT LD I SWR SDT K H",
+        "Index modification marked in device table."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Destination word.",
+      "constraints": [
+        "Applicable devices: WY WR WL SV EV DT LD I",
+        "Index modification marked in device table."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Transfers specified 4-bit digits of a 16-bit word; digit 0 least significant, digit 3 most significant.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Each enabled scan; no instruction-specific reset stated."
+  },
+  "constraints": [
+    "Steps: 7",
+    "F-number normal execution; each scan while input is ON.",
+    "Operation error ER (R9007/R9008): area exceeded by index modification.",
+    "Examples H101, H003, H212, H210.",
+    "Page 218 prints H130 for four-digit transfer starting at destination digit 1, conflicting with four-digit word layout; overflow behavior not inferred."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 --| |-- [F6 DGT DT10 H0 DT20]"
+    }
+  ]
+}

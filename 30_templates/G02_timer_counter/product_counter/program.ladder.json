@@ -1,0 +1,324 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "product_counter",
+  "title": "Đếm sản phẩm theo lô 10 và dừng băng tải",
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PartSensor",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ConveyorRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BatchDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BatchCount",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "PartSensor": "X002",
+      "ResetPB": "X003",
+      "ConveyorRun": "Y000",
+      "BatchDone": "Y001",
+      "StartPulse": "M0",
+      "StartPrev": "M1",
+      "PartPulse": "M2",
+      "PartPrev": "M3",
+      "BatchCount": "C0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Bắt cạnh Start trước khi cập nhật nhớ.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Cập nhật nhớ Start kể cả khi dừng/reset.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Bắt cạnh cảm biến độc lập với điều kiện chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "PartPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PartSensor",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Cập nhật nhớ cảm biến mọi scan.",
+      "action": {
+        "kind": "coil",
+        "target": "PartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PartSensor",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Chỉ đếm khi đang chạy từ scan trước, StopOK khỏe và không reset.",
+      "action": {
+        "kind": "ctu",
+        "instance": "BatchCount",
+        "count": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PartPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ConveyorRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "reset": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        },
+        "preset": 10
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Báo đủ lô ngay scan đếm thứ 10.",
+      "action": {
+        "kind": "coil",
+        "target": "BatchDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "BatchCount.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Tự giữ, Stop/reset/đủ lô ưu tiên ngắt.",
+      "action": {
+        "kind": "coil",
+        "target": "ConveyorRun",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "BatchDone",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "StartPulse",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ConveyorRun",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 105,
+      "page_end": 108,
+      "note": "Counter 16-bit C0–C99, đếm cạnh, bão hoà, tốc độ scan; ví dụ K10."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193,
+      "note": "LD/LDI, OUT, AND/ANI, OR/ORI."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217,
+      "note": "RST counter, ví dụ C0 K10."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1378,
+      "page_end": 1378,
+      "note": "FX5 R_TRIG phát xung một scan."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1382,
+      "page_end": 1383,
+      "note": "FX5 CTU, CU/R/PV/Q/CV."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 210,
+      "page_end": 211,
+      "note": "S7-1200 CTU, giới hạn tốc độ scan, instance và lưu trạng thái."
+    }
+  ],
+  "assumptions": [
+    "Chỉ ResetPB xóa lô; Start không xóa. Reset dừng băng tải; cần nhả rồi nhấn Start lại.",
+    "Chỉ nhận cạnh cảm biến khi ConveyorRun đã TRUE ở scan trước và StopOK hiện tại TRUE. Cạnh cùng scan Start hoặc Stop/reset bị bỏ qua; giữ sensor qua lúc chạy lại không đếm.",
+    "Stop giữ số đếm đang có; Start mới tiếp tục lô nếu chưa đủ.",
+    "Cold start không lưu; preset cố định; profile không đọc CV, không dùng cạnh độc lập hay số học.",
+    "Cảm biến phải ổn định ON/OFF đủ lâu để PLC lấy mẫu; xung ngắn hơn scan có thể mất, nhiễu có thể đếm thừa.",
+    "Địa chỉ minh họa; X/Y bát phân. Kiểm tra vùng không lưu và cấu hình I/O thật."
+  ]
+}

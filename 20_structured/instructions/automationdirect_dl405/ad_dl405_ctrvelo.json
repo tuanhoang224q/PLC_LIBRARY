@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrvelo",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRVELO",
+  "name": "CTRIO Velocity Mode",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 155,
+      "page_end": 157,
+      "note": "IB-1013; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: specifies a specific CTRIO module based on a user defined number (see CTRIO Config Ibox)",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p155",
+        "Address types: K",
+        "DL405 Range: K0-255 (p155)"
+      ]
+    },
+    {
+      "name": "output",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Output#: specifies a CTRIO output to be used by the instruction",
+      "constraints": [
+        "Manual parameter: Output#",
+        "Source p155",
+        "Address types: K",
+        "DL405 Range: K0-3 (p155)"
+      ]
+    },
+    {
+      "name": "frequency",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Frequency: specifies the output pulse rate (20Hz - 20KHz)",
+      "constraints": [
+        "Manual parameter: Frequency",
+        "Source p155",
+        "Address types: V,K",
+        "DL405 Range: K20-20000; See DL405 V-memory map - Data Words (p155)"
+      ]
+    },
+    {
+      "name": "duty_cycle",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Duty Cycle: specifies the % of on time versus off time. This is a hex number. Default of 0 is 50%, also entering 50 will yield 50%. 50% duty cycle is defined as on half the time and off half the time",
+      "constraints": [
+        "Manual parameter: Duty Cycle",
+        "Source p155",
+        "Address types: V,K",
+        "DL405 Range: K0-99; See DL405 V-memory map (p155)"
+      ]
+    },
+    {
+      "name": "step_count",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Step Count: This DWORD value specifies the number of pulses to output. A Step Count of -1 (or 0xFFFFFFFF ) causes the CTRIO to output pulses continuously. Negative Step Count values must be V-Memory references.",
+      "constraints": [
+        "Manual parameter: Step Count",
+        "Source p155",
+        "Address types: V,K",
+        "DL405 Range: K0-2147483647; See DL405 V-memory map (p155)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p155",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words (p155)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: specifies a bit that will turn on once the instruction has successfully completed",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p155",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p155)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: specifies a bit that will turn on if the instruction does not complete successfully",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p155",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p155)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "CTRIO Velocity Mode loads the Velocity command and given parameters on a specific Output resource on a leading edge transition to this IBox. This IBox will take more than 1 PLC scan to execute. Either the Success or Error bit will turn on when the command is complete. If the Error Bit is on, you can use the CTRIO Read Error Code (CTRRDER) IBox to get extended error information. The Workspace register is for internal use by this IBox instruction and MUST NOT be used anywhere else in your program.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1013 (TOC p7); DL450/DL454 (D4-450/D4-454); DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "p155 Step Count prose includes -1 (0xFFFFFFFF), while table lists K0-2147483647."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; K2; V400; V2000-V2025; V2030-V2061]\nRung 2 |--|^| C0 --------[CTRVELO: K1; K0; K1000; K0; K10000; V401; C100; C101]\nRung 3 |--| | C100 --+--(OUT B2056.4)\n                         +--(OUT B2056.0)\n\nDirectSOFT LD, source example text (whitespace normalized):\np156: CTRVELO Example Rung 1: This sets up the CTRIO card in slot 2 of the local base. Each CTRIO in the system will need a separate CTRIO I-box before any CTRxxxx I-boxes can be used for them. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2030 through V2061 for its output data. Rung 2: This CTRIO Velocity Mode IBox sets up Output #0 in CTRIO #1 to output 10,000 pulses at a Frequency of 1000 Hz. This example program requires that you load CTRVELO_ IBox.cwb into your Hx-CTRIO module. (example continued on next page) p157: CTRVELO Example (con’t) Rung 3: If the Velocity Mode parameters are OK, set the Direction Bit and Enable the output.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvelo_p155_1.png (p155); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvelo_p156_1.png (p156); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvelo_p156_2.png (p156); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvelo_p157_1.png (p157)"
+    }
+  ]
+}

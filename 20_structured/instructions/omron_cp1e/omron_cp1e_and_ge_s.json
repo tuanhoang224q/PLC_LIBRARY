@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_and_ge_s",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "AND>=S",
+  "name": "Signed greater than or equal (AND input)",
+  "category": "comparison",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 124,
+      "page_end": 126,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 456,
+      "page_end": 456,
+      "note": "W483 instruction index; individual mnemonic."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, original PDF text layer for operand and flag tables, grouped function-code rows, index and available sample text.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Comparison data 1, 1 word(s).",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, DM word addresses; @DM, *DM indirect addresses; constants. CF, pulse bits and TR bits unavailable (p.124)."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Comparison data 2, 1 word(s).",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, DM word addresses; @DM, *DM indirect addresses; constants. CF, pulse bits and TR bits unavailable (p.124)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares S1 >= S2 and combines result in series with previous condition.",
+    "execution": "continuous",
+    "stateful": false,
+    "reset_behavior": "No retained state."
+  },
+  "constraints": [
+    "Function code: 327",
+    "Signed binary data only.",
+    "Operand size: 1 word(s) each (16 bits).",
+    "P_ER and P_N OFF or unchanged. P_GT/P_GE/P_EQ/P_NE/P_LT/P_LE ON when respective comparison holds, OFF otherwise. CY not listed.",
+    "Input comparison cannot be rightmost instruction; another instruction must be used before the right bus bar.",
+    "Applicable in step program areas, subroutines and interrupt tasks (p.124).",
+    "Manual p.125 function table labels comparison inputs C1/C2; operand table and function prose use S1/S2.",
+    "AND cannot connect directly to the left bus bar (p.125)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source pp.124–125: AND connection, AND>=S S1 S2; variant-specific completed rung not supplied."
+    }
+  ]
+}

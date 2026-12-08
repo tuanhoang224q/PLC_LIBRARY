@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ermstats",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ERMSTATS",
+  "name": "ERM Read Status",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 225,
+      "page_end": 227,
+      "note": "IB-752; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 9,
+      "page_end": 9,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "erm",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "ERM#: A reference number or resource number used to uniquely identify the ERM network.",
+      "constraints": [
+        "Manual parameter: ERM#",
+        "Source p226",
+        "Address types: K",
+        "DL405 Range: K0-255 (p226)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: A V-Memory register that is used internally by this IBox. It must not be used by any other instructions in the PLC.",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p226",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p226)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: This BIT will be ON if the Read Status succeeds and OFF if the Read Status fails.",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p226",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p226)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: This BIT will be OFF if the Read Status succeeds and ON if the Read Status fails.",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p226",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p226)"
+      ]
+    },
+    {
+      "name": "status_buffer_12_words",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Status Buffer (12 words): The first of the 12 consecutive V-Memory registers where the ERM Status values will be stored.",
+      "constraints": [
+        "Manual parameter: Status Buffer (12 words)",
+        "Source p226",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p226)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The ERM Read Status IBox will retrieve runtime status data from the ERM or ERM100. When the PLC is in Run mode, the ERM or ERM100 module will compute some statistical data describing the ERM network’s performance. These status values can be used to monitor the health of the backplane interface between the CPU and the ERM or ERM100 module, and to monitor the health of the Ethernet network connecting the ERM or ERM100 to its slaves. This IBox references the ERM # of the ERM Config IBox that is controlling the ERM or ERM100 module in a specific slot. The ERM Config contains built-in interlocking logic that is used to synchronize the processing of this IBox with all of the other IBoxes in the ladder program that are being processed by the same ERM or ERM100 module. The ERM Read Status IBox retrieves 7 status values from the ERM or ERM100 and places those values in consecutive V-Memory locations. The values of these status registers will reset to 0 on each Program mode -to- Run mode change. The definitions of those status values follows:",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-752 (TOC p9); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "p227 example box labels Status Buffer (12 words) and shows V402-V415; retained as printed.",
+    "Other source tables (printed rows): p225: |Number|Size|Format|Name|Description|; p225: |1|Word|Decimal|Minimum I/O Scan|The minimum amount of time (in milliseconds) the ERM or ERM100 module spent updating all of its Ethernet slaves.|; p225: |2|Word|Decimal|Maximum I/O Scan|The maximum amount of time (in milliseconds) the ERM or ERM100 module spent updating all of its Ethernet slaves.|; p225: |3|DWord|Decimal|Total Time|The amount of time (in milliseconds) the ERM or ERM100 module has been running.|; p225: |4|DWord|Decimal|Number of I/O Scans|The total number of I/O scans the ERM or ERM100 has completed.|; p225: |5|DWord|Decimal|Number of PLC Read Retries|The total number of retries on Read Requests that the ERM or ERM100 module has generated when communicating across the backplane to the CPU.|; p225: |6|DWord|Decimal|Number of PLC Write Retries|The total number of retries on Write Requests that the ERM or ERM100 module has generated when communicating across the backplane to the CPU.|; p225: |7|DWord|Decimal|Number of Slave Retries|The total number of retries on Ethernet Read and Write Requests that the ERM or ERM100 module has generated when communicating with its slaves.|"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[ERM: K1; K1; V400]\nRung 2 |--|^| C0 --------[ERMSTATS: K1; V401; C1; C2; V402-V415]\n\nDirectSOFT LD, source example text (whitespace normalized):\np227: ERMSTATS Example Rung 1: The ERM Config IBox is responsible for coordination/interlocking of all ERM type IBoxes for one specific ERM module. Tag the ERM in slot 1 as ERM# K1. All other ERxxxx IBoxes refer to this module # as K1. If you need to move the module in the base to a different slot, then you only need to change this one IBox. Rung 2: The error information will be read from ERM #1 with the result placed into twelve memory locations starting at V402. C1 will be enable if the read is a success, C2 will be enabled if the attempted read results in failure.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermstats_p225_1.png (p225); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermstats_p226_1.png (p226); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermstats_p227_1.png (p227); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermstats_p227_2.png (p227)"
+    }
+  ]
+}

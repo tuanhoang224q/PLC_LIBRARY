@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ref",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "REF",
+  "name": "Làm mới I/O ngay lập tức",
+  "category": "peripheral",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 157,
+      "page_end": 158,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "X hoặc Y bắt đầu refresh.",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y (tr.157).",
+        "Indexing: ô trống, chưa xác nhận (tr.157).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.157"
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số I/O port refresh.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.157).",
+        "Indexing: ô trống, chưa xác nhận (tr.157).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.157"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Refresh I/O ngay trong chương trình, lấy input mới nhất hoặc cập nhật output tức thời; dùng giữa FOR-NEXT và CJ hoặc trong interrupt subprogram có I/O. (tr.157–158). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.157–158).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.157–158)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.157–158).",
+    "D bắt đầu tại số hiệu bội số 8 (X0,X10,X20 hoặc Y0,Y10,Y20 theo octal). S bội số 8 (8,16,…,256,…); giá trị khác sai. Không nêu cận trên. Relay output cần tính response time. (tr.157–158)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  M0\nREF Y0 8"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → xuất ngay Y0–Y7 bất kể scan cycle. (tr.157–158)."
+    }
+  ]
+}

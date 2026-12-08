@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrvel2",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRVEL2",
+  "name": "CTRIO Velocity Mode 2",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 234,
+      "page_end": 235,
+      "note": "IB-1018; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 9,
+      "page_end": 9,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: This number corresponds to the CTRIO # specified in the CTRIO Config IBox for the CTRIO module being used.",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p234",
+        "Address types: K",
+        "DL405 Range: K0-255 (p235)"
+      ]
+    },
+    {
+      "name": "output",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Output#: Identifies which CTRIO Output to configure.",
+      "constraints": [
+        "Manual parameter: Output#",
+        "Source p234",
+        "Address types: K",
+        "DL405 Range: K0-3 (p235)"
+      ]
+    },
+    {
+      "name": "frequency",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Frequency: Specifies the pulse output frequency in Hertz.",
+      "constraints": [
+        "Manual parameter: Frequency",
+        "Source p234",
+        "Address types: V,K",
+        "DL405 Range: K20-20000, K20-65535 (CTRIO2), All User V Memory (p235)"
+      ]
+    },
+    {
+      "name": "duty_cycle",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Duty Cycle: Specifies the duty cycle of the output pulses (0 = 50%).",
+      "constraints": [
+        "Manual parameter: Duty Cycle",
+        "Source p234",
+        "Address types: V,K",
+        "DL405 Range: K0-99, All User V Memory (p235)"
+      ]
+    },
+    {
+      "name": "step_count",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Step Count: This DWORD value specifies the number of pulses to output. A Step Count value of -1 (or 0xFFFFFFFF) causes the CTRIO to output pulses continuously. Negative Step Count values must be V-Memory references.",
+      "constraints": [
+        "Manual parameter: Step Count",
+        "Source p234",
+        "Address types: K,V",
+        "DL405 Range: K0-2147483647, All User V Memory (p235)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: A V-Memory register that is used internally by this IBox. It must not be used by any other instructions in the PLC.",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p234",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p235)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: This BIT will be ON if the Setup Velocity Mode succeeds and OFF if it fails.",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p234",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p235)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: This BIT will be OFF if the Setup Velocity Mode succeeds and ON if it fails.",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p234",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p235)"
+      ]
+    },
+    {
+      "name": "error_code",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error Code: A V-Memory register that is used to store the Error if the Setup Velocity Mode fails. The following table has a list of the possible Error Code values:",
+      "constraints": [
+        "Manual parameter: Error Code",
+        "Source p234",
+        "Address types: V",
+        "DL405 Range: All V Memory (p235)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "CTRIO Velocity Mode 2 (CTRVEL2) (IB-1018) The CTRIO Velocity Mode 2 IBox will setup the CTRIO or CTRIO2 module to perform a Velocity Mode operation on the specified CTRIO output. This runtime function generates the desired number of output pulses as defined by the frequency and duty cycle. A Step Count value of -1 instructs the CTRIO to continuously generate output pulses. The specified CTRIO output must already be configured as a Pulse Output. This configuration is done via CTRIO Workbench. The CTRIO Velocity Mode IBox will take multiple PLC scans to complete. Each time this IBox is triggered it will run to completion exactly one time. It will start running on the rising edge of the input circuit and once triggered, it will run to completion. Any rising edges generated before the IBox completes will be ignored. The IBox is complete when the either the Success bit or Error bit are set ON. It references the CTRIO # in the CTRIO Config IBox that is controlling the CTRIO module. _Note:_ _The gray triangle at the right end of an input leg indicates the input is_ _edge triggered. Meaning that each time the input logic transitions from OFF_ _to ON this instruction will execute._ _With each execution, this instruction will run to completion even if the input_ _logic transitions to OFF before the instruction completes._",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1018 (TOC p9); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "pp234-235 Step Count prose includes -1 (0xFFFFFFFF), while table lists K0-2147483647.",
+    "Other source tables (printed rows): p234: |Error Code|Description|; p234: | 0 |No Error |; p234: |2002| Output Enable was already ON when the Instruction was enabled.|; p234: |2003| The CTRIO module reported an error. Use the CTRIO Read Error (CTRRDER) IBox to read the CTRIO module’s error code to determine what went wrong.|"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; Local K2; V1400; V2000-V2025; V2100-V2131]\nRung 2 |--|^| C0 --------[CTRVEL2: K1; K3; K1000; K50; K100000; V401; C1; C2; V3000]\n\nDirectSOFT LD, source example text (whitespace normalized):\np235: CTRVEL2 Example Rung 1: This sets up the CTRIO module in slot 2 of the base. Each CTRIO module in the system will need a separate CTRIO Config IBox before any CTRxxxx IBoxes can be used. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2100 through V2131 for its output data. Rung 2: This CTRIO Velocity Mode 2 IBox sets up Output #3 in CTRIO #1 to output 100,000 pulses at a Frequency of 1000 Hz with a 50% Duty Cycle.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvel2_p234_1.png (p234); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvel2_p235_1.png (p235); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvel2_p235_2.png (p235); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrvel2_p235_3.png (p235)"
+    }
+  ]
+}

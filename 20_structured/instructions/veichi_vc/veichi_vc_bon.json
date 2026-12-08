@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_bon",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "BON",
+  "name": "Đọc trạng thái bit trong word",
+  "category": "enhanced_bit_processing",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 208,
+      "page_end": 208,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.14.7, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.208).",
+        "Indexing: có dấu √ (tr.208).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.208"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.208).",
+        "Indexing: ô trống, không có dấu √ (tr.208).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.208"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Vị trí bit.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.208).",
+        "Indexing: ô trống, không có dấu √ (tr.208).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.208"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, lấy trạng thái bit S2 trong word S1 và xuất kết quả tới D (tr.208). Step length: 7. Applicable model: VC2 VC3 VC5 (tr.208). Influenced flag bit để trống (tr.208); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.208)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.208).",
+    "Operand description ghi S, D nhưng IL/bảng ghi S1, D, S2; ví dụ dùng S2=5 dù bảng S2 chỉ D,V,R; diễn giải ghi “a constant D0” (tr.208). Manual không nêu miền giá trị S2."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD   M1\nBON D0 Y0 5"
+    },
+    {
+      "language": "LD",
+      "code": "M1 ON → BON D0 Y0 5, bit 5 ON thì xuất ON ở Y0. (tr.208)."
+    }
+  ]
+}

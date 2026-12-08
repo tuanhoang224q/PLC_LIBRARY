@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_hex",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 241,
+      "page_end": 245,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "HEX",
+  "name": "ASCII to hex",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "First source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Up to three words depending on start byte and byte count."
+      ]
+    },
+    {
+      "name": "DI",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Digit designator.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "Hex digits 3..0: parity 0 none, 1 even, 2 odd; first source byte (0 right, 1 left); number of digits/bytes minus one (0 to 3); first destination digit (0 to 3)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Destination word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word; unselected digits retained."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Converts 1 to 4 ASCII bytes (30 to 39 or 41 to 46 hex excluding parity) into hexadecimal digits; source bytes advance toward left then next word, result digits advance left with wrap. Unwritten digits retained. Checks parity per DI. Executes while the execution condition is ON.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 162",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON for parity error, ASCII not equivalent to hex digit, or DI outside specified ranges; OFF otherwise.",
+    "No parity requires bit 7 zero; even/odd require corresponding count of ON bits.",
+    "p.242 precaution calls DI C; p.243 diagram labels destination Di:D200 although symbol and prose use D."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.243 LD: CIO 0.00 enables HEX D100 #0121 D200; reads three bytes from leftmost byte of D100, writes starting at digit 1 of D200. p.244 LD: HEX D10 #1011 D300 (even parity, two bytes)."
+    }
+  ]
+}

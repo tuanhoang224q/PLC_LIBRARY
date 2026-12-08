@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f47_sub",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F47 B-",
+  "name": "4-digit BCD data subtraction [S1-S2=D]",
+  "category": "bcd_arithmetic",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 298,
+      "page_end": 299,
+      "note": "Instruction detail, operands, flags, LD format and example (physical PDF pages)."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 25,
+      "page_end": 25,
+      "note": "High-level instruction list, mnemonic and step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked extracted manual, PDF word coordinates for operand device marks, and high-level instruction list.",
+    "limitations": [
+      "Original LD format attached as PDF crop; example text describes source operation. No ST supplied in section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Source operand S1",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Source operand S2",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Destination/result",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "BCD arithmetic: S1 - S2 → D.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset specified in this instruction section."
+  },
+  "constraints": [
+    "Steps: 7 (p25).",
+    "R9007 R9008 (ER): Turns ON when the area is exceeded in index modification. (pp298-299).",
+    "R9007 R9008 (ER): Turns ON when the specified data is not BCD data (pp298-299).",
+    "R900B (=): Turns ON when the calculation result is\"0\" (pp298-299).",
+    "R9009 (CY): Turns ON when the calculation result underflows (pp298-299).",
+    "Manual instructs avoiding overflow/underflow in normal operation, as applicable to this operation.",
+    "Manual recommends wider arithmetic if overflow/underflow occurs."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Original source instruction format p298: 20_structured/instructions/panasonic_fp0r/figures/panasonic_fp0r_f47_sub_p298_ld.png"
+    },
+    {
+      "language": "LD",
+      "code": "Source operation example pp298-299: R0; DT10 BCD 16 minus DT20 BCD 4 -> DT30 BCD 12."
+    }
+  ]
+}

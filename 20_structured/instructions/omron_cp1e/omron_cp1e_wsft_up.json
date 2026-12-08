@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_wsft_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@WSFT",
+  "name": "Word shift",
+  "category": "data_shift",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 167,
+      "page_end": 168,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "St",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Starting word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable range; St and E in same area."
+      ]
+    },
+    {
+      "name": "E",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "End word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable range; St and E in same area."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Shifts words from St toward E by one word, inserts S into St, discards previous E. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 016",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if St > E; OFF otherwise.",
+    "Manual discrepancy: p.167 operand table calls S Control word; symbol and function call it Source word.",
+    "Large shifts take time; power loss may leave operation incomplete."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.168 base example: CIO 0.00 enables shift CIO 100–102; insert W0 into CIO 100. Base LD instruction: WSFT W0 100 102. Variant @WSFT is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_ret",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "RET",
+  "name": "Subroutine return",
+  "category": "subroutine",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 142,
+      "page_end": 144,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "Returns to address following CALL and resumes calling program.",
+    "execution": "vendor_specific",
+    "stateful": false,
+    "reset_behavior": "No separate reset."
+  },
+  "constraints": [
+    "Steps: 1",
+    "Subroutine definitions must be after ED; subroutine and interrupt definitions cannot be inside each other (pp142-143).",
+    "Five nesting layers maximum; ER R9007/R9008 when CALL executes in fifth layer (p144).",
+    "p142 expressly allows CALL in interrupt programs, p148 says subroutine cannot be used in interrupt program; interpretation requires PDF/manual review.",
+    "Differential instructions DF, CT, F118 UDC, SR, F119 LRSR, NSTP, P-number high-level instructions require care (pp143-144).",
+    "RET cannot be used in step ladder (p128)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p142: X0 CALL1; ED; SUB1; subroutine body; RET."
+    }
+  ]
+}

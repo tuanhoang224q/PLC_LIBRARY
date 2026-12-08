@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_rsum",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "RSUM",
+  "name": "Tính tổng số thực",
+  "category": "floating_point_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 127,
+      "page_end": 127,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Đầu vùng tích lũy.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.127).",
+        "Indexing: có dấu √ trên dòng operand (tr.127).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.127"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số giá trị cần cộng.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, V, R (tr.127).",
+        "Indexing: có dấu √ trên dòng operand (tr.127).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.127"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Accumulation result.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.127).",
+        "Indexing: có dấu √ trên dòng operand (tr.127).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.127"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, cộng S2 giá trị REAL (S2×2 word) từ S1, ghi REAL vào D. Khi overflow hệ thống không thực hiện tích lũy; bảng ghi Zero/Carry/Borrow chưa nêu điều kiện. (tr.127). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.127).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.127)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.127).",
+    "Note ghi 0 ≤ S2 ≤ 255 báo operand error, mâu thuẫn với ví dụ S2=5. Chưa xác nhận miền hợp lệ. (tr.127)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nRMOV 10000.1\nD0\nRMOV 20000.2\nD2\nRMOV 30000.3\nD4\nRMOV 40000.4\nD6\nRMOV 50000.5\nD8\nLD X0\nRSUM D0 5\nD100"
+    },
+    {
+      "language": "LD",
+      "code": "NO SM0 → RMOV 10000.1 D0, RMOV 20000.2 D2, RMOV 30000.3 D4, RMOV 40000.4 D6, RMOV 50000.5 D8; NO X0 → RSUM D0 5 D100, (D100,D101)=150001.5 (tr.127)"
+    }
+  ]
+}

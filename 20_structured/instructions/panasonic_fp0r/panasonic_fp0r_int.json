@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_int",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "INT",
+  "name": "Interrupt entry",
+  "category": "interrupt",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 146,
+      "page_end": 151,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Interrupt program number",
+      "constraints": [
+        "INT0-7 external X0-X7; HSC match ch0/1/2/3/4/5 maps INT0/1/3/4/6/7; pulse output ch0-3 maps INT8-11; INT24 periodic (pp146-147).",
+        "INT12/13 source unspecified in table; p159 HSC example omits ch4/5."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Defines interrupt program entered when the specified interrupt occurs.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "IRET resumes interrupted address."
+  },
+  "constraints": [
+    "Steps: 1",
+    "INT n and IRET paired after ED; missing pair causes syntax error. Interrupt cannot be nested.",
+    "Simultaneous interrupts serviced lowest number first; pending requests can be stored when disabled; no interrupt preemption; ICTL can clear pending requests.",
+    "Input memory is not refreshed in interrupt; use R9010 normally ON for input conditions as described (pp148-151).",
+    "System register 403 configures interrupt inputs; cannot share same inputs with high-speed counter or pulse catch.",
+    "p142 allows CALL from interrupt, while p148 says subroutine cannot be used in interrupt; preserve ambiguity.",
+    "INT/IRET prohibited in step ladder (p128)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD pp146-147: main program ED followed by INT n interrupt body and IRET."
+    }
+  ]
+}

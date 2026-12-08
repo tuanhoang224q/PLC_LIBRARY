@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_and",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "AND",
+  "name": "Normally open AND contact",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 45,
+      "page_end": 46,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Confirmed I/O variation and timing table."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "B",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Specified operand bit.",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, CF, pulse bits; DM, @DM, *DM and constants not allowed (PDF table). TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Combines the operand bit and current execution condition by AND. Read the I/O memory using cyclic refreshing.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Recomputed from the operand on execution; no separate reset stated."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "Series contact; cannot start a logic block or connect directly to bus bar.",
+    "No condition flags affected."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD 0.00\nAND 0.01\nLD 0.02\nAND 0.03\nLD 0.04\nAND  NOT 0.05\nOR  LD\nAND  LD\nOUT 100.00"
+    },
+    {
+      "language": "LD",
+      "code": "(NO 0.00 AND NO 0.01) in series with ((NO 0.02 AND NO 0.03) OR (NO 0.04 AND NC 0.05)) -> CIO 100.00 (p.46)."
+    }
+  ]
+}

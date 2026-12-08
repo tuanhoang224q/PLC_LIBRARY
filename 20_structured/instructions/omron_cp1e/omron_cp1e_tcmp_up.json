@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_tcmp_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@TCMP",
+  "name": "Table compare, upward differentiated",
+  "category": "comparison",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "W483 notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 137,
+      "page_end": 138,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source data, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "T",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First word of 16-word table.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "One-word result bit mask.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares S against 16 consecutive words; bit n of R is ON when S equals T+n, otherwise OFF. Executes on OFF-to-ON transition.",
+    "execution": "rising_edge",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; result word remains until modified."
+  },
+  "constraints": [
+    "Function code: 085",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "P_EQ ON when result word is 0000, OFF otherwise.",
+    "Manual discrepancy: p.137 P_EQ row states result word 0000 and parenthetically says the two 16-word sets contain the same data; p.138 defines one source word versus a 16-word table, with 1 for matches. The parenthetical conflicts with the function."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.137 variation table and symbol: @TCMP S T R (upward differentiated). Base sample p.138: CIO 0.00 enables TCMP D100 D200 D300."
+    }
+  ]
+}

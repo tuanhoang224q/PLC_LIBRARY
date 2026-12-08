@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_xchg_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@XCHG",
+  "name": "Exchange words",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 157,
+      "page_end": 158,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "E1",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First exchange word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "E2",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Second exchange word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Exchanges contents of E1 and E2. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 073",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER, P_EQ and P_N unchanged.",
+    "For three or more words, manual suggests XFER via a third buffer."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.158 base example: CIO 0.00 enables exchange D100 and D200. Base LD instruction: XCHG D100 D200. Variant @XCHG is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "star_delta",
+  "title": "Khởi động sao-tam giác có khoảng hở chuyển mạch",
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM_Main",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM_Star",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM_Delta",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Run",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StarTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "GapTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "KM_Main": "Y000",
+      "KM_Star": "Y001",
+      "KM_Delta": "Y002",
+      "Run": "M0",
+      "StarTimer": "T0",
+      "GapTimer": "T1"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Lệnh chạy tự giữ; StopOK/OverloadOK ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "Run",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "StartPB",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Run",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thời gian chạy sao 5 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "StarTimer",
+        "input": {
+          "op": "contact",
+          "ref": "Run",
+          "negated": false
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Khoảng hở 200 ms sau khi nhả sao, trước khi đóng tam giác.",
+      "action": {
+        "kind": "ton",
+        "instance": "GapTimer",
+        "input": {
+          "op": "contact",
+          "ref": "StarTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 200
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Sao: chỉ khi chưa hết thời gian sao và tam giác đang nhả.",
+      "action": {
+        "kind": "coil",
+        "target": "KM_Star",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StarTimer.Q",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Delta",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Tam giác: sau khoảng hở và khi sao đã nhả (KM_Star đã cập nhật ở r4).",
+      "action": {
+        "kind": "coil",
+        "target": "KM_Delta",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GapTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Star",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Contactor nguồn đóng suốt thời gian chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "KM_Main",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Run",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 96,
+      "page_end": 101
+    },
+    {
+      "doc_id": "16bc81d5945a",
+      "page_start": 187,
+      "page_end": 187
+    },
+    {
+      "doc_id": "9a2f5b0ba897",
+      "page_start": 217,
+      "page_end": 217
+    }
+  ],
+  "assumptions": [
+    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
+    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
+    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
+    "Thiết kế nội bộ: kho chưa có tài liệu mạch sao-tam giác; chỉ trích nguồn cho timer/tiếp điểm và yêu cầu khoá chéo cứng.",
+    "BẮT BUỘC khoá chéo cứng giữa KM_Star và KM_Delta (tiếp điểm phụ NC chéo), giống mạch đảo chiều.",
+    "Khoảng hở 200 ms là bội số 100 ms nhỏ nhất hợp lý của T0–T191; nếu cần 50–100 ms phải dùng timer 10 ms (ngoài profile core_scan_v1).",
+    "Thời gian sao 5 s là ví dụ; chỉnh theo tải. Mẫu chuyển mạch hở (open transition), không có giám sát dòng/tốc độ."
+  ]
+}

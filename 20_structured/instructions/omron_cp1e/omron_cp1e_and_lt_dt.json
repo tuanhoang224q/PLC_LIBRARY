@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_and_lt_dt",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "AND<DT",
+  "name": "Time comparison less than (AND)",
+  "category": "comparison",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 127,
+      "page_end": 130,
+      "note": "W483 instruction description; physical PDF pages."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 456,
+      "page_end": 456,
+      "note": "W483 alphabetical instruction index."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Control word; bits 00 to 05 mask seconds, minutes, hours, day, month and year respectively.",
+      "constraints": [
+        "Allowed direct areas: CIO, WR, HR, AR, T, C, DM; constants allowed. @DM, *DM, CF, pulse bits and TR bits not allowed.",
+        "Bits 06 to 15 shown as zero."
+      ]
+    },
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First of three present-time words.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed.",
+        "S1 through S1+2 must be in the same data area. A351 selects internal clock data."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First of three comparison-time words.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed.",
+        "S2 through S2+2 must be in the same data area."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares the unmasked BCD date/time fields from S1..S1+2 and S2..S2+2 using <; combines the comparison result in series with the preceding condition. All six mask bits ON: instruction not executed, execution condition OFF, P_ER ON.",
+    "execution": "continuous",
+    "stateful": false,
+    "reset_behavior": "No retained comparison state described."
+  },
+  "constraints": [
+    "Function code: 343",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if all six mask bits are ON, OFF otherwise.",
+    "P_GT, P_GE, P_EQ, P_NE, P_LT, P_LE ON if the respective >, >=, =, <>, <, <= relationship holds, OFF otherwise.",
+    "Each group is three words: first word high byte minute 00-59, low byte second 00-59; second word high byte day 01-31, low byte hour 00-23; third word high byte year 00-99, low byte month 01-12; all BCD.",
+    "Year 00-97 means 2000-2097; 98 and 99 mean 1998 and 1999.",
+    "Mask example C=#0039 compares hours and minutes only (p.129).",
+    "Time comparison must be followed by a right-hand instruction; E-type CP1E has no clock, internal clock data always 01-01-01 01:01:01.",
+    "Manual discrepancy: p.130 example diagram labels present time operand A352, while sample prose and p.128 specify A351 as the first word of the clock data."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.127 symbol: AND time comparison <DT with operands C, S1, S2; combines the comparison result in series with the preceding condition."
+    }
+  ]
+}

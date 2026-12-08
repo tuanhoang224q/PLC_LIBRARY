@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_ilc",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "ILC",
+  "name": "Interlock clear",
+  "category": "sequence_control",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 76,
+      "page_end": 79,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 71,
+      "page_end": 73,
+      "note": "Sequence-control overview."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "Marks end of IL interlock range and restores normal execution beyond it.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Interlock released when IL condition is ON; affected instruction states follow interlock rules."
+  },
+  "constraints": [
+    "Function code: 003",
+    "OUT/OUT NOT are OFF while interlocked; ordinary decrementing timers including TIML/TIMLX reset PV to SV and completion flag OFF; TTIM, counters, SET and KEEP retain state.",
+    "No nesting; multiple IL to one ILC possible with program-check warning. No cycle-time reduction.",
+    "Differentiated instructions compare condition at interlock start and release; may execute after release (p.78).",
+    "p.71 overview calls ILC IL(003); p.76 prints TIMXL for TIMLX."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.79: CIO 0.00 drives IL(002), followed by interlocked rungs and ILC(003)."
+    }
+  ]
+}

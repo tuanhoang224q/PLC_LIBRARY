@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_lcnv",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "LCNV",
+  "name": "Chuyển đổi tuyến tính INT",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 138,
+      "page_end": 139,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.5.19, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.138–139).",
+        "Indexing: ô trống, chưa xác nhận (tr.138–139).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.138"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ bảng chuyển đổi",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.138–139).",
+        "Indexing: ô trống, chưa xác nhận (tr.138–139).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.138"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.138–139).",
+        "Indexing: ô trống, chưa xác nhận (tr.138–139).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.138"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số dữ liệu 1–64",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.138–139).",
+        "Indexing: ô trống, chưa xác nhận (tr.138–139).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.138"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Hiệu chuẩn phép đo analog/nhiệt độ theo bốn tham số VML, VMH, VSL, VSH. Công thức in A=(VSL−VSH)/(VML−VMH)*10000; B=VSL−(VML−A/10000); Dn=(Sn−A/10000)+B. VML phải nhỏ hơn VMH. Note ghi chặn kết quả tại −32768 và 32767. Bảng cờ SM80, SM81, SM82 (tr.69,344), không nêu điều kiện. (tr.138–139). Step length: 9. Applicable model: VC2 VC3 VC5 (tr.138–139).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.138–139)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.138–139).",
+    "Công thức in không khớp kết quả ví dụ; giữ nguyên. (tr.138–139).",
+    "IL có thêm D100 so với cú pháp 4 operand; mô tả gọi LGNV. (tr.138–139)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LDI M1\nMOV  282 D1000\nMOV  3530 D1001\nMOV  260  D1002\nMOV  3650 D1003\nLDI  M4\nMOV  282  D100\nMOV  3530 D101\nMOV  1906 D102\nMOV  0   D103\nMOV  5000 D104\nMOV  -115  D105\nLD   M2\nLCNV D100 D100 D1000 D200 6"
+    },
+    {
+      "language": "LD",
+      "code": "NC M1 nạp bảng, NC M4 nạp 6 giá trị, NO M2 chuyển đổi; D200–D205=260,3650,1955,−34,5184,−154. (tr.138–139)."
+    }
+  ]
+}

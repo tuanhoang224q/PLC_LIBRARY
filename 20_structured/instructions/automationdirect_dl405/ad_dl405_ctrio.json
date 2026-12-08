@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrio",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRIO",
+  "name": "CTRIO Configuration",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 120,
+      "page_end": 121,
+      "note": "IB-1000; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: specifies a specific CTRIO module based on a user defined number",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p120",
+        "Address types: K",
+        "DL205 Range: K0-255 (p121)"
+      ]
+    },
+    {
+      "name": "slot",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Slot: (local base): specifies which PLC slot is occupied by the module (always K0 for EBC base)",
+      "constraints": [
+        "Manual parameter: Slot",
+        "Source p120",
+        "Address types: K",
+        "DL205 Range: K0-7 (p121)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    },
+    {
+      "name": "ctrio_location",
+      "direction": "in",
+      "data_types": [
+        "ENUM"
+      ],
+      "description": "CTRIO Location: specifies where the module is located (PLC local base or ERM to EBC base)",
+      "constraints": [
+        "Manual parameter: CTRIO Location",
+        "Source p120"
+      ]
+    },
+    {
+      "name": "input_local_base",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Input (local base): This needs to be set to the same V-memory register as is specified in CTRIO Workbench as ‘Starting V address for inputs’ for this unique CTRIO.",
+      "constraints": [
+        "Manual parameter: Input (local base)",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    },
+    {
+      "name": "output_local_base",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Output (local base): This needs to be set to the same V-memory register as is specified in CTRIO Workbench as ‘Starting V address for outputs’ for this unique CTRIO.",
+      "constraints": [
+        "Manual parameter: Output (local base)",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    },
+    {
+      "name": "word_input_ebc_base",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Word Input (EBC base): The starting input V-memory address as defined by the I/O configuration in the ERM Workbench",
+      "constraints": [
+        "Manual parameter: Word Input (EBC base)",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    },
+    {
+      "name": "bit_input_ebc_base",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Bit Input (EBC base): The starting input Bit address as defined by the I/O configuration in the ERM Workbench",
+      "constraints": [
+        "Manual parameter: Bit Input (EBC base)",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    },
+    {
+      "name": "word_output_ebc_base",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Word Output (EBC base): The starting output V-memory address as defined by the I/O configuration in the ERM Workbench",
+      "constraints": [
+        "Manual parameter: Word Output (EBC base)",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    },
+    {
+      "name": "bit_output_ebc_base",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Bit Output (EBC base): The starting output Bit address as defined by the I/O configuration in the ERM Workbench",
+      "constraints": [
+        "Manual parameter: Bit Output (EBC base)",
+        "Source p120",
+        "Address types: V",
+        "DL205 Range: See DL205 V-memory map - Data Words (p121)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "You must have the CTRIO Config IBox at the top of your ladder/stage program along with any other configuration IBoxes. If you have more than one CTRIO in your PLC, you must have a different CTRIO Config IBox for EACH CTRIO module in your system that utilizes any CTRIO IBox instructions. Each CTRIO Config IBox must have a UNIQUE CTRIO# value. This is how the CTRIO IBoxes differentiate between the different CTRIO modules in your system. The Workspace parameter is an internal, private register used by the CTRIO Config IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. CTRIO Config defines all the common information for one specific CTRIO module which is used by the other CTRIO IBox instructions (for example, CTRLDPR - CTRIO Load Profile, CTREDRL - CTRIO Edit and Reload Preset Table, CTRRTLM CTRIO Run to Limit Mode, ...). The Input/Output parameters for this instruction can be copied directly from the CTRIO Workbench configuration for this CTRIO module. Since the behavior is slightly different when the CTRIO module is in an EBC Base via an ERM, you must specify whether the CTRIO module is in a local base or in an EBC base. CTRIO in Local Base CTRIO in EBC Base",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1000 (TOC p7); DL450/DL454 (D4-450/D4-454); DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "p121 table is headed DL205 Range and references DL205 V-memory map in a DL405 supplement; retained as printed.",
+    "p121 EBC bit ranges use V prefix in prose and B prefix in ladder figure; both retained."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; K2; V400; V2000-V2025; V2030-V2061]\nEBC base, rung 1 |--------[CTRIO: K0; K0; V400; V2000-V2017; B40416.0-B40423.15; V2100-V2123; B40515.0-B40522.15]\n\nDirectSOFT LD, source example text (whitespace normalized):\np121: CTRIO Example (local base) Rung 1: This sets up the CTRIO card in slot 2 of the local base. Each CTRIO in the system will need a separate CTRIO I-box before any CTRxxxx I-boxes can be used for them. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2030 through V2061 for its output data. p121: CTRIO Example (EBC base) Overview: ERM Workbench must first be used to assign memory addresses to the I/O modules in the EBC base. Once the CTRIO module memory addresses are established using ERM Workbench, they are used in CTRIO Workbench and in a CTRIO IBox instruction to configure and define a specific CTRIO module. For this example, the CTRIO module uses V2000 - V2017 for its Word Input data and V40416.0 - V40423.15 for its Bit Input data. The module uses V2100 - V2123 for its Word Output data and V40515.0 - V40522.15 for its Bit Output data. The starting addresses, V2000 and V40416 (for inputs) and V2100 and V40515 (for outputs) are entered into CTRIO Workbench I/O Map to configure this specific CTRIO module. These starting addresses are the memory locations used in the CTRIO IBox instruction as the Word Input, Bit Input, Word Output and Bit Output addresses as shown below. For more information on this topic, refer to the CTRIO User Manual “Program Control” chapter.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrio_p120_1.png (p120); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrio_p120_2.png (p120); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrio_p121_1.png (p121); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrio_p121_2.png (p121)"
+    }
+  ]
+}

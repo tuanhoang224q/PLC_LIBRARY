@@ -1,0 +1,222 @@
+{
+  "template": "off_delay_fan",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa các step; chỉ cập nhật giá trị thay đổi. Cold start mỗi case. expect ở scan cuối; expect_each và invariants ở mọi scan.",
+  "invariants": [
+    "NOT (Fan AND NOT FanOverloadOK)",
+    "NOT (Heater AND FanOverloadOK AND NOT Fan)",
+    "NOT (Fan AND OffTimer.Q)"
+  ],
+  "cases": [
+    {
+      "name": "cold start và biên chính xác 30 s",
+      "steps": [
+        {
+          "in": {
+            "FanOverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Fan": false,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Heater": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Fan": true,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Heater": false
+          },
+          "scans": 300,
+          "expect_each": {
+            "Fan": true,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Fan": false,
+            "OffTimer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Fan": false,
+            "OffTimer.Q": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "heater bật lại ngay trước hết trễ và đếm lại đủ 30 s",
+      "steps": [
+        {
+          "in": {
+            "FanOverloadOK": true,
+            "Heater": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Fan": true
+          }
+        },
+        {
+          "in": {
+            "Heater": false
+          },
+          "scans": 300,
+          "expect_each": {
+            "Fan": true,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Heater": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Fan": true,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Heater": false
+          },
+          "scans": 300,
+          "expect_each": {
+            "Fan": true,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Fan": false,
+            "OffTimer.Q": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "quá tải giữa trễ, hồi phục khi heater tắt",
+      "steps": [
+        {
+          "in": {
+            "FanOverloadOK": true,
+            "Heater": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fan": true
+          }
+        },
+        {
+          "in": {
+            "Heater": false
+          },
+          "scans": 120,
+          "expect_each": {
+            "Fan": true
+          }
+        },
+        {
+          "in": {
+            "FanOverloadOK": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Fan": false,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "FanOverloadOK": true
+          },
+          "scans": 310,
+          "expect_each": {
+            "Fan": false,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Heater": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fan": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "quá tải ưu tiên khi heater bật đồng thời và hồi phục",
+      "steps": [
+        {
+          "in": {
+            "Heater": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Fan": false
+          }
+        },
+        {
+          "in": {
+            "FanOverloadOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fan": true
+          }
+        },
+        {
+          "in": {
+            "FanOverloadOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fan": false
+          }
+        },
+        {
+          "in": {
+            "FanOverloadOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fan": true,
+            "OffTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Heater": false,
+            "FanOverloadOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fan": false,
+            "OffTimer.Q": false
+          }
+        }
+      ]
+    }
+  ]
+}

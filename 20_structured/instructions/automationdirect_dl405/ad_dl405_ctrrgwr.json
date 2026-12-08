@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrrgwr",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRRGWR",
+  "name": "CTRIO Register Write",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 232,
+      "page_end": 233,
+      "note": "IB-1017; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 9,
+      "page_end": 9,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: This number corresponds to the CTRIO # specified in the CTRIO Config IBox for the CTRIO module being used.",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p232",
+        "Address types: K",
+        "DL405 Range: K0-255 (p232)"
+      ]
+    },
+    {
+      "name": "source",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Source: A DWORD that contains the value or a Hex constant value to write to the specified register.",
+      "constraints": [
+        "Manual parameter: Source",
+        "Source p232",
+        "Address types: K,V",
+        "DL405 Range: K0-FFFFFFFF, All V Memory (p232)"
+      ]
+    },
+    {
+      "name": "destination_register_selectable_option",
+      "direction": "in",
+      "data_types": [
+        "ENUM"
+      ],
+      "description": "Destination Register (selectable option): Select from the register option table.",
+      "constraints": [
+        "Manual parameter: Destination Register (selectable option)",
+        "Source p232"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: A V-Memory register that is used internally by this IBox. It must not be used by any other instructions in the PLC.",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p232",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p232)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: This BIT will be ON if the Register Write succeeds and OFF if the Register Write fails.",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p232",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p232)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: This BIT will be OFF if the Register Write succeeds and ON if the Register Write fails.",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p232",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p232)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The CTRIO Register Write IBox will write the specified value to the selected register in a CTRIO or CTRIO2 module. It references the CTRIO # in the CTRIO Config IBox that is controlling the CTRIO module.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1017 (TOC p9); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "p232 Markdown table extraction clips CTRIO#, Source and Destination Register descriptions; PDF text supplies the missing fields.",
+    "Other source tables (printed rows): p232: |mber corresponds to the CT ng used. D that contains the value or r (selectable option):|TRIO # specified in the CTRIO a Hex constant value to write to t|; p232: |0 - Ch1Fn1 Accumulator|10 - Ch2Fn1 Reset Value|; p232: |1 - Ch1Fn2 Accumulator|11 - Ch2Fn2 Reset Value|; p232: |2 - Ch2Fn1 Accumulator|12 - Ch1A Filter Time (CTRIO2)|; p232: |3 - Ch2Fn2 Accumulator|13 - Ch1B Filter Time (CTRIO2)|; p232: |4 - Out0 Position|14 - Ch1C Filter Time (CTRIO2)|; p232: |5 - Out1 Position|15 - Ch1D Filter Time (CTRIO2)|; p232: |6 - Out2 Position|16 - Ch2A Filter Time (CTRIO2)|; p232: |7 - Out3 Position|17 - Ch2B Filter Time (CTRIO2)|; p232: |8 - Ch1Fn1 Reset Value|18 - Ch2C Filter Time (CTRIO2)|; p232: |9 - Ch1Fn2 Reset Value|19 - Ch2D Filter Time (CTRIO2)|"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; Local K2; V1400; V2000-V2025; V2100-V2131]\nRung 2 |--|^| C0 --------[CTRRGWR: K1; V3000; 0 - Ch1Fn1 Accumulator; V400; C2; C3]\n\nDirectSOFT LD, source example text (whitespace normalized):\np233: CTRRGWR Example Rung 1: This sets up the CTRIO module in slot 2 of the base. Each CTRIO module in the system will need a separate CTRIO Config IBox before any CTRxxxx IBoxes can be used. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2100 through V2131 for its output data. Rung 2: This rung is a sample method for writing a register of a CTRIO module. Turning on C0 will cause the CTRRGWR instruction to write the value stored in V3000-V3001 to the Channel 1 Function 1 accumulator register. If the register write request is successful, C2 will turn ON. If the register write request fails, C3 will turn ON.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrgwr_p232_1.png (p232); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrgwr_p233_1.png (p233); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrgwr_p233_2.png (p233); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrgwr_p233_3.png (p233)"
+    }
+  ]
+}

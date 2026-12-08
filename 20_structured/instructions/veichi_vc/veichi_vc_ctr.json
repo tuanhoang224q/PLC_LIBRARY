@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ctr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "CTR",
+  "name": "Counter vòng 16 bit",
+  "category": "counter",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 89,
+      "page_end": 90,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "C element lưu count value và counting coil.",
+      "constraints": [
+        "Applicable soft element đọc được: C (tr.89).",
+        "Indexing: chưa xác nhận từ cột trống (tr.89)."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Preset point của counter.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.90).",
+        "Indexing: có dấu √ (tr.90).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.90"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Mỗi cạnh OFF → ON tăng count value thêm 1. Khi count value bằng S, counting coil ON. Cạnh lên kế tiếp đưa count value về 1 và coil OFF (tr.89–90). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.89).",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Cạnh lên sau khi đạt preset khởi động vòng mới tại 1 (tr.89–90)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.89).",
+    "D trong C0–C199. Với S ≤ 0, lệnh không đếm (tr.90)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nCTR C0 3"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → CTR C0 preset 3 (tr.89–90)"
+    }
+  ]
+}

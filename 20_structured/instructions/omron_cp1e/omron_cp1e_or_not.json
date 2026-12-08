@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_or_not",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "OR NOT",
+  "name": "Normally closed OR contact",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 47,
+      "page_end": 48,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Confirmed I/O variation and timing table."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 50,
+      "page_end": 50,
+      "note": "Coding sample."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "B",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Specified operand bit.",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, CF, pulse bits; DM, @DM, *DM and constants not allowed (PDF table). TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Combines the operand bit and current execution condition by OR after inverting the bit. Read the I/O memory using cyclic refreshing.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Recomputed from the operand on execution; no separate reset stated."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "Parallel contact with a block starting with LD or LD NOT.",
+    "No condition flags affected.",
+    "Variations table on p.47 lists @, % and combinations for OR NOT, but p.41 and Precautions p.48 only confirm ! for the negated form. Disputed edge forms deferred."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD 0.00\nOR 0.01\nLD 0.02\nOR NOT 0.03\nAND LD\nOUT 100.00"
+    },
+    {
+      "language": "LD",
+      "code": "NO CIO 0.02 parallel with NC CIO 0.03 within the second block (p.50)."
+    }
+  ]
+}

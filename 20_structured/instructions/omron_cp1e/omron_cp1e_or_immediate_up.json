@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_or_immediate_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "!@OR",
+  "name": "Normally open OR contact / !@",
+  "category": "contact_logic",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 47,
+      "page_end": 48,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Confirmed I/O variation and timing table."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section.",
+      "No full mnemonic sample for this variation in extracted text."
+    ]
+  },
+  "operands": [
+    {
+      "name": "B",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Specified operand bit.",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, CF, pulse bits; DM, @DM, *DM and constants not allowed (PDF table). TR bits not allowed.",
+        "Immediate refresh reads the CPU built-in input before execution and refreshes all 16 bits of its word; no CP Expansion or CP Expansion I/O Unit (use IORF(097), p.41)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Combines the operand bit and current execution condition by OR. The operand bit produces a one-cycle ON term on its OFF-to-ON transition; the term is combined according to the contact position. Read built-in input just before execution.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Edge term is ON for one cycle."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "Parallel contact with a block starting with LD or LD NOT.",
+    "No condition flags affected.",
+    "Immediate refresh reads the CPU built-in input before execution and refreshes all 16 bits of its word; no CP Expansion or CP Expansion I/O Unit (use IORF(097), p.41)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source symbol/variation description (pp.41, 47-48): NO !@OR contact at Parallel contact with a block starting with LD or LD NOT; one-cycle edge term."
+    }
+  ]
+}

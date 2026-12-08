@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "id": "one_shot_toggle",
+  "title": "Một nút nhấn đảo trạng thái đèn (one-shot toggle)",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "PushPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Pulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "InPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Light",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "PushPB": "X000",
+      "Pulse": "M0",
+      "InPrev": "M1",
+      "Light": "Y000"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Phát hiện cạnh lên bằng input hiện tại và bit nhớ scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "Pulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PushPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "InPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Cập nhật bộ nhớ sau khi tính Pulse.",
+      "action": {
+        "kind": "coil",
+        "target": "InPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PushPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Đảo Light nếu Pulse; giữ Light nếu không có Pulse.",
+      "action": {
+        "kind": "coil",
+        "target": "Light",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Pulse",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Light",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Pulse",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "Light",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193,
+      "note": "Tiếp điểm NO/NC và coil OUT."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 213,
+      "page_end": 214,
+      "note": "PLS phát xung một scan ở cạnh lên."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 413,
+      "page_end": 414,
+      "note": "ALT/ALTP và ví dụ đảo trạng thái bằng bit M, nút nhấn."
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 38,
+      "page_end": 39,
+      "note": "IEC R_TRIG với Q := CLK AND NOT M, sau đó M := CLK."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 199,
+      "page_end": 200,
+      "note": "Siemens R_TRIG, bộ nhớ cạnh trong DB."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 158,
+      "page_end": 159,
+      "note": "FX5 PLS."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 163,
+      "page_end": 164,
+      "note": "FX5 ALT/ALTP."
+    }
+  ],
+  "assumptions": [
+    "Thiết kế nội bộ dựa trên ví dụ ALT và bit phụ trong manual FX3.",
+    "Cold start Light, InPrev và Pulse đều FALSE. Nếu nút đã giữ ở scan đầu, coi là một lần nhấn.",
+    "Profile không có lệnh cạnh độc lập hoặc XOR; dùng bit nhớ và hai nhánh series/parallel, một coil normal duy nhất cho Light.",
+    "Không lọc dội tiếp điểm. Cạnh phải được PLC quan sát; xung ngắn giữa hai scan có thể bị bỏ qua. Dùng lọc input hoặc debounce thích hợp khi triển khai.",
+    "Không dùng timer/counter, trạng thái không lưu qua mất nguồn."
+  ]
+}

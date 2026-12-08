@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_initr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "INITR",
+  "name": "Khởi tạo extension register",
+  "category": "extension_file_register",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 236,
+      "page_end": 237,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu segment",
+      "constraints": [
+        "Applicable soft element đọc được: R (tr.236–237).",
+        "Indexing: có dấu √ trên dòng operand (tr.236–237).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.236–237"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số segment, S2=1",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.236–237).",
+        "Indexing: ô trống, chưa xác nhận (tr.236–237).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.236–237"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Ghi 0xFFFF theo segment, mỗi lần một segment. Khởi tạo R và ER nếu có memory card; không có card bỏ qua ER. 16 segment R0–R32767, mỗi segment 2048 word, địa chỉ đầu R0,R2048,…,R30720. Hardware write protection báo lỗi. Thời gian với card khoảng 100 ms; đặt watchdog phù hợp (tr.236–237). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 5. Applicable model: ô trống trong bảng nguồn, chưa xác nhận (tr.236–237).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.236–237)."
+  },
+  "constraints": [
+    "Applicable model: ô trống trong bảng nguồn, chưa xác nhận (tr.236–237)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nINITR R0 1"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → INITR R0 1, khởi tạo R0–R2047 và ER0–ER2047 nếu có card (tr.236–237)."
+    }
+  ]
+}

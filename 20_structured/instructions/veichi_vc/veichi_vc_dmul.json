@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dmul",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DMUL",
+  "name": "Nhân long integer",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 116,
+      "page_end": 116,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Source operand 1.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.116).",
+        "Indexing: có dấu √ trên dòng operand (tr.116).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.116"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Source operand 2.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.116).",
+        "Indexing: có dấu √ trên dòng operand (tr.116).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.116"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.116).",
+        "Indexing: có dấu √ trên dòng operand (tr.116).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.116"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, D=S1×S2, kết quả 32 bit; có thể overflow. Bảng Influenced flag bit không ghi giá trị. (tr.116). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.116).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.116)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.116).",
+    "Ví dụ ghi 83000×2000=1660000000, số liệu không nhất quán. (tr.116)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nDMUL D0 D2 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → DMUL D0 D2 D10, nguồn ghi (D10,D11)=1660000000 với 83000×2000; số liệu ví dụ không nhất quán (tr.116)"
+    }
+  ]
+}

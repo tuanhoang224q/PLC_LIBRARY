@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_acos",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ACOS",
+  "name": "Tính ACOS",
+  "category": "floating_point_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 128,
+      "page_end": 128,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.128).",
+        "Indexing: có dấu √ trên dòng operand (tr.128).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.128"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.128).",
+        "Indexing: có dấu √ trên dòng operand (tr.128).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.128"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, tính arccos của S ghi D. Zero SM80 khi kết quả bằng 0. Bảng còn ghi Carry và Borrow nhưng không nêu điều kiện. (tr.128). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.128).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.128)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.128).",
+    "S > 1 hoặc S < −1 báo operand error, không thực hiện, giữ D; miền [−1,1]. (tr.128)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nACOS D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO SM0 → ACOS D0 D10, S=0.500000, kết quả 1.047198 (tr.128)"
+    }
+  ]
+}

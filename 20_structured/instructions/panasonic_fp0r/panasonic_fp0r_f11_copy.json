@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f11_copy",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F11 COPY",
+  "name": "Block fill",
+  "category": "data_transfer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 226,
+      "page_end": 227,
+      "note": "Instruction detail, operand table and LD diagrams; physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 23,
+      "page_end": 23,
+      "note": "Instruction list and step count."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 869,
+      "page_end": 869,
+      "note": "Normal and differential execution."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared extracted text, PDF operand table glyph positions, LD diagram and instruction list.",
+    "limitations": [
+      "LD is a textual transcription of the source diagram. No ST or IL supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word.",
+      "constraints": [
+        "Applicable devices: WX WY WR WL SV EV DT LD I SWR SDT K H",
+        "Index modification marked in device table."
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First destination word inclusive.",
+      "constraints": [
+        "Applicable devices: WY WR WL SV EV DT LD",
+        "Index modification marked in device table."
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Last destination word inclusive.",
+      "constraints": [
+        "Applicable devices: WY WR WL SV EV DT LD",
+        "Index modification marked in device table."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Copies source to every word in inclusive destination range.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Each enabled scan; no instruction-specific reset stated."
+  },
+  "constraints": [
+    "Steps: 7",
+    "F-number normal execution; each scan while input is ON.",
+    "Operation error ER (R9007/R9008): area exceeded by index modification.",
+    "D1 and D2 same device type, D1 ≤ D2, otherwise operation error.",
+    "D1 = D2 copies one word."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 --| |-- [F11 COPY DT1 DT10 DT14]"
+    }
+  ]
+}

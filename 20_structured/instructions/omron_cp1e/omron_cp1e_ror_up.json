@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_ror_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@ROR",
+  "name": "Rotate right through carry",
+  "category": "data_shift",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 173,
+      "page_end": 174,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Wd",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Word to shift.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Shift Wd and CY right one bit; old CY goes to bit 15; old bit 0 goes to CY. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 028",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF; P_EQ ON if result is zero, OFF otherwise; P_CY set to shifted-out bit; P_N ON if result leftmost bit is 1, OFF otherwise.",
+    "STC(040) or CLC(041) can preset CY immediately before execution."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.174 base example: CIO 0.00 enables operation on CIO 100. Base LD instruction: ROR 100. Variant @ROR is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

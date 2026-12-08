@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ecrdpl",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ECRDPL",
+  "name": "ECOM100 Read PEERLINK Status",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 212,
+      "page_end": 215,
+      "note": "IB-742; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 9,
+      "page_end": 9,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ecom100",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "ECOM100#: This is a logical number associated with this specific ECOM100 module in the specified slot. All other ECxxxx IBoxes that need to reference this ECOM100 module must reference this logical number.",
+      "constraints": [
+        "Manual parameter: ECOM100#",
+        "Source p214",
+        "Address types: K",
+        "DL405 Range: K0-255 (p214)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: A V-Memory register that is used internally by this IBox. It must not be used by any other instructions in the PLC.",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p214",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p214)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: This BIT will be ON if the ECRDPL succeeds and OFF if the ECRDPL fails.",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p214",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p214)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: This BIT will be OFF if the ECRDPL succeeds and ON if the ECRDPL fails.",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p214",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p214)"
+      ]
+    },
+    {
+      "name": "peerlink_status_6_words",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "PEERLINK Status (6 Words): The first of the 6 consecutive V-Memory registers where the PEERLINK Status values will be stored.",
+      "constraints": [
+        "Manual parameter: PEERLINK Status (6 Words)",
+        "Source p214",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p214)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The ECOM100 Read PEERLINK Status IBox will read the PEERLINK operation’s runtime status information from an ECOM100 that is configured to be part of a PEERLINK network. This IBox will return 6 registers that contain information about current PEERLINK status and configuration. It references the ECOM100 # of the ECOM100 Config IBox that is controlling the ECOM100 module in a specific slot. The ECOM100 Config contains built-in interlocking logic that is used to synchronize the processing of this IBox with all of the other IBoxes in the ladder program that are being processed by the same ECOM100. A PEERLINK network is a data sharing network that consists of any number of DirectLOGIC PLC and/or Do-more PLC systems using ECOM100 modules and/or the Do-more PLC’s onboard Ethernet port. Each member of the data sharing network can receive data from the other members on the data sharing network by “subscribing to” them, or send data to the other members of the network by electing to “publish” one or more blocks of PEERLINK memory. When PEERLINK is configured in an ECOM100 the user specifies a section of V-Memory that is allocated for exclusive use by the PEERLINK operation. This memory contains 256 locations. These 256 locations are divided into 16 blocks. Each of these 16 data blocks consists of 16-Bit registers. Theses blocks provide the local storage for the data that is sent and received over the data-sharing network. PEERLINK uses the verbs ‘publishing’ and ‘subscribing’ to describe how data is exchanged with ECOM100s on the data sharing network. Publishing is analogous to sending data, and is done only if the PEERLINK configuration is set to ‘publish’ one or more of its own data blocks. If so configured, the ECOM100 will broadcast a packet that contains all of the data from the V-Memory blocks. There are sixteen unique data blocks, and each data block can only be published by one ECOM100 or Do-more PLC. This means there can be a maximum of sixteen unique ECOMs configured to publish blocks of data. A single ECOM100 can be configured so that it publishes none of the blocks, one block, some of the blocks, or even all 16 of the blocks. Subscribing is analogous to receiving data, and is accomplished by ‘subscribing to’ the data blocks of all the other controllers on the data sharing network. Once PEERLINK is enabled, it listens to the network for PEERLINK broadcasts messages from other ECOM100s or Do-more PLCs. When it receives one, it examines the data from that packet, and for blocks that are configured as “Subscribe To”, it stores that data in the controller’s local V-Memory in the appropriate block. The PEERLINK network uses TCP/IP broadcast packets to publish the blocks of data to the network. One caveat with the use of broadcast packets is that it limits the scope of the shared data network to the local broadcast domain. The ECOM100 Read PEERLINK Status IBox retrieves 6 status values from the ECOM100 and places those values in 6 consecutive V-Memory locations. The definitions of those 6 status values follows: NOTE: _When the ECRDPL IBox is allowed to execute, the Success and Error BITs are both set to OFF. One of_ _these Bits is guaranteed to be ON after the IBox execution is complete. These BITs will retain their ON/OFF_ _value until the IBox is executed again._ NOTE: _The gray triangle at the right end of an input leg indicates the input is edge triggered. Meaning that_ _each time the input logic transitions from OFF to ON this instruction will execute._ _With each execution, this instruction will run to completion even if the input logic transitions to OFF before_ _the instruction completes._",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Success and Error clear on execution and retain their final state until the next execution."
+  },
+  "constraints": [
+    "IBox IB-742 (TOC p9); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "Other source tables (printed rows): p213: |Number|Name|Description|; p213: |Word 1|Paused|1 = PEERLINK processing is Paused in this ECOM100 0 = PEERLINK processing is Active |; p213: |Word 2|PEERLINK Enabled|1 = PEERLINK is Enabled in this ECOM100 0 = PEERLINK is NOT Enabled in this ECOM100|; p213: |Word 3|PEERLINK Address|The first of the 256 V-Memory locations that the PEERLINK operation uses for storing the data that is sent and received through the Publish and Subscribe operations |; p213: |Word 4|Ignored Blocks|Indicates which of the 16 PEERLINK blocks are being ignored by this ECOM100. If the bit is ON the block is being ignored, if the bit is OFF the block is NOT ignored. Each of the 16 bits in this Word corresponds to a PEERLINK block as follows: Bit 0 = Block 0 Bit 1 = Block 1 ... Bit 14 = Block 14 Bit 15 = Block 15 |; p213: |Word 5|Published Blocks|Indicates which of the 16 PEERLINK blocks are being published by this ECOM100. If the bit is ON the block is being published, if the bit is OFF the block is NOT being published. Each of the 16 bits in this Word corresponds to a PEERLINK block as follows: Bit 0 = Block 0 Bit 1 = Block 1 ... Bit 14 = Block 14 Bit 15 = Block 15 |; p213: |Word 6|Subscribed Blocks|Indicates which of the 16 PEERLINK blocks this ECOM100 is subscribing to. If the bit is ON the block is being subscribed to, if the bit is OFF the block is NOT being subscribed to. Each of the 16 bits in this Word corresponds to a PEERLINK block as follows: Bit 0 = Block 0 Bit 1 = Block 1 ... Bit 14 = Block 14 Bit 15 = Block 15|"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[ECOM100: K1; K3; V1501; V1502; V1400-V1500]\nRung 2 |--|^| C0 --------[ECRDPL: K1; V503; C1; C2; V2000-V2005]\n\nDirectSOFT LD, source example text (whitespace normalized):\np215: ECRDPL Example Rung 1: The ECOM100 Config IBox is responsible for coordination/interlocking of all ECOM100 type IBoxes for one specific ECOM100 module. Tag the ECOM100 in slot 3 as ECOM100# K1. All other ECxxxx IBoxes refer to this module # as K1. If you need to move the module in the base to a different slot, then you only need to change this one IBox. V1501 is used as a global result status register for the other ECxxxx IBoxes using this specific ECOM100 module. V1502 is used to coordinate/interlock the logic in all of the other ECxxxx IBoxes using this specific ECOM100 module. V1400-V1500 is a common 130 byte buffer available for use by the other ECxxxx IBoxes using this specific ECOM100 module. Rung 2: Each time that C0 is enabled, 6 PEERLINK status locations will be read from the ECOM100 and stored in V2000-V2005. C1 will be enabled if the read is a success, C2 will be enabled if the attempted read results in failure.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrdpl_p212_1.png (p212); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrdpl_p214_1.png (p214); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrdpl_p215_1.png (p215); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrdpl_p215_2.png (p215)"
+    }
+  ]
+}

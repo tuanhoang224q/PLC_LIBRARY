@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_wsfl",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "WSFL",
+  "name": "Dịch chuỗi word sang trái",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 110,
+      "page_end": 111,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu vùng nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.110).",
+        "Indexing: có dấu √ trên dòng operand (tr.110).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.110"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu word string đích.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, R (tr.110).",
+        "Indexing: có dấu √ trên dòng operand (tr.110).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.110"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Size of destination word queue.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.110).",
+        "Indexing: có dấu √ trên dòng operand (tr.110).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.110"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số word chèn khi dịch.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.110).",
+        "Indexing: có dấu √ trên dòng operand (tr.110).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.110"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, dịch S2 word từ D sang trái S3 word (về địa chỉ lớn), loại S3 word ở đầu trái, chèn S3 word từ S1 vào đầu phải. Bảng ghi Zero, Carry, Borrow; chưa nêu điều kiện đặt. (tr.110–111). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.110–111).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.110–111)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.110–111).",
+    "S2 ≥ 0, S3 ≥ 0, S2 ≥ S3; Kn của S1 và D phải bằng nhau khi cả hai dùng Kn. Operand description S3 ghi rightward nhưng Function description và ví dụ xác nhận leftward. (tr.110–111)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nWSFL D0 D100 10 3"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → WSFL D0 D100 10 3, D100=100, D101=200, D102=300; D109=7000 (tr.110–111)"
+    }
+  ]
+}

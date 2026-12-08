@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_hiloalb",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "HILOALB",
+  "name": "Hi/Low Alarm - Binary",
+  "category": "analog",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 20,
+      "page_end": 21,
+      "note": "IB-401; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "monitoring_value_binary",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the V-memory location of the Binary value to be monitored",
+      "constraints": [
+        "Manual parameter: Monitoring Value (Binary)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "high_high_limit",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "V-memory location or constant specifies the high-high alarm limit",
+      "constraints": [
+        "Manual parameter: High-High Limit",
+        "Address types: V, K",
+        "DL405 Range: K0-65535; or see DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "high_high_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "On when the high-high limit is reached",
+      "constraints": [
+        "Manual parameter: High-High Alarm",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "high_limit",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "V-memory location or constant specifies the high alarm limit",
+      "constraints": [
+        "Manual parameter: High Limit",
+        "Address types: V, K",
+        "DL405 Range: K0-65535; or see DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "high_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "On when the high limit is reached",
+      "constraints": [
+        "Manual parameter: High Alarm",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "low_limit",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "V-memory location or constant specifies the low alarm limit",
+      "constraints": [
+        "Manual parameter: Low Limit",
+        "Address types: V, K",
+        "DL405 Range: K0-65535; or see DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "low_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "On when the low limit is reached",
+      "constraints": [
+        "Manual parameter: Low Alarm",
+        "Address types: X, Y, C, GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "low_low_limit",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "V-memory location or constant specifies the low-low alarm limit",
+      "constraints": [
+        "Manual parameter: Low-Low Limit",
+        "Address types: V, K",
+        "DL405 Range: K0-65535; or see DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "low_low_alarm",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "On when the low-low limit is reached",
+      "constraints": [
+        "Manual parameter: Low-Low Alarm",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Hi/Low Alarm - Binary",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "All alarms off without power flow."
+  },
+  "constraints": [
+    "IBox IB-401 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: SP1 (NC denoted by /); Instruction # as printed: IB-401 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |--| | SP1 --------[HILOALB: V2000; V2010; C100; V2011; C101; V2012; C102; V2013; C103]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np21: In the following example, the HILOALB instruction is used to monitor a binary value that is in V2000. If the value in V2000 meets/exceeds the high limit of the binary value in V2011, C101 will turn on. If the value continues to increase to meet/exceed the high-high limit value in V2010, C100 will turn on. Both bits would be on in this case. The high and high-high limits and alarms can be set to the same V-memory location/value if one “high” limit or alarm is desired to be used. If the value in V2000 meets or falls below the low limit of the binary value in V2012, C102 will turn on. If the value continues to decrease to meet or fall below the low-low limit in V2013, C103 will turn on. Both bits would be on in this case. The low and low-low limits and alarms can be set to the same V-memory location/value if one “low” limit or alarm is desired to be used.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_hiloalb_p20_1.png (p20); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_hiloalb_p21_1.png (p21)"
+    }
+  ]
+}

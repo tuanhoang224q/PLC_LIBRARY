@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_move_blk",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 227,
+      "page_end": 229,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "MOVE_BLK",
+  "name": "Sao chép khối có thể gián đoạn",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal",
+        "Byte",
+        "Word",
+        "DWord",
+        "Time",
+        "Date",
+        "TOD",
+        "WChar"
+      ],
+      "description": "Địa chỉ bắt đầu nguồn.",
+      "constraints": []
+    },
+    {
+      "name": "COUNT",
+      "direction": "in",
+      "data_types": [
+        "UInt"
+      ],
+      "description": "Số phần tử cần sao chép.",
+      "constraints": []
+    },
+    {
+      "name": "OUT",
+      "direction": "out",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal",
+        "Byte",
+        "Word",
+        "DWord",
+        "Time",
+        "Date",
+        "TOD",
+        "WChar"
+      ],
+      "description": "Địa chỉ bắt đầu đích.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Sao chép COUNT phần tử của mảng kiểu cơ sở sang đích. Số byte của mỗi phần tử phụ thuộc vào kiểu dữ liệu.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Sự kiện ngắt được xếp hàng và có thể xử lý trong khi sao chép. Phần tử cuối đã sao chép là đầy đủ và nhất quán tại đích. Lệnh tiếp tục sau khi OB ngắt kết thúc.",
+    "Không dùng để sao chép mảng hoặc cấu trúc vào vùng I, Q hoặc M.",
+    "Nếu nguồn hoặc đích vượt vùng nhớ khả dụng, ENO bằng 0 và chỉ các phần tử vừa vùng nhớ được sao chép nguyên vẹn. Khi đủ COUNT phần tử, ENO bằng 1."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp MOVE_BLK. Nối Nguon[0] vào IN, 3 vào COUNT và Dich[0] vào OUT."
+    },
+    {
+      "language": "ST",
+      "code": "MOVE_BLK(IN:=#nguon[0], COUNT:=UINT#3, OUT=>#dich[0]);"
+    }
+  ]
+}

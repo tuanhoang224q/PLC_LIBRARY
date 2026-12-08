@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_wtob",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "WTOB",
+  "name": "Tách word thành byte",
+  "category": "data_processing",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 257,
+      "page_end": 258,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, R (tr.257–258).",
+        "Indexing: có dấu √ trên dòng operand (tr.257–258).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.257–258"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, R (tr.257–258).",
+        "Indexing: có dấu √ trên dòng operand (tr.257–258).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.257–258"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số phần tử xử lý",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, R (tr.257–258).",
+        "Indexing: có dấu √ trên dòng operand (tr.257–258).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.257–258"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Tách S2 byte từ word S1, lưu vào low byte S2 word từ D, xóa high byte. Ví dụ thứ tự high byte rồi low byte. S2≥0, S2=0 không thực hiện; S2 lẻ chỉ lấy high byte word nguồn cuối theo Function description. Nguồn và đích không chồng lấn (tr.257–258). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 7. Applicable model: VC3 VC5 (tr.257–258).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.257–258)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.257–258).",
+    "Bảng Applicable soft element ghi Constant ở D, không ghi Constant ở S2, nhưng Operand description D là địa chỉ kết quả và ví dụ dùng S2 Constant; chưa xác nhận bảng (tr.257–258).",
+    "Note ví dụ n=5 ghi \"the data of the low bytes of S - S+2 are stored in D - D+4.\" mâu thuẫn quy tắc high byte cuối (tr.257–258)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nWTOB D0  D10  6"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → D0=0x102,D1=0x304,D2=0x506 thành D10…D15=0x01,0x02,0x03,0x04,0x05,0x06 (tr.257–258)."
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_devices",
+  "vendor": "Panasonic",
+  "family": "FP0R (C10/C14/C16/C32/T32/F32)",
+  "addressing": "suffix",
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 103,
+      "page_end": 103,
+      "note": "Bit address example R101–R10F"
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 890,
+      "page_end": 893,
+      "note": "Operation memory and system registers"
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 899,
+      "page_end": 923,
+      "note": "Special relays and registers"
+    },
+    {
+      "doc_id": "ca75ee5fff0d",
+      "page_start": 246,
+      "page_end": 252,
+      "note": "Control specifications, backup areas, physical I/O and memory"
+    },
+    {
+      "doc_id": "ca75ee5fff0d",
+      "page_start": 266,
+      "page_end": 266,
+      "note": "Hold system registers"
+    },
+    {
+      "doc_id": "06eadfae76d4",
+      "page_start": 246,
+      "page_end": 246,
+      "note": "Alternative User's Manual §12.3"
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 75,
+      "page_end": 76,
+      "note": "SV writes and hold behavior"
+    },
+    {
+      "doc_id": "ca75ee5fff0d",
+      "page_start": 328,
+      "page_end": 328,
+      "note": "File register bank instructions; no FP0R FL range"
+    },
+    {
+      "doc_id": "06eadfae76d4",
+      "page_start": 320,
+      "page_end": 320,
+      "note": "Alternative file register instruction table"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared extracted Command Manual and User's Manual physical PDF page markers.",
+    "limitations": [
+      "Mixed-radix bit addresses store linear indices, not conventional base-16 numeric suffix. Model qualifiers in region names; parser selects model.",
+      "Special ranges conservatively marked reserved for generic access, with documented read-only examples returned in preference. Full per-address permissions must be read in source.",
+      "C10/C14/C16/C32 fixed hold boundaries use ca75ee5fff0d p247 power-off backup table. T/C factory default only; runtime SR5 may change allocation.",
+      "T32 battery depletion: cf83f16babc5 p891 and ca75ee5fff0d p247 say clear to 0 on next power on; ca75ee5fff0d p252 and 06eadfae76d4 p246 say indefinite (Not cleared to 0).",
+      "cf83f16babc5 p890 positive floating-point maximum printed 10-38; ca75ee5fff0d p252 and 06eadfae76d4 p246 print 10^38. Constants K/H/F are literals, not memory addresses; documented in companion MD because schema only accepts nonnegative integer bounds.",
+      "FL not in the operation-memory tables; ca75ee5fff0d p328 and 06eadfae76d4 p320 mention file-register bank instructions but no FP0R FL range established. No region created.",
+      "Not tested on physical PLC."
+    ]
+  },
+  "regions": [
+    {
+      "name": "External input",
+      "prefix": "X",
+      "radix": 10,
+      "start": 0,
+      "end": 1759,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "External input",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103.",
+        "Operation memory capacity, actual hardware allocation differs (ca75ee5fff0d pp250–251)."
+      ]
+    },
+    {
+      "name": "External input word",
+      "prefix": "WX",
+      "radix": 10,
+      "start": 0,
+      "end": 109,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "16 consecutive relay bits per word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Operation memory capacity, actual hardware allocation differs (ca75ee5fff0d pp250–251)."
+      ]
+    },
+    {
+      "name": "External output",
+      "prefix": "Y",
+      "radix": 10,
+      "start": 0,
+      "end": 1759,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "External output",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103.",
+        "Operation memory capacity, actual hardware allocation differs (ca75ee5fff0d pp250–251)."
+      ]
+    },
+    {
+      "name": "External output word",
+      "prefix": "WY",
+      "radix": 10,
+      "start": 0,
+      "end": 109,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "16 consecutive relay bits per word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Operation memory capacity, actual hardware allocation differs (ca75ee5fff0d pp250–251)."
+      ]
+    },
+    {
+      "name": "Internal relay non-hold (C10/C14/C16/C32)",
+      "prefix": "R",
+      "radix": 10,
+      "start": 0,
+      "end": 3967,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Internal program relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup.",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103."
+      ]
+    },
+    {
+      "name": "Internal relay hold (C10/C14/C16/C32)",
+      "prefix": "R",
+      "radix": 10,
+      "start": 3968,
+      "end": 4095,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Internal program relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup.",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103."
+      ]
+    },
+    {
+      "name": "Internal relay (T32/F32)",
+      "prefix": "R",
+      "radix": 10,
+      "start": 0,
+      "end": 4095,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Internal program relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR7 default word 248, range 0–256.",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103."
+      ]
+    },
+    {
+      "name": "Internal relay non-hold (C10/C14/C16/C32)",
+      "prefix": "WR",
+      "radix": 10,
+      "start": 0,
+      "end": 247,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Internal program relay word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Internal relay hold (C10/C14/C16/C32)",
+      "prefix": "WR",
+      "radix": 10,
+      "start": 248,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Internal program relay word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Internal relay (T32/F32)",
+      "prefix": "WR",
+      "radix": 10,
+      "start": 0,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Internal program relay word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR7 default word 248, range 0–256."
+      ]
+    },
+    {
+      "name": "PLC link relay (C10/C14/C16/C32)",
+      "prefix": "L",
+      "radix": 10,
+      "start": 0,
+      "end": 2047,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "PLC link relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup.",
+        "PLC link allocation and send/receive permissions depend on SR40–55 (cf83f16babc5 p893).",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103."
+      ]
+    },
+    {
+      "name": "PLC link relay (T32/F32)",
+      "prefix": "L",
+      "radix": 10,
+      "start": 0,
+      "end": 2047,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "PLC link relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR10/11 default word 0/64; ranges 0–64 and 64–128.",
+        "PLC link allocation depends on SR40–55 (cf83f16babc5 p893).",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103."
+      ]
+    },
+    {
+      "name": "PLC link relay word (C10/C14/C16/C32)",
+      "prefix": "WL",
+      "radix": 10,
+      "start": 0,
+      "end": 127,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "PLC link relay word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup.",
+        "PLC link allocation and send/receive permissions depend on SR40–55 (cf83f16babc5 p893)."
+      ]
+    },
+    {
+      "name": "PLC link relay word (T32/F32)",
+      "prefix": "WL",
+      "radix": 10,
+      "start": 0,
+      "end": 127,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "PLC link relay word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR10/11 default word 0/64; ranges 0–64 and 64–128.",
+        "PLC link allocation depends on SR40–55 (cf83f16babc5 p893)."
+      ]
+    },
+    {
+      "name": "PLC link data register (C10/C14/C16/C32)",
+      "prefix": "LD",
+      "radix": 10,
+      "start": 0,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "PLC link data register",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup.",
+        "PLC link allocation and send/receive permissions depend on SR40–55 (cf83f16babc5 p893)."
+      ]
+    },
+    {
+      "name": "PLC link data register (T32/F32)",
+      "prefix": "LD",
+      "radix": 10,
+      "start": 0,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "PLC link data register",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR12/13 default 0/128; ranges 0–128 and 128–256.",
+        "PLC link allocation depends on SR40–55 (cf83f16babc5 p893)."
+      ]
+    },
+    {
+      "name": "Timer completion relay (C10/C14/C16/C32)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 0,
+      "end": 1007,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Timer completion relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Timer completion relay (T32/F32)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 0,
+      "end": 1007,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "configurable",
+      "description": "Timer completion relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR6 hold starting address default 1008, range 0–1024."
+      ]
+    },
+    {
+      "name": "Counter completion relay (C10/C14/C16/C32)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 1008,
+      "end": 1023,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "retentive",
+      "description": "Counter completion relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Counter completion relay (T32/F32)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 1008,
+      "end": 1023,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "configurable",
+      "description": "Counter completion relay",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR6 hold starting address default 1008, range 0–1024."
+      ]
+    },
+    {
+      "name": "Timer/counter set value (C10/C14/C16/C32)",
+      "prefix": "SV",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Target/preset word indexed by timer/counter number",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "Fixed flash backup list p247 names C contact and EV, not SV.",
+        "cf83f16babc5 pp75–76: normally non-hold; F0 MV writes SV, SR6 can select hold (T32/F32 per pp891–892). Fixed backup list excludes SV; exact fixed-model retention not specified for every SV."
+      ]
+    },
+    {
+      "name": "Timer/counter set value (T32/F32)",
+      "prefix": "SV",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Target/preset word indexed by timer/counter number",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR6 applies timer/counter area; verify SV behavior for chosen instruction.",
+        "cf83f16babc5 pp75–76: normally non-hold; F0 MV writes SV, SR6 can select hold (T32/F32 per pp891–892). Fixed backup list excludes SV; exact fixed-model retention not specified for every SV."
+      ]
+    },
+    {
+      "name": "Elapsed value non-hold (C10/C14/C16/C32)",
+      "prefix": "EV",
+      "radix": 10,
+      "start": 0,
+      "end": 1007,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Elapsed value word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Elapsed value hold (C10/C14/C16/C32)",
+      "prefix": "EV",
+      "radix": 10,
+      "start": 1008,
+      "end": 1023,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Elapsed value word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Elapsed value (T32/F32)",
+      "prefix": "EV",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Elapsed value word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "SR5 counter starting address default 1008, range 0–1024; T/C share 1024 numbers. Bounds of T/C here use factory default (cf83f16babc5 pp891–892).",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR6 default 1008."
+      ]
+    },
+    {
+      "name": "Data register non-hold (C10/C14/C16)",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 0,
+      "end": 11999,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Program data word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Data register hold (C10/C14/C16)",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 12000,
+      "end": 12314,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Program data word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Data register non-hold (C32)",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 0,
+      "end": 32449,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Program data word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Data register hold (C32)",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 32450,
+      "end": 32764,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Program data word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "ca75ee5fff0d p247: fixed power-off backup R2480–R255F, C1008–C1023 contact/EV, DT last 315 words; other areas outside listed automatic backup."
+      ]
+    },
+    {
+      "name": "Data register (T32/F32)",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 0,
+      "end": 32764,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Program data word",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp891–892: T32/F32 configurable hold boundaries; T32 battery depletion behavior conflicts with ca75ee5fff0d p252.",
+        "SR8 default 0, range 0–32765; T32 auto flash backup subset DT32450–32764 (ca75ee5fff0d p247)."
+      ]
+    },
+    {
+      "name": "Special internal relay",
+      "prefix": "R",
+      "radix": 10,
+      "start": 14400,
+      "end": 14623,
+      "unit_bits": 1,
+      "access": "reserved",
+      "retention": "unknown",
+      "description": "224 system flag positions R9000–R913F",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103.",
+        "cf83f16babc5 pp899–907: system-specific flags and reserved positions. Do not write or assume all flags usable. Consult per-address table."
+      ]
+    },
+    {
+      "name": "Special internal relay word",
+      "prefix": "WR",
+      "radix": 10,
+      "start": 900,
+      "end": 913,
+      "unit_bits": 16,
+      "access": "reserved",
+      "retention": "unknown",
+      "description": "Special relay word alias",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp899–907: system-specific flags and reserved positions. Do not write or assume all flags usable. Consult per-address table.",
+        "p907 heading WR910 precedes R911x–R913x; verify PDF and actual word access."
+      ]
+    },
+    {
+      "name": "Always ON/OFF and scan pulse",
+      "prefix": "R",
+      "radix": 10,
+      "start": 14416,
+      "end": 14418,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "R9010 always ON, R9011 always OFF, R9012 scan pulse (cf83f16babc5 p899)",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Word decimal, final bit digit hexadecimal 0–F. Bounds are linear bit indices = word ×16 + bit; radix 10 refers to stored indices. ca75ee5fff0d p252; cf83f16babc5 p103.",
+        "cf83f16babc5 pp899–907: system-specific flags and reserved positions. Do not write or assume all flags usable. Consult per-address table."
+      ]
+    },
+    {
+      "name": "Special data register",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 90000,
+      "end": 90439,
+      "unit_bits": 16,
+      "access": "reserved",
+      "retention": "unknown",
+      "description": "440 system words",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp908–923: individual R/W permissions, reserved and instruction-specific registers. Access reserved here means unclassified for general use, not all addresses literally reserved by manual.",
+        "ca75ee5fff0d p246 prints DT90443 but p252 and cf83f16babc5 p890 print DT90439."
+      ]
+    },
+    {
+      "name": "Self-diagnostic error code",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 90000,
+      "end": 90000,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Self-diagnostic error code (cf83f16babc5 p908)",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp908–923: individual R/W permissions, reserved and instruction-specific registers. Access reserved here means unclassified for general use, not all addresses literally reserved by manual."
+      ]
+    },
+    {
+      "name": "Scan time",
+      "prefix": "DT",
+      "radix": 10,
+      "start": 90022,
+      "end": 90024,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Current/minimum/maximum scan time, value × 0.1 ms (cf83f16babc5 pp908–909)",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "cf83f16babc5 pp908–923: individual R/W permissions, reserved and instruction-specific registers. Access reserved here means unclassified for general use, not all addresses literally reserved by manual."
+      ]
+    },
+    {
+      "name": "Index register",
+      "prefix": "I",
+      "radix": 16,
+      "start": 0,
+      "end": 13,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "I0–ID, address and constant modifier",
+      "constraints": [
+        "cf83f16babc5 pp890–891; ca75ee5fff0d p252",
+        "Index suffix hexadecimal 0–D."
+      ]
+    }
+  ]
+}

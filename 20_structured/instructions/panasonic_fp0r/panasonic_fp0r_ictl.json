@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_ictl",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "ICTL",
+  "name": "Interrupt control",
+  "category": "interrupt",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 152,
+      "page_end": 159,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Control data area or constant",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I K H; index modifier allowed."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Control data area or constant",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I K H; index modifier allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Enables/disables interrupt, clears pending interrupt requests or sets periodic interrupt INT24.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Interrupts disabled by default and following RUN rewrite; execute ICTL to re-enable."
+  },
+  "constraints": [
+    "Steps: 5",
+    "Use DF for one-time setting; consecutive ICTL allowed. R9034 indicates RUN rewrite completion for one scan (p152).",
+    "S1 H0: enable bits (1 enabled, 0 disabled); H100: clear pending bits (0 clear, 1 leave). H2: 10 ms units K1-K3000; H3: 0.5 ms units K1-K3000; K0 disables. H4 0.1 ms listed p153 without range.",
+    "p153 diagram INT0-13 versus text INT0-7; p154 mentions H0 or H1 without defining H1; p155 bitmap bits 8-13 differ from text; p156 X8-X13 conflicts with p154; p157 HFE example says other requests not cleared despite upper bits. Verify before relying on those bits.",
+    "p159 HSC example narrower than pp146-147."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p152: R9013 or R9034 sets ICTL H2 K1 for INT24 every 10 ms."
+    },
+    {
+      "language": "LD",
+      "code": "Source LD p153: X0 DF ICTL H0 HF; INT0 R0 ICTL H100 H1; IRET."
+    },
+    {
+      "language": "LD",
+      "code": "Source examples p155 H0000 H0021 enables INT0 and INT5; p158 H0002 K1500 = 15 s; p159 H0 H9 enables INT0 and INT3."
+    }
+  ]
+}

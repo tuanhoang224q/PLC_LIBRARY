@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_bcdtord",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "BCDTORD",
+  "name": "Double BCD to Real with Implied Decimal Point",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 36,
+      "page_end": 37,
+      "note": "IB-562; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "value_dword_bcd",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "specifies the Dword or constant that will be converted to a Real number",
+      "constraints": [
+        "Manual parameter: Value (DWORD BCD)",
+        "Address types: V,P,K",
+        "DL405 Range: K0-99999999; See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "number_of_decimal_points",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies the number of implied decimal points in the Result DWORD",
+      "constraints": [
+        "Manual parameter: Number of Decimal Points",
+        "Address types: K",
+        "DL405 Range: K0-8"
+      ]
+    },
+    {
+      "name": "result_dword_real",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "specifies the location where the Real number will be placed",
+      "constraints": [
+        "Manual parameter: Result (DWORD REAL)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Double BCD to Real with Implied Decimal Point converts the given 8 digit DWORD BCD value to a Real number, given an implied number of decimal points (K0-K8). For example, BCDTORD K12345678 with an implied number of decimal points equal to K5, would yield R123.45678",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-562 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-562 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[BCDTORD: V2000-V2001; K2; V3000-V3001]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np37: In the following example, the BCDTORD instruction is used to convert the 32-bit data in V2000 from an 8-digit BCD data format to a 32-bit REAL (floating point) data format and stored into V3000 and V3001. K2 in the Number of Decimal Points implies the data will have two digits to the right of the decimal point.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_bcdtord_p36_1.png (p36); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_bcdtord_p37_1.png (p37)"
+    }
+  ]
+}

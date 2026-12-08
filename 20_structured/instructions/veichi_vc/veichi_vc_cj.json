@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_cj",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "CJ",
+  "name": "Nhảy có điều kiện",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 101,
+      "page_end": 101,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Function description dùng chữ CY ở câu nói về lệnh tiếp theo. Tiêu đề, bảng và ví dụ đều ghi CJ."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị jump label.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.101).",
+        "Indexing: chưa xác nhận từ cột trống (tr.101)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, nhảy tới nhãn S đã định nghĩa. Khi không hợp lệ, thực thi tiếp theo thứ tự (tr.101). Step length: 3. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.101).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.101)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.101).",
+    "S phải là nhãn hợp lệ từ 0 đến 127. Tránh nhảy vào FOR–NEXT. Manual cho phép nhảy vào hoặc ra MC–MCR hay SFC state nhưng khuyến cáo tránh vì làm hỏng logic cấu trúc (tr.101)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nCJ 0\nLD SM0\nMOV 100\nD0\nCFEND\nLBL 0\nLD M1\nMOV\n200 D0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → CJ 0. NO SM0 → MOV 100 D0 rồi CFEND. Sau nhãn LBL 0, NO M1 → MOV 200 D0 (tr.101)"
+    }
+  ]
+}

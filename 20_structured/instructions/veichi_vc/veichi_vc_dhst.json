@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dhst",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DHST",
+  "name": "So sánh high-speed count theo bảng",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 175,
+      "page_end": 176,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.7, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Địa chỉ đầu bảng, 4 word/record",
+      "constraints": [
+        "Applicable soft element đọc được: D, R (tr.175–176).",
+        "Indexing: ô trống, chưa xác nhận (tr.175–176).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.175"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số record 1–128",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.175–176).",
+        "Indexing: ô trống, chưa xác nhận (tr.175–176).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.175"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "High-speed counter C236–C263",
+      "constraints": [
+        "Applicable soft element đọc được: C (tr.175–176).",
+        "Indexing: ô trống, chưa xác nhận (tr.175–176).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.175"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Mỗi record gồm 2 word giá trị so sánh, số Y và trạng thái set/reset. Khi bằng giá trị record hiện tại, xuất Y ngay ngoài scan và tiến record kế. Hết bảng về record đầu, set SM83; SD90 là record hiện tại, SD88/89 là giá trị so sánh. Chỉ một DHST hoặc DHSP hợp lệ đồng thời. Cần HCNT đang drive; chỉ tác động khi có xung ngoài, MOV/DMOV thay đổi counter không kích hoạt. Tổng DHSCS/DHSCI/DHSCR/DHSZ/DHSP/DHST tối đa 8, từ lệnh thứ 9 không hiệu lực; giới hạn tần số đáp ứng và tổng hợp theo chương 8. (tr.175–176). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.175–176).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.175–176)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.175–176).",
+    "Bảng D113=300, IL DMOV 100 D112. (tr.175–176)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD   SM1\nDMOV 100 D100\nMOV  0  D102\nMOV  1  D103\nDMOV 200 D104\nMOV  1  D106\nMOV  0  D107\nDMOV 300 D108\nMOV  2  D110\nMOV  1  D111\nDMOV  100 D112\nMOV  3  D114\nMOV  1  D115\nLD   M0\nHCNT C244 1000\nLD   M1\nDHST  D100 4 C244\nLD   M2\nOUT   SM244\nLD    C244\nOUT   Y10"
+    },
+    {
+      "language": "LD",
+      "code": "SM1 nạp 4 record D100–D115; NO M0 drive C244, NO M1 DHST, NO M2 chọn đếm xuống qua SM244, C244 → Y10 theo scan; record xuất Y0 set, Y1 reset, Y2 set, Y3 set. (tr.175–176)."
+    }
+  ]
+}

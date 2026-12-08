@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_stl",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STL",
+  "name": "Nạp SFC step state",
+  "category": "sfc",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 84,
+      "page_end": 85,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Văn bản trích chưa cung cấp IL đầy đủ của Application instance (tr.84–85)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "State relay của step.",
+      "constraints": [
+        "Applicable soft element đọc được: S (tr.84).",
+        "Indexing: chưa xác nhận từ cột trống (tr.84)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Mở phần xử lý của step S. Khi S ON, thực thi các lệnh của step. Khi S đổi ON → OFF, bỏ qua các lệnh và xóa operand đích của OUT, TON, TOF, PWM, HCNT, PLSY, PLSR, DHSCS, SPD, DHSCI, DHSCR, DHSZ, DHST, DHSP và BOUT. Khi S OFF, bỏ qua các lệnh của step (tr.84–85). Step length: 3. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.84).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.84–85)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.84).",
+    "Tối đa 16 STL liên tiếp khi dùng parallel merging structure, tương ứng tối đa 16 nhánh (tr.85)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Minh họa theo Function description. Rung mở phần xử lý của step bằng STL S. Các rung trong step chạy khi state relay S ON (tr.84–85)."
+    }
+  ]
+}

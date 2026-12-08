@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_ctud",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 209,
+      "page_end": 211,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "CTUD",
+  "name": "Bộ đếm lên và xuống",
+  "category": "counter",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "CU",
+      "direction": "in",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Đếm lên một đơn vị.",
+      "constraints": []
+    },
+    {
+      "name": "CD",
+      "direction": "in",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Đếm xuống một đơn vị.",
+      "constraints": []
+    },
+    {
+      "name": "R",
+      "direction": "in",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Reset CV về 0.",
+      "constraints": []
+    },
+    {
+      "name": "LD",
+      "direction": "in",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Nạp PV vào CV.",
+      "constraints": []
+    },
+    {
+      "name": "PV",
+      "direction": "in",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt"
+      ],
+      "description": "Giá trị đếm đặt trước.",
+      "constraints": []
+    },
+    {
+      "name": "QU",
+      "direction": "out",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "TRUE khi CV >= PV.",
+      "constraints": []
+    },
+    {
+      "name": "QD",
+      "direction": "out",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "TRUE khi CV <= 0.",
+      "constraints": []
+    },
+    {
+      "name": "CV",
+      "direction": "out",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt"
+      ],
+      "description": "Giá trị đếm hiện tại.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "CV tăng 1 khi CU chuyển từ 0 lên 1 và giảm 1 khi CD chuyển từ 0 lên 1. QU bằng 1 khi CV >= PV. QD bằng 1 khi CV <= 0.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Cạnh lên ở R đưa CV về 0. Cạnh lên ở LD nạp PV vào CV."
+  },
+  "constraints": [
+    "Counter lưu dữ liệu trong DB. Chọn kiểu giá trị đếm trong hộp LAD hoặc FBD.",
+    "OB phải thực thi đủ thường xuyên để nhận biết mọi cạnh đếm. Giới hạn đếm phụ thuộc kiểu đã chọn."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp CTUD có instance DB. Nối CU, CD, R, LD vào các tín hiệu tương ứng, chọn kiểu Int cho PV và CV."
+    },
+    {
+      "language": "ST",
+      "code": "\"IEC_Counter_0_DB\".CTUD(CU:=#cu, CD:=#cd, R:=#r, LD:=#ld, PV:=#preset, QU=>#qu, QD=>#qd, CV=>#count);"
+    }
+  ]
+}

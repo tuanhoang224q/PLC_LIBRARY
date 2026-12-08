@@ -1,0 +1,458 @@
+{
+  "template": "jam_watchdog",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa các step. Cold start mỗi case. Mốc t=0 tại scan TRUE đầu tiên; expect_each kiểm tra từng scan.",
+  "invariants": [
+    "NOT (ConveyorRun AND NOT StopOK)",
+    "NOT (ConveyorRun AND JamAlarm)"
+  ],
+  "cases": [
+    {
+      "name": "kẹt đúng biên và xác nhận lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 79,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "AckPB": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "cạnh lên và xuống reset watchdog tại biên",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 79,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "PartSensor": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false,
+            "SensorChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 80,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "PartSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false,
+            "SensorChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 80,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng giữa chừng và Start giữ",
+      "steps": [
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 40,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 80,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ack bị chặn khi Start giữ hoặc StopOK lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "StartPB": true
+          },
+          "scans": 80,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": false,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": false,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "AckPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start đồng thời Ack bị chặn; giữ Ack qua lúc kẹt không tự xoá lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "StartPB": true,
+            "AckPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "AckPB": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 10,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {
+            "AckPB": true
+          },
+          "scans": 69,
+          "expect_each": {
+            "ConveyorRun": true,
+            "JamAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": true
+          }
+        },
+        {
+          "in": {
+            "AckPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConveyorRun": false,
+            "JamAlarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

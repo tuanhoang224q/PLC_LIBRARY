@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_orr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ORR",
+  "name": "Tiếp điểm so sánh REAL song song: ORR=, ORR<, ORR>, ORR<>, ORR>=, ORR<=",
+  "category": "comparison_contact",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 220,
+      "page_end": 221,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.16.9, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Comparison parameter 1.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.220).",
+        "Indexing: có dấu √ (tr.220).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.220"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Comparison parameter 2.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.220).",
+        "Indexing: có dấu √ (tr.220).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.220"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "So sánh nội dung S1 và S2 theo một trong sáu mnemonic ORR=, ORR<, ORR>, ORR<>, ORR>=, ORR<=; kết quả dùng song song để điều khiển thao tác tiếp theo (tr.220–221). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.220). Influenced flag bit để trống (tr.220); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.220–221)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.220).",
+    "Một bản ghi cho một mục con; sáu mnemonic có cùng chữ ký operand."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nORR= D0 D2\nOUT Y0\nLD X1\nORR< D0 D2\nOUT Y1\nLD X2\nORR> D0 D2\nOUT Y2\nLD X3\nORR<> D0 D2\nOUT Y3\nLD X4\nORR>= D0 D2\nOUT Y4\nLD X5\nORR<= D0 D2\nOUT Y5"
+    },
+    {
+      "language": "LD",
+      "code": "So sánh (D0,D1) và (D2,D3), dùng kết quả song song để xác định trạng thái các output theo Application instance. (tr.220–221)."
+    }
+  ]
+}

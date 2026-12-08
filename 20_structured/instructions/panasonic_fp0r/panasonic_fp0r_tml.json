@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_tml",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "TML",
+  "name": "Timer 0.001 s",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 72,
+      "page_end": 78,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "timer_number"
+      ],
+      "description": "Timer number.",
+      "constraints": []
+    },
+    {
+      "name": "preset",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Preset count",
+      "constraints": [
+        "K1 to K32767",
+        "Table lists WX WY WR WL SV EV DT LD SWR SDT K; prose explains K and SV."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "On rising input (including ON at RUN), copy SV to EV; decrement EV in 0.001 s units until zero, then Tn ON. Time range 0.001 to 32.767 s.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Input OFF clears EV per manual; non-hold default, hold via system register 6 and battery."
+  },
+  "constraints": [
+    "Steps: 3 (4)",
+    "SV must match timer number; new SV effective next rising input.",
+    "Execute once per scan; OT immediately after timer coil.",
+    "Operand table lists additional devices beyond K/SV explained in prose; verify."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "X0 drives TML5 K300; T5 drives R0."
+    }
+  ]
+}

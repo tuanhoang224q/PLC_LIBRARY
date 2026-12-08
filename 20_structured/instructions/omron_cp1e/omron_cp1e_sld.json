@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_sld",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "SLD",
+  "name": "One digit shift left",
+  "category": "data_shift",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 175,
+      "page_end": 176,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "St",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Starting word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable range; St and E in same area."
+      ]
+    },
+    {
+      "name": "E",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "End word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable range; St and E in same area."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Shifts St through E left by one digit (4 bits); fills St bits 0–3 with zero and discards E bits 12–15. Executes when enabled, subject to the input/shift conditions described.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 074",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if St > E; OFF otherwise.",
+    "Large shifts take time; power loss may leave incomplete operation."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.176: CIO 0.00 enables digit shift of CIO 100–102. LD instruction: SLD 100 102."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_band",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "BAND",
+  "name": "Word bit contact nối tiếp",
+  "category": "word_contact",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 209,
+      "page_end": 209,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.15.3, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Word nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.209).",
+        "Indexing: có dấu √ (tr.209).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.209"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Vị trí bit.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.209).",
+        "Indexing: có dấu √ (tr.209).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.209",
+        "0≤S2≤15, ngoài miền báo operand error (tr.209)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Lấy trạng thái bit S2 của S1, dùng kết quả nối tiếp để điều khiển thao tác sau. S2 từ 0–15, ngoài miền báo operand error (tr.209). Trong LAD hiển thị BLD; quan hệ logic thể hiện trong sơ đồ (tr.209). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.209). Influenced flag bit để trống (tr.209); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.209)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.209)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  X0\nBAND D0 5\nOUT  Y0"
+    },
+    {
+      "language": "LD",
+      "code": "D0=1000 (2#0000001111101000), bit 5 ON; X0 ON, BAND D0 5 nối tiếp, điều khiển Y0. (tr.209)."
+    }
+  ]
+}

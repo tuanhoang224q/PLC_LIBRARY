@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ermslave",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ERMSLAVE",
+  "name": "ERM Read Slave Error Codes",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 220,
+      "page_end": 224,
+      "note": "IB-751; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 9,
+      "page_end": 9,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "erm",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "ERM#: A reference number or resource number used to uniquely identify the ERM network.",
+      "constraints": [
+        "Manual parameter: ERM#",
+        "Source p220",
+        "Address types: K",
+        "DL405 Range: K0-255 (p220)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: A V-Memory register that is used internally by this IBox. It must not be used by any other instructions in the PLC.",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p220",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p220)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: This BIT will be ON if the Read Error Code succeeds and OFF if the Read Error Code fails.",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p220",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p220)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: This BIT will be OFF if the Read Error Code succeeds and ON if the Read Error Code fails.",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p220",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p220)"
+      ]
+    },
+    {
+      "name": "slave",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Slave#: The number of the ERM Slave to Read the Error Codes from. This number is the order in which they appear in the ERM network configuration in ERM Workbench.",
+      "constraints": [
+        "Manual parameter: Slave#",
+        "Source p220",
+        "Address types: K",
+        "DL405 Range: K1-16 (p220)"
+      ]
+    },
+    {
+      "name": "number_of_slots",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Number of Slots: The number of Slots in the specified ERM slave.",
+      "constraints": [
+        "Manual parameter: Number of Slots",
+        "Source p220",
+        "Address types: K",
+        "DL405 Range: K1-32 (p220)"
+      ]
+    },
+    {
+      "name": "error_code_buffer",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error Code Buffer: The first of the consecutive V-Memory registers where the ERM Error code values will be stored. The status buffer consumes 4 V-Memory locations + one V-Memory location for each Slot as specified above.",
+      "constraints": [
+        "Manual parameter: Error Code Buffer",
+        "Source p220",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p220)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The ERM Read Slave Error Codes IBox will read the error information from a Slave that is part of an ERM network. Each Slave will return 4 Words of data plus 1 Word for each I/O slot in that slave’s base. A maximum of 36 words of error code data can be read from a single slave depending on the number of bases and I/O modules (slots) used per slave. The program will need a separate ERM Read Slave Error Codes for each slave on the ERM network. This IBox references the ERM # of the ERM Config IBox that is controlling the ERM or ERM100 module in a specific slot. The ERM Config contains built-in interlocking logic that is used to synchronize the processing of this IBox with all of the other IBoxes in the ladder program that are being processed by the same ERM or ERM100 module. NOTE: _The gray triangle at the right end of an input leg indicates the input is edge triggered._ _Meaning that each time the input logic transitions from OFF to ON this instruction will execute._ _With each execution, this instruction will run to completion even if the input logic transitions to OFF before_ _the instruction completes._",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-751 (TOC p9); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "Other source tables (printed rows): p221: |Word Offset|Name|Description|; p221: |0|Current Error Code|The current error code reported by the Slave Bits 0 - 11: Error Code Bit 12: ON = I/O Error Bit 13: ON = I/O Warning Bit 14: n/a Bit 15: n/a |; p221: |1|Module Slot (0-15)|For slots 0 - 15, the I/O slot that has a module reporting an error.|; p221: |2|Module Slot (16-31)|For slots 16 - 31, the I/O slot that has a module reporting an error. |; p221: |3|Last Error Code|The previous error code reported by the Slave Bits 0 - 11: Error Code Bit 12: ON = I/O Error Bit 13: ON = I/O Warning Bit 14: n/a Bit 15: n/a|; p221: |4|Ext Error Code Local Base Slot 0||; p221: |...|||; p221: |11|Ext Error Code Local Base Slot 7||; p221: |12|Ext Error Code Slot 8 or Expansion Base 1 Slot 0||; p221: |...|||; p221: |19|Ext Error Code Slot 15 or Expansion Base 1 Slot 7||; p221: |20|Ext Error Code Slot 16 Expansion Base 2 Slot 0||; p221: |...|||; p221: |27|Ext Error Code Slot 23 or Expansion Base 2 Slot 7||; p221: |28|Ext Error Code Slot 24 or Expansion Base 3 Slot 0||; p221: |...|||; p221: |35|Ext Error Code Slot 31 or Expansion Base 3 Slot 7||; p222: |Code (decimal)|Description|; p222: |0|No Error|; p222: |121|Channel Failure|; p222: |122|Unused Channels Exist - the module has jumpers to disable unused channels|; p222: |139|Broken Transmitter on one of the analog input channels|; p222: |142|Multiple Channel Failure |; p222: |153|Terminator I/O Slave only (Hot-Swap Error): The module which was in this slot is no longer responding, most likely because the user has manually removed an I/O module. If Automatic Reset (default) is enabled for this slave, it will reset itself once the replacement module is inserted. If Manual Reset is enabled for this slave, the user must do the following: 1. SET the slave disable flag for that slave in the first diagnostic output word 2. Wait for bits 8 - 15 in second diagnostic input word to equal 1 3. RESET the slave disable flag in the first diagnostic output word. |; p222: |154|Terminator I/O Slave only (Hot-Swap Error): I/O configuration has changed, most likely because the user has manually added an I/O module. See 153 above for reset methods.|; p222: |155|Terminator I/O Slave only (Module Error): One or more of the I/O modules has an error. For more detail check extended errors.|; p222: |200-216|Unused analog input channels exist at channel xx (1 - 16), where xx = Value - 200. For example: 212 indicates unused analog channel exists at channel 12.|; p223: |Code (decimal)|Description||; p223: |32 - 63|Bit-wise error where bit 5 is always SET. Look at bit 0 thru bit 4 to get a possible list of errors. For example: 34 decimal = 22 hexadecimal = 0010_0010 (Bit 5 and Bit 1 ON).||; p223: |32 - 63|Bit Number|Description|; p223: |32 - 63|0|Terminal block off|; p223: |32 - 63|1|External P/S voltage low|; p223: |32 - 63|2|Fuse blown|; p223: |32 - 63|3|Bus error|; p223: |32 - 63|4|Module initialization error (intelligent module)|; p223: |32 - 63|5|Fault exists in module|; p223: |32 - 63|||; p223: |117|Write attempt to an invalid analog channel.||; p223: |119|Data not valid. Subnet mask or IP address not allowed. Likely because the data packet is not constructed properly.||; p223: |121|Analog input channel error.||; p223: |122|Unused analog input channels exist.||; p223: |139|Broken Transmitter on one of the analog input channels||; p223: |142|Channel Failure||; p223: |146|Communications failure. HA-EDRV2 onboard relay has tripped||; p223: |153|Terminator I/O Slave only (Hot-Swap): The module which was in this slot is no longer responding, most likely because the user has manually removed an I/O module.||; p223: |154|Terminator I/O Slave only (Hot-Swap): I/O configuration has changed, most likely because the user has manually added an I/O module.||; p223: |155|Terminator I/O Slave only (Module Error): One or more of the I/O modules has an error. ||; p223: |200-216|Unused analog input channels exist at channel xx (1 - 16), where xx = Value - 200. For example: 212 indicates unused analog channel exists at channel 12.||"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[ERM: K1; K1; V400]\nRung 2 |--|^| C0 --------[ERMSLAVE: K1; V416; C3; C4; K1; K3; V417-V425]\n\nDirectSOFT LD, source example text (whitespace normalized):\np224: ERMSLAVE Example Rung 1: The ERM Config IBox is responsible for coordination/interlocking of all ERM type IBoxes for one specific ERM module. Tag the ERM in slot 1 as ERM# K1. All other ERxxxx IBoxes refer to this module # as K1. If you need to move the module in the base to a different slot, then you only need to change this one IBox. Rung 2: The error information will be read from ERM #1 with the result placed into seven memory locations starting at V417. C3 will be enable if the read is a success, C4 will be enabled if the attempted read results in failure.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermslave_p220_1.png (p220); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermslave_p224_1.png (p224); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermslave_p224_2.png (p224); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ermslave_p224_3.png (p224)"
+    }
+  ]
+}

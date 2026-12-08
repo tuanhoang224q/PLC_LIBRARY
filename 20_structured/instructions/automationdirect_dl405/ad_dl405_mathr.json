@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_mathr",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "MATHR",
+  "name": "Math - Real",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 42,
+      "page_end": 43,
+      "note": "IB-541; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "dword_result",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "specifies the location where the Real result of the mathematical expression will be placed (result must fit into a double word Real formatted location)",
+      "constraints": [
+        "Manual parameter: DWORD Result",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "expression",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "specifies the mathematical expression to be executed and the result is stored in specified DWORD Result location. Each V-memory location used in the expression must be in Real format.",
+      "constraints": [
+        "Manual parameter: Expression",
+        "DL405 Range: Text"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Math - Real Format lets you enter complex mathematical expressions like you would in Visual Basic, Excel, or C++ to do complex calculations, nesting parentheses up to 4 levels deep. In addition to + - * /, you can do Bit-wise And (&) Or (|) Xor (^), and many Real functions Arc Cosine (ACOSR), Arc Sine (ASINR), Arc Tangent (ATANR), Cosine (COSR), Convert Radians to Degrees (DEGR), Invert Bits (INV), Convert Degrees to Radians (RADR), HEX to Seven Segment Display (SEG), Sine (SINR), Square Root (SQRTR), Tangent (TANR). Example: ((V2000 + V2002) / (V2004 - R2.5)) * SINR(RADR(V3000 / R10.0)) Every V-memory reference MUST be able to fit into a double word Real formatted value.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-541 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-541 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[MATHR: V2000-V2001; (V1200 * R10.5) / R2.7]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np43: In the following example, the MATHR instruction is used to calculate the math expression which multiplies the REAL (floating point) value in V1200 by 10.5 then divides by 2.7 and loads the resulting 32-bit value in V2000 and V2001.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_mathr_p42_1.png (p42); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_mathr_p43_1.png (p43)"
+    }
+  ]
+}

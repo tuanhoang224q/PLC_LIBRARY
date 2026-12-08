@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ldf",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "LDF",
+  "name": "Nạp falling edge của contact",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 78,
+      "page_end": 79,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Ô mẫu IL trên bảng tr.78 ghi LD (S). Tên mục và Function description hoặc Application instance xác định mnemonic. Văn bản ví dụ có chỗ lệch ký hiệu contact/coil. IL giữ theo dòng trích được."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tiếp điểm chỉ định.",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y, M, S, LM, SM, C, T (tr.78).",
+        "Indexing: chưa xác nhận từ cột trống (tr.78).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.78"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khởi tạo energy flow từ xung falling edge của S (tr.78–79). Step length: 1. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.78).",
+    "execution": "falling_edge",
+    "stateful": true,
+    "reset_behavior": "Xung chỉ hợp lệ trong scan phát hiện cạnh (tr.78–79)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.78)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  M0\nOUT Y0\nLDF  M1\nINC  D0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → coil Y0. Rung dùng LDF M1 → INC D0 (tr.78–79)"
+    }
+  ]
+}

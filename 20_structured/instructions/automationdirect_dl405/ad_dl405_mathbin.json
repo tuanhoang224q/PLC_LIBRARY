@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_mathbin",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "MATHBIN",
+  "name": "Math - Binary",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 40,
+      "page_end": 41,
+      "note": "IB-501; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "word_result",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the location where the binary result of the mathematical expression will be placed (result must fit into 16 bit single V-memory location)",
+      "constraints": [
+        "Manual parameter: WORD Result",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "expression",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "specifies the mathematical expression to be executed and the result is stored in specified WORD Result. Each V-memory location used in the expression must be in binary format.",
+      "constraints": [
+        "Manual parameter: Expression",
+        "DL405 Range: Text"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Math - Binary Format lets you enter complex mathematical expressions like you would in Visual Basic, Excel, or C++ to do complex calculations, nesting parentheses up to 4 levels deep. In addition to + - * /, you can do Modulo (% aka Remainder), Shift Right (>>) and Shift Left (<<), Bit-wise And (&) Or (|) Xor (^), and some binary functions - Convert to BCD (BCD), Convert to Binary (BIN), Decode Bits (DECO), Encode Bits (ENCO), Invert Bits (INV), HEX to Seven Segment Display (SEG), and Sum Bits (SUM). Example: ((V2000 + V2001) / (V2003 - K10)) * SUM(V3000 & K001F) Every V-memory reference MUST be to a single word binary formatted value. Intermediate results can go up to 32 bit values, but as long as the final result fits in a 16 bit binary word, the calculation is valid. Typical example of this is scaling using multiply then divide, (V2000 * K1000) / K4095. The multiply term most likely will exceed 65535 but fits within 32 bits. The divide operation will divide 4095 into the 32-bit accumulator, yielding a result that will always fit in 16 bits. You can reference BCD V memory values by using the BIN conversion function on a V-memory location but NOT an expression. That is, BIN(V2000) is okay and will convert V2000 from BCD to Binary, but BIN(V2000 + V3000) will add V2000 as Binary, to V3000 as Binary, then interpret the result as BCD and convert it to Binary - NOT GOOD. Also, the final result is a 16 bit binary number and so you could do BCD around the entire operation to store the result as BCD.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-501 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-501 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[MATHBIN: V2000; (V1200 * K1000) / K4095]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np41: In the following example, the MATHBIN instruction is used to calculate the math expression which multiplies the Binary value in V1200 by 1000 then divides by 4095 and loads the resulting value in V2000.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_mathbin_p40_1.png (p40); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_mathbin_p41_1.png (p41)"
+    }
+  ]
+}

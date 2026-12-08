@@ -1,6 +1,6 @@
 # GOAL MAP – Thư viện tri thức AI lập trình PLC (dùng cho Claude)
 
-> Cập nhật: 2026-12-07 (sau S07) · Registry: 775 tài liệu; 514 INDEXED / 42.679 trang / 65.680 đoạn; 101 DUP, 153 SKIP, 7 OLD_REV. Gói: 105 EXTRACTED, 12 OFFICE, 8 ZIP_DELETED.
+> Cập nhật: 2026-12-08 (sau S16, điều chỉnh thứ tự – xem mục 3A) · Registry: 775 tài liệu; 514 INDEXED / 42.679 trang / 65.680 đoạn; 101 DUP, 153 SKIP, 7 OLD_REV. Gói: 105 EXTRACTED, 12 OFFICE, 8 ZIP_DELETED.
 > Quyết định đã chốt: không tải bù file lỗi, bỏ qua thư mục trống (05_DELTA, 06_ROCKWELL, 22_VIETNAM),
 > làm lần lượt từng giai đoạn, đầu ra cần cả **Text (ST)** và **Ladder**, dùng cho Claude, không làm giao diện.
 
@@ -57,6 +57,30 @@ Script luôn **chỉ lấy file có trạng thái chưa xong** cho bước hiệ
 
 ---
 
+## 3A. Thứ tự thực hiện điều chỉnh (chốt 2026-12-08)
+
+**Định hướng kiến trúc**: lõi là *File-based Knowledge* (JSON có schema, có nguồn trang). Thư viện được đóng gói cho Claude bằng *Agent Skills + MCP tools*. Phần tìm kiếm nâng lên *Hybrid* (từ khóa + ngữ nghĩa) **chỉ khi eval cho thấy cần**.
+Lý do: với PLC, độ chính xác và khả năng kiểm chứng quan trọng hơn kiến trúc truy xuất phức tạp. Thư viện cần được dùng thật sớm và đo bằng eval.
+
+**Thứ tự làm tiếp** (số hiệu giai đoạn gốc giữ nguyên; các bước mới có hậu tố .0 / 3.1):
+
+| Bước | Gói việc | Số phiên | Trạng thái |
+|---|---|---|---|
+| 1 | **GĐ 8.0** – Skill + MCP tối giản (chỉ đọc dữ liệu đã có) | 1 | ✅ S17 |
+| 2 | **GĐ 7.0** – Eval sớm 30–50 câu, đo điểm cơ sở | 1 | ✅ S18 – kết luận cần 3.1 |
+| 3 | **GĐ 3.1** – Tìm kiếm bằng thuật ngữ tiếng Anh + alias từ manual | 1 | ✅ S19 – assisted 100%, không cần embedding |
+| 4 | GĐ 5.4 → 5.10 theo bảng GĐ 5; mỗi gói hãng thêm luôn trường đối chiếu chéo (xem 5.11). Sau mỗi gói chạy `python tools/build_aliases.py` | ~14–17 | ⬜ ← **làm tiếp theo** |
+| 5 | GĐ 6 thư viện mẫu, xen kẽ với GĐ 5 sau khi có 5.4 (Siemens) | 8–10 | ⬜ |
+| 6 | GĐ 7.1–7.4: quy tắc, mở rộng eval, công cụ kiểm tra, vòng cập nhật có người duyệt | 3–4 | ⬜ |
+| 7 | GĐ 8.1–8.2 đầy đủ: thêm `get_template`, `validate_code`, `convert_ladder` | 1–2 | ⬜ |
+
+**Không làm** (đã cân nhắc, loại vì chi phí/rủi ro lớn hơn lợi ích):
+- GraphRAG với graph DB hoặc trích thực thể tự động bằng LLM. Thay vào đó dùng **bảng đối chiếu JSON** giữa các hãng (lệnh, thiết bị, model ↔ manual), tiếp nối cách làm của S15/S16.
+- Framework Agentic RAG riêng. Claude cùng MCP tools đã đảm nhận việc truy xuất nhiều nguồn.
+- Tri thức tự tiến hoá không có người duyệt. AI không tự ghi vào `20_structured/` hay `30_templates/`. Mọi thay đổi phải đi qua validate và được người dùng chấp nhận.
+
+---
+
 ## 3. Bản đồ giai đoạn (làm lần lượt)
 
 Ký hiệu khối lượng: 🟢 script chạy tự động (nhẹ cho Claude) · 🟡 Claude đọc có chọn lọc · 🔴 Claude làm nặng (soạn/kiểm tra nội dung)
@@ -86,6 +110,12 @@ Ký hiệu khối lượng: 🟢 script chạy tự động (nhẹ cho Claude) �
 - **Điều kiện xong**: mọi tài liệu đủ điều kiện `CLASSIFIED` chuyển sang `INDEXED`; 20 câu tra cứu mẫu trả đúng tài liệu trong top 5.
 - **Kết quả S05**: 514 tài liệu / 42.679 trang → 65.680 đoạn; 292 tài liệu có mục lục; 20/20 câu tra cứu đạt, có kiểm tra trích dẫn trang. DUP/SKIP/OLD_REV không đưa vào chỉ mục.
 
+#### GĐ 3.1 – Hybrid search (có điều kiện) · **0–2 phiên** 🟢
+- **Chỉ làm khi** eval GĐ 7.0 cho thấy nhóm câu tiếng Việt hoặc diễn đạt theo ý có top-5 < 80%, hoặc thấp hơn nhóm câu từ khóa ≥ 15 điểm. Nếu không đạt điều kiện này thì ghi "bỏ qua" vào SESSION_LOG và chuyển bước.
+- Phương án 1 (rẻ, làm trước): bảng thuật ngữ Việt–Anh `20_structured/glossary_vi_en.json`, dùng mở rộng truy vấn trong `search.py`.
+- Phương án 2 (chỉ khi phương án 1 chưa đủ): embedding đa ngôn ngữ chạy cục bộ (ví dụ bge-m3), lưu cạnh `library.db`, trộn với FTS5 bằng Reciprocal Rank Fusion. Không dùng dịch vụ ngoài.
+- **Điều kiện xong**: nhóm câu tiếng Việt/diễn đạt theo ý vượt ngưỡng trên; nhóm câu từ khóa không giảm điểm; `evaluate_search.py` vẫn đạt 20/20.
+
 ### GĐ 4 – Chuẩn hóa định dạng Ladder & dữ liệu · **1 phiên** 🔴 ✅ Xong ở S06
 Phải làm trước GĐ 5–6 vì Ladder là định dạng khó nhất.
 - [x] Định nghĩa **Ladder trung gian (Ladder-IR)** dạng text/JSON: rung, tiếp điểm NO/NC, cuộn dây, nhánh song song, hộp lệnh (FB).
@@ -110,7 +140,7 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 | 5.8 | Panasonic | 09_PANASONIC | 2 |
 | 5.9 | AutomationDirect | 14_AUTOMATIONDIRECT | 2 |
 | 5.10 | Truyền thông (Modbus, CC-Link, Profinet, EtherCAT) | 18_COMMUNICATION + phần comm từng hãng | 2 |
-| 5.11 | **Bảng đối chiếu giữa các hãng** (lệnh + vùng nhớ) | Tổng hợp từ 5.1–5.9 | 2 |
+| 5.11 | **Bảng đối chiếu giữa các hãng** (lệnh + vùng nhớ) – làm dần: mỗi gói 5.4–5.9 ghi luôn lệnh/thiết bị tương đương với IEC và FX5; 5.11 chỉ còn tổng hợp và rà soát | Tổng hợp từ 5.1–5.9 | 1–2 |
 | | | **Tổng** | **~23–27** |
 
 **Điều kiện xong mỗi nhóm**: JSON hợp lệ theo schema + kiểm tra ngẫu nhiên 10% đối chiếu với PDF (ghi số trang nguồn).
@@ -120,8 +150,8 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 
 | Phiên | Nhóm mẫu |
 |---|---|
-| 6.1 | Cơ bản: start-stop, đảo chiều, sao-tam giác, jog, tự giữ, nhấp nháy |
-| 6.2 | Timer/counter ứng dụng, đèn giao thông, đếm sản phẩm |
+| 6.1 ✅ S33 | Cơ bản: start-stop, đảo chiều, sao-tam giác, jog, tự giữ, nhấp nháy |
+| 6.2 ✅ S34 | Timer/counter ứng dụng, đèn giao thông, đếm sản phẩm |
 | 6.3 | Tuần tự: state machine, SFC/step, trộn bồn, máy rửa |
 | 6.4 | Analog: scale 4-20mA, lọc, cảnh báo ngưỡng, PID |
 | 6.5 | Truyền thông: Modbus RTU/TCP master-slave |
@@ -130,14 +160,21 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 | 6.8 | Hệ thống: alarm, Auto/Manual, recipe, đếm giờ chạy |
 | 6.9–6.10 | Dự án mẫu tổng hợp (từ 21_PROJECTS, 20_TEXTBOOKS) |
 
-### GĐ 7 – Quy tắc & bộ kiểm thử (L4) · **3 phiên** 🔴
+### GĐ 7 – Quy tắc & bộ kiểm thử (L4) · **1 + 3–4 phiên** 🔴
+- **7.0 (làm sớm, ngay sau 8.0)**: `50_eval/` – 30–50 câu hỏi thực tế, trong đó ≥ 30% bằng tiếng Việt, ≥ 20% diễn đạt theo ý (không chứa mnemonic). Gồm 4 loại: tra lệnh/chữ ký, tra vùng nhớ/địa chỉ, khác biệt giữa dòng/hãng, viết đoạn code nhỏ (ST + Ladder). Mỗi câu có đáp án kèm `doc_id` + trang và tiêu chí chấm. Có script chấm `tools/evaluate_eval.py`. Ghi điểm cơ sở theo từng nhóm vào `tracking/eval_baseline.json`.
+  - **Điều kiện xong**: chạy được trên MCP/Skill của 8.0; có điểm cơ sở cho từng nhóm; kết luận có cần GĐ 3.1 hay không.
 - 7.1: `40_rules/` – quy tắc an toàn bắt buộc, chuẩn đặt tên, cấu trúc chương trình.
-- 7.2: `50_eval/` – 100–150 đề bài (lấy từ sách giáo khoa + dự án) kèm đáp án và test case.
+- 7.2: Mở rộng `50_eval/` lên 100–150 đề bài (lấy từ sách giáo khoa + dự án) kèm đáp án và test case.
 - 7.3: Công cụ kiểm tra: parser ST, kiểm tra Ladder-IR (cuộn dây trùng, thiếu interlock…), mô phỏng logic đơn giản bằng Python.
+- 7.4: Vòng cập nhật tri thức có kiểm soát. Câu eval sai → `tracking/knowledge_issues.csv` (nguyên nhân: thiếu dữ liệu / sai dữ liệu / truy xuất sai) → sửa → `validate_knowledge.py` → người dùng duyệt → chạy lại eval. Mức kiểm chứng chỉ được nâng từ `source_checked` lên `target_tested` khi có bằng chứng import/compile hoặc chạy PLC thật.
 
-### GĐ 8 – Đóng gói cho Claude · **2 phiên** 🟡
-- 8.1: MCP server: `search_manual`, `get_instruction`, `map_address`, `get_template`, `validate_code`, `convert_ladder`.
-- 8.2: Skill/CLAUDE.md hướng dẫn quy trình lập trình PLC (hỏi I/O → chọn mẫu → sinh ST + Ladder → kiểm tra → trích nguồn); chạy bộ eval, ghi điểm cơ sở.
+### GĐ 8 – Đóng gói cho Claude · **1 + 1–2 phiên** 🟡
+- **8.0 (làm tiếp theo, trước 5.4)**: bản tối giản, chỉ đọc dữ liệu đã có.
+  - MCP server `tools/mcp_server.py` với 3–4 tool: `search_manual` (bọc `search.py`), `get_instruction` (tra `20_structured/instructions/`), `map_address` (tra `20_structured/memory_maps/`), tuỳ chọn `list_sources`.
+  - Skill quy trình lập trình PLC: hỏi PLC/dòng CPU và I/O → tra lệnh và vùng nhớ → sinh ST + Ladder-IR → kiểm tra bằng `ladder_ir.py validate` → trích nguồn `doc_id` + trang → nêu rõ giới hạn (chưa kiểm thử trên PLC thật). Nếu dữ liệu chưa có thì nói rõ, không đoán.
+  - **Điều kiện xong**: Claude gọi được các tool từ một phiên mới; 5 câu thử (FX5, IEC, FX3U) trả lời đúng kèm nguồn; ghi các chỗ thiếu vào SESSION_LOG để định hướng GĐ 7.0.
+- 8.1: Bổ sung `get_template`, `validate_code`, `convert_ladder` sau khi có GĐ 6 và 7.3.
+- 8.2: Hoàn thiện Skill/CLAUDE.md theo kết quả eval đầy đủ; chạy bộ eval 7.2, ghi điểm so với điểm cơ sở 7.0.
 
 ### GĐ 9 – Bảo trì (lặp lại khi có file mới) · **theo nhu cầu** 🟢
 `00_inbox/` → `ingest.py` → chạy lại GĐ 1–3 (chỉ file `NEW`) → nếu priority A thì thêm vào hàng đợi GĐ 5.
@@ -151,15 +188,15 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 | 0 | Nền móng, registry, giải nén | 1 |
 | 1 | Trích xuất văn bản | 2 |
 | 2 | Phân loại, ưu tiên, chống trùng | 2 |
-| 3 | Chỉ mục tìm kiếm | 1–2 |
+| 3 | Chỉ mục tìm kiếm (+ 3.1 Hybrid có điều kiện) | 1–2 (+0–2) |
 | 4 | Chuẩn Ladder-IR + schema | 1 |
-| 5 | Tri thức có cấu trúc | 23–27 |
+| 5 | Tri thức có cấu trúc | 22–26 |
 | 6 | Thư viện mẫu | 8–10 |
-| 7 | Quy tắc + kiểm thử | 3 |
-| 8 | Đóng gói MCP cho Claude | 2 |
-| **Tổng** | | **~43–50 phiên** |
+| 7 | Eval sớm 7.0 + quy tắc, kiểm thử, vòng cập nhật | 1 + 3–4 |
+| 8 | MCP/Skill tối giản 8.0 + đầy đủ | 1 + 1–2 |
+| **Tổng** | | **~45–55 phiên** |
 
-**Mốc dùng được sớm**: sau GĐ 3 (~6 phiên) Claude đã tra cứu được toàn kho có trích nguồn. Sau GĐ 5.2 + 6.1 đã sinh được code Mitsubishi FX5 cơ bản cả ST và Ladder.
+**Mốc dùng được sớm**: sau GĐ 3 (~6 phiên) Claude đã tra cứu được toàn kho có trích nguồn. **Sau 8.0 + 7.0 (S17–S18)** Claude tra được lệnh và vùng nhớ IEC/FX5/FX3 qua MCP, có điểm eval cơ sở. Sau GĐ 6.1 sinh được code Mitsubishi FX5 cơ bản cả ST và Ladder.
 
 ---
 
@@ -171,10 +208,11 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 | 2 | ✅ Xong – 514 CLASSIFIED (A 57 / B 239 / C 218) | S03, S04 |
 | 3 | ✅ Xong – 514 INDEXED / 65.680 đoạn; 20/20 câu tra cứu đạt | S05 |
 | 4 | ✅ Xong – 5 schema + 3 ví dụ ST/IR/FX3U IL/XML; kiểm tra phần mềm đạt | S06 |
-| 5 | 🟡 Đã xong 5.1, phạm vi 5.2 và 5.3. Tiếp theo 5.4 Siemens S7-1200/1500 | S07–S16 |
-| 6 | ⬜ | |
-| 7 | ⬜ | |
-| 8 | ⬜ | |
+| 5 | 🟡 Đã xong 5.1, 5.2, 5.3. 5.4 Siemens: gói 1–4 xong (102 lệnh S7-1200; vùng nhớ S7-1200, S7-200 SMART; S7-1500 định tính; PID + 57 mã lỗi). 5.5 Veichi: xong (264 lệnh, soft element VC1S/VC1, 65 mã lỗi). S30–S32: Omron 320 lệnh CP1E + vùng nhớ CP1H/CP1L; Panasonic 166 lệnh FP0R + vùng nhớ FP0R; AutomationDirect 100 IBox DL405 (hết manual). Inovance thiếu manual lệnh | S07–S16, S20–S32 |
+| 6 | 🟡 6.1 xong: 6 mẫu cơ bản `30_templates/G01_basic/`. 6.2 xong: 10 mẫu timer/counter `30_templates/G02_timer_counter/` (đèn giao thông, ngã tư, đếm lô, đếm thùng/pallet, trễ tắt, nút đảo, khởi động/dừng tuần tự, giám sát kẹt, bôi trơn định kỳ). Test ST+IL, XSD đạt. Còn 6.3–6.8 | S33–S34 |
+| 7 | 🟡 7.0 xong: 44 câu, baseline literal 82% / assisted 93%; paraphrase 43%. Còn 7.1–7.4 | S18 |
+| 8 | 🟡 8.0 xong: tools/mcp_server.py (4 tool) + Skill plc-programming; 5/5 câu thử đạt. Còn 8.1–8.2 | S17 |
+| 3.1 | ✅ Agent tra bằng tiếng Anh; alias tiếng Anh 372/418 lệnh lấy từ manual; eval assisted 100% | S19 |
 
 
 ### Bảo trì đường dẫn – 2026-12-07
@@ -209,3 +247,31 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 - [x] S15 gói 1 hoàn thành bảng thiết bị FX3U gồm 32 vùng theo JY997D16601-R, kèm đối chiếu FX5U cho timer, counter, latch và thiết bị đặc biệt. Schema hợp lệ, khớp biên địa chỉ 32/32, đối chiếu ảnh PDF 4/32.
 - [x] S16 gói 2 hoàn thành bảng đối chiếu FX1S, FX1N, FX2N và FX2NC. Có 3 hồ sơ với 57 vùng M/S/T/C/D theo manual lập trình và phần cứng đúng model. Schema hợp lệ, khớp biên 57/57 và đối chiếu ảnh PDF 6/57 mẫu.
 - [x] Chốt phạm vi 5.3 sau hai gói, gồm bảng FX3U đối chiếu FX5U và bảng thiết bị FX1/FX2. Tiếp theo là 5.4 Siemens S7-1200/1500.
+
+### GĐ 5.4 – Siemens S7-1200/1500
+- [x] S20 gói 1: 56 lệnh S7-1200 chương 8.1–8.5 (2858fe1bb0a9 tr.193–224), validator PASS, đối chiếu PDF 6/56. Bảng đối chiếu chéo `20_structured/crossref/instruction_equivalents.json`. Trích bằng Codex, Claude rà soát.
+- [x] S21 gói 2: 46 lệnh chương 8.6–8.10 (tr.227–302), tổng 102; validator PASS, đối chiếu PDF 6/46. Phần phức tạp (Serialize, Scatter/Gather, Variant, Array, legacy) để gói tùy chọn.
+- [x] S22 gói 3: bảng vùng nhớ S7-1200 `20_structured/memory_maps/siemens_s7_1200_memory.json` (6 region I/Q/I:P/Q:P/M theo model; 2858fe1bb0a9 tr.25–28, 62–64, 81–95, 528) + đối chiếu FX3U/FX5U. `map_address` hiểu byte.bit/B/W/D/:P/DB; `tools/validate_memory_map.py` PASS 5/5 map. Đối chiếu PDF 8 nhóm số liệu khớp. Manual không nêu dải số DB → không tạo region DB.
+- [x] S23 gói 3b: `siemens_s7_200_smart_memory.json` (37 region theo model, e01b21f7169d tr.67–76, 137–138, 865–907) + S7-1500 định tính từ Programming Guideline (fed04eaddbee tr.13–19, 61–66, 99). Chưa có System Manual S7-1500 nên chưa có dải I/Q/M. Validator PASS 6/6.
+- [x] S24 gói 4: PID_Compact V2/V3, PID_3Step V2, PID_Temp (8a53125452ab tr.245–430) → `instructions/siemens_pid/` (3 lệnh, 75 operand) + `error_codes/siemens_pid/` (57 ErrorBits). MCP thêm `get_error_code`. Validator PASS, mã lỗi khớp nguồn 57/57.
+- [ ] Gói tùy chọn sau: PID basic functions (CONT_C/CONT_S/TCONT_*), hàm 11.5–11.12 (Polyline, SplitRange, Ramp, Filter), Motion S7-1500 (9c929f5727b6).
+
+### GĐ 5.5 – Veichi VC/VH
+- [x] S25 gói 1: 60 lệnh VC (8d9225e42bea tr.70–107: chương 5 và 6.1–6.2.8, tới XCH) → `instructions/veichi_vc/`; đối chiếu chéo +24 dòng (tổng 105), validator PASS, đối chiếu PDF 6/60.
+- [x] S26 gói 2: `memory_maps/veichi_vc_devices.json` (33 region VC1S/VC1, 8d9225e42bea tr.25, 31, 48–58, 341–342, 357–358): X/Y bát phân, T 100/10/1 ms, C 16/32 bit/high-speed, M/S/C/D giữ theo System block. Không tạo R và VC2/3/5 (Planning). map_address lọc model VC1S/VC1; validator PASS 7/7.
+- [x] S27 gói 3: 46 lệnh 6.2.9–6.4.20 (DXCH → DEG, 8d9225e42bea tr.107–130): stack/FIFO/LIFO/WSFR/WSFL, số học nguyên 16/32 bit, số thực và lượng giác. Nhóm có 106 bản ghi, crossref 143 dòng, validator PASS, eval 100%.
+- [x] S28 gói 4: 47 lệnh 6.5.1–6.5.17, 6.6, 6.7, 6.8.1–6.8.8 (DTI → EROMWR, tr.130–158). Nhóm có 153 bản ghi, crossref 182 dòng, validator PASS, eval 100%.
+- [x] S29 gói 5 (3 luồng Codex song song): 111 lệnh: ATI/LCNV/RLCNV, PR/TKY, 6.9–6.23 (tr.137–263). Nhóm có 264 bản ghi, phủ hết chương 5–6. Crossref 283 dòng, validator PASS, eval 100%.
+- [x] Sửa nhỏ S27 (theo rà chéo luồng Codex 2): thêm số hiệu cờ SM80/81/82 (tr.69, 344) cho WSFR, DSUM, RSQT, POWER, DEG; WSFR thêm kết quả D100–D109, RSQT thêm đầu vào 10000.2. (S30 luồng A)
+- [x] S30: mã lỗi VC `error_codes/veichi_vc/` 65 mã (37 hệ thống Appendix E tr.375–376, 19 Modbus Appendix D tr.374, 9 bit SD105/125/145 tr.361–365). Khớp số mã với bảng nguồn. **Chốt 5.5.**
+
+### GĐ 5.6–5.9 – S30 (5 luồng Codex song song)
+- [ ] 5.6 Inovance: kho chỉ có 2 hướng dẫn phần cứng (Easy320 40ed6fcc29a3, H3U-XA c4649808d19c, tổng 77 trang), không có bảng lệnh hay soft element. Cần tải Programming Manual H3U/Easy rồi mới làm.
+- [x] 5.7 Omron gói 1: 56 lệnh CP1E (a06e9257be1d tr.41–68, LD → SETA/RSTA) `instructions/omron_cp1e/`; bảng vùng nhớ CP1H/CP1L `memory_maps/omron_cp1_memory.json` (54e35e85ab3a, 14 region), map_address nhận CIO/W/H/A/T/C/D/TR/IR/DR. Gói tiếp: SETB/RSTB tr.69, Sequence Control, Timer/Counter, Comparison; vùng nhớ CP1E.
+- [x] 5.8 Panasonic gói 1: 58 lệnh FP0R (cf83f16babc5 tr.38–185: chương 2–4 và so sánh 9.1–9.2) `instructions/panasonic_fp0r/`. Gói tiếp: 9.3 trở đi, chương 5–8, 10 Transfer; bảng vùng nhớ FP0R.
+- [x] 5.9 AutomationDirect gói 1: 50 IBox DL405 (a2e86730511d tr.10–119, ANSCL → NETWX) `instructions/automationdirect_dl405/` + 125 hình ladder nguồn. Gói tiếp: CTRIO tr.120; bảng V-memory DL405 cần manual khác.
+- [x] S31 (5 luồng): Omron CP1E gói 2: +108 lệnh (tr.69–126 SETB/RSTB, sequence control, timer/counter, so sánh bằng; tr.144–188 data movement/shift, ++/--), tổng 164. Còn: so sánh tr.127–143, BCD inc/dec + symbol math tr.189–220, rồi conversion tr.221+.
+- [x] S31: Panasonic FP0R gói 2: +56 lệnh (chương 5–8, so sánh 9.3–9.9), tổng 114; bảng vùng nhớ `memory_maps/panasonic_fp0r_devices.json` (37 region C10–C32/T32/F32), map_address nhận R10F/WR10/DT90000. Còn: chương 10 Transfer tr.201 trở đi.
+- [x] S31: AutomationDirect DL405 gói 2: +50 IBox (CTRIO → hết, tr.120–240), tổng 100, **hết manual IBox**. Còn: lệnh cơ bản và V-memory DL405 cần manual khác (DL405 User Manual).
+- [x] S32 (5 luồng): Omron CP1E gói 3: +156 lệnh, tổng 320. Gồm 60 biến thể tiếp điểm so sánh <>/</<=/>/>= (tr.124–126, đủ 72 biến thể); so sánh thời gian/CMP/CPS/ZCP… tr.127–143; ++B/--B tr.189–193; cộng và trừ nhị phân không carry tr.194–205; conversion/logic/special math tr.221–264. Còn: trừ có carry/BCD, nhân, chia tr.206–220; số thực tr.265 trở đi.
+- [x] S32: Panasonic FP0R gói 3: +52 lệnh (chương 10 Transfer 18, chương 11 số học nhị phân 18, chương 12 BCD 16; tr.201–318), tổng 166. Còn: chương 13 Data Comparison tr.319 trở đi.

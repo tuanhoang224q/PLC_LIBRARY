@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_erm",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ERM",
+  "name": "ERM Config",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 218,
+      "page_end": 219,
+      "note": "IB-750; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 9,
+      "page_end": 9,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "erm",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "ERM#: A reference number or resource number used to uniquely identify the ERM network.",
+      "constraints": [
+        "Manual parameter: ERM#",
+        "Source p218",
+        "Address types: K",
+        "DL405 Range: K0 - 255 (p218)"
+      ]
+    },
+    {
+      "name": "slot",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Slot: Identifies which slot contains the ERM or ERM100 module.",
+      "constraints": [
+        "Manual parameter: Slot",
+        "Source p218",
+        "Address types: K",
+        "DL405 Range: K0 - 7 (p218)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: A V-Memory register that is used internally by this IBox. It must not be used by any other instructions in the PLC.",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p218",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p218)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The ERM Config IBox defines all of the information necessary to setup an ERM or ERM100 for use by other ERM-specific IBoxes (ERxxxxx). The ERM Config IBox is the resource manager for the slot or port it is setup to use. It will internally monitor the “Busy” and “Error” SP bits so that it can control all of the other ERM-specific IBoxes in the ladder program. ERM Config IBox requirements: NOTE: _No input logic is allowed on the rung with this IBox._",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-750 (TOC p9); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[ERM: K1; K1; V400]\n\nDirectSOFT LD, source example text (whitespace normalized):\np219: ERM Example Rung 1: The ERM Config IBox is responsible for coordination/interlocking of all ERM type IBoxes for one specific ERM module. Tag the ERM in slot 1 as ERM# K1. All other ERxxxx IBoxes refer to this module # as K1. If you need to move the module in the base to a different slot, then you only need to change this one IBox.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_erm_p218_1.png (p218); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_erm_p219_1.png (p219)"
+    }
+  ]
+}

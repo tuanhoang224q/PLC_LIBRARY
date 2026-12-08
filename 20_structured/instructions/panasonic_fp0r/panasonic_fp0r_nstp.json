@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_nstp",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "NSTP",
+  "name": "Next step, differential",
+  "category": "step_ladder",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 125,
+      "page_end": 138,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 19,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Process number specified in the instruction",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Invokes process n once on rising execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "On clearing a process: OT outputs off; KP/SET/RST retain; TM elapsed value/contact reset; CT/SR retain; differential conditions retained; other instructions not executed (p130)."
+  },
+  "constraints": [
+    "Steps: 3",
+    "Step ladder area excludes JP/LBL, LOOP/LBL, MC/MCE, SUB/RET, INT/IRET, ED, CNDE; CALL is allowed (p128).",
+    "Process numbers need not be in numerical order (p128).",
+    "Initial process is invoked from normal ladder; next step can also be invoked within an active process. Within a process, the invoking process is automatically cleared.",
+    "Outputs and other processes are actually turned off during the next scan; allow for overlap and interlocks (pp126,132-134).",
+    "On clearing a process: OT outputs off; KP/SET/RST retain; TM elapsed value/contact reset; CT/SR retain; differential conditions retained; other instructions not executed (p130).",
+    "Does not execute on RUN entry or power-up in RUN if condition already ON. Timing depends on MC/MCE, JP/LBL, LOOP/LBL, CNDE, step ladder and subroutine instructions; take care with AND/POP stack (p127).",
+    "Parallel branch chart p138 prints X111, whereas pp135/137 use X11; preserve discrepancy."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p126: X0 NSTP1; SSTP1 with Y10; R0 NSTP2; SSTP2 with Y20."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_hackle",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "HACKLE",
+  "name": "Tạo tín hiệu răng cưa",
+  "category": "control_calculation",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 192,
+      "page_end": 193,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.11.3, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Start value",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.192–193).",
+        "Indexing: có dấu √ (tr.192–193).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.192"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "End value",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.192–193).",
+        "Indexing: có dấu √ (tr.192–193).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.192"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Output value",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.192–193).",
+        "Indexing: có dấu √ (tr.192–193).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.192"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Number of steps >0",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.192–193).",
+        "Indexing: có dấu √ (tr.192–193).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.192"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Output state",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S, LM, C, T (tr.192–193).",
+        "Indexing: ô trống, chưa xác nhận (tr.192–193).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.192"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow ON tạo liên tục sawtooth; mỗi scan tính increment theo độ cao và S3. Đến S2, Function description ghi khởi tạo về S1 và set D2; scan sau D2 OFF, tạo chu kỳ tiếp. Cạnh xuống D2 OFF, giữ D1 theo Function description; cạnh lên mới khởi tạo S1. S3≤0 operand error không chạy; làm tròn nếu không chia hết; S1=S2 thì D1=S2, D2 ON. Tổng RAMP/HACKLE/TRIANGLE tối đa 100 trong program. (tr.192–193). Step length: 12. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.192–193).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.192–193)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.192–193).",
+    "Function description ghi reset D1 về S1 khi đạt S2; ví dụ giữ S2 tới scan sau. (tr.192–193)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "//Initializing the register upon the first scan cycle after the\npower-on\nLD SM1\nMOV 0 D0\nMOV 2000 D1\n//Executing the sawtooth wave function instruction when\nX0=ON\nLD X0\nHACKLE D0 D1 D10 1000 M0\n//Sending the output value of ramp function to the external DA\nmodule when X1=ON, so as to generate sawtooth waveforms\nLD X1\nTO 0 1 D10 1"
+    },
+    {
+      "language": "LD",
+      "code": "SM1 nạp D0=0,D1=2000; NO X0 → HACKLE D0 D1 D10 1000 M0; D10 tăng 2 mỗi scan, đến 2000 M0 ON, scan sau về 0 và M0 OFF; NO X1 → TO 0 1 D10 1 đưa ra DA. (tr.192–193)."
+    }
+  ]
+}

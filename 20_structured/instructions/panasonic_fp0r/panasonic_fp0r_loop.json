@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_loop",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "LOOP",
+  "name": "Loop control",
+  "category": "program_control",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 115,
+      "page_end": 118,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 19,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail and step-count list.",
+    "limitations": [
+      "LD example describes manual; no ST in section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "number"
+      ],
+      "description": "Block or label number.",
+      "constraints": []
+    },
+    {
+      "name": "S",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Remaining loop count",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Decrements specified count S and jumps to label if result is nonzero; initially zero does not jump.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Set count before label; zero terminates."
+  },
+  "constraints": [
+    "Steps: 4",
+    "ER R9007/R9008 on negative count. Page 116 says five jumps although decrement precedes test; page 19 names operand D, page 115 S. No crossing step ladder or main/subroutine; scan time bottleneck."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "X0 F0 MV K5 DT0; LBL1; X1 LOOP1 DT0."
+    }
+  ]
+}

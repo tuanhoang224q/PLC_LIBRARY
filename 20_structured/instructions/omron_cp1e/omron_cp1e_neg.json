@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_neg",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 225,
+      "page_end": 226,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "NEG",
+  "name": "2's complement",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Result word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Reverses all bits of S and adds 1, writing the 16-bit result to R. Input 8000 hex gives 8000 hex. Executes while the execution condition is ON.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 160",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "P_EQ ON for zero result, OFF otherwise.",
+    "P_N ON if result bit 15 is ON, OFF otherwise.",
+    "p.225 P_EQ lists 0000/0000 0000 and Hint mentions S+1 although NEG is a one-word instruction. p.226 second example appears to retain EDCC for source 0000; flag for PDF review."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.226 LD: CIO 0.00 enables NEG D100 D200; source 1234 hex gives EDCC hex."
+    }
+  ]
+}

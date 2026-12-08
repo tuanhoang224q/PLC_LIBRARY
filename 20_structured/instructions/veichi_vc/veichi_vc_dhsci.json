@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dhsci",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DHSCI",
+  "name": "Interrupt theo so sánh high-speed count",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 170,
+      "page_end": 171,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.3, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Giá trị so sánh −2147483648..2147483647",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.170–171).",
+        "Indexing: có dấu √ (tr.170–171).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.170"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "High-speed counter C236–C263",
+      "constraints": [
+        "Applicable soft element đọc được: C (tr.170–171).",
+        "Indexing: ô trống, chưa xác nhận (tr.170–171).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.170"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Interrupt number 33–40",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.170–171).",
+        "Indexing: ô trống, chưa xác nhận (tr.170–171).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.170"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi counter bằng S1 trên xung input OFF→ON, vào interrupt subprogram S3. Cần HCNT đang drive; chỉ tác động khi có xung ngoài, MOV/DMOV thay đổi counter không kích hoạt. Tổng DHSCS/DHSCI/DHSCR/DHSZ/DHSP/DHST tối đa 8, từ lệnh thứ 9 không hiệu lực; giới hạn tần số đáp ứng và tổng hợp theo chương 8. (tr.170–171). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.170–171).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.170–171)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.170–171).",
+    "Function description gọi DHSCS; S3 ghi 33–40 nhưng ví dụ 20, main IL thiếu HCNT và dùng M0 thay vì M2 trong mô tả. (tr.170–171)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD    M1\nOUT   SM236\nLD    M0\nDHSCI  2000  C236 20\nLD   C236\nOUT   Y11"
+    },
+    {
+      "language": "LD",
+      "code": "Main rung NO M1 → SM236, NO M0 → DHSCI 2000 C236 20, C236 → Y11. Interrupt 20 theo mô tả: M10 drive Y20 theo scan, D0>100 drive Y12 và xóa D0; IL interrupt không có trong text. (tr.170–171)."
+    }
+  ]
+}

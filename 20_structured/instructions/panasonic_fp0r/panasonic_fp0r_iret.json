@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_iret",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "IRET",
+  "name": "Interrupt return",
+  "category": "interrupt",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 146,
+      "page_end": 151,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "Returns to interrupted address and resumes main program when interrupt body reaches IRET.",
+    "execution": "vendor_specific",
+    "stateful": false,
+    "reset_behavior": "No separate reset."
+  },
+  "constraints": [
+    "Steps: 1",
+    "INT n and IRET paired after ED; missing pair causes syntax error. Interrupt cannot be nested.",
+    "Simultaneous interrupts serviced lowest number first; pending requests can be stored when disabled; no interrupt preemption; ICTL can clear pending requests.",
+    "Input memory is not refreshed in interrupt; use R9010 normally ON for input conditions as described (pp148-151).",
+    "System register 403 configures interrupt inputs; cannot share same inputs with high-speed counter or pulse catch.",
+    "p142 allows CALL from interrupt, while p148 says subroutine cannot be used in interrupt; preserve ambiguity.",
+    "INT/IRET prohibited in step ladder (p128)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p146: INT n ... IRET after ED; execution resumes at interrupted address."
+    }
+  ]
+}

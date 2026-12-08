@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctredrl",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTREDRL",
+  "name": "CTRIO Edit Preset Table Entry and Reload",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 132,
+      "page_end": 135,
+      "note": "IB-1002; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: specifies a specific CTRIO module based on a user defined number (see CTRIO Config Ibox)",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p132",
+        "Address types: K",
+        "DL405 Range: K0-255 (p133)"
+      ]
+    },
+    {
+      "name": "output",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Output#: specifies a CTRIO output to be used by the instruction",
+      "constraints": [
+        "Manual parameter: Output#",
+        "Source p132",
+        "Address types: K",
+        "DL405 Range: K0-3 (p133)"
+      ]
+    },
+    {
+      "name": "table",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Table#: specifies the Table number of which an Entry is to be edited",
+      "constraints": [
+        "Manual parameter: Table#",
+        "Source p132",
+        "Address types: V,K",
+        "DL405 Range: K0-255; See DL405 V-memory map - Data Words (p133)"
+      ]
+    },
+    {
+      "name": "entry",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Entry#: specifies the Entry location in the Preset Table to be edited",
+      "constraints": [
+        "Manual parameter: Entry#",
+        "Source p132",
+        "Address types: V,K",
+        "DL405 Range: K0-255; See DL405 V-memory map - Data Words (p133)"
+      ]
+    },
+    {
+      "name": "entry_type",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Entry Type: specifies the Entry Type to add during the edit",
+      "constraints": [
+        "Manual parameter: Entry Type",
+        "Source p132",
+        "Address types: V,K",
+        "DL405 Range: K0-5; See DL405 V-memory map - Data Words (p133)"
+      ]
+    },
+    {
+      "name": "pulse_time",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Pulse Time: specifies a pulse time for the Pulse On and Pulse Off Entry Types",
+      "constraints": [
+        "Manual parameter: Pulse Time",
+        "Source p132",
+        "Address types: V,K",
+        "DL405 Range: K0-65535; See DL405 V-memory map - Data Words (p133)"
+      ]
+    },
+    {
+      "name": "preset_count",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Preset Count: specifies an initial count value to begin at after Reset",
+      "constraints": [
+        "Manual parameter: Preset Count",
+        "Source p132",
+        "Address types: V,K",
+        "DL405 Range: K0-2147483647; See DL405 V-memory map (p133)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p132",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words (p133)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: specifies a bit that will turn on once the instruction has successfully completed",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p132",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p133)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: specifies a bit that will turn on if the instruction does not complete successfully",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p132",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p133)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "CTRIO Edit Preset Table Entry and Reload, on a leading edge transition to this IBox, will perform this dual operation to a CTRIO Output resource in one CTRIO command. This IBox will take more than 1 PLC scan to execute. Either the Success or Error bit will turn on when the command is complete. If the Error Bit is on, you can use the CTRIO Read Error Code (CTRRDER) IBox to get extended error information. Entry Type: K0: Set K1: Reset K2: Pulse On (uses Pulse Time) K3: Pulse Off (uses Pulse Time) K4: Toggle K5: Reset Count Note that the Pulse Time parameter is ignored by some Entry Types. The Workspace register is for internal use by this IBox instruction and MUST NOT be used anywhere else in your program.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1002 (TOC p7); DL450/DL454 (D4-450/D4-454); DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; K2; V400; V2000-V2025; V2030-V2061]\nRung 2 |--|^| C0 --------[CTREDRL: K1; K0; K1; K1; K1; K0; K30; V401; C100; C101]\nRung 3 |--| | C1 --(OUT B2054.1)\nRung 4 |--| | C2 --(OUT B2056.0)\n\nDirectSOFT LD, source example text (whitespace normalized):\np133: CTREDRL Example Rung 1: This sets up the CTRIO card in slot 2 of the local base. Each CTRIO in the system will need a separate CTRIO I-box before any CTRxxxx I-boxes can be used for them. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2030 through V2061 for its output data. (example continued on next page) p134: CTREDRL Example (con’t) Rung 2: This rung is a sample method for enabling the CTREDRL command. A C-bit is used to allow the programmer to control the command from Data View for testing purposes. Turning on C0 will cause the CTREDRL instruction to change the second preset in file 1 from a reset at a value of 20 to a reset at a value of 30. Operating procedure for this example code is to load the CTREDRL_ex1.cwb file to your CTRIO, then enter the code shown here, change to RUN mode, enable output #0 by turning on C2 in Data View, turn encoder on CTRIO to value above 10 and output #0 light will come on, continue to a count above 20 and the output #0 light will turn off. Now reset the counter with C1, enable C0 to execute CTREDRL command to change the second preset count value to 30, then turn encoder to value of 10+ (output #0 should turn on) and continue on to a value of 30+ and the output #0 light will turn off. Note that it is not necessary to reload this file separately, however, the command can only change one value at a time. (example continued on next page) p135: CTREDRL Example (con’t) Rung 3: This rung allows the programmer to reset the counter from the ladder logic. Rung 4: This rung allows the operator to enable output #0 from the ladder code.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctredrl_p132_1.png (p132); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctredrl_p133_1.png (p133); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctredrl_p134_1.png (p134); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctredrl_p135_1.png (p135); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctredrl_p135_2.png (p135)"
+    }
+  ]
+}

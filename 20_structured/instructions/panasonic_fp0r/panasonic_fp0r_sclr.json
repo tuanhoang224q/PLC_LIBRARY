@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_sclr",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "SCLR",
+  "name": "Clear multiple processes",
+  "category": "step_ladder",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 139,
+      "page_end": 140,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n1",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "First process number",
+      "constraints": []
+    },
+    {
+      "name": "n2",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Last process number",
+      "constraints": [
+        "n1 <= n2"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Clears all active processes in the inclusive range n1 through n2.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "On clearing a process: OT outputs off; KP/SET/RST retain; TM elapsed value/contact reset; CT/SR retain; differential conditions retained; other instructions not executed (p130)."
+  },
+  "constraints": [
+    "Steps: 5",
+    "Can execute from normal ladder or active process (p140).",
+    "On clearing a process: OT outputs off; KP/SET/RST retain; TM elapsed value/contact reset; CT/SR retain; differential conditions retained; other instructions not executed (p130)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p139: XF ON clears active processes 1 through 3."
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ansclb",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ANSCLB",
+  "name": "Analog Scale 12 Bit Binary to Binary",
+  "category": "analog",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 12,
+      "page_end": 13,
+      "note": "IB-403; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "raw_12_bit_binary",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the V-memory location of the unipolar unsigned raw decimal unscaled value (12 bit binary = 0-4095 decimal)",
+      "constraints": [
+        "Manual parameter: Raw (12 bit binary)",
+        "Address types: V,P",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "high_engineering",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the high engineering value when the raw input is 4095 decimal",
+      "constraints": [
+        "Manual parameter: High Engineering",
+        "Address types: K",
+        "DL405 Range: K0-65535"
+      ]
+    },
+    {
+      "name": "low_engineering",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the low engineering value when the raw input is 0 decimal",
+      "constraints": [
+        "Manual parameter: Low Engineering",
+        "Address types: K",
+        "DL405 Range: K0-65535"
+      ]
+    },
+    {
+      "name": "engineering_binary",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the V-memory location where the scaled engineering decimal value will be placed",
+      "constraints": [
+        "Manual parameter: Engineering (binary)",
+        "Address types: V,P",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Analog Scale 12 Bit Binary to Binary scales a 12 bit binary analog value (0-4095 decimal) into binary (decimal) engineering units. You specify the engineering unit high value (when raw is 4095), and the engineering low value (when raw is 0), and the output V memory address you want to place the scaled engineering unit value. The engineering units are generated as binary and can be the full range of 0 to 65535 (see ANSCL - Analog Scale 12 Bit BCD to BCD if your raw units are in BCD format). Note that this IBox only works with unipolar unsigned raw values. It does NOT work with bipolar, sign plus magnitude, or signed 2’s complement raw values.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-403 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "p13: example contains duplicated sentence fragments after binary format.",
+    "Permissive in example: SP1 (NC denoted by /); Instruction # as printed: IB-403 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |--| | SP1 --------[ANSCLB: V2000; K1000; K0; V2100]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np13: In the following example, the ANSCLB instruction is used to scale a raw value (0-4095 binary) that is in V2000. The engineering scaling range is set 0-1000 (low engineering value - high engineering value). The scaled value will be placed in V2100 in binary format 4095), and the engineering low value (when raw is 0), and the output V memory address you want to place.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ansclb_p12_1.png (p12); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ansclb_p13_1.png (p13)"
+    }
+  ]
+}

@@ -1,0 +1,1116 @@
+{
+  "session": "S34",
+  "phase": "GĐ 6.2",
+  "lanes": {
+    "A": [
+      {
+        "id": "traffic_light",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 97,
+            "page_end": 98,
+            "note": "State relay và STL/SFC cho điều khiển theo bước; ví dụ chuyển bước."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "note": "Timer FX3U cơ sở 100 ms, vùng T0–T199; timer thường reset khi mất điều kiện."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 102,
+            "page_end": 102,
+            "note": "Preset K, ví dụ 10 giây và độ chính xác phụ thuộc chu kỳ thực thi coil."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 188,
+            "note": "LD/LDI và OUT cho Y, M, T; preset K của timer."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 190,
+            "page_end": 193,
+            "note": "AND/ANI nối tiếp, OR/ORI song song."
+          },
+          {
+            "doc_id": "51d7829ad405",
+            "page_start": 7,
+            "page_end": 7,
+            "note": "FX5 hỗ trợ SFC, biểu diễn chuỗi bước và điều kiện thực thi."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1393,
+            "page_end": 1393,
+            "note": "FX5 TON(_E), TON_10(_E), FB trễ đóng."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 201,
+            "page_end": 201,
+            "note": "S7-1200 TON IEC, IN/PT/Q/ET và instance DB."
+          },
+          {
+            "doc_id": "fed04eaddbee",
+            "page_start": 11,
+            "page_end": 11,
+            "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+          }
+        ],
+        "test_results": {
+          "cases": 4,
+          "scans": 1222,
+          "invariants": 5,
+          "evaluate": "PASS",
+          "xsd": "PASS"
+        },
+        "mutations": [
+          {
+            "mutation": "green_9900ms",
+            "description": "Đổi preset GreenTimer 10000 → 9900 ms.",
+            "caught": true,
+            "failed_cases": [
+              {
+                "case": "hai chu kỳ và biên TON",
+                "error": "green_9900ms step 0 scan 99: Green=False expected True"
+              },
+              {
+                "case": "dừng ngay trước hết xanh và khởi động lại",
+                "error": "green_9900ms step 0 scan 99: Green=False expected True"
+              },
+              {
+                "case": "dừng giữa vàng",
+                "error": "green_9900ms step 0 scan 99: Green=False expected True"
+              },
+              {
+                "case": "cold start tắt và dừng khi chu kỳ vừa xong",
+                "error": "green_9900ms step 1 scan 102: Green=False expected True"
+              }
+            ],
+            "path": "tracking/_parallel/A/mut/traffic_light/green_9900ms"
+          },
+          {
+            "mutation": "red_without_yellow_lock",
+            "description": "Bỏ tiếp điểm NC Yellow khỏi coil Red.",
+            "caught": true,
+            "failed_cases": [
+              {
+                "case": "hai chu kỳ và biên TON",
+                "error": "red_without_yellow_lock step 1 scan 100: invariant NOT (Yellow AND Red)"
+              },
+              {
+                "case": "dừng ngay trước hết xanh và khởi động lại",
+                "error": "red_without_yellow_lock step 3 scan 202: invariant NOT (Yellow AND Red)"
+              },
+              {
+                "case": "dừng giữa vàng",
+                "error": "red_without_yellow_lock step 1 scan 100: invariant NOT (Yellow AND Red)"
+              },
+              {
+                "case": "cold start tắt và dừng khi chu kỳ vừa xong",
+                "error": "red_without_yellow_lock step 2 scan 103: invariant NOT (Yellow AND Red)"
+              }
+            ],
+            "path": "tracking/_parallel/A/mut/traffic_light/red_without_yellow_lock"
+          }
+        ],
+        "assumptions_and_risks": [
+          "Chỉ dùng học tập, mô phỏng hoặc PLC thí nghiệm/sa bàn; thiết kế nội bộ.",
+          "Điều khiển giao thông thật phải dùng bộ điều khiển tín hiệu giao thông chuyên dụng đạt quy chuẩn địa phương, có giám sát xung đột xanh-xanh độc lập (conflict monitor). Mẫu này không thay thế thiết bị đó.",
+          "Tải có nguy hiểm khi đóng đồng thời phải có khoá chéo cứng ngoài PLC. E-Stop của sa bàn phải là mạch an toàn cứng ngoài PLC; mẫu không đảm nhiệm E-Stop.",
+          "Run là công tắc duy trì cho phép mô phỏng. Địa chỉ X/Y bát phân chỉ là ví dụ; các biến không lưu. Nếu bổ sung tín hiệu StopOK hoặc bảo vệ …OK thì TRUE khi khoẻ.",
+          "Preset cố định, bội 100 ms; chỉ đọc Q sau rung gọi timer, không dùng ET/CV, không đổi preset khi chạy.",
+          "Mô hình 100 ms: scan TRUE đầu tiên của TON có ET=0, Q lên ở scan thứ P/100+1 (đếm từ 1). Chu kỳ reset timer thêm tối đa 1 scan vào từng pha liền kề; thời gian thực phụ thuộc CPU, scan và cập nhật I/O.",
+          "Run OFF tắt tất cả đèn ngay; Run ON lại khởi đầu xanh từ đầu.",
+          "Ở scan reset chuỗi, xanh đã sáng và GreenTimer chưa đếm; scan Q cuối của RedTimer vẫn đỏ. Xanh đầu 100 scan, xanh các vòng sau 101 scan; vàng 30 scan, đỏ 101 scan tại mô hình 100 ms.",
+          "Cần người duyệt kiểm tra preset, ánh xạ I/O, import/compile trong IDE và thời gian CPU thí nghiệm; không áp dụng giao thông thật."
+        ]
+      },
+      {
+        "id": "traffic_crossroad",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 97,
+            "page_end": 98,
+            "note": "State relay và STL/SFC cho điều khiển theo bước; ví dụ chuyển bước."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "note": "Timer FX3U cơ sở 100 ms, vùng T0–T199; timer thường reset khi mất điều kiện."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 102,
+            "page_end": 102,
+            "note": "Preset K, ví dụ 10 giây và độ chính xác phụ thuộc chu kỳ thực thi coil."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 188,
+            "note": "LD/LDI và OUT cho Y, M, T; preset K của timer."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 190,
+            "page_end": 193,
+            "note": "AND/ANI nối tiếp, OR/ORI song song."
+          },
+          {
+            "doc_id": "51d7829ad405",
+            "page_start": 7,
+            "page_end": 7,
+            "note": "FX5 hỗ trợ SFC, biểu diễn chuỗi bước và điều kiện thực thi."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1393,
+            "page_end": 1393,
+            "note": "FX5 TON(_E), TON_10(_E), FB trễ đóng."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 201,
+            "page_end": 201,
+            "note": "S7-1200 TON IEC, IN/PT/Q/ET và instance DB."
+          },
+          {
+            "doc_id": "fed04eaddbee",
+            "page_start": 11,
+            "page_end": 11,
+            "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+          }
+        ],
+        "test_results": {
+          "cases": 4,
+          "scans": 1525,
+          "invariants": 10,
+          "evaluate": "PASS",
+          "xsd": "PASS"
+        },
+        "mutations": [
+          {
+            "mutation": "clear_ab_900ms",
+            "description": "Đổi preset ClearABTimer 1000 → 900 ms.",
+            "caught": true,
+            "failed_cases": [
+              {
+                "case": "hai chu kỳ, kiểm tra đủ khoảng toàn đỏ",
+                "error": "clear_ab_900ms step 4 scan 139: BGreen=True expected False"
+              },
+              {
+                "case": "dừng giữa B xanh và khởi động lại",
+                "error": "clear_ab_900ms step 2 scan 139: BGreen=True expected False"
+              },
+              {
+                "case": "dừng đúng scan trước khi hết toàn đỏ A→B",
+                "error": "clear_ab_900ms step 2 scan 139: BGreen=True expected False"
+              },
+              {
+                "case": "cold start toàn đỏ và dừng khi vừa hết chu kỳ",
+                "error": "clear_ab_900ms step 3 scan 142: BGreen=True expected False"
+              }
+            ],
+            "path": "tracking/_parallel/A/mut/traffic_crossroad/clear_ab_900ms"
+          },
+          {
+            "mutation": "b_green_before_clearance",
+            "description": "Đổi điều kiện ClearABTimer.Q thành AYellowTimer.Q, bỏ chờ toàn đỏ.",
+            "caught": true,
+            "failed_cases": [
+              {
+                "case": "hai chu kỳ, kiểm tra đủ khoảng toàn đỏ",
+                "error": "b_green_before_clearance step 3 scan 130: BGreen=True expected False"
+              },
+              {
+                "case": "dừng giữa B xanh và khởi động lại",
+                "error": "b_green_before_clearance step 2 scan 130: BGreen=True expected False"
+              },
+              {
+                "case": "dừng đúng scan trước khi hết toàn đỏ A→B",
+                "error": "b_green_before_clearance step 2 scan 130: BGreen=True expected False"
+              },
+              {
+                "case": "cold start toàn đỏ và dừng khi vừa hết chu kỳ",
+                "error": "b_green_before_clearance step 3 scan 133: BGreen=True expected False"
+              }
+            ],
+            "path": "tracking/_parallel/A/mut/traffic_crossroad/b_green_before_clearance"
+          },
+          {
+            "mutation": "b_green_without_phase_or_lock",
+            "description": "Bỏ điều kiện chuyển pha và khóa chéo A khỏi coil BGreen.",
+            "caught": true,
+            "failed_cases": [
+              {
+                "case": "hai chu kỳ, kiểm tra đủ khoảng toàn đỏ",
+                "error": "b_green_without_phase_or_lock step 0 scan 0: invariant NOT ((AGreen OR AYellow) AND (BGreen OR BYellow))"
+              },
+              {
+                "case": "dừng giữa B xanh và khởi động lại",
+                "error": "b_green_without_phase_or_lock step 0 scan 0: invariant NOT ((AGreen OR AYellow) AND (BGreen OR BYellow))"
+              },
+              {
+                "case": "dừng đúng scan trước khi hết toàn đỏ A→B",
+                "error": "b_green_without_phase_or_lock step 0 scan 0: invariant NOT ((AGreen OR AYellow) AND (BGreen OR BYellow))"
+              },
+              {
+                "case": "cold start toàn đỏ và dừng khi vừa hết chu kỳ",
+                "error": "b_green_without_phase_or_lock step 1 scan 3: invariant NOT ((AGreen OR AYellow) AND (BGreen OR BYellow))"
+              }
+            ],
+            "path": "tracking/_parallel/A/mut/traffic_crossroad/b_green_without_phase_or_lock"
+          }
+        ],
+        "assumptions_and_risks": [
+          "Chỉ dùng học tập, mô phỏng hoặc PLC thí nghiệm/sa bàn; thiết kế nội bộ.",
+          "Điều khiển giao thông thật phải dùng bộ điều khiển tín hiệu giao thông chuyên dụng đạt quy chuẩn địa phương, có giám sát xung đột xanh-xanh độc lập (conflict monitor). Mẫu này không thay thế thiết bị đó.",
+          "Tải có nguy hiểm khi đóng đồng thời phải có khoá chéo cứng ngoài PLC. E-Stop của sa bàn phải là mạch an toàn cứng ngoài PLC; mẫu không đảm nhiệm E-Stop.",
+          "Run là công tắc duy trì cho phép mô phỏng. Địa chỉ X/Y bát phân chỉ là ví dụ; các biến không lưu. Nếu bổ sung tín hiệu StopOK hoặc bảo vệ …OK thì TRUE khi khoẻ.",
+          "Preset cố định, bội 100 ms; chỉ đọc Q sau rung gọi timer, không dùng ET/CV, không đổi preset khi chạy.",
+          "Mô hình 100 ms: scan TRUE đầu tiên của TON có ET=0, Q lên ở scan thứ P/100+1 (đếm từ 1). Chu kỳ reset timer thêm tối đa 1 scan vào từng pha liền kề; thời gian thực phụ thuộc CPU, scan và cập nhật I/O.",
+          "Run OFF: cả hai hướng đỏ trong mô hình có nguồn; khi bật lại khởi đầu A xanh. Mất nguồn không bảo đảm đỏ; không có thời gian toàn đỏ khởi động riêng.",
+          "Night nhấp nháy đồng thời hai đèn vàng không được triển khai vì vi phạm bất biến vô điều kiện cấm A xanh/vàng cùng lúc B xanh/vàng.",
+          "Mô hình 100 ms: A xanh đầu 100 scan, sau reset 101 scan; A vàng 30; toàn đỏ A→B 10; B xanh 100; B vàng 30; toàn đỏ B→A 11 scan. Sai lệch +1 scan ở hai pha liền kề reset vòng.",
+          "Cần người duyệt kiểm tra preset, ánh xạ I/O, import/compile trong IDE và thời gian CPU thí nghiệm; không áp dụng giao thông thật."
+        ]
+      }
+    ],
+    "B": [
+      {
+        "id": "product_counter",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 105,
+            "page_end": 108,
+            "checked_content": "Counter 16-bit C0–C99, đếm cạnh, bão hoà, tốc độ scan; ví dụ K10."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "checked_content": "LD/LDI, OUT, AND/ANI, OR/ORI."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 216,
+            "page_end": 217,
+            "checked_content": "RST counter, ví dụ C0 K10."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1378,
+            "page_end": 1378,
+            "checked_content": "FX5 R_TRIG phát xung một scan."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1382,
+            "page_end": 1383,
+            "checked_content": "FX5 CTU, CU/R/PV/Q/CV."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 210,
+            "page_end": 211,
+            "checked_content": "S7-1200 CTU, giới hạn tốc độ scan, instance và lưu trạng thái."
+          }
+        ],
+        "mutations": [
+          {
+            "mutation": "preset_10_to_9",
+            "caught": true,
+            "failures": [
+              {
+                "case": "Giữ sensor, đúng 10 cạnh, khóa sau đủ lô và Start không xóa",
+                "error": "product_counter/Giữ sensor, đúng 10 cạnh, khóa sau đủ lô và Start không xóa step 18 scan 29: BatchDone=True expected False"
+              },
+              {
+                "case": "Reset ưu tiên ngay cạnh thứ 10 và Start đồng thời",
+                "error": "product_counter/Reset ưu tiên ngay cạnh thứ 10 và Start đồng thời step 18 scan 18: BatchDone=True expected False"
+              },
+              {
+                "case": "Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm",
+                "error": "product_counter/Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm step 25 scan 30: BatchDone=True expected False"
+              },
+              {
+                "case": "Reset sau đủ lô, cảm biến giữ cao không đếm ảo",
+                "error": "product_counter/Reset sau đủ lô, cảm biến giữ cao không đếm ảo step 18 scan 18: BatchDone=True expected False"
+              },
+              {
+                "case": "Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua",
+                "error": "product_counter/Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua step 21 scan 21: BatchDone=True expected False"
+              }
+            ]
+          },
+          {
+            "mutation": "remove_StopOK",
+            "caught": true,
+            "failures": [
+              {
+                "case": "Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm",
+                "error": "product_counter/Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm step 0 scan 0: invariant NOT (ConveyorRun AND NOT StopOK)"
+              },
+              {
+                "case": "Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua",
+                "error": "product_counter/Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua step 2 scan 2: invariant NOT (ConveyorRun AND NOT StopOK)"
+              }
+            ]
+          },
+          {
+            "mutation": "invert_PartPrev",
+            "caught": true,
+            "failures": [
+              {
+                "case": "Giữ sensor, đúng 10 cạnh, khóa sau đủ lô và Start không xóa",
+                "error": "product_counter/Giữ sensor, đúng 10 cạnh, khóa sau đủ lô và Start không xóa step 1 scan 1: PartPulse=False expected True"
+              },
+              {
+                "case": "Reset ưu tiên ngay cạnh thứ 10 và Start đồng thời",
+                "error": "product_counter/Reset ưu tiên ngay cạnh thứ 10 và Start đồng thời step 24 scan 26: PartPulse=True expected False"
+              },
+              {
+                "case": "Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm",
+                "error": "product_counter/Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm step 27 scan 32: BatchDone=False expected True"
+              },
+              {
+                "case": "Reset sau đủ lô, cảm biến giữ cao không đếm ảo",
+                "error": "product_counter/Reset sau đủ lô, cảm biến giữ cao không đếm ảo step 20 scan 20: BatchDone=False expected True"
+              },
+              {
+                "case": "Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua",
+                "error": "product_counter/Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua step 23 scan 23: BatchDone=False expected True"
+              }
+            ]
+          }
+        ],
+        "cases": 5,
+        "scans": 194,
+        "invariants": 4,
+        "xsd_passed": true,
+        "assumptions_and_risks": [
+          "ResetPB xóa lô và dừng băng tải; cần cạnh Start mới. Stop giữ số đếm.",
+          "Bỏ cạnh sensor cùng scan Start/Stop/reset; kiểm tra quán tính băng tải, lọc nhiễu và độ rộng xung.",
+          "Thiết kế logic ứng dụng nội bộ; tài liệu nguồn xác nhận ngữ nghĩa lệnh.",
+          "Preset cố định, cold nonretentive; xác nhận địa chỉ và vùng nhớ trên PLC thật.",
+          "E-Stop đấu cứng; chưa kiểm tra import/compile IDE hoặc phần cứng PLC."
+        ]
+      },
+      {
+        "id": "box_pallet_counter",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 105,
+            "page_end": 108,
+            "checked_content": "Counter 16-bit C0–C99, đếm cạnh, bão hoà, tốc độ scan; ví dụ K10."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "checked_content": "LD/LDI, OUT, AND/ANI, OR/ORI."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 216,
+            "page_end": 217,
+            "checked_content": "RST counter, ví dụ C0 K10."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1378,
+            "page_end": 1378,
+            "checked_content": "FX5 R_TRIG phát xung một scan."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1382,
+            "page_end": 1383,
+            "checked_content": "FX5 CTU, CU/R/PV/Q/CV."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 210,
+            "page_end": 211,
+            "checked_content": "S7-1200 CTU, giới hạn tốc độ scan, instance và lưu trạng thái."
+          }
+        ],
+        "mutations": [
+          {
+            "mutation": "box_preset_6_to_5",
+            "caught": true,
+            "failures": [
+              {
+                "case": "24 sản phẩm ở tốc độ cạnh tối đa, bốn xung BoxFull",
+                "error": "box_pallet_counter/24 sản phẩm ở tốc độ cạnh tối đa, bốn xung BoxFull step 9 scan 9: BoxFull=True expected False"
+              },
+              {
+                "case": "Giữ sensor tại sản phẩm thứ 6, tự reset, không đếm lại",
+                "error": "box_pallet_counter/Giữ sensor tại sản phẩm thứ 6, tự reset, không đếm lại step 9 scan 9: BoxFull=True expected False"
+              },
+              {
+                "case": "Reset ưu tiên tại cạnh thứ 6 và xóa số đếm từng phần",
+                "error": "box_pallet_counter/Reset ưu tiên tại cạnh thứ 6 và xóa số đếm từng phần step 9 scan 9: BoxFull=True expected False"
+              },
+              {
+                "case": "Reset tại cạnh thứ 24, xóa cả hai cấp",
+                "error": "box_pallet_counter/Reset tại cạnh thứ 24, xóa cả hai cấp step 9 scan 9: BoxFull=True expected False"
+              },
+              {
+                "case": "Reset sau pallet đầy và khóa đếm khi chưa reset",
+                "error": "box_pallet_counter/Reset sau pallet đầy và khóa đếm khi chưa reset step 9 scan 9: BoxFull=True expected False"
+              }
+            ]
+          },
+          {
+            "mutation": "pallet_preset_4_to_3",
+            "caught": true,
+            "failures": [
+              {
+                "case": "24 sản phẩm ở tốc độ cạnh tối đa, bốn xung BoxFull",
+                "error": "box_pallet_counter/24 sản phẩm ở tốc độ cạnh tối đa, bốn xung BoxFull step 35 scan 35: PalletFull=True expected False"
+              },
+              {
+                "case": "Giữ sensor tại sản phẩm thứ 6, tự reset, không đếm lại",
+                "error": "box_pallet_counter/Giữ sensor tại sản phẩm thứ 6, tự reset, không đếm lại step 36 scan 45: PalletFull=True expected False"
+              },
+              {
+                "case": "Reset ưu tiên tại cạnh thứ 6 và xóa số đếm từng phần",
+                "error": "box_pallet_counter/Reset ưu tiên tại cạnh thứ 6 và xóa số đếm từng phần step 48 scan 52: PalletFull=True expected False"
+              },
+              {
+                "case": "Reset tại cạnh thứ 24, xóa cả hai cấp",
+                "error": "box_pallet_counter/Reset tại cạnh thứ 24, xóa cả hai cấp step 35 scan 35: PalletFull=True expected False"
+              },
+              {
+                "case": "Reset sau pallet đầy và khóa đếm khi chưa reset",
+                "error": "box_pallet_counter/Reset sau pallet đầy và khóa đếm khi chưa reset step 35 scan 35: PalletFull=True expected False"
+              }
+            ]
+          },
+          {
+            "mutation": "remove_box_self_reset",
+            "caught": true,
+            "failures": [
+              {
+                "case": "24 sản phẩm ở tốc độ cạnh tối đa, bốn xung BoxFull",
+                "error": "box_pallet_counter/24 sản phẩm ở tốc độ cạnh tối đa, bốn xung BoxFull step 12 scan 12: invariant NOT (BoxFull AND NOT PartPulse)"
+              },
+              {
+                "case": "Giữ sensor tại sản phẩm thứ 6, tự reset, không đếm lại",
+                "error": "box_pallet_counter/Giữ sensor tại sản phẩm thứ 6, tự reset, không đếm lại step 12 scan 12: invariant NOT (BoxFull AND NOT PartPulse)"
+              },
+              {
+                "case": "Reset ưu tiên tại cạnh thứ 6 và xóa số đếm từng phần",
+                "error": "box_pallet_counter/Reset ưu tiên tại cạnh thứ 6 và xóa số đếm từng phần step 25 scan 29: invariant NOT (BoxFull AND NOT PartPulse)"
+              },
+              {
+                "case": "Reset tại cạnh thứ 24, xóa cả hai cấp",
+                "error": "box_pallet_counter/Reset tại cạnh thứ 24, xóa cả hai cấp step 12 scan 12: invariant NOT (BoxFull AND NOT PartPulse)"
+              },
+              {
+                "case": "Reset sau pallet đầy và khóa đếm khi chưa reset",
+                "error": "box_pallet_counter/Reset sau pallet đầy và khóa đếm khi chưa reset step 12 scan 12: invariant NOT (BoxFull AND NOT PartPulse)"
+              }
+            ]
+          }
+        ],
+        "cases": 5,
+        "scans": 381,
+        "invariants": 3,
+        "xsd_passed": true,
+        "assumptions_and_risks": [
+          "C0 tự reset scan sau BoxFull; cạnh sensor mới sớm nhất sau hai scan.",
+          "BoxFull một scan cần cơ cấu nhận xung/handshake; PalletFull cần khóa cấp liệu bên ngoài.",
+          "Thiết kế logic ứng dụng nội bộ; tài liệu nguồn xác nhận ngữ nghĩa lệnh.",
+          "Preset cố định, cold nonretentive; xác nhận địa chỉ và vùng nhớ trên PLC thật.",
+          "E-Stop đấu cứng; chưa kiểm tra import/compile IDE hoặc phần cứng PLC."
+        ]
+      }
+    ],
+    "C": [
+      {
+        "id": "off_delay_fan",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 102,
+            "note": "FX3 timer, cơ sở thời gian và độ chính xác."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 103,
+            "page_end": 103,
+            "note": "Ví dụ off-delay timer và STMR."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "note": "LD/LDI, OUT, AND/ANI, OR/ORI."
+          },
+          {
+            "doc_id": "63b123cc9026",
+            "page_start": 40,
+            "page_end": 41,
+            "note": "IEC 61131-3 (1996), TOF và biểu đồ thời gian."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 201,
+            "page_end": 206,
+            "note": "S7-1200 TOF, instance DB, thời điểm cập nhật."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1395,
+            "page_end": 1396,
+            "note": "FX5 TOF và TOF_10."
+          }
+        ],
+        "mutations": [
+          {
+            "mutation": "remove_overload_lock",
+            "description": "Bỏ khoá FanOverloadOK ở coil Fan",
+            "caught": true,
+            "failures": [
+              "quá tải giữa trễ, hồi phục khi heater tắt step 2 scan 121: invariant NOT (Fan AND NOT FanOverloadOK)",
+              "quá tải ưu tiên khi heater bật đồng thời và hồi phục step 0 scan 0: invariant NOT (Fan AND NOT FanOverloadOK)"
+            ],
+            "copy": "tracking/_parallel/C/mut/off_delay_fan/remove_overload_lock"
+          },
+          {
+            "mutation": "shorten_preset",
+            "description": "Giảm preset từ 30000 xuống 29900 ms",
+            "caught": true,
+            "failures": [
+              "cold start và biên chính xác 30 s step 2 scan 306: Fan=False expected True",
+              "heater bật lại ngay trước hết trễ và đếm lại đủ 30 s step 1 scan 300: Fan=False expected True"
+            ],
+            "copy": "tracking/_parallel/C/mut/off_delay_fan/shorten_preset"
+          }
+        ],
+        "assumptions": [
+          "Thiết kế nội bộ cho quạt/heater, dựa trên ví dụ off-delay của manual FX3.",
+          "Cold start không lưu; heater tắt thì quạt không chạy và không tự bắt đầu trễ.",
+          "Preset cố định 30.000 ms, không đọc ET. Mô hình ST/IL lấy scan TRUE đầu tiên là t=0: Q bật ở scan thứ 301 (sau 300 khoảng scan 100 ms). CPU thực có sai lệch theo tick và chu kỳ scan.",
+          "Khi quá tải, mất thời gian trễ đang chạy. Nếu bảo vệ hồi phục khi Heater vẫn TRUE, quạt tự chạy theo yêu cầu làm mát; nếu Heater FALSE, quạt vẫn tắt. Cần duyệt chính sách khởi động lại.",
+          "Địa chỉ chỉ là ví dụ; xác nhận cấu hình timer và module I/O."
+        ],
+        "cases": 4,
+        "scans": 1359,
+        "invariants": [
+          "NOT (Fan AND NOT FanOverloadOK)",
+          "NOT (Heater AND FanOverloadOK AND NOT Fan)",
+          "NOT (Fan AND OffTimer.Q)"
+        ],
+        "xsd_passed": true,
+        "evaluate_passed": true,
+        "risks_for_review": [
+          "Chưa nhập/biên dịch IDE hãng hoặc kiểm chứng PLC thật.",
+          "Chính sách tự chạy lại khi Heater vẫn TRUE sau khi rơ-le nhiệt hồi phục cần duyệt; phải có liên động heater và bảo vệ quá nhiệt độc lập.",
+          "Mốc scan thứ 301 của mô hình khác yêu cầu scan thứ 300; giữ preset 30000 ms đúng hợp đồng t=0 hiện hành."
+        ],
+        "timer_boundary": [
+          {
+            "scan": 1,
+            "elapsed_ms": 0,
+            "st_q": false,
+            "il_q": false,
+            "st_fan": true,
+            "il_fan": true
+          },
+          {
+            "scan": 299,
+            "elapsed_ms": 29800,
+            "st_q": false,
+            "il_q": false,
+            "st_fan": true,
+            "il_fan": true
+          },
+          {
+            "scan": 300,
+            "elapsed_ms": 29900,
+            "st_q": false,
+            "il_q": false,
+            "st_fan": true,
+            "il_fan": true
+          },
+          {
+            "scan": 301,
+            "elapsed_ms": 30000,
+            "st_q": true,
+            "il_q": true,
+            "st_fan": false,
+            "il_fan": false
+          },
+          {
+            "scan": 302,
+            "elapsed_ms": 30100,
+            "st_q": false,
+            "il_q": false,
+            "st_fan": false,
+            "il_fan": false
+          }
+        ]
+      },
+      {
+        "id": "one_shot_toggle",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "note": "Tiếp điểm NO/NC và coil OUT."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 213,
+            "page_end": 214,
+            "note": "PLS phát xung một scan ở cạnh lên."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 413,
+            "page_end": 414,
+            "note": "ALT/ALTP và ví dụ đảo trạng thái bằng bit M, nút nhấn."
+          },
+          {
+            "doc_id": "63b123cc9026",
+            "page_start": 38,
+            "page_end": 39,
+            "note": "IEC R_TRIG với Q := CLK AND NOT M, sau đó M := CLK."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 199,
+            "page_end": 200,
+            "note": "Siemens R_TRIG, bộ nhớ cạnh trong DB."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 158,
+            "page_end": 159,
+            "note": "FX5 PLS."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 163,
+            "page_end": 164,
+            "note": "FX5 ALT/ALTP."
+          }
+        ],
+        "mutations": [
+          {
+            "mutation": "remove_edge_lock",
+            "description": "Bỏ NC InPrev ở rung Pulse",
+            "caught": true,
+            "failures": [
+              "giữ nút 20 scan chỉ đổi một lần, nhả rồi nhấn lại step 1 scan 1: Pulse=True expected False",
+              "cold start lần mới khi nút giữ, nhả không đảo step 1 scan 1: Light=False expected True"
+            ],
+            "copy": "tracking/_parallel/C/mut/one_shot_toggle/remove_edge_lock"
+          },
+          {
+            "mutation": "invert_toggle_contact",
+            "description": "Đổi NC Light thành NO ở nhánh bật",
+            "caught": true,
+            "failures": [
+              "giữ nút 20 scan chỉ đổi một lần, nhả rồi nhấn lại step 0 scan 0: Light=False expected True",
+              "cold start không nhấn và ba cạnh liên tiếp step 1 scan 5: Light=False expected True",
+              "cold start lần mới khi nút giữ, nhả không đảo step 0 scan 0: Light=False expected True"
+            ],
+            "copy": "tracking/_parallel/C/mut/one_shot_toggle/invert_toggle_contact"
+          }
+        ],
+        "assumptions": [
+          "Thiết kế nội bộ dựa trên ví dụ ALT và bit phụ trong manual FX3.",
+          "Cold start Light, InPrev và Pulse đều FALSE. Nếu nút đã giữ ở scan đầu, coi là một lần nhấn.",
+          "Profile không có lệnh cạnh độc lập hoặc XOR; dùng bit nhớ và hai nhánh series/parallel, một coil normal duy nhất cho Light.",
+          "Không lọc dội tiếp điểm. Cạnh phải được PLC quan sát; xung ngắn giữa hai scan có thể bị bỏ qua. Dùng lọc input hoặc debounce thích hợp khi triển khai.",
+          "Không dùng timer/counter, trạng thái không lưu qua mất nguồn."
+        ],
+        "cases": 3,
+        "scans": 83,
+        "invariants": [
+          "NOT (Pulse AND NOT PushPB)",
+          "NOT (PushPB AND NOT InPrev)",
+          "NOT (InPrev AND NOT PushPB)"
+        ],
+        "xsd_passed": true,
+        "evaluate_passed": true,
+        "risks_for_review": [
+          "Chưa nhập/biên dịch IDE hãng hoặc kiểm chứng PLC thật.",
+          "Cold start khi nút đang giữ được xem là cạnh lên; kiểm tra yêu cầu chống khởi động ngoài ý muốn.",
+          "Chưa lọc dội và không bắt được xung giữa hai scan."
+        ]
+      }
+    ],
+    "D": [
+      {
+        "id": "sequential_start",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 97,
+            "page_end": 97,
+            "checked_content": "State relay S và STL/SFC cho điều khiển theo bước."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "checked_content": "Timer thường FX3U, cơ sở 100 ms, tiếp điểm Q và reset."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 102,
+            "page_end": 102,
+            "checked_content": "Preset K/D, thời điểm cập nhật tiếp điểm và độ chính xác timer."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "checked_content": "LD/LDI, OUT, AND/ANI, OR/ORI và ví dụ."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 782,
+            "page_end": 782,
+            "checked_content": "Ví dụ SFC khởi động 4 động cơ theo timer và dừng theo thứ tự ngược."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1393,
+            "page_end": 1393,
+            "checked_content": "FX5 TON/TON_10, giao diện IN/PT/Q/ET."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 204,
+            "page_end": 204,
+            "checked_content": "S7-1200 TON: Generate ON-delay."
+          }
+        ],
+        "cases": 7,
+        "scans": 1037,
+        "invariants": 6,
+        "evaluate": "PASS",
+        "xsd": "PASS",
+        "mutations": [
+          {
+            "mutation": "Start2Timer: 5000 → 4900 ms",
+            "caught": true,
+            "failures": [
+              "Khởi động tuần tự tại đúng mốc 5 s và 10 s step 1 scan 49: Motor2=True expected False",
+              "Quá tải Motor2 khi cả ba đang chạy, giữ Motor3 và yêu cầu Start mới step 4 scan 257: Motor2=True expected False",
+              "Quá tải Motor3 lúc đủ 5 s ngăn khởi động Motor2 step 0 scan 49: Motor2=True expected False"
+            ]
+          },
+          {
+            "mutation": "Bỏ tiếp điểm Overload3OK khỏi Motor3",
+            "caught": true,
+            "failures": [
+              "Mất Motor3 giữa khi chờ Motor2, giữ Start qua lỗi step 1 scan 30: invariant NOT (Motor3 AND NOT Overload3OK)",
+              "Quá tải Motor3 lúc đủ 5 s ngăn khởi động Motor2 step 1 scan 50: invariant NOT (Motor3 AND NOT Overload3OK)",
+              "Quá tải Motor3 khi cả ba đang chạy dừng toàn bộ step 1 scan 101: invariant NOT (Motor3 AND NOT Overload3OK)"
+            ]
+          }
+        ],
+        "assumptions_risks": [
+          "Chưa kiểm tra nhập/biên dịch IDE hoặc PLC thật; lệnh chạy không xác nhận tốc độ/contactor thực.",
+          "Cold start khi StartPB giữ TRUE được coi là cạnh; cần duyệt yêu cầu chống tự khởi động lúc cấp điện.",
+          "Mô hình ST/IL hiện dùng t=0 ở lần TRUE đầu: Q lên ở quan sát thứ 51 cho 5000 ms, 50 khoảng scan 100 ms. Mốc thứ 50 theo cách đếm 1-based trong yêu cầu không khớp mô hình; không đổi công cụ hoặc preset để ép khớp.",
+          "Quá tải phía trước giữ băng tải phía sau đang khoẻ tiếp tục chạy; Start mới mới khôi phục các động cơ dừng. Duyệt yêu cầu chạy một phần khi đã có lỗi trước lúc Start."
+        ]
+      },
+      {
+        "id": "sequential_stop",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 97,
+            "page_end": 97,
+            "checked_content": "State relay S và STL/SFC cho điều khiển theo bước."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "checked_content": "Timer thường FX3U, cơ sở 100 ms, tiếp điểm Q và reset."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 102,
+            "page_end": 102,
+            "checked_content": "Preset K/D, thời điểm cập nhật tiếp điểm và độ chính xác timer."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "checked_content": "LD/LDI, OUT, AND/ANI, OR/ORI và ví dụ."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 782,
+            "page_end": 782,
+            "checked_content": "Ví dụ SFC khởi động 4 động cơ theo timer và dừng theo thứ tự ngược."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1393,
+            "page_end": 1393,
+            "checked_content": "FX5 TON/TON_10, giao diện IN/PT/Q/ET."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 204,
+            "page_end": 204,
+            "checked_content": "S7-1200 TON: Generate ON-delay."
+          }
+        ],
+        "cases": 9,
+        "scans": 1680,
+        "invariants": 10,
+        "evaluate": "PASS",
+        "xsd": "PASS",
+        "mutations": [
+          {
+            "mutation": "Stop2Timer: 5000 → 4900 ms",
+            "caught": true,
+            "failures": [
+              "Khởi động rồi dừng thường đúng mốc 5 s và 10 s step 6 scan 150: Motor2=False expected True",
+              "Dừng thường giữa khởi động không bật thêm Motor2 step 2 scan 119: Motor3=False expected True",
+              "Start trong pha xả bị bỏ qua kể cả khi giữ qua lúc dừng step 2 scan 150: Motor2=False expected True"
+            ]
+          },
+          {
+            "mutation": "Bỏ tiếp điểm StopOK khỏi Healthy",
+            "caught": true,
+            "failures": [
+              "Dừng nhanh ngay khi đang xả step 2 scan 121: invariant NOT (Motor3 AND NOT StopOK)",
+              "Dừng nhanh và Start đồng thời tại cold start step 0 scan 0: invariant NOT (Motor3 AND NOT StopOK)"
+            ]
+          },
+          {
+            "mutation": "Bỏ tiếp điểm NC StopReqPB khỏi Run",
+            "caught": true,
+            "failures": [
+              "Start và StopReq đồng thời, giữ Start trong lúc nhả StopReq step 0 scan 0: Motor3=True expected False"
+            ]
+          }
+        ],
+        "assumptions_risks": [
+          "Chưa kiểm tra nhập/biên dịch IDE hoặc PLC thật; lệnh chạy không xác nhận tốc độ/contactor thực.",
+          "Cold start khi StartPB giữ TRUE được coi là cạnh; cần duyệt yêu cầu chống tự khởi động lúc cấp điện.",
+          "Mô hình ST/IL hiện dùng t=0 ở lần TRUE đầu: Q lên ở quan sát thứ 51 cho 5000 ms, 50 khoảng scan 100 ms. Mốc thứ 50 theo cách đếm 1-based trong yêu cầu không khớp mô hình; không đổi công cụ hoặc preset để ép khớp.",
+          "Dừng thường khi mới chạy một phần giữ các động cơ đang chạy; Motor3 vẫn xả tối đa 10 s. Cần xác nhận 5 s mỗi pha đủ xả hàng thực tế."
+        ]
+      }
+    ],
+    "E": [
+      {
+        "id": "jam_watchdog",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "checked_content": "Timer thường FX3U 100 ms, reset khi mất điều kiện."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 102,
+            "page_end": 102,
+            "checked_content": "Preset K và độ chính xác timer."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "checked_content": "LD/LDI, OUT, AND/ANI, OR/ORI."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 202,
+            "page_end": 203,
+            "checked_content": "ORB và ANB."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 216,
+            "page_end": 217,
+            "checked_content": "SET/RST giữ bit và thứ tự rung."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 201,
+            "page_end": 201,
+            "checked_content": "LDP/LDF phát hiện cạnh."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1378,
+            "page_end": 1380,
+            "checked_content": "FX5 R_TRIG/F_TRIG."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 200,
+            "page_end": 200,
+            "checked_content": "Siemens bộ nhớ cạnh và R_TRIG/F_TRIG."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1393,
+            "page_end": 1394,
+            "checked_content": "FX5 TON và TON_10."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 201,
+            "page_end": 204,
+            "checked_content": "Siemens IEC TON và TP."
+          }
+        ],
+        "mutations": [
+          {
+            "mutation": "no_edge_reset",
+            "description": "Bỏ tiếp điểm NC SensorChanged trong Watchdog",
+            "detected": true,
+            "evidence": "jam_watchdog/no_edge_reset/case_1 step 2 scan 80: ConveyorRun=False expected True"
+          },
+          {
+            "mutation": "early_timeout",
+            "description": "Đổi preset 8000 → 7900 ms",
+            "detected": true,
+            "evidence": "jam_watchdog/early_timeout/case_0 step 1 scan 79: ConveyorRun=False expected True"
+          },
+          {
+            "mutation": "no_stop_lock",
+            "description": "Bỏ khoá StopOK của RunRequest",
+            "detected": true,
+            "evidence": "jam_watchdog/no_stop_lock/case_2 step 0 scan 0: invariant NOT (ConveyorRun AND NOT StopOK)"
+          },
+          {
+            "mutation": "no_alarm_output_lock",
+            "description": "Bỏ khoá JamAlarm của ConveyorRun",
+            "detected": true,
+            "evidence": "jam_watchdog/no_alarm_output_lock/case_0 step 2 scan 80: invariant NOT (ConveyorRun AND JamAlarm)"
+          }
+        ],
+        "review_assumptions": [
+          "Chỉ giám sát lệnh chạy; cần xác nhận cảm biến đủ thời gian ON/OFF, sản phẩm không thưa hơn ngưỡng và độ trễ dừng cơ khí.",
+          "Ack cạnh lên khi đã dừng, StopOK khoẻ, Start nhả; giữ Ack qua lúc kẹt không tự xoá. Start đồng thời Ack bị chặn.",
+          "Start TRUE lúc cold start tạo cạnh lên; cần quyết định liên động chống tự khởi động khi cấp điện nếu ứng dụng yêu cầu.",
+          "Alarm không lưu qua mất điện. E-Stop và bảo vệ quá tải độc lập."
+        ],
+        "cases": 5,
+        "scans": 641,
+        "invariants": 2,
+        "xsd_passed": true
+      },
+      {
+        "id": "interval_lubrication",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "checked_content": "Timer thường FX3U 100 ms, reset khi mất điều kiện."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 102,
+            "page_end": 102,
+            "checked_content": "Preset K và độ chính xác timer."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 185,
+            "page_end": 193,
+            "checked_content": "LD/LDI, OUT, AND/ANI, OR/ORI."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 202,
+            "page_end": 203,
+            "checked_content": "ORB và ANB."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 103,
+            "page_end": 103,
+            "checked_content": "Ví dụ flicker hai pha và STMR/ALT."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 206,
+            "page_end": 206,
+            "checked_content": "Ví dụ timer tự reset định kỳ."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1391,
+            "page_end": 1392,
+            "checked_content": "FX5 TP phát xung có độ rộng đặt trước."
+          },
+          {
+            "doc_id": "31932c6bc71b",
+            "page_start": 1393,
+            "page_end": 1394,
+            "checked_content": "FX5 TON và TON_10."
+          },
+          {
+            "doc_id": "2858fe1bb0a9",
+            "page_start": 201,
+            "page_end": 204,
+            "checked_content": "Siemens IEC TON và TP."
+          }
+        ],
+        "mutations": [
+          {
+            "mutation": "no_pressure_lock",
+            "description": "Bỏ khoá PressureOK của LubePump",
+            "detected": true,
+            "evidence": "interval_lubrication/no_pressure_lock/case_3 step 0 scan 0: invariant NOT (LubePump AND NOT PressureOK)"
+          },
+          {
+            "mutation": "short_pump",
+            "description": "Đổi preset PumpTimer 5000 → 4900 ms",
+            "detected": true,
+            "evidence": "interval_lubrication/short_pump/case_0 step 2 scan 650: LubePump=False expected True"
+          },
+          {
+            "mutation": "no_cycle_reset",
+            "description": "Bỏ tiếp điểm NC CycleDone trong IntervalTimer",
+            "detected": true,
+            "evidence": "interval_lubrication/no_cycle_reset/case_0 step 3 scan 651: LubePump=True expected False"
+          }
+        ],
+        "review_assumptions": [
+          "60 s là pha chờ, 5 s là pha bơm; khoảng cách bật liên tiếp theo mô hình là 65,2 s. Cần người duyệt xác nhận cách hiểu chu kỳ.",
+          "PressureOK phải là tín hiệu cho phép bơm trước khi khởi động; không dùng trực tiếp nếu áp suất chỉ xuất hiện khi bơm chạy.",
+          "Giữ LubeTestPB qua lúc dừng hoặc phục hồi PressureOK sẽ chạy tay. Mất MachineRun hoặc PressureOK reset thời gian tự động.",
+          "Thời gian bôi trơn phải xác nhận trên thiết bị thực tế; E-Stop và bảo vệ bơm độc lập."
+        ],
+        "cases": 4,
+        "scans": 4640,
+        "invariants": 2,
+        "xsd_passed": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dto",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DTO",
+  "name": "Ghi buffer memory double word",
+  "category": "peripheral",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 156,
+      "page_end": 156,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số hiệu SN module.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.156).",
+        "Indexing: ô trống, chưa xác nhận (tr.156).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.156"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ BFM bắt đầu.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.156).",
+        "Indexing: ô trống, chưa xác nhận (tr.156).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.156"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Dữ liệu hoặc địa chỉ nguồn ghi.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.156).",
+        "Indexing: có dấu √ trên dòng operand (tr.156).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.156"
+      ]
+    },
+    {
+      "name": "S4",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số double word chuyển.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.156).",
+        "Indexing: ô trống, chưa xác nhận (tr.156).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.156"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, ghi S3 vào buffer memory (BFM) module S1 từ S2, số lượng S4 double word. Thời gian thực hiện tương đối dài, phụ thuộc số lượng chuyển. (tr.156). Step length: 10. Applicable model: VC2 VC3 VC5 (tr.156).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.156)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.156).",
+    "SN S1 từ 0–7; module không tồn tại báo lỗi. S2 từ 0–32767; địa chỉ không hợp lệ báo lỗi. S4 từ 1–32767; vượt miền BFM báo lỗi. (tr.156)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  SM0\nDTO 0 8 16711935 1"
+    },
+    {
+      "language": "LD",
+      "code": "NO SM0 → ghi double word 16711935 vào BFM8,BFM9 của module 0. (tr.156)."
+    }
+  ]
+}

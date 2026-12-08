@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_binl_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 221,
+      "page_end": 222,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@BINL",
+  "name": "BCD to binary (double word)",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Source word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Two consecutive words, high word at base+1.",
+        "Packed 8-digit BCD; each digit 0 to 9."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Result word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Two consecutive words, high word at base+1."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Converts 8-digit BCD / 32-bit binary from BCD into unsigned binary. Writes R. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 058",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if source is not BCD; OFF otherwise.",
+    "P_EQ ON if result is zero; OFF otherwise.",
+    "P_N OFF."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.222 LD: CIO 0.00 enables BINL 10 D200; CIO 11:10 = 0020 0050 BCD, D201:D200 = 0003 0D72 hex. The manual lists @BINL as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

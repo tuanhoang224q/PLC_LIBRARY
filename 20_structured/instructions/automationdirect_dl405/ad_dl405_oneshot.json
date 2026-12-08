@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_oneshot",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ONESHOT",
+  "name": "One Shot",
+  "category": "discrete",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 26,
+      "page_end": 27,
+      "note": "IB-303; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "discrete_output",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies the output that will be on for one scan",
+      "constraints": [
+        "Manual parameter: Discrete Output",
+        "Address types: X, Y, C",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "One Shot will turn on the given bit output parameter for one scan on an OFF to ON transition of the power flow into the IBox. This IBox is simply a different name for the PD Coil (Positive Differential).",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Output turns off after one scan."
+  },
+  "constraints": [
+    "IBox IB-303 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: C0 (NC denoted by /); Instruction # as printed: IB-303 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |--| | C0 --------[ONESHOT: C100]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np27: In the following example, the ONESHOT instruction is used to turn C100 on for one PLC scan after C0 goes from an off to on transition. The input logic must produce an off to on transition to execute the One Shot instruction.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_oneshot_p26_1.png (p26); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_oneshot_p27_1.png (p27)"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_offdtmr",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "OFFDTMR",
+  "name": "Off Delay Timer",
+  "category": "discrete",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 22,
+      "page_end": 23,
+      "note": "IB-302; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "timer_number",
+      "direction": "inout",
+      "data_types": [
+        "TIMER"
+      ],
+      "description": "specifies the Timer(TMRF) number which is used by the OFFDTMR instruction",
+      "constraints": [
+        "Manual parameter: Timer Number",
+        "Address types: T",
+        "DL405 Range: T0-377"
+      ]
+    },
+    {
+      "name": "off_delay_time",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies how long the Output will remain on once power flow to the Ibox is removed Unit: 0.01 s (manual label \"(0.01sec)\").",
+      "constraints": [
+        "Manual parameter: Off Delay Time",
+        "Address types: K,V",
+        "DL405 Range: K0-9999; See DL405 V-memory map - Data Words",
+        "Time base 0.01 s per count (parameter label in source)."
+      ]
+    },
+    {
+      "name": "output",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies the output that will be delayed “turning off” by the Off Delay Time.",
+      "constraints": [
+        "Manual parameter: Output",
+        "Address types: X, Y, C, GX,GY, B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Off Delay Timer will delay the “turning off” of the Output parameter by the specified Off Delay Time (in hundredths of a second) based on the power flow into the IBox. Once the IBox receives power, the Output bit will turn on immediately. When the power flow to the IBox turns off, the Output bit WILL REMAIN ON for the specified amount of time (in hundredths of a second). Once the Off Delay Time has expired, the output will turn Off. If the power flow to the IBox comes back on BEFORE the Off Delay Time, then the timer is RESET and the Output will remain On - so you must continuously have NO power flow to the IBox for AT LEAST the specified Off Delay Time before the Output will turn Off. This IBox utilizes a Timer resource (TMRF), which cannot be used anywhere else in your program.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Re-enable resets timing; output remains on until off-delay expires."
+  },
+  "constraints": [
+    "IBox IB-302 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: C100 (NC denoted by /); Instruction # as printed: IB-302 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |--| | C100 --------[OFFDTMR: T2; K500; C20]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np23: In the following example, the OFFDTMR instruction is used to delay the “turning off”of output C20. Timer 2 (T2) is set to 5 seconds, the “off-delay” period. When C100 turns on, C20 turns on and will remain on while C100 is on. When C100 turns off, C20 will remain for the specified Off Delay Time (5s), and then turn off.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_offdtmr_p22_1.png (p22); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_offdtmr_p23_1.png (p23)"
+    }
+  ]
+}

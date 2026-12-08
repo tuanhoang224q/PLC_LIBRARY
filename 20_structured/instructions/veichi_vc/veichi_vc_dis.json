@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dis",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DIS",
+  "name": "Tách nhóm 4 bit",
+  "category": "data_processing",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 260,
+      "page_end": 261,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, R (tr.260–261).",
+        "Indexing: có dấu √ trên dòng operand (tr.260–261).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.260–261"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, R (tr.260–261).",
+        "Indexing: có dấu √ trên dòng operand (tr.260–261).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.260–261"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số phần tử xử lý",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, R (tr.260–261).",
+        "Indexing: có dấu √ trên dòng operand (tr.260–261).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.260–261"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Tách nhóm 4 bit từ word S1 thành S2 word từ D, xóa upper 12 bits mỗi word. S2=1–4, 0 không xử lý; nguồn và đích không chồng lấn (tr.260–261). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 7. Applicable model: VC3 VC5 (tr.260–261).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.260–261)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.260–261).",
+    "Bảng Applicable soft element ghi Constant ở D, không ghi Constant ở S2, nhưng Operand description D là địa chỉ kết quả và ví dụ dùng S2 Constant; chưa xác nhận bảng (tr.260–261).",
+    "Function description ghi \"Storing S2 16-bit data starting from S1 in S2 soft elements starting from D.\" mâu thuẫn ví dụ (tr.260–261)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nDIS D0  D10  4"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → D0=0x1234, D10…D13=0x01,0x02,0x03,0x04 (tr.260–261)."
+    }
+  ]
+}

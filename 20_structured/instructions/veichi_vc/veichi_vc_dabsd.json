@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dabsd",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DABSD",
+  "name": "Cam absolute control double word",
+  "category": "control_calculation",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 196,
+      "page_end": 196,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.11.6, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance dạng hình; chưa xác nhận IL nguyên văn."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Địa chỉ đầu bảng rising/falling point",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, D, C, T, R (tr.196).",
+        "Indexing: có dấu √ (tr.196).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.196"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Counter C200–C255, C256–C263 theo operand description",
+      "constraints": [
+        "Applicable soft element đọc được: C (tr.196).",
+        "Indexing: có dấu √ (tr.196).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.196"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Bit đầu output liên tiếp",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.196).",
+        "Indexing: ô trống, chưa xác nhận (tr.196).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.196"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số dòng/bit 1–64",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.196).",
+        "Indexing: ô trống, chưa xác nhận (tr.196).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.196"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "So sánh current counter S2 với bảng S1, 4 word mỗi record rising/falling, điều khiển ON/OFF S3 bit liên tiếp từ D. Thay đổi điểm bằng ghi lại bảng. Kn=8; ảnh hưởng scan cycle. Bảng cờ Zero SM80, Carry SM81, Borrow SM82 (tr.69,344), không nêu điều kiện. Ví dụ SM200 mặc định OFF, DCNT đếm lên. (tr.196). Step length: 11. Applicable model: VC2 VC3 VC5 (tr.196).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.196)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.196).",
+    "Operand description ghi C200–255 và C256–263; Note chỉ C200–255. Công thức vùng ghi lại [S1+1,S1]–[S1+(n×2)+3,S1+(n×2)+2] khác 4 word/record; bảng cuối +4n và +4n+2 cho D+n−1. (tr.196)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Application instance dạng hình: M0 enable, X1 xung góc 1 độ/xung, bàn quay 0–360 độ. Bảng bốn cặp 40/140,100/200,160/60,240/280 cho bốn bit liên tiếp từ D. (tr.196)."
+    }
+  ]
+}

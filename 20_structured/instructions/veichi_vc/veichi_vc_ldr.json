@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ldr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "LDR",
+  "name": "Tiếp điểm so sánh REAL đầu rung: LDR=, LDR<, LDR>, LDR<>, LDR>=, LDR<=",
+  "category": "comparison_contact",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 218,
+      "page_end": 218,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.16.7, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Comparison parameter 1.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.218).",
+        "Indexing: có dấu √ (tr.218).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.218"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Comparison parameter 2.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.218).",
+        "Indexing: có dấu √ (tr.218).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.218"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "So sánh nội dung S1 và S2 theo một trong sáu mnemonic LDR=, LDR<, LDR>, LDR<>, LDR>=, LDR<=; kết quả dùng đầu rung để điều khiển thao tác tiếp theo (tr.218–218). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.218). Influenced flag bit để trống (tr.218); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.218)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.218).",
+    "tr.218: bảng ghi kiểu S2 “RAEL”; S1 REAL và mục floating-point, ghi nhận REAL với lỗi in.",
+    "Một bản ghi cho một mục con; sáu mnemonic có cùng chữ ký operand."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LDR= D0 D2\nOUT Y0\nLDR< D0 D2\nOUT Y1\nLDR> D0 D2\nOUT Y2\nLDR<> D0 D2\nOUT Y3\nLDR>= D0 D2\nOUT Y4\nLDR<= D0 D2\nOUT Y5"
+    },
+    {
+      "language": "LD",
+      "code": "So sánh (D0,D1) và (D2,D3), dùng kết quả đầu rung để xác định trạng thái các output theo Application instance. (tr.218)."
+    }
+  ]
+}

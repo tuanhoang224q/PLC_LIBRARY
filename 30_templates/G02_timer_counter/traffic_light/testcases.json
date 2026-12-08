@@ -1,0 +1,330 @@
+{
+  "template": "traffic_light",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa step, mặc định FALSE; mỗi case cold start. expect kiểm tra scan cuối, expect_each kiểm tra mọi scan. TON tính t=0 tại scan TRUE đầu tiên (Q=TRUE tại scan P/100+1 khi đếm từ 1).",
+  "invariants": [
+    "NOT (Green AND Yellow)",
+    "NOT (Green AND Red)",
+    "NOT (Yellow AND Red)",
+    "NOT Run OR (Green OR Yellow OR Red)",
+    "Run OR NOT (Green OR Yellow OR Red)"
+  ],
+  "cases": [
+    {
+      "name": "hai chu kỳ và biên TON",
+      "steps": [
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          },
+          "expect": {
+            "GreenTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          },
+          "expect": {
+            "GreenTimer.Q": true,
+            "YellowTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 29,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          },
+          "expect": {
+            "YellowTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": true
+          },
+          "expect": {
+            "YellowTimer.Q": true,
+            "RedTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 99,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": true
+          },
+          "expect": {
+            "RedTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": true
+          },
+          "expect": {
+            "RedTimer.Q": true,
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 101,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          },
+          "expect": {
+            "GreenTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 101,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": true
+          },
+          "expect": {
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          },
+          "expect": {
+            "CycleDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng ngay trước hết xanh và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {
+            "Run": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": false
+          },
+          "expect": {
+            "GreenTimer.Q": false,
+            "YellowTimer.Q": false,
+            "RedTimer.Q": false,
+            "CycleDone": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng giữa vàng",
+      "steps": [
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 15,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          }
+        },
+        {
+          "in": {
+            "Run": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "cold start tắt và dừng khi chu kỳ vừa xong",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 101,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": true
+          },
+          "expect": {
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {
+            "Run": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": false,
+            "Red": false
+          },
+          "expect": {
+            "CycleDone": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "Green": true,
+            "Yellow": false,
+            "Red": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Green": false,
+            "Yellow": true,
+            "Red": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_rsta",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "RSTA",
+  "name": "Multiple bit reset",
+  "category": "bit_range",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 67,
+      "page_end": 68,
+      "note": "W483, physical PDF pages; instruction description."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Beginning word, variable size.",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, DM, @DM, *DM listed OK in PDF p.67; constants, CF, pulse bits, TR not allowed for D."
+      ]
+    },
+    {
+      "name": "N1",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Beginning bit, one word.",
+      "constraints": [
+        "0000 to 000F (&0 to &15).",
+        "PDF table allows word areas CIO, WR, HR, AR, T, C, DM, @DM, *DM and constants."
+      ]
+    },
+    {
+      "name": "N2",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Number of bits, one word.",
+      "constraints": [
+        "Zero means no changes.",
+        "PDF table allows word areas CIO, WR, HR, AR, T, C, DM, @DM, *DM and constants."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Clears N2 consecutive bits from bit N1 of D towards higher-significance bits, continuing into following words; all other bits unchanged. N2=0 has no effect. Executes while enabled.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Written bits remain until changed by any other instruction."
+  },
+  "constraints": [
+    "Function code: 531",
+    "P_ER (ER) ON if N1 outside 0000-000F (&0-&15); OFF otherwise. No other flags listed.",
+    "Works with word-addressed DM. N1/N2 are UINT, no BCD interpretation stated."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "RSTA 100 &3 &20"
+    },
+    {
+      "language": "LD",
+      "code": "Source p.68: CIO 0.00 enables RSTA(531) 100 &3 &20; clears 20 consecutive bits from bit 3 of CIO 100."
+    }
+  ]
+}

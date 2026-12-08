@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_apr_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 254,
+      "page_end": 262,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@APR",
+  "name": "Arithmetic process",
+  "category": "special_math",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Control word or start of coordinate table.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "Constant #0000 sine, #0001 cosine; word address selects linear extrapolation table at C+1.",
+        "Table control bits: 15 input BCD (1)/binary (0); 14 output BCD (1)/binary (0); 13 Xm-S (1)/S (0); 11 signed (1)/unsigned (0); 10 signed 32-bit (1)/16-bit (0); 9 floating-point (1)/integer (0). Low byte count minus one, 00 to FF. Other bits shown as 0 in diagrams.",
+        "Unsigned mode allows BCD/binary input and output and source reversal. Signed mode fixes bits 15,14,13,9 to zero, bit 11=1; bit 10 chooses width. Float mode sets bit 9=1 and bits 15,14,13,11,10=0.",
+        "16-bit table coordinates use two words per pair, 32-bit signed and float use four words per pair, low word first. p.256 and p.260 give conflicting first X coordinate labels."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD",
+        "UINT",
+        "INT",
+        "DINT",
+        "REAL"
+      ],
+      "description": "Source data.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "Trig input BCD 0000 to 0900 in 0.1 degree units. Linear modes: unsigned BCD 0000 to 9999, UINT 0 to 65535, INT -32768 to 32767, DINT -2147483648 to 2147483647, or single-precision float.",
+        "32-bit signed mode sign-extends 16-bit constant; float mode cannot use constant (p.259)."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "WORD",
+        "UINT",
+        "INT",
+        "DINT",
+        "REAL"
+      ],
+      "description": "Result word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Trig output BCD 0000 to 9999 in 0.0001 units. Linear data type per C; 32-bit result occupies R and R+1."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Calculates sine or cosine, truncating after four decimal places and outputting 9999 for SIN(90 degrees) or COS(0 degrees). With C as word address, piecewise linear conversion clamps below first X to Y0 and above maximum X to Ymax; between adjacent points uses Yn + (Yn+1 - Yn)/(Xn+1 - Xn) times (S - Xn), optionally using Xm-S for unsigned modes. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 069",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON for constant C >0001, nonascending X coordinates, BCD input mode with invalid BCD, float mode with one-word constant S, or trig S outside BCD 0000 to 0900; OFF otherwise.",
+    "P_EQ ON if result zero, OFF otherwise.",
+    "P_N ON if bit 15 of R ON, OFF otherwise (manual wording).",
+    "p.255 and p.256 diagrams state count minus one, p.257 up to 256 endpoints, p.260 example refers to 12 coordinates and 12 line segments with X0 through X12; review table size before use. p.260 C+1 labeled Xm rather than X0 as on p.256; p.260 equation uses 0015 although input and graph use 0005/0014. p.259 cosine diagram uses D200 but result label says D100. p.257 allows nondecreasing X order in flag description, p.260 requires strict increase. p.257 calls result D while operand symbol uses R."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.259 LD: CIO 0.00 enables APR #0000 D000 D100 (S=0300 BCD, R=5000 BCD). p.260 LD: CIO 0.00 enables APR D0 10 11 (coordinate table D0 through D26). The manual lists @APR as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

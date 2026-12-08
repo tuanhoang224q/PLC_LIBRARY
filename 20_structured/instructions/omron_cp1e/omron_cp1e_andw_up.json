@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_andw_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 246,
+      "page_end": 247,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@ANDW",
+  "name": "Logical AND",
+  "category": "word_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "I1",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Input 1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "One word per operand."
+      ]
+    },
+    {
+      "name": "I2",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Input 2.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "One word per operand."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Result word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word per operand."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Takes bitwise AND of corresponding bits of I1 and I2 and writes R. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 034",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "P_EQ ON if result is zero, OFF otherwise.",
+    "P_N ON if leftmost bit of result is 1, OFF otherwise."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.246 LD symbol: ANDW(034) I1 I2 R. The manual lists @ANDW as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

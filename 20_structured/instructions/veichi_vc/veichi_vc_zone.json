@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_zone",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ZONE",
+  "name": "Điều khiển zone",
+  "category": "datasheet",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 226,
+      "page_end": 227,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị giới hạn dưới hoặc negative deviation",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.226–227).",
+        "Indexing: có dấu √ trên dòng operand (tr.226–227).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.226–227"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị giới hạn trên hoặc positive deviation",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.226–227).",
+        "Indexing: có dấu √ trên dòng operand (tr.226–227).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.226–227"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị đầu vào",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.226–227).",
+        "Indexing: có dấu √ trên dòng operand (tr.226–227).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.226–227"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị đầu ra",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.226–227).",
+        "Indexing: có dấu √ trên dòng operand (tr.226–227).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.226–227"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "S3<0: D=S3+S1; S3>0: D=S3+S2; S3=0: D=0 (tr.226–227). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 9. Applicable model: VC3 VC5 (tr.226–227).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.226–227)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.226–227)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nZONE D0 D10 D100 D1000"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → ZONE; D100=30, D10=100, D1000=130 (tr.226–227)."
+    }
+  ]
+}

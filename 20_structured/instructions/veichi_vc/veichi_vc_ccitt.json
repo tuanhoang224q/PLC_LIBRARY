@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ccitt",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "CCITT",
+  "name": "Kiểm tra dữ liệu CCITT",
+  "category": "checksum",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 204,
+      "page_end": 204,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.13.1, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu kiểm tra.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.204).",
+        "Indexing: có dấu √ (tr.204).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.204"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số dữ liệu.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.204).",
+        "Indexing: có dấu √ (tr.204).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.204",
+        "S2 ≥ 0, nếu không báo operand error (tr.204)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Kết quả kiểm tra; giá trị trước lệnh tham gia phép tính.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.204).",
+        "Indexing: có dấu √ (tr.204).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.204"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Tính CCITT trên S2 dữ liệu từ S1, ghi D (tr.204). Đa thức X^16 + X^12 + X^5 + 1; kết quả 16 bit. Cần khởi tạo D trước mỗi lần vì giá trị D trước lệnh tham gia phép tính; mặc định byte mode, high byte lấy 0 (tr.204).  Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.204). Influenced flag bit để trống (tr.204); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Khởi tạo D trước khi chạy lệnh (tr.204)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.204).",
+    "Note ghi vùng dữ liệu bắt đầu từ S2, mâu thuẫn Function description chỉ định S1 (tr.204)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM1\nMOV 16#00 D0\nMOV 16#11 D1\nMOV 16#22 D2\nMOV 16#33 D3\nMOV 16#44 D4\nMOV 16#55 D5\nMOV 16#66 D6\nMOV 16#77 D7\nLD X0\nMOV 0 D100\nCCITT D0 8 D100"
+    },
+    {
+      "language": "LD",
+      "code": "SM1 ghi 8 byte 00,11,22,33,44,55,66,77 vào D0–D7; X0 khởi tạo D100=0 và gọi CCITT D0 8 D100. (tr.204)."
+    }
+  ]
+}

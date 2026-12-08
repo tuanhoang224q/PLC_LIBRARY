@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_for",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "FOR",
+  "name": "For loop",
+  "category": "sequence_control",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 92,
+      "page_end": 94,
+      "note": "W483, physical PDF pages; instruction description."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Number of loops, one word.",
+      "constraints": [
+        "0000–FFFF (0–65535)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Repeats instructions through NEXT N times.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Loop ends after N iterations or BREAK."
+  },
+  "constraints": [
+    "Function code: 512",
+    "N=0 treats body as NOP; maximum 15 nested loops; FOR/NEXT must be in same task.",
+    "Differentiated instructions execute only once per scan; no jump outside loop and no STEP/SNXT within loop.",
+    "P_ER ON if nesting exceeds 15; OFF otherwise. P_EQ and P_N OFF."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.94: FOR &3, MOV D100 @D200, ++ D200, NEXT."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f12_icrd",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F12 ICRD",
+  "name": "Built-in F-ROM data read",
+  "category": "data_transfer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 228,
+      "page_end": 229,
+      "note": "Instruction detail, operand table and LD diagrams; physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 23,
+      "page_end": 23,
+      "note": "Instruction list and step count."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 869,
+      "page_end": 869,
+      "note": "Normal and differential execution."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared extracted text, PDF operand table glyph positions, LD diagram and instruction list.",
+    "limitations": [
+      "LD is a textual transcription of the source diagram. No ST or IL supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Starting block K0–K15.",
+      "constraints": [
+        "Applicable devices: K",
+        "Index modification not marked in device table."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Block count K1–K16.",
+      "constraints": [
+        "Applicable devices: K",
+        "Index modification not marked in device table."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First destination DT.",
+      "constraints": [
+        "Applicable devices: DT",
+        "Index modification not marked in device table."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Reads consecutive F-ROM blocks into data registers; each block contains 2048 words.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Each enabled scan; no instruction-specific reset stated."
+  },
+  "constraints": [
+    "Steps: 11",
+    "F-number normal execution; each scan while input is ON.",
+    "C32/T32/F32 DT0–DT30720, readable volume 32765 words as printed; C10/C14/C16 DT0–DT12284, 12285 words.",
+    "Initial F-ROM undefined; whole-program deletion using software clears default F-ROM values to zero.",
+    "ER R9007/R9008 for nonexistent starting block, block count exceeding range or destination overflow.",
+    "Example reads blocks 0–9 into DT0–DT20479."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 --| |-- [F12 ICRD K0 K10 DT0]"
+    }
+  ]
+}

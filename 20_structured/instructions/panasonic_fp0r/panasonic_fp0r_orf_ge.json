@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_orf_ge",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "ORF>=",
+  "name": "ORF compare contact greater than or equal to",
+  "category": "compare_contact",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 198,
+      "page_end": 199,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 22,
+      "page_end": 22,
+      "note": "Instruction list, step count."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 186,
+      "page_end": 186,
+      "note": "Referenced comparison truth table."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Single-precision floating-point comparison operand",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H FL f; index modifier and integer device allowed."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Single-precision floating-point comparison operand",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H FL f; index modifier and integer device allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Comparison contact ON if S1 is greater than or equal to S2. Connects comparison in parallel with preceding logic; consecutive compare contacts allowed. Manual states that these instructions start from the bus bar (p199); comparison is connected in parallel.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset."
+  },
+  "constraints": [
+    "Steps: 10",
+    "Connects comparison in parallel with preceding logic; consecutive compare contacts allowed.",
+    "ER R9007/R9008 for index area exceed.",
+    "Truth table (S1<S2 / S1=S2 / S1>S2): OFF/ON/ON (p186 and referenced comparison table).",
+    "Two consecutive words S and S+1; specify lower word.",
+    "Integer device or K constant converted internally; ER R9007/R9008 for non-real data.",
+    "Manual states that these instructions start from the bus bar (p199); comparison is connected in parallel."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source family LD example pp198-199: X0 OR parallel ORF>= compares DT0/DT1 with DT100/DT101 to drive Y30."
+    },
+    {
+      "language": "LD",
+      "code": "Source truth table for ORF>=: OFF/ON/ON for S1<S2 / S1=S2 / S1>S2."
+    }
+  ]
+}

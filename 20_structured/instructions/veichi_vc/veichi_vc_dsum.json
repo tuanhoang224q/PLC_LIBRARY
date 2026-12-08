@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dsum",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DSUM",
+  "name": "Tính tổng long integer",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 121,
+      "page_end": 121,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 69,
+      "page_end": 69,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 344,
+      "page_end": 344,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Đầu vùng tích lũy.",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.121).",
+        "Indexing: có dấu √ trên dòng operand (tr.121).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.121"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số giá trị cần cộng.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.121).",
+        "Indexing: có dấu √ trên dòng operand (tr.121).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.121"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Accumulation result.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.121).",
+        "Indexing: có dấu √ trên dòng operand (tr.121).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.121"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, cộng S2 giá trị DINT (S2×2 word) từ S1, ghi DINT vào D. Bảng ghi Zero/Carry/Borrow, chưa nêu điều kiện. (tr.121). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.121).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.121)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.121).",
+    "Note ghi 0 ≤ S2 ≤ 255 báo operand error, mâu thuẫn với ví dụ S2=5. Chưa xác nhận miền hợp lệ. (tr.121).",
+    "Theo mục 4.5.2 và Appendix A, Zero = SM80, Carry = SM81, Borrow = SM82 (tr.69, 344); bảng DSUM không nêu điều kiện đặt riêng (tr.121)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nDMOV 100000 D0\nDMOV 200000 D2\nDMOV 300000 D4\nDMOV 400000 D6\nDMOV 500000 D8\nLD X0\nDSUM D0 5 D100"
+    },
+    {
+      "language": "LD",
+      "code": "NO SM0 → DMOV 100000 D0, DMOV 200000 D2, DMOV 300000 D4, DMOV 400000 D6, DMOV 500000 D8; NO X0 → DSUM D0 5 D100, (D100,D101)=1500000 (tr.121)"
+    }
+  ]
+}

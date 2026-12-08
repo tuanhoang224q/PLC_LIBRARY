@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_coll",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "COLL",
+  "name": "Data collect",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 161,
+      "page_end": 162,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Bs",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source base address.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "Of",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Offset.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed.",
+        "0000–FFFF hex (0–65535)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Destination word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Copies word Bs+Of to D. Executes when enabled, subject to the input/shift conditions described.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 081",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF; P_EQ ON if source data is 0000, OFF otherwise; P_N ON if leftmost source bit is 1, OFF otherwise.",
+    "Bs and Bs+Of must be in the same data area; offset must not exceed area end."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.162: CIO 0.00 enables copy D110 to D300 when D200=000A hex. LD instruction: COLL D100 D200 D300."
+    }
+  ]
+}

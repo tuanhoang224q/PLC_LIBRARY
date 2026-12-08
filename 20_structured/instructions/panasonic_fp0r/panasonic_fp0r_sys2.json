@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_sys2",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "SYS2",
+  "name": "PLC link system register setting",
+  "category": "special_setting",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 177,
+      "page_end": 179,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Starting DT word containing setting data",
+      "constraints": [
+        "Applicable DT; consecutive words from S."
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "First system register",
+      "constraints": [
+        "K40-K47 or K50-K57"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Last system register",
+      "constraints": [
+        "K40-K47 or K50-K57; D1 <= D2"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Sets system registers for PLC link from consecutive 16-bit data words.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "System ROM unchanged; power restores system-register settings."
+  },
+  "constraints": [
+    "Steps: 7",
+    "ER R9007/R9008 when D1>D2 or register number outside permitted range. Verification error possible.",
+    "40/50 link relay range 0-64 words; 41/51 link register range 0-128; 42 relay start 0-63, 52 relay start 64-127; 43/53 relay length 0-64; 44 register start 0-127, 54 start 128-255; 45/55 register length 0-127; 46 standard 0/reverse 1; 47/57 max station 1-16 (p179). Register 56 not in table despite allowed range; do not infer meaning."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD description p178: F0 MV K64 DT0, K128 DT1, K0 DT2, K10 DT3, K0 DT4, K10 DT5; SYS2 uses consecutive DT words for register settings."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "template": "motor_start_stop",
+  "scan_ms": 100,
+  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "invariants": [
+    "NOT (KM AND NOT StopOK)",
+    "NOT (KM AND NOT OverloadOK)"
+  ],
+  "cases": [
+    {
+      "name": "khởi động và tự giữ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM": false,
+            "RunLamp": false,
+            "TripLamp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 5,
+          "expect": {
+            "KM": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "KM": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng ưu tiên khi nhấn đồng thời",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "KM": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "quá tải ngắt và không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "KM": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "OverloadOK": false
+          },
+          "expect": {
+            "KM": false,
+            "TripLamp": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM": false,
+            "TripLamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_zcpl",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "ZCPL",
+  "name": "Area range compare (double)",
+  "category": "comparison",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 141,
+      "page_end": 143,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "CD",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Comparison data; first word, high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "LL",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Lower limit; first word, high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "UL",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Upper limit; first word, high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares 32-bit comparison data CD to inclusive limits LL and UL; reports greater than upper limit, inside range, or less than lower limit to arithmetic flags. Signedness is disputed in the manual.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; arithmetic flags may be changed by subsequent instructions."
+  },
+  "constraints": [
+    "Function code: 116",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if LL > UL. P_GT ON if CD > UL; P_EQ ON if LL <= CD <= UL; P_LT ON if CD < LL; each OFF otherwise. P_GE, P_NE, P_LE, P_N unchanged.",
+    "Branch from the same input condition to the instruction consuming the arithmetic flag; do not insert an instruction that could change the flags.",
+    "Operand types UINT/UDINT and heading specify unsigned binary; signedness unresolved.",
+    "Manual discrepancy: p.141 heading and operand table describe unsigned binary and p.143 sample says unsigned, but p.142 Function says signed binary.",
+    "Manual discrepancy: p.141 LL description says leftmost word while function uses LL+1, LL; P_GT row omits CD+1."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 pp.141,143: ZCPL CD LL UL symbol, each two words; example flag-controlled branch from common input condition."
+    }
+  ]
+}

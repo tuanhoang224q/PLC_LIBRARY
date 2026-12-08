@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_flt",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "FLT",
+  "name": "Đổi integer sang floating-point",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 131,
+      "page_end": 131,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.131).",
+        "Indexing: có dấu √ trên dòng operand (tr.131).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.131"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.131).",
+        "Indexing: có dấu √ trên dòng operand (tr.131).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.131"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển S từ integer sang floating-point number, ghi D. Bảng ghi Zero SM80, Carry SM81, Borrow SM82 (mã cờ theo tr.69), nhưng mục này không nêu điều kiện đặt cờ. (tr.131). Step length: 6. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.131).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.131)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.131)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nFLT D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → FLT D0 D10; D0=10005, (D10,D11)=10005.0. (tr.131)."
+    }
+  ]
+}

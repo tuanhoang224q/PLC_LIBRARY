@@ -1,6 +1,6 @@
 ---
 doc_id: 2f6bdafbc14f
-source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/DarioArzaba-PLC-Programming-Projects-Archive-186ddbb/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_FloatingAverage.pdf
+source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_FloatingAverage.pdf
 pages: 2
 ---
 

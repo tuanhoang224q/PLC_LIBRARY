@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_tonr_coil",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 205,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "TONR",
+  "name": "Timer tích lũy thời gian dạng cuộn",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Power_flow",
+      "direction": "in",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Power flow vào cuộn timer.",
+      "constraints": []
+    },
+    {
+      "name": "PRESET_Tag",
+      "direction": "in",
+      "data_types": [
+        "Time"
+      ],
+      "description": "Tag thời gian đặt.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Q bật khi thời gian tích lũy đạt PT. Khi đầu vào tắt, dừng và giữ thời gian đã tích lũy. Khi đếm tiếp, PT mới có hiệu lực.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Có thể dùng cuộn RT để đưa ELAPSED về 0."
+  },
+  "constraints": [
+    "Mỗi timer dùng một cấu trúc IEC_Timer trong DB. Ví dụ SCL gọi qua instance DB.",
+    "PT và ET được lưu theo mili giây dưới dạng DInt. PT âm được xử lý thành 0.",
+    "Cuộn timer phải ở cuối mạng LAD. Q và thời gian đã đếm được đọc qua cấu trúc timer trong DB."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm Lenh cấp power flow vào cuộn TONR cuối mạng, dùng IEC_Timer trong DB và PRESET_Tag là Tag_Time. Mạng sau đọc Q trong DB."
+    }
+  ]
+}

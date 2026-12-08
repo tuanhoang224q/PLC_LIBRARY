@@ -1,0 +1,656 @@
+{
+  "template": "traffic_crossroad",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa step, mặc định FALSE; mỗi case cold start. expect kiểm tra scan cuối, expect_each kiểm tra mọi scan. TON tính t=0 tại scan TRUE đầu tiên (Q=TRUE tại scan P/100+1 khi đếm từ 1).",
+  "invariants": [
+    "NOT (AGreen AND AYellow)",
+    "NOT (AGreen AND ARed)",
+    "NOT (AYellow AND ARed)",
+    "NOT (BGreen AND BYellow)",
+    "NOT (BGreen AND BRed)",
+    "NOT (BYellow AND BRed)",
+    "NOT ((AGreen OR AYellow) AND (BGreen OR BYellow))",
+    "AGreen OR AYellow OR ARed",
+    "BGreen OR BYellow OR BRed",
+    "Run OR (ARed AND BRed)"
+  ],
+  "cases": [
+    {
+      "name": "hai chu kỳ, kiểm tra đủ khoảng toàn đỏ",
+      "steps": [
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "AGreenTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "AGreenTimer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 29,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "AYellowTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "AYellowTimer.Q": true,
+            "ClearABTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 9,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "ClearABTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": true,
+            "BYellow": false,
+            "BRed": false
+          },
+          "expect": {
+            "ClearABTimer.Q": true,
+            "BGreenTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 99,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": true,
+            "BYellow": false,
+            "BRed": false
+          },
+          "expect": {
+            "BGreenTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": true,
+            "BRed": false
+          },
+          "expect": {
+            "BGreenTimer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 29,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": true,
+            "BRed": false
+          },
+          "expect": {
+            "BYellowTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "BYellowTimer.Q": true,
+            "ClearBATimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 9,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "ClearBATimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "ClearBATimer.Q": true,
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 101,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "AGreenTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": true,
+            "BYellow": false,
+            "BRed": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": true,
+            "BRed": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 11,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "CycleDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng giữa B xanh và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 50,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": true,
+            "BYellow": false,
+            "BRed": false
+          }
+        },
+        {
+          "in": {
+            "Run": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "AGreenTimer.Q": false,
+            "AYellowTimer.Q": false,
+            "ClearABTimer.Q": false,
+            "BGreenTimer.Q": false,
+            "BYellowTimer.Q": false,
+            "ClearBATimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng đúng scan trước khi hết toàn đỏ A→B",
+      "steps": [
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "ClearABTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Run": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "ClearABTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": true,
+            "BYellow": false,
+            "BRed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "cold start toàn đỏ và dừng khi vừa hết chu kỳ",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": true,
+            "BYellow": false,
+            "BRed": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": true,
+            "BRed": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 11,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {
+            "Run": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": false,
+            "ARed": true,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          },
+          "expect": {
+            "CycleDone": false
+          }
+        },
+        {
+          "in": {
+            "Run": true
+          },
+          "scans": 100,
+          "expect_each": {
+            "AGreen": true,
+            "AYellow": false,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "AGreen": false,
+            "AYellow": true,
+            "ARed": false,
+            "BGreen": false,
+            "BYellow": false,
+            "BRed": true
+          }
+        }
+      ]
+    }
+  ]
+}

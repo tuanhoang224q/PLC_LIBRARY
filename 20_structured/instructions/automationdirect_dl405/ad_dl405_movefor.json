@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_movefor",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "MOVEFOR",
+  "name": "Move Range of V Using FOR/NEXT",
+  "category": "memory",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 170,
+      "page_end": 171,
+      "note": "IB-204; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 8,
+      "page_end": 8,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "start_of_source",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Start of Source: The first V-Memory location of the source range.",
+      "constraints": [
+        "Manual parameter: Start of Source",
+        "Source p170",
+        "Address types: V",
+        "DL405 Range: All V Memory (p170)"
+      ]
+    },
+    {
+      "name": "number_of_elements",
+      "direction": "in",
+      "data_types": [
+        "BCD_WORD"
+      ],
+      "description": "Number of Elements: The number of consecutive V-Memory locations to process (BCD).",
+      "constraints": [
+        "Manual parameter: Number of Elements",
+        "Source p170",
+        "Address types: V,K",
+        "DL405 Range: K1 - 4095, All V Memory (p170)"
+      ]
+    },
+    {
+      "name": "start_of_destination",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Start of Destination: The first V-Memory location of the destination range. NOTE 1: The Source Range and the Destination Range CAN NOT overlap. NOTE 2: If the instruction will be moving double-word values the Number of Elements must be an even number. NOTE 3: All of the locations will be moved in the same PLC scan, which will cause an increase in the scan time. Be aware this increase may be large enough to trip with watchdog timer.",
+      "constraints": [
+        "Manual parameter: Start of Destination",
+        "Source p170",
+        "Address types: V",
+        "DL405 Range: All V Memory (p170)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The Move Range of V using FOR/NEXT will use a FOR/NEXT loop to copy the values from one range of V-Memory locations to a second range of V-Memory locations. Up to 4095 V-Memory locations can be moved. _NOTE 1:_ _The Source Range and the Destination Range CAN NOT overlap._ _NOTE 2:_ _If the instruction will be moving double-word values the Number of Elements must be an even_ _number._ _NOTE 3:_ _All of the locations will be moved in the same PLC scan, which will cause an increase in the scan time._ _Be aware this increase may be large enough to trip with watchdog timer._",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-204 (TOC p8); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--| | C0 --------[MOVEFOR: V2070-V2077; K8; V3000-V3007]\n\nDirectSOFT LD, source example text (whitespace normalized):\np171: MOVEFOR Example In the following example, the MOVEFOR instruction is used to move 8 words of data from V2070-V2077 to V3000-V3007.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_movefor_p170_1.png (p170); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_movefor_p171_1.png (p171)"
+    }
+  ]
+}

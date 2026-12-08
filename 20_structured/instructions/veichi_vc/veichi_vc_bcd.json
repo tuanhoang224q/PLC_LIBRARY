@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_bcd",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "BCD",
+  "name": "Đổi word sang mã BCD 16 bit",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 132,
+      "page_end": 133,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.132).",
+        "Indexing: có dấu √ trên dòng operand (tr.132).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.132"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.132).",
+        "Indexing: có dấu √ trên dòng operand (tr.132).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.132"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển integer S thành BCD 16 bit, ghi D. Bảng ghi Zero SM80, Carry SM81, Borrow SM82 (mã cờ theo tr.69), nhưng mục này không nêu điều kiện đặt cờ. (tr.132–133). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.132–133).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.132–133)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.132–133).",
+    "S >9999: operand error, không chuyển đổi, giữ D. Cận dưới không nêu. (tr.132–133)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nBCD D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → BCD D0 D10; D0=0x0D05 (3333), D10=0x3333 (13107). (tr.132–133)."
+    }
+  ]
+}

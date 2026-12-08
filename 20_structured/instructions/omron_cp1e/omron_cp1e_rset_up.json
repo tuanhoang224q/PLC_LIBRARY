@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_rset_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@RSET",
+  "name": "Reset bit / @",
+  "category": "coil",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 65,
+      "page_end": 66,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "General differentiation notation."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section.",
+      "No complete mnemonic example in extracted section; LD describes source symbol."
+    ]
+  },
+  "operands": [
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Destination bit.",
+      "constraints": [
+        "CIO, WR, HR, AR; T, C, DM, @DM, *DM, constants, CF and pulse bits not allowed (PDF table)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Clears R when execution condition transitions OFF to ON; otherwise retains R.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Retains bit until changed by another instruction; complementary SET can change it."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "No condition flags affected.",
+    "Cannot set/reset timers and counters. In interlocked or jumped section, destination retains state. Same bit may be operand in any number of SET/RSET instructions."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source symbol p.65: execution condition -> @RSET R; destination OFF when enabled."
+    }
+  ]
+}

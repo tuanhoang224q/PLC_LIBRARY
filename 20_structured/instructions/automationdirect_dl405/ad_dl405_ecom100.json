@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ecom100",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ECOM100",
+  "name": "ECOM100 Configuration",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 60,
+      "page_end": 61,
+      "note": "IB-710; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ecom100",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "this is a logical number associated with this specific ECOM100 module in the specified slot. All other ECxxxx IBoxes that need to reference this ECOM100 module must reference this logical number",
+      "constraints": [
+        "Manual parameter: ECOM100#",
+        "Address types: K",
+        "DL405 Range: K0-255"
+      ]
+    },
+    {
+      "name": "slot",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies which PLC slot is occupied by the ECOM100 module",
+      "constraints": [
+        "Manual parameter: Slot",
+        "Address types: K",
+        "DL405 Range: K0-7"
+      ]
+    },
+    {
+      "name": "status",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Status",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "msg_buffer_65_words_used",
+      "direction": "inout",
+      "data_types": [
+        "WORD_ARRAY"
+      ],
+      "description": "specifies the starting address of a 65 word buffer that will be used by the module for configuration",
+      "constraints": [
+        "Manual parameter: Msg Buffer (65 words used)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "ECOM100 Configuration defines all the common information for one specific ECOM100 module which is used by the other ECOM100 IBoxes; for example, ECRX - ECOM100 Network Read, ECEMAIL - ECOM100 Send EMail, ECIPSUP - ECOM100 IP Setup, etc. You MUST have the ECOM100 Configuration IBox at the top of your ladder/ stage program with any other configuration IBoxes. The Message Buffer parameter specifies the starting address of a 65 WORD buffer. This is 101 Octal addresses (e.g. V1400 thru V1500). If you have more than one ECOM100 in your PLC, you must have a different ECOM100 Configuration IBox for EACH ECOM100 module in your system that utilizes any ECOM IBox instructions. The Workspace and Status parameters and the entire Message Buffer are internal, private registers used by the ECOM100 Configuration IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. In order for MOST ECOM100 IBoxes to function, you must turn ON dip switch 7 on the ECOM100 circuit board. You can keep dip switch 7 off if you are ONLY using ECOM100 Network Read and Write IBoxes (ECRX, ECWX).",
+    "execution": "continuous",
+    "stateful": true,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-710 (TOC p7); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-710 (TOC p7)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[ECOM100: K0; K3; V1501; V1502; V1400-V1500]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np61: The ECOM100 Config IBox coordinates all of the interaction with other ECOM100 based IBoxes (ECxxxx). You must have an ECOM100 Config IBox for each ECOM100 module in your system. Configuration IBoxes must be at the top of your program and must execute every scan. This IBox defines ECOM100# K0 to be in slot 3. Any ECOM100 IBoxes that need to reference this specific module (such as ECEMAIL, ECRX, ...) would enter K0 for their ECOM100# parameter. The Status register is for reporting any completion or error information to other ECOM100 IBoxes. This V memory register must not be used anywhere else in the entire program. The Workspace register is used to maintain state information about the ECOM100, along with proper sharing and interlocking with the other ECOM100 IBoxes in the program. This V memory register must not be used anywhere else in the entire program. The Message Buffer of 65 words (130 bytes) is a common pool of memory that is used by other ECOM100 IBoxes (such as ECEMAIL). This way, you can have a bunch of ECEMAIL IBoxes, but only need 1 common buffer for generating and sending each EMail. These V memory registers must not be used anywhere else in your entire program.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecom100_p60_1.png (p60); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecom100_p61_1.png (p61)"
+    }
+  ]
+}

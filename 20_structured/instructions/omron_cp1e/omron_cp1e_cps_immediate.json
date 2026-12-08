@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_cps_immediate",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "!CPS",
+  "name": "Signed binary compare, immediate refresh",
+  "category": "comparison",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "W483 notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 134,
+      "page_end": 136,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Comparison data 1, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Comparison data 2, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares two 16-bit signed binary values and reflects the result in auxiliary-area arithmetic flags. Refreshes specified built-in input words before comparison.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; arithmetic flags may be changed by subsequent instructions."
+  },
+  "constraints": [
+    "Function code: 114",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_GT, P_GE, P_EQ, P_NE, P_LT, P_LE ON if the respective >, >=, =, <>, <, <= relationship holds, OFF otherwise.",
+    "P_ER and P_N unchanged.",
+    "Branch from the same input condition to the instruction consuming the arithmetic flag; do not insert an instruction that could change the flags.",
+    "Immediate refresh applies when S1 and/or S2 specifies a word allocated to CPU Unit built-in inputs.",
+    "Manual discrepancy: p.134 operand descriptions say CMP/CMPL instead of CPS/CPSL."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.134 symbol: !CPS S1 S2; p.136 precautions show branch from the common enable to a flag-controlled output."
+    }
+  ]
+}

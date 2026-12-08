@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f57_dec",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F57 B-1",
+  "name": "4-digit BCD data decrement",
+  "category": "bcd_arithmetic",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 314,
+      "page_end": 315,
+      "note": "Instruction detail, operands, flags, LD format and example (physical PDF pages)."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 25,
+      "page_end": 25,
+      "note": "High-level instruction list, mnemonic and step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked extracted manual, PDF word coordinates for operand device marks, and high-level instruction list.",
+    "limitations": [
+      "Original LD format attached as PDF crop; example text describes source operation. No ST supplied in section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Operand updated in place",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "BCD arithmetic: D - 1 → D.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "No separate reset specified in this instruction section."
+  },
+  "constraints": [
+    "Steps: 3 (p25).",
+    "R9007 R9008 (ER): Turns ON when the area is exceeded in index modification. (pp314-315).",
+    "R9007 R9008 (ER): Turns ON when the content of [D] is not BCD data (BCD error) (pp314-315).",
+    "R900B (=): Turns ON when the calculation result is\"0\" (pp314-315).",
+    "R9009 (CY): Turns ON when the calculation result underflows (pp314-315).",
+    "Manual instructs avoiding overflow/underflow in normal operation, as applicable to this operation.",
+    "Manual recommends wider arithmetic if overflow/underflow occurs."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Original source instruction format p314: 20_structured/instructions/panasonic_fp0r/figures/panasonic_fp0r_f57_dec_p314_ld.png"
+    },
+    {
+      "language": "LD",
+      "code": "Source operation example pp314-315: R0; subtract one from BCD DT0."
+    }
+  ]
+}

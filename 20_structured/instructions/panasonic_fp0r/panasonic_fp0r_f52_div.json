@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f52_div",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F52 B%",
+  "name": "4-digit BCD data division [S1/S2=D]",
+  "category": "bcd_arithmetic",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 306,
+      "page_end": 307,
+      "note": "Instruction detail, operands, flags, LD format and example (physical PDF pages)."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 25,
+      "page_end": 25,
+      "note": "High-level instruction list, mnemonic and step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked extracted manual, PDF word coordinates for operand device marks, and high-level instruction list.",
+    "limitations": [
+      "Original LD format attached as PDF crop; example text describes source operation. No ST supplied in section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Dividend",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Divisor",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual).",
+        "Zero divisor sets ER R9007/R9008."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Quotient destination; remainder in special registers",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "BCD arithmetic: S1 ÷ S2 → D; quotient in D; remainder in DT90015 (16-bit). Remainder is BCD.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset specified in this instruction section."
+  },
+  "constraints": [
+    "Steps: 7 (p25).",
+    "R9007 R9008 (ER): Turns ON when the area is exceeded in index modification. (pp306-307).",
+    "R9007 R9008 (ER): Turns ON when the specified data is not BCD data (pp306-307).",
+    "R9007 R9008 (ER): Turns ON when S2 is\"0\"(when S1 is divided by\"0\") (pp306-307).",
+    "R900B (=): Turns ON when the operation result (quotient) is\"0\" (pp306-307).",
+    "Source discrepancy/limitation: pp285/306/307 heading calls instruction Subtraction, while p25 list and outline say division."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Original source instruction format p306: 20_structured/instructions/panasonic_fp0r/figures/panasonic_fp0r_f52_div_p306_ld.png"
+    },
+    {
+      "language": "LD",
+      "code": "Source operation example pp306-307: R0; DT10 BCD 15, DT20 BCD 4 -> DT30 quotient BCD 3, DT90015 remainder BCD 3."
+    }
+  ]
+}

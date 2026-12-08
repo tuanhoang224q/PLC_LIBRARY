@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_eromwr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "EROMWR",
+  "name": "Ghi EEPROM",
+  "category": "peripheral",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 158,
+      "page_end": 158,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu phần tử ghi.",
+      "constraints": [
+        "Applicable soft element đọc được: D, R (tr.158).",
+        "Indexing: ô trống, chưa xác nhận (tr.158).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.158"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số phần tử ghi.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.158).",
+        "Indexing: có dấu √ trên dòng operand (tr.158).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.158"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Lưu dữ liệu trung gian vào EEPROM khi rising edge. Một lần thực hiện làm scan cycle dài thêm 2–5 ms. (tr.158). Step length: 6. Applicable model: VC1 (tr.158).",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.158)."
+  },
+  "constraints": [
+    "Applicable model: VC1 (tr.158).",
+    "S1 trong D6000–D6999 dù bảng ghi D,R; phạm vi R chưa xác nhận. S2 <16 và S1+S2 <D7000. Nên bắt đầu D6000 cộng bội số 16, như D6016,D6032. (tr.158).",
+    "Ví dụ EROMWR D6032 16 mâu thuẫn “S2 ＜ 16”. Function description viết ERPROM. Manual không nêu số chu kỳ ghi/tuổi thọ EEPROM. (tr.158)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nSET M1000\nRST M1\nMOV 16 D6016\nMOV 32 D6032\nLD SM1\nSET M1\nLD M1000\nEROMWR D6016 2\nLD M1001\nEROMWR D6032 16\nLD M1000\nSET M1001"
+    },
+    {
+      "language": "LD",
+      "code": "Rung M1 set M1000, reset M1, MOV 16/32 vào D6016/D6032; SM1 set M1. Cạnh lên M1000 ở scan thứ hai kích ghi nhóm đầu, M1000 set M1001, cạnh lên M1001 kích nhóm thứ hai. (tr.158)."
+    }
+  ]
+}

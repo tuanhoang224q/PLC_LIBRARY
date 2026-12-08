@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_cstp",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "CSTP",
+  "name": "Clear step",
+  "category": "step_ladder",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 127,
+      "page_end": 138,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 19,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Process number specified in the instruction",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Clears process n from normal ladder or an active process. Used to clear final process or parallel branches.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "On clearing a process: OT outputs off; KP/SET/RST retain; TM elapsed value/contact reset; CT/SR retain; differential conditions retained; other instructions not executed (p130)."
+  },
+  "constraints": [
+    "Steps: 3",
+    "Step ladder area excludes JP/LBL, LOOP/LBL, MC/MCE, SUB/RET, INT/IRET, ED, CNDE; CALL is allowed (p128).",
+    "Process numbers need not be in numerical order (p128).",
+    "On clearing a process: OT outputs off; KP/SET/RST retain; TM elapsed value/contact reset; CT/SR retain; differential conditions retained; other instructions not executed (p130).",
+    "SCLR can clear a range (p127)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p127: X0 NSTP99; X1 CSTP99; SSTP99 with Y990; STPE."
+    }
+  ]
+}

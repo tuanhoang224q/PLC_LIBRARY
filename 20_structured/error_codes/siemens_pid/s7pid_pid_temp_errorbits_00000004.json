@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "s7pid_pid_temp_errorbits_00000004",
+  "vendor": "siemens",
+  "family": "S7-1200/S7-1500",
+  "sources": [
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 422,
+      "page_end": 422,
+      "note": "Bảng ErrorBits parameter."
+    },
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 384,
+      "page_end": 385,
+      "note": "ErrorAck, Reset và đầu ra ErrorBits."
+    },
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 425,
+      "page_end": 426,
+      "note": "Phản ứng theo ActivateRecoverMode và chế độ."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu SIMATIC S7-1200/S7-1500 PID Control Function Manual, số trang vật lý PDF.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "code": "0000_0004",
+  "code_radix": 16,
+  "name": "PID_Temp — Không duy trì được dao động của process value trong Fine tuning.",
+  "severity": "fault",
+  "trigger": "Không duy trì được dao động của process value trong Fine tuning (tr. 422).",
+  "effect": "Khi ActivateRecoverMode = TRUE, kết thúc tuning và áp dụng chế độ lưu ở Mode. Khi ActivateRecoverMode = FALSE, lỗi trong Automatic mode hoặc tuning đưa khối về Inactive (tr. 425–426). [tr. 422, 425–426]",
+  "recovery_steps": [
+    "Với heating/cooling, tại Setpoint cần PidOutputSum dương cho Fine tuning heating và âm cho Fine tuning cooling. Nếu chưa đạt, dùng PIDSelfTune.TIR.OutputOffsetHeat hoặc PIDSelfTune.TIR.OutputOffsetCool.",
+    "Sau khi xử lý nguyên nhân, dùng cạnh lên ErrorAck để xóa ErrorBits và Warning. Nếu khối đã dừng do ActivateRecoverMode = FALSE, dùng cạnh xuống Reset hoặc cạnh lên ModeActivate để kích hoạt lại (tr. 384–385, 425–426)."
+  ],
+  "reset_conditions": "ErrorBits là retentive và được xóa bằng cạnh lên ErrorAck hoặc Reset (tr. 384–385). Error về FALSE khi lỗi hết (tr. 425)."
+}

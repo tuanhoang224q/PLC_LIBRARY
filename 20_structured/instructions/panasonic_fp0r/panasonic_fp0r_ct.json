@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_ct",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "CT",
+  "name": "Down counter",
+  "category": "counter",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 86,
+      "page_end": 92,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "n",
+      "direction": "in",
+      "data_types": [
+        "counter_number"
+      ],
+      "description": "Counter number",
+      "constraints": []
+    },
+    {
+      "name": "preset",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Preset",
+      "constraints": [
+        "K0 to K32767",
+        "Applicable table: WX WY WR WL SV EV DT LD SWR SDT K"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Reset falling edge loads preset SV into EV. Count rising edge decrements EV to zero and Cn turns ON.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Reset ON clears; reset priority; count rising simultaneously with reset falling ignored."
+  },
+  "constraints": [
+    "Steps: 3 (4)",
+    "No initial count at RUN; SV must match counter number; changed value effective after reset."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "X0 count, X1 reset, CT100 K10; C100 drives Y31."
+    }
+  ]
+}

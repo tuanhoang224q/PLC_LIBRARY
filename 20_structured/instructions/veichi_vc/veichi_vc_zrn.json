@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_zrn",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ZRN",
+  "name": "Trở về zero",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 240,
+      "page_end": 240,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.240); không tái dựng IL.",
+      "Không đọc được rung LD trong văn bản nguồn (tr.240)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Zero return speed",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.240).",
+        "Indexing: có dấu √ trên dòng operand (tr.240).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.240"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Crawling speed",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.240).",
+        "Indexing: có dấu √ trên dòng operand (tr.240).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.240"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "DOG, ưu tiên X để giảm sai lệch scan",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y, M, S (tr.240).",
+        "Indexing: ô trống, chưa xác nhận (tr.240).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.240"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng high-speed pulse output",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.240).",
+        "Indexing: ô trống, chưa xác nhận (tr.240).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.240"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Không tự tìm DOG; bắt đầu về zero ở phía trước DOG. Khi DOG ON giảm đến crawling speed, current value giảm trong quá trình về zero. 0<crawling speed<1/10 max. speed. Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. Ví dụ Y0: SM276 cho phép clearing signal, SM281 và SD175 liên quan lựa chọn Y10 hoặc Y(N) làm clearing output (tr.240). Step length: 11. Applicable model: VC1S VC1 VC2 VC3 (tr.240).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.240)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 (tr.240).",
+    "Nguồn ghi hai lần \"elements specified by the SM281 clearing signal are invalid\" cho cả Y10 và Y(N) do SD175 chỉ định; chưa xác nhận điều kiện chọn cổng (tr.240)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → ZRN S1 S2 S3 D. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.240–240)."
+    }
+  ]
+}

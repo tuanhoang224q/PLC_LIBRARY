@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_strinstr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STRINSTR",
+  "name": "Tìm chuỗi con",
+  "category": "character_string",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 233,
+      "page_end": 234,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi cần tìm",
+      "constraints": [
+        "Applicable soft element đọc được: String, D, SD, C, T, V, R (tr.233–234).",
+        "Indexing: có dấu √ trên dòng operand (tr.233–234).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.233–234"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi chứa dữ liệu",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, V, R (tr.233–234).",
+        "Indexing: có dấu √ trên dòng operand (tr.233–234).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.233–234"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Vị trí tìm được",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, V, R (tr.233–234).",
+        "Indexing: có dấu √ trên dòng operand (tr.233–234).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.233–234"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Vị trí bắt đầu tìm",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.233–234).",
+        "Indexing: ô trống, chưa xác nhận (tr.233–234).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.233–234"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Tìm S1 trong S2 từ ký tự S3, lưu vị trí vào D, không tìm thấy ghi 0; S3≤0 không thao tác, S3≤chiều dài S2. S1 rỗng thì tìm vị trí 00H đầu tiên của S2. Literal tối đa 32 ký tự; comma và double quotation mark là separator của host software. Chuỗi kết thúc ở byte 00H đầu tiên. Thiếu 00H trong miền soft element báo \"The element number of the instruction operand is out of range\" (tr.233–234). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 9. Applicable model: VC3 VC5 (tr.233–234).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.233–234)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.233–234)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nSTRINSTR \"45\" D10 D100 2"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → tìm \"45\" từ ký tự 2 của D10, D100=4 (tr.233–234)."
+    }
+  ]
+}

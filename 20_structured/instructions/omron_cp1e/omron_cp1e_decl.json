@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_decl",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "--L",
+  "name": "Double decrement binary",
+  "category": "increment_decrement",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 186,
+      "page_end": 188,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Wd",
+      "direction": "inout",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "First word of two-word value.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Subtracts 1 from the 32-bit binary content in place. Executes when enabled, subject to the input/shift conditions described.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 593",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF; P_EQ ON if result zero; P_CY ON if a digit went from 0 to F during execution (manual wording), OFF otherwise; P_N ON if bit 15 of Wd+1 is ON after execution, OFF otherwise.",
+    "Binary hexadecimal content (UINT/UDINT); BCD increment/decrement has separate mnemonics starting p.189."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.187: CIO 0.00 enables operation on D101 and D100. LD instruction: --L D100."
+    }
+  ]
+}

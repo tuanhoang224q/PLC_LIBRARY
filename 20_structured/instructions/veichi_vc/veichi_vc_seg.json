@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_seg",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "SEG",
+  "name": "Đổi word sang mã 7 đoạn",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 136,
+      "page_end": 136,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.136).",
+        "Indexing: có dấu √ trên dòng operand (tr.136).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.136"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.136).",
+        "Indexing: có dấu √ trên dòng operand (tr.136).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.136"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển integer S thành 7-segment code, ghi D. Mã xác nhận 0x0F → 0x71. Bảng ghi Zero SM80, Carry SM81, Borrow SM82 (mã cờ theo tr.69), nhưng mục này không nêu điều kiện đặt cờ. (tr.136). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.136).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.136)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.136).",
+    "S ≤15; S >15 báo operand error, giữ D. Không có bảng mã 0–15 đầy đủ ở mục này, không suy diễn mã khác. (tr.136)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nSEG D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → SEG D0 D10; D0=0x0F (15), D10=0x71 (113). (tr.136)."
+    }
+  ]
+}

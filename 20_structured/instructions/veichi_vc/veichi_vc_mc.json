@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_mc",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "MC",
+  "name": "Mở vùng main control",
+  "category": "main_control",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 83,
+      "page_end": 84,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 69,
+      "page_end": 69,
+      "note": "Hạn chế sử dụng MC/MCR trong SFC."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Nhãn hằng của vùng MC–MCR.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.83).",
+        "Indexing: chưa xác nhận từ cột trống (tr.83)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Mở cặp MC–MCR. Khi energy flow ON, thực thi vùng. Khi OFF, bỏ qua vùng và xóa operand đích của OUT, TON, TOF, PWM, HCNT, PLSY, PLSR, DHSCS, SPD, DHSCI, DHSCR, DHSZ, DHST, DHSP và BOUT trong vùng (tr.83–84). Step length: 3. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.83).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.83–84)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.83).",
+    "Dùng cùng nhãn S từ 0 đến 7. Lồng tối đa 8 cấp với các số khác nhau, tránh giao chéo. Cặp MC/MCR không dùng trong SFC (tr.69, 84). Trong LAD, không nối MC trực tiếp vào left energy flow bus (tr.83)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nMC 0\nLD SM0\nOUT Y0\nMCR 0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → MC 0. Trong vùng, NO SM0 → coil Y0. Rung riêng đóng vùng bằng MCR 0 (tr.83–84)"
+    }
+  ]
+}

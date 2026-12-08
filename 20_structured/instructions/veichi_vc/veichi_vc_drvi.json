@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_drvi",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DRVI",
+  "name": "Định vị tương đối",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 242,
+      "page_end": 242,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.242); không tái dựng IL.",
+      "Không đọc được rung LD trong văn bản nguồn (tr.242)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Số xung tương đối",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.242).",
+        "Indexing: có dấu √ trên dòng operand (tr.242).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.242"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tần số xung Hz",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.242).",
+        "Indexing: có dấu √ trên dòng operand (tr.242).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.242"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng phát xung",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.242).",
+        "Indexing: ô trống, chưa xác nhận (tr.242).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.242"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tín hiệu hướng",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.242).",
+        "Indexing: ô trống, chưa xác nhận (tr.242).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.242"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "S1 là số xung tương đối; S2 tần số Hz. Khi quay ngược current value giảm. S1 dương D2 ON, S1 âm D2 OFF. Thay operand đang chạy chỉ hiệu lực lần sau. Energy flow OFF giảm tốc đến dừng, completion flag SM không tác động; khi high-speed pulse output flag ON không kích lại sau OFF. Current position MSB/LSB: Y0 SD162/163, Y1 SD182/183, Y2 SD202/203, Y3 SD222/223, Y4 SD242/243, Y5 SD262/263, Y6 SD282/283; Y7 chỉ thấy SD302 (MSB). Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. 0<crawling speed<1/10 max. speed (tr.242). Step length: 11. Applicable model: VC1S VC1 VC2 VC3 (tr.242).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Energy flow OFF giảm tốc dừng; completion flag không tác động (tr.242)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 (tr.242).",
+    "Bảng current position Y7 chỉ có SD302 (MSB), thiếu LSB; không tự bổ sung (tr.242).",
+    "Công thức Fmin_acc không đọc được trong text (tr.242)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → DRVI S1 S2 D1 D2. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.242–242)."
+    }
+  ]
+}

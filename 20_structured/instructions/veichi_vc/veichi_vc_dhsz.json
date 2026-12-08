@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dhsz",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DHSZ",
+  "name": "So sánh vùng high-speed count",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 174,
+      "page_end": 175,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.6, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Giá trị so sánh −2147483648..2147483647",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.174–175).",
+        "Indexing: có dấu √ (tr.174–175).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.174"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Giá trị so sánh 2",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.174–175).",
+        "Indexing: có dấu √ (tr.174–175).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.174"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "High-speed counter C236–C263",
+      "constraints": [
+        "Applicable soft element đọc được: C (tr.174–175).",
+        "Indexing: ô trống, chưa xác nhận (tr.174–175).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.174"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Ba bit kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.174–175).",
+        "Indexing: ô trống, chưa xác nhận (tr.174–175).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.174"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "So sánh counter với S1,S2; theo Function description: dưới S1 set D, reset D+1,D+2; trong [S1,S2] reset D, set cả D+1,D+2; trên S2 reset cả ba. Y tác động tức thời. Cần HCNT đang drive; chỉ tác động khi có xung ngoài, MOV/DMOV thay đổi counter không kích hoạt. Tổng DHSCS/DHSCI/DHSCR/DHSZ/DHSP/DHST tối đa 8, từ lệnh thứ 9 không hiệu lực; giới hạn tần số đáp ứng và tổng hợp theo chương 8. (tr.174–175). Step length: 13. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.174–175).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.174–175)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.174–175).",
+    "Ví dụ tr.175 lại one-hot D dưới ngưỡng, D+1 trong vùng, D+2 trên ngưỡng; mâu thuẫn Function description. S2 cận dưới in 2147483648 trong text, chưa xác nhận dấu. IL OUT Y12 từ SM249 trùng bit kết quả. (tr.174–175)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  M0\nHCNT C249 1000\nLD  M1\nDHSZ 1500 2000 C249 Y10\nLD  SM249\nOUT Y12\nLD  C249\nOUT  Y6"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 drive C249, NO M1 so sánh 1500–2000; ví dụ Y10/Y11/Y12 lần lượt dưới/trong/trên; SM249 → Y12, C249 → Y6. X2 đếm lên reset SM249, X3 đếm xuống set SM249. (tr.174–175)."
+    }
+  ]
+}

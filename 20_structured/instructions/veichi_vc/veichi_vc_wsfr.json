@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_wsfr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "WSFR",
+  "name": "Dịch chuỗi word sang phải",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 109,
+      "page_end": 110,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 69,
+      "page_end": 69,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 344,
+      "page_end": 344,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu vùng nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.109).",
+        "Indexing: có dấu √ trên dòng operand (tr.109).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.109"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu word string đích.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, R (tr.109).",
+        "Indexing: có dấu √ trên dòng operand (tr.109).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.109"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Size of destination word queue.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.109).",
+        "Indexing: có dấu √ trên dòng operand (tr.109).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.109"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số word chèn khi dịch.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.110).",
+        "Indexing: có dấu √ trên dòng operand (tr.110).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.110"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, dịch S2 word từ D sang phải S3 word (về địa chỉ nhỏ), loại S3 word ở đầu phải, chèn S3 word từ S1 vào đầu trái. Bảng ghi Carry và Borrow, chưa nêu điều kiện đặt. (tr.109–110). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.109–110).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.109–110)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.109–110).",
+    "S2 ≥ 0, S3 ≥ 0, S2 ≥ S3; Kn của S1 và D phải bằng nhau khi cả hai dùng Kn. Ví dụ IL dùng X0, phần mô tả ghi M0. (tr.109–110).",
+    "Theo mục 4.5.2 và Appendix A, Carry = SM81, Borrow = SM82 (tr.69, 344); bảng WSFR chỉ liệt kê hai cờ, không nêu điều kiện đặt riêng (tr.109–110).",
+    "Ví dụ tr.110: IL LD X0, nhưng diễn giải ghi M0=ON. Chưa xác nhận tiếp điểm kích hoạt trong hình LAD."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nWSFR D0 D100 10 3"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → WSFR D0 D100 10 3; sau thực thi D109=300, D108=200, D107=100, D106=10000, D105=9000, D104=8000, D103=7000, D102=6000, D101=5000, D100=4000; D2=300, D1=200, D0=100 giữ nguyên (tr.110; mô tả M0 mâu thuẫn IL X0)."
+    }
+  ]
+}

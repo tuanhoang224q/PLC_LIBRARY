@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_milc",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "MILC",
+  "name": "Multi-interlock clear",
+  "category": "sequence_control",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 80,
+      "page_end": 88,
+      "note": "W483, physical PDF pages; instruction description."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Interlock number.",
+      "constraints": [
+        "Constant 0–15."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Ends multi-interlock range with same number.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Releases when enabling condition returns ON or status is forced ON; MILC marks range end."
+  },
+  "constraints": [
+    "Function code: 519",
+    "Match N in MILH/MILR and MILC; numbers may be used in any order; maximum 16 levels; inner range cannot extend beyond outer.",
+    "Interlocked OUT/OUT NOT OFF, ordinary timers reset, accumulative timers/counters and latched outputs retain.",
+    "D is ON when released, OFF when engaged; force-set D releases interlock, force-reset engages it.",
+    "Mixed IL/ILC and multi-interlock behavior p.85–86: ILC clears MILH but is ignored in MILR; MILC ignored inside IL. Same-number second MILH/MILR ignored if first engaged; otherwise normal.",
+    "Flag heading present but extracted table supplies no flag details."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.80 symbol: MILC N."
+    }
+  ]
+}

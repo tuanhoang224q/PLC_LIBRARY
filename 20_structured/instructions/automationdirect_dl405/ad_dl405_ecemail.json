@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ecemail",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ECEMAIL",
+  "name": "ECOM100 Send E-mail",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 68,
+      "page_end": 72,
+      "note": "IB-711; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained.",
+      "ECEMAIL Body field remains in source image for exact formatting."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ecom100",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "this is a logical number associated with this specific ECOM100 module in the specified slot. All other ECxxxx IBoxes that need to reference this ECOM100 module must reference this logical number",
+      "constraints": [
+        "Manual parameter: ECOM100#",
+        "Address types: K",
+        "DL405 Range: K0-255"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on once the request is completed successfully",
+      "constraints": [
+        "Manual parameter: Success",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on if the instruction is not successfully completed",
+      "constraints": [
+        "Manual parameter: Error",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "error_code",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the location where the Error Code will be written",
+      "constraints": [
+        "Manual parameter: Error Code",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "to",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "specifies an E-mail address that the message will be sent to",
+      "constraints": [
+        "Manual parameter: To:",
+        "DL405 Range: Text"
+      ]
+    },
+    {
+      "name": "subject",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "subject of the e-mail message",
+      "constraints": [
+        "Manual parameter: Subject:",
+        "DL405 Range: Text"
+      ]
+    },
+    {
+      "name": "body",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "supports what the PRINT and VPRINT instructions support for text and embedded variables, allowing you to embed real-time data in the EMail message",
+      "constraints": [
+        "Manual parameter: Body:",
+        "DL405 Range: See PRINT and VPRINT instructions"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "ECOM100 Send EMail, on a leading edge transition, will behave as an EMail client and send an SMTP request to your SMTP Server to send the EMail message to the EMail addresses in the To: field and also to those listed in the Cc: list hard coded in the ECOM100. It will send the SMTP request based on the specified ECOM100#, which corresponds to a specific unique ECOM100 Configuration (ECOM100) at the top of your program. The Body: field supports what the PRINT and VPRINT instructions support for text and embedded variables, allowing you to embed real-time data in your EMail (e.g. “V2000 = “ V2000:B). The Workspace parameter is an internal, private register used by this IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. Either the Success or Error bit parameter will turn on once the request is complete. If there is an error, the Error Code parameter will report an ECOM100 error code (less than 100), an SMPT protocol error (between 100 and 999), or a PLC logic error (greater than 1000). Since the ECOM100 is only an EMail Client and requires access to an SMTP Server, you MUST have the SMTP parameters configured properly in the ECOM100 via the ECOM100’s Home Page and/or the EMail Setup instruction (ECEMSUP). To get to the ECOM100’s Home Page, use your favorite Internet browser and browse to the ECOM100’s IP Address, e.g. http://192.168.12.86 You are limited to approximately 100 characters of message data for the entire instruction, including the To: Subject: and Body: fields. To save space, the ECOM100 supports a hard coded list of EMail addresses for the Carbon Copy field (cc:) so that you can configure those IN the ECOM100, and keep the To: field small (or even empty), to leave more room for the Subject: and Body: fields. In order for this ECOM100 IBox to function, you must turn ON dip switch 7 on the ECOM100 circuit board.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-711 (TOC p7); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Printed error table p69: |0-1|Normal Status - no error| |2-99|Internal ECOM100 errors| |100-999|Standard TCP/IP protocol errors (SMTP, HTTP, etc.)| |1000+|IBox ladder logic assigned errors (SP Slot Error, etc.)| |0-1|Success - ECEMAIL completed successfully | |1|Busy - ECEMAIL IBoxlogic sets the Error register to this value when the ECEMAIL starts a new request| |10-19 |Timeout Errors- last digit shows where in ECOM100’s SMTP state logic the timeout occured; regardless of the last digit, the SMTP conversation with the SMTPServer timed out| |20|TCP Write Error| |21|No Sendee| |22|Invalid State| |23|Invalid Data| |24|Invalid SMTP Configuration| |25|Memory Allocation Error|",
+    "Printed error table p70: |10-19|SP SLot Error - The SP error bit for the ECOM100’s slot turned on. Possibly using RX or WX instructions on the ECOM100 and walking on the ECEMAIL execution. User should use ECRX and ECWX IBoxes.| |1xx|_Informational replies_| |2xx|_Success replies_| |200|(Non-standard success response.)| |211|System Status, or system help reply| |214|Help message| |220|<domain> Service ready - Ready to start TLS| |221|<domain> Service closing transmission channel | |251| OK, no messages waiting for node <node> User not local will to <forward-path> | |252| OK, pending messages for node <node> started Cannot VRFY (e.g. info is not local), but will take message for this user and attempt delivery| |253| OK, message pending messages for node <node> started| |3xx|_(re)direction replies_| |354|Start mail input; end with <CRLF> <CRLF>| |355|Octet-offset is the transaction offset| |4xx|_Client / request error replies_| |421|<domain> Service not available, closing transmission channel| |432|A password transition is needed | |450|Requested mail action not taken: mailbox unavailable ATRN request refused | |451| Requested action aborted: local error in processing Unable to process ATRN request now| |452| Requested action not taken: insufficient system storage| |453|You have no mail | |454|TLS not available due to temporary reason - Encryption required for requested authentication mechanism| |458| Unable to queue messages for node <node>| |459|Node <node> not allowed: <reason>| |5xx|_Server / process error replies_| |500|Syntax error, command unrecognized Syntax error| |501|Syntax error in parameter or arguments| |502|Command not implemented|",
+    "Printed error table p71: |503|Bad sequence of commands| |504|Command parameter not implemented| |521|<domain> Does not accept mail | |530|Access denied - Must issue a STARTTLS command first” Encryption required for requested authentication mechanism| |534| Authentication mechanism too weak| |538|Encryption required for requested authentication mechanism| |550|Requested action not taken: mailbox unavailable| |551|User not local; please try <forward path>| |552|Requested mail action aborted: exceeded storage allocation| |553|Requested action not taken: mailbox name not allowed| |554|Transaction failed|",
+    "p69-71: printed status/error ranges overlap at status 1 (busy vs normal/success); p70 repeats headings and places 10-19 SP Slot Error beneath the PLC error heading. SMTP 250 maps to 0. Preserve printed tables.",
+    "Permissive in example: C10 (NC denoted by /); Instruction # as printed: IB-711 (TOC p7)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |----------------[ECOM100: K0; K1; V400; V401; V402-V502]\nRung 2 |--| | C10 --------[ECEMAIL: K0; V503; C100; C101; V2000; joe@acme.com, vp@acme.com; Machine Offline; see original Body field in p72 figure]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np72: Rung 1: The ECOM100 Config IBox is responsible for coordination/interlocking of all ECOM100 type IBoxes for one specific ECOM100 module. Tag the ECOM100 in slot 1 as ECOM100# K0. All other ECxxxx IBoxes refer to this module # as K0. If you need to move the module in the base to a different slot, then you only need to change this one IBox. V400 is used as a global result status register for the other ECxxxx IBoxes using this specific ECOM100 module.V401 is used to coordinate/interlock the logic in all of the other ECxxxx IBoxes using this specific ECOM100 module. V402-V502 is a common 130 byte buffer available for use by the other ECxxxx IBoxes using this specific ECOM100 module. Rung 2: When a machine goes down, send an email to Joe in maintenance and to the VP over production showing what machine is down along with the date/time stamp of when it went down. The ECEMAIL is leading edge triggered, not power-flow driven (similar to a counter input leg). An email will be sent whenever the power flow into the IBox goes from OFF to ON. This helps prevent self inflicted spamming. If the EMail is sent, turn on C100. If there is a failure, turn on C101. If it fails, you can look at V2000 for the SMTP error code or other possible error codes.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemail_p68_1.png (p68); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemail_p72_1.png (p72); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemail_p72_2.png (p72)"
+    }
+  ]
+}

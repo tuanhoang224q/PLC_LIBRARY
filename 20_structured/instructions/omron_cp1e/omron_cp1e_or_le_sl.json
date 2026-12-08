@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_or_le_sl",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "OR<=SL",
+  "name": "Double signed less than or equal (OR input)",
+  "category": "comparison",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 124,
+      "page_end": 126,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 460,
+      "page_end": 460,
+      "note": "W483 instruction index splits OR<=SL across lines; grouped table p.126 confirms code 318."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, original PDF text layer for operand and flag tables, grouped function-code rows, index and available sample text.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Comparison data 1, 2 word(s).",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, DM word addresses; @DM, *DM indirect addresses; constants. CF, pulse bits and TR bits unavailable (p.124)."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Comparison data 2, 2 word(s).",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, DM word addresses; @DM, *DM indirect addresses; constants. CF, pulse bits and TR bits unavailable (p.124)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares S1 <= S2 and combines result in parallel with previous condition.",
+    "execution": "continuous",
+    "stateful": false,
+    "reset_behavior": "No retained state."
+  },
+  "constraints": [
+    "Function code: 318",
+    "Signed binary data only.",
+    "Operand size: 2 word(s) each (32 bits).",
+    "P_ER and P_N OFF or unchanged. P_GT/P_GE/P_EQ/P_NE/P_LT/P_LE ON when respective comparison holds, OFF otherwise. CY not listed.",
+    "Input comparison cannot be rightmost instruction; another instruction must be used before the right bus bar.",
+    "Applicable in step program areas, subroutines and interrupt tasks (p.124).",
+    "Manual p.125 function table labels comparison inputs C1/C2; operand table and function prose use S1/S2.",
+    "Double-length comparison uses S1+1, S1 and S2+1, S2 (p.124).",
+    "Manual p.125 explicitly says OR can connect directly to the left bus bar, while the comparison is treated like OR and the diagram shows the OR connection. Retain the stated wording; review placement against PDF and CX-Programmer before use."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source pp.124–125: OR connection, OR<=SL S1 S2; variant-specific completed rung not supplied."
+    }
+  ]
+}

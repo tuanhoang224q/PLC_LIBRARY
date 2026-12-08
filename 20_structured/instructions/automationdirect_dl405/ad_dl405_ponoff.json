@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ponoff",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "PONOFF",
+  "name": "Push On / Push Off Circuit",
+  "category": "discrete",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 28,
+      "page_end": 29,
+      "note": "IB-300; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "discrete_input",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies the input that will toggle the specified output",
+      "constraints": [
+        "Manual parameter: Discrete Input",
+        "Address types: X,Y,C,S,T,CT,GX,GY,SP,B,PB",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "discrete_output",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies the output that will be “turned on/off” or toggled",
+      "constraints": [
+        "Manual parameter: Discrete Output",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "internal_state",
+      "direction": "inout",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a work bit that is used by the instruction",
+      "constraints": [
+        "Manual parameter: Internal State",
+        "Address types: X, Y, C",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Push On/Push Off Circuit toggles an output state whenever its input power flow transitions from off to on. Requires an extra bit parameter for scan-to-scan state information. This extra bit must NOT be used anywhere else in the program. This is also known as a “flip-flop circuit”.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Output toggles on the next rising edge."
+  },
+  "constraints": [
+    "IBox IB-300 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-300 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[PONOFF: C10; C20; C100]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np29: In the following example, the PONOFF instruction is used to control the on and off states of the output C20 with a single input C10. When C10 is pressed once, C20 turns on. When C10 is pressed again, C20 turns off. C100 is an internal bit used by the instruction.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ponoff_p28_1.png (p28); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ponoff_p29_1.png (p29)"
+    }
+  ]
+}

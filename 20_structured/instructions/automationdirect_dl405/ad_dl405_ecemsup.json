@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ecemsup",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ECEMSUP",
+  "name": "ECOM100 E-mail Setup",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 76,
+      "page_end": 79,
+      "note": "IB-712; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ecom100",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "this is a logical number associated with this specific ECOM100 module in the specified slot. All other ECxxxx IBoxes that need to reference this ECOM100 module must reference this logical number",
+      "constraints": [
+        "Manual parameter: ECOM100#",
+        "Address types: K",
+        "DL405 Range: K0-255"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on once the request is completed successfully",
+      "constraints": [
+        "Manual parameter: Success",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on if the instruction is not successfully completed",
+      "constraints": [
+        "Manual parameter: Error",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "error_code",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the location where the Error Code will be written",
+      "constraints": [
+        "Manual parameter: Error Code",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "smtp_server_ip_addr",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "optional parameter that specifies the IP Address of the SMTP Server on the ECOM100’s network",
+      "constraints": [
+        "Optional; p77 has no corresponding range-table row."
+      ]
+    },
+    {
+      "name": "sender_name",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "optional parameter that specifies the sender name that will appear in the “From:” field to those who receive the e-mail",
+      "constraints": [
+        "Optional; p77 has no corresponding range-table row."
+      ]
+    },
+    {
+      "name": "sender_email",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "optional parameter that specifies the sender EMail address that will appear in the “From:” field to those who receive the e-mail",
+      "constraints": [
+        "Optional; p77 has no corresponding range-table row."
+      ]
+    },
+    {
+      "name": "port_number",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "optional parameter that specifies the TCP/IP Port Number to send SMTP requests; usually this does not to be configured (see your network administrator for information on this setting)",
+      "constraints": [
+        "Optional; p77 has no corresponding range-table row."
+      ]
+    },
+    {
+      "name": "timeout_sec",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "optional parameter that specifies the number of seconds to wait for the SMTP Server to send the EMail to all the recipients",
+      "constraints": [
+        "Optional; p77 has no corresponding range-table row."
+      ]
+    },
+    {
+      "name": "cc",
+      "direction": "in",
+      "data_types": [
+        "TEXT"
+      ],
+      "description": "optional parameter that specifies a list of “carbon copy” Email addresses to send all EMails to",
+      "constraints": [
+        "Optional; p77 has no corresponding range-table row."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "ECOM100 EMail Setup, on a leading edge transition, will modify the working copy of the EMail setup currently in the ECOM100 based on the specified ECOM100#, which corresponds to a specific unique ECOM100 Configuration (ECOM100) at the top of your program. You may pick and choose any or all fields to be modified using this instruction. Note that these changes are cumulative: if you execute multiple ECOM100 EMail Setup IBoxes, then all of the changes are made in the order they are executed. Also note that you can restore the original ECOM100 EMail Setup that is stored in the ECOM100 to the working copy by using the ECOM100 Restore Default EMail Setup (ECEMRDS) IBox. The Workspace parameter is an internal, private register used by this IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. Either the Success or Error bit parameter will turn on once the command is complete. If there is an error, the Error Code parameter will report an ECOM100 error code (less than 100), or a PLC logic error (greater than 1000). You are limited to approximately 100 characters/bytes of setup data for the entire instruction. So if needed, you could divide the entire setup across multiple ECEMSUP IBoxes on a fieldby-field basis, for example do the Carbon Copy (cc:) field in one ECEMSUP IBox and the remaining setup parameters in another. In order for this ECOM100 IBox to function, you must turn ON dip switch 7 on the ECOM100 circuit board.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-712 (TOC p7); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "p77: six optional fields appear in parameter prose but are omitted from range table. No ranges inferred.",
+    "Permissive in example: C11 (NC denoted by /); Instruction # as printed: IB-712 (TOC p7)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |----------------[ECOM100: K0; K1; V400; V401; V402-V502]\nRung 2 |--| | C11 --------[ECEMSUP: K0; V503; C100; C101; V2000; [blank]; [blank]; [blank]; [blank]; [blank]; president@acme.com]\nRung 3 |--|/| C11 --------[ECEMRDS: K0; V504; C102; C103; V2001]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np78: Rung 1: The ECOM100 Config IBox is responsible for coordination/interlocking of all ECOM100 type IBoxes for one specific ECOM100 module. Tag the ECOM100 in slot 1 as ECOM100# K0. All other ECxxxx IBoxes refer to this module # as K0. If you need to move the module in the base to a different slot, then you only need to change this one IBox. V400 is used as a global result status register for the other ECxxxx IBoxes using this specific ECOM100 module.V401 is used to coordinate/interlock the logic in all of the other ECxxxx IBoxes using this specific ECOM100 module. V402-V502 is a common 130 byte buffer available for use by the other ECxxxx IBoxes using this specific ECOM100 module.\np79: Rung 2: Whenever an EStop is pushed, ensure that president of the company gets copies of all EMails being sent.The ECOM100 EMail Setup IBox allows you to set/change the SMTP EMail settings stored in the ECOM100. The ECEMSUP is leading edge triggered, not power-flow driven (similar to a counter input leg). At power-up, the ROM based EMail configuration stored in the ECOM100 is copied to a RAM based “working copy”. You can change this working copy by using the ECEMSUP IBox. To restore the original ROM based configuration, use the Restore Default EMail Setup ECEMRDS IBox. If successful, turn on C100. If there is a failure, turn on C101. If it fails, you can look at V2000 for the specific error code. Rung 3: Once the EStop is pulled out, take the president off the cc: list by restoring the default EMail setup in the ECOM100.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemsup_p76_1.png (p76); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemsup_p78_1.png (p78); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemsup_p79_1.png (p79); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecemsup_p79_2.png (p79)"
+    }
+  ]
+}

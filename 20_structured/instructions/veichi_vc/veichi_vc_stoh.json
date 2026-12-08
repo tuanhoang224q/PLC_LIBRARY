@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_stoh",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STOH",
+  "name": "Đổi giây sang giờ phút giây",
+  "category": "real_time_clock",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 168,
+      "page_end": 168,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.9.9, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Word số giây",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, T, C, D, SD, R (tr.168).",
+        "Indexing: có dấu √ (tr.168).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.168"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, T, C, D, SD, R (tr.168).",
+        "Indexing: có dấu √ (tr.168).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.168"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Chuyển số giây S thành giờ, phút, giây tại D,D+1,D+2. (tr.168). Step length: 5. Applicable model: VC2 VC3 VC5 (tr.168).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.168)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.168).",
+    "Không nêu miền giá trị hoặc cách xử lý overflow. (tr.168)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "[LD M1 ]\nSTOH D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → STOH D0 D10; D0=1000, D10=0,D11=16,D12=40. (tr.168)."
+    }
+  ]
+}

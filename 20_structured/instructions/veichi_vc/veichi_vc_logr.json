@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_logr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "LOGR",
+  "name": "Ghi log extension register",
+  "category": "extension_file_register",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 237,
+      "page_end": 238,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu log",
+      "constraints": [
+        "Applicable soft element đọc được: D, C, T (tr.237–238).",
+        "Indexing: có dấu √ trên dòng operand (tr.237–238).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.237–238"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số word mỗi lần 1–1024",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D (tr.237–238).",
+        "Indexing: ô trống, chưa xác nhận (tr.237–238).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.237–238"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu segment",
+      "constraints": [
+        "Applicable soft element đọc được: R (tr.237–238).",
+        "Indexing: ô trống, chưa xác nhận (tr.237–238).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.237–238"
+      ]
+    },
+    {
+      "name": "S4",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số segment 1–16",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.237–238).",
+        "Indexing: ô trống, chưa xác nhận (tr.237–238).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.237–238"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số word đã log",
+      "constraints": [
+        "Applicable soft element đọc được: D (tr.237–238).",
+        "Indexing: có dấu √ trên dòng operand (tr.237–238).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.237–238"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, ghi S2 word từ S1 mỗi execution cycle vào S4 segment bắt đầu S3 đến đầy, D lưu số word đã ghi. 16 segment R0–R32767, mỗi segment 2048 word, địa chỉ đầu R0,R2048,…,R30720. Data write area 1926×S4 word; management area 122×S4 word, bit chuyển ON sang OFF theo thứ tự. Nếu dùng card, backup trước khi khởi tạo INITR/INITER; dữ liệu không khớp hoặc hardware write protection báo lỗi (tr.237–238). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 11. Applicable model: ô trống trong bảng nguồn, chưa xác nhận (tr.237–238).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.237–238)."
+  },
+  "constraints": [
+    "Applicable model: ô trống trong bảng nguồn, chưa xác nhận (tr.237–238).",
+    "Bảng nguồn đặt đầu management area \"S3+1926×S4-1\", chồng với word cuối data write area nếu tính đủ 1926×S4; chưa xác nhận ranh giới (tr.237–238)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nLOGR  D0 5 R0 1 D100"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → LOGR D0 5 R0 1 D100; log D0–D4 vào R0–R2047 (tr.237–238)."
+    }
+  ]
+}

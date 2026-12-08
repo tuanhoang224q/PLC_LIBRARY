@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f119_lrsr",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F119 LRSR",
+  "name": "Left/right shift register",
+  "category": "shift",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 99,
+      "page_end": 101,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D1",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First register",
+      "constraints": [
+        "WY WR WL SV EV DT LD"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Last register",
+      "constraints": [
+        "Same area as D1; D1 <= D2"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Shifts register range left when direction ON and right otherwise; inserts data bit; shifted-out bit stored in R9009.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Reset clears shift range."
+  },
+  "constraints": [
+    "Steps: 5",
+    "ER R9007/R9008 if D1 > D2; R9009 carry."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 direction, R1 data, R2 shift, R3 reset; F119 LRSR DT0 DT9."
+    }
+  ]
+}

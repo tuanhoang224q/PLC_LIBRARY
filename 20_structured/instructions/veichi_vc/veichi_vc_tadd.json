@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_tadd",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "TADD",
+  "name": "Cộng thời gian",
+  "category": "real_time_clock",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 163,
+      "page_end": 163,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.9.3, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word giờ, phút, giây",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, V, R (tr.163).",
+        "Indexing: có dấu √ (tr.163).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.163"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word giờ, phút, giây",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, V, R (tr.163).",
+        "Indexing: có dấu √ (tr.163).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.163"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.163).",
+        "Indexing: có dấu √ (tr.163).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.163"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Cộng S1 và S2 theo định dạng giờ 0–23, phút/giây 0–59, ghi 3 word D. Dữ liệu sai định dạng báo operand error. Ảnh hưởng Zero SM80 và Carry SM81. (tr.163). Step length: 7. Applicable model: VC1 VC2 VC3 VC5 (tr.163).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.163)."
+  },
+  "constraints": [
+    "Applicable model: VC1 VC2 VC3 VC5 (tr.163).",
+    "IL ví dụ in TADD D0 D20 D30 trong khi dữ liệu nạp D10. (tr.163)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X10\nMOV 23 D10\nMOV 59 D11\nMOV 59 D12\nMOV 23 D20\nMOV 58 D21\nMOV 58 D22\nLD M0\nTADD D0 D20 D30\nLD SM81\nOUT Y10\nLD SM80\nOUT Y11"
+    },
+    {
+      "language": "LD",
+      "code": "NO X10 nạp thời gian; NO M0 cộng 23:59:59 và 23:58:58, bảng kết quả 23:58:57; Y10 ON theo SM81, Y11 OFF theo SM80. (tr.163)."
+    }
+  ]
+}

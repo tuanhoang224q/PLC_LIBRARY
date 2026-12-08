@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_jme",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "JME",
+  "name": "Jump end",
+  "category": "sequence_control",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 89,
+      "page_end": 91,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 73,
+      "page_end": 73,
+      "note": "Jump overview."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Jump number, one word.",
+      "constraints": [
+        "0–127. Constant."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Marks jump end position for matching number.",
+    "execution": "vendor_specific",
+    "stateful": false,
+    "reset_behavior": "Skipped instruction state retained; JME resumes execution."
+  },
+  "constraints": [
+    "Function code: 005",
+    "Number 0000–007F (&0–&127). First matching JME is target. Forward jump retains outputs in skipped section and reduces cycle time.",
+    "Backward jumps may repeat and exceed maximum cycle time if END is not reached.",
+    "Differentiated instructions compare pre-jump condition on resumption.",
+    "Overview pp.73,90 says operating TIM/TIMX/TIMH/TIMHX/TMHH/TMHHX continue timing; individual timer pages state PV not refreshed when skipped. Preserve both statements.",
+    "No flags affected. N constant."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.91: CIO 0.00 JMP &1, skipped section, JME &1."
+    }
+  ]
+}

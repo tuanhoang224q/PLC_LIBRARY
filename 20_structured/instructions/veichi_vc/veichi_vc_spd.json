@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_spd",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "SPD",
+  "name": "Đo tần số xung",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 179,
+      "page_end": 179,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.9, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Input X0–X7",
+      "constraints": [
+        "Applicable soft element đọc được: X (tr.179).",
+        "Indexing: ô trống, chưa xác nhận (tr.179).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.179"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Thời gian đo ms >0",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.179).",
+        "Indexing: có dấu √ (tr.179).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.179"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word kết quả, count hiện tại, thời gian đã qua",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.179).",
+        "Indexing: có dấu √ (tr.179).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.179"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Đếm cạnh lên X0–X7 trong mỗi khoảng S2 ms. D kết quả, D+1 count đang đo, D+2 thời gian đã qua; vượt 65535 tự overflow. Tối đa 10 kHz, vượt có thể sai số. Xung đột phần cứng HCNT, external input interrupt, pulse capture; xem chương 8. (tr.179). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.179).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.179)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.179)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nPLSY 10000 0 Y0\nLD M0\nSPD X0 1000 D10"
+    },
+    {
+      "language": "LD",
+      "code": "SM0 → PLSY 10000 0 Y0; NO M0 → SPD X0 1000 D10; D10 kết quả mỗi 1000ms, D11 count, D12 elapsed time. (tr.179)."
+    }
+  ]
+}

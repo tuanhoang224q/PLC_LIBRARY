@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_netwx",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "NETWX",
+  "name": "Network WX Write",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 117,
+      "page_end": 119,
+      "note": "IB-702; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "network",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies the (CPU port’s, DCM’s, ECOM’s) Network # defined by the NETCFG instruction",
+      "constraints": [
+        "Manual parameter: Network#",
+        "Address types: K",
+        "DL405 Range: K0-255"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "slave_id",
+      "direction": "in",
+      "data_types": [
+        "DL405_OPERAND"
+      ],
+      "description": "specifies the slave PLC that will be targeted by the NETWX instruction",
+      "constraints": [
+        "Manual parameter: Slave ID",
+        "Address types: K, V",
+        "DL405 Range: K0-90, See DL405 V-memory mapw"
+      ]
+    },
+    {
+      "name": "from_master_element_src",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the location in the master PLC where the data will be sourced from",
+      "constraints": [
+        "Manual parameter: From Master Element (Src)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "number_of_bytes",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies the number of bytes to write to the slave PLC",
+      "constraints": [
+        "Manual parameter: Number of Bytes",
+        "Address types: K",
+        "DL405 Range: K1-128"
+      ]
+    },
+    {
+      "name": "to_slave_element_dest",
+      "direction": "out",
+      "data_types": [
+        "DL405_OPERAND"
+      ],
+      "description": "specifies the slave address the data will be written to",
+      "constraints": [
+        "Manual parameter: To Slave Element (Dest)",
+        "Address types: X,Y,C,S,T,CT,GX,GY,V",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on once the request is completed successfully",
+      "constraints": [
+        "Manual parameter: Success",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on if the instruction is not successfully completed",
+      "constraints": [
+        "Manual parameter: Error",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Network WX Write performs the WX instruction with built-in interlocking with all other Network RX (NETRX) and Network WX (NETWX) IBoxes in your program to simplify communications networking. It will perform the WX on the specified Network #, which corresponds to a specific unique Network Configuration (NETCFG) at the top of your program. The Workspace parameter is an internal, private register used by this IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. Whenever this IBox has power, it will write data from the master’s V memory buffer to the specified slave starting with the given slave element, giving other Network RX and Network WX IBoxes on that Network # a chance to execute. For example, if you wish to read and write data continuously from 5 different slaves, you can have all of these NETRX and NETWX instructions in ONE RUNG driven by SP1 (Always On). They will execute round-robin style, automatically.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-702 (TOC p7); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "p117 table prints mapw; p118 uses KF2 whereas p112 specifies KF1/KF3 for DL450. Check CPU manual.",
+    "Permissive in example: SP1 (NC denoted by /); Instruction # as printed: IB-702 (TOC p7)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[NETCFG: K0; KF2; V400]\nRung 2 |--| | SP1 --+--[NETRX: K0; V401; K7; X0; K1; VC200; C100; C101]\n                       +--[NETWX: K0; V402; K5; VC200; K1; VC300; C102; C103]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np118: Rung 1: The Network Configuration IBox coordinates all of the interaction with other Network IBoxes (NETRX/NETWX). You must have a Network Configuration IBox for each serial port network, DCM module network, or original ECOM module network in your system. Configuration IBoxes must be at the top of your program and must execute every scan. This IBox defines Network# K0 to be for the local CPU serial port #2 (KF2). For local CPU serial ports or DCM/ECOM modules, use the same value you would use in the most significant byte of the first LD instruction in a normal RX/WX rung to reference the port or module. Any NETRX or NETWX IBoxes that need to reference this specific network would enter K0 for their Network# parameter. The Workspace register is used to maintain state information about the port or module, along with proper sharing and interlocking with the other NETRX and NETWX IBoxes in the program. This V memory register must not be used anywhere else in the entire program.\np119: Rung 2: Using Network# K0, read X0-X7 from Slave K7 and write them to slave K5 as fast as possible. Store them in this local PLC in C200-C207, and write them to C300-C307 in slave K5. Both the NETRX and NETWX work with the Network Config IBox to simplify all networking by handling all of the interlocks and proper resource sharing. They also provide very simplified error reporting. You no longer need to worry about any SP “busy bits” or “error bits”, or what port number or slot number a module is in, or have any counters or shift registers or any other interlocks for resource management. In this example, SP1 (always ON) is driving both the NETRX and NETWX IBoxes in the same rung. On the scan that the Network Read completes, the Network Write will start that same scan. As soon as the Network Write completes, any pending operations below it in the program would get a turn. If there are no pending NETRX or NETWX IBoxes below this IBox, then the very next scan the NETRX would start its request again. Using the NETRX and NETWX for all of your serial port, DCM, or original ECOM network reads and writes is the fastest the PLC can do networking. For ECOM100 modules, use the ECOM100 and ECRX/ECWX IBoxes.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_netwx_p117_1.png (p117); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_netwx_p118_1.png (p118); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_netwx_p119_1.png (p119)"
+    }
+  ]
+}

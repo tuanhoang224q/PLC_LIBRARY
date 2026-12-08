@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_bset_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@BSET",
+  "name": "Block set",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 155,
+      "page_end": 156,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "St",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First word of destination range.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "E",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Last word of destination range.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Copies the same source word into every word from St through E inclusive. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 071",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if St > E; OFF otherwise.",
+    "St and E must be in the same area.",
+    "Large operations delay interrupt tasks; power loss may leave a partial fill. Manual suggests splitting large BSET into two instructions."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.156 base example: CIO 0.00 enables fill D200–D209 from D100. Base LD instruction: BSET D100 D200 D209. Variant @BSET is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

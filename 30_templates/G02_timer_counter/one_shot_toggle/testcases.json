@@ -1,0 +1,189 @@
+{
+  "template": "one_shot_toggle",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa các step; chỉ cập nhật giá trị thay đổi. Cold start mỗi case. expect ở scan cuối; expect_each và invariants ở mọi scan.",
+  "invariants": [
+    "NOT (Pulse AND NOT PushPB)",
+    "NOT (PushPB AND NOT InPrev)",
+    "NOT (InPrev AND NOT PushPB)"
+  ],
+  "cases": [
+    {
+      "name": "giữ nút 20 scan chỉ đổi một lần, nhả rồi nhấn lại",
+      "steps": [
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Pulse": true,
+            "Light": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 19,
+          "expect_each": {
+            "Pulse": false,
+            "Light": true
+          }
+        },
+        {
+          "in": {
+            "PushPB": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "Pulse": false,
+            "Light": true
+          }
+        },
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Pulse": true,
+            "Light": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 19,
+          "expect_each": {
+            "Pulse": false,
+            "Light": false
+          }
+        },
+        {
+          "in": {
+            "PushPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Pulse": false,
+            "Light": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "cold start không nhấn và ba cạnh liên tiếp",
+      "steps": [
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Light": false,
+            "Pulse": false
+          }
+        },
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Light": true,
+            "Pulse": true
+          }
+        },
+        {
+          "in": {
+            "PushPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Light": true,
+            "Pulse": false
+          }
+        },
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Light": false,
+            "Pulse": true
+          }
+        },
+        {
+          "in": {
+            "PushPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Light": false,
+            "Pulse": false
+          }
+        },
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Light": true,
+            "Pulse": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "cold start lần mới khi nút giữ, nhả không đảo",
+      "steps": [
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Light": true,
+            "Pulse": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Light": true,
+            "Pulse": false
+          }
+        },
+        {
+          "in": {
+            "PushPB": false
+          },
+          "scans": 20,
+          "expect_each": {
+            "Light": true,
+            "Pulse": false
+          }
+        },
+        {
+          "in": {
+            "PushPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Light": false,
+            "Pulse": true
+          }
+        },
+        {
+          "in": {
+            "PushPB": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Light": false,
+            "Pulse": false
+          }
+        }
+      ]
+    }
+  ]
+}

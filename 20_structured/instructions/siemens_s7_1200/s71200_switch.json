@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_switch",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 275,
+      "page_end": 276,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "SWITCH",
+  "name": "Nhảy theo kết quả so sánh",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "K",
+      "direction": "in",
+      "data_types": [
+        "UInt"
+      ],
+      "description": "Giá trị chung để so sánh, theo bảng 8-138.",
+      "constraints": []
+    },
+    {
+      "name": "COMPARE",
+      "direction": "in",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal",
+        "Byte",
+        "Word",
+        "DWord",
+        "Time",
+        "TOD",
+        "Date"
+      ],
+      "description": "Các giá trị đầu vào tương ứng với toán tử so sánh được chọn.",
+      "constraints": []
+    },
+    {
+      "name": "DEST0_DESTn",
+      "direction": "out",
+      "data_types": [
+        "Label"
+      ],
+      "description": "Các nhãn đích theo thứ tự từ DEST0 đến DESTn.",
+      "constraints": []
+    },
+    {
+      "name": "ELSE",
+      "direction": "out",
+      "data_types": [
+        "Label"
+      ],
+      "description": "Nhãn đích khi mọi phép so sánh đều sai.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "So sánh K lần lượt với các đầu vào. Nhảy đến đích của phép so sánh đúng đầu tiên hoặc đến ELSE nếu không có phép so sánh đúng.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "K và các đầu vào so sánh phải cùng kiểu. Bảng 8-138 ghi K là UInt. Bảng 8-139 liệt kê các kiểu chọn trên hộp và toán tử tương ứng.",
+    "Byte, Word và DWord dùng == hoặc <>. Các kiểu còn lại ở bảng 8-139 còn dùng được >=, <=, > và <.",
+    "Hộp có ít nhất hai phép so sánh. Không nối lệnh khác trước đầu vào so sánh.",
+    "Hộp không có ENO. Mỗi mạng chỉ có một SWITCH và SWITCH đứng cuối mạng."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt SWITCH cuối mạng với K kiểu UInt. Gán phép so sánh == 1 và == 2 cho hai đích đầu, rồi gán nhãn mặc định cho ELSE."
+    }
+  ]
+}

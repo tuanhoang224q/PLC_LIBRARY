@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f182_filtr",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F182 FILTR",
+  "name": "Input filter",
+  "category": "filter",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 102,
+      "page_end": 103,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Input word",
+      "constraints": [
+        "WX WY WR WL SV EV DT LD I SWR SDT"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Mask",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Filter time ms",
+      "constraints": [
+        "0 to 30000",
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Filtered output",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Mask bit 0 passes corresponding input directly; bit 1 filters using specified time. On initial rising condition all bits pass directly.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Initial rising condition passes all bits directly."
+  },
+  "constraints": [
+    "Steps: 9",
+    "Timing error up to one scan.",
+    "ER R9007/R9008 on index area exceed or invalid time; table lacks indexing mark."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 enables filter; WX0 HA9BC; DT1 H0001; DT2 K500; WR10 HFFFF."
+    }
+  ]
+}

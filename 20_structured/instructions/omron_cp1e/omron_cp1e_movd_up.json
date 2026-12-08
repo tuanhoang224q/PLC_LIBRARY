@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_movd_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@MOVD",
+  "name": "Move digit",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 149,
+      "page_end": 150,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word or data.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Control word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed.",
+        "Hex digits from most to least significant: 0, first D digit (0–3), digit count minus 1 (0–3), first S digit (0–3)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Destination word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Transfers 1–4 four-bit digits, reading and writing from right to left and wrapping independently within each word. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 083",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if one of the first three digits of C is outside 0–3, OFF otherwise (manual wording).",
+    "Manual discrepancy: p.149 symbol header says MOVB and p.150 Function text describes MOVB(082), whereas mnemonic, code 083, control word, precautions and example describe MOVD. Preserve conflict; see PDF.",
+    "Control digits are hexadecimal positions; no BCD arithmetic."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.150 base example: CIO 0.00 enables transfer with D300=0031 hex, four digits from W0 digit 1 to W100 digit 0. Base LD instruction: MOVD W0 D300 W100. Variant @MOVD is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

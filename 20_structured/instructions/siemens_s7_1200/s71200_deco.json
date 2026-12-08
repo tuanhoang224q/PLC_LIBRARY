@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_deco",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 296,
+      "page_end": 297,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "DECO",
+  "name": "Giải mã vị trí bit",
+  "category": "word_logic",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "UInt"
+      ],
+      "description": "Số cần giải mã.",
+      "constraints": []
+    },
+    {
+      "name": "OUT",
+      "direction": "out",
+      "data_types": [
+        "Byte",
+        "Word",
+        "DWord"
+      ],
+      "description": "Mẫu bit đã giải mã.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Đặt bit ở vị trí do IN chỉ định thành 1 và đặt các bit còn lại thành 0.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Trong LAD/FBD, chọn kiểu dữ liệu từ danh sách trên phần tử lệnh.",
+    "Với OUT kiểu Byte, Word và DWord, lệnh chỉ dùng lần lượt 3, 4 và 5 bit thấp của IN. Chỉ số ngoài khoảng được lấy theo modulo.",
+    "Trong SCL, DECO mặc định trả DWord. Dùng DECO_BYTE hoặc DECO_WORD để ghi giá trị vào tag hoặc địa chỉ kiểu tương ứng.",
+    "ENO bằng TRUE sau khi lệnh thực thi."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp DECO kiểu Word với IN bằng 15. OUT có bit 15 bằng 1."
+    },
+    {
+      "language": "ST",
+      "code": "#mau_bit := DECO_WORD(UINT#15);"
+    }
+  ]
+}

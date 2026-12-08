@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_cnr_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@CNR",
+  "name": "Reset timer/counter range",
+  "category": "counter",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 122,
+      "page_end": 123,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N1",
+      "direction": "in",
+      "data_types": [
+        "TIMER/COUNTER"
+      ],
+      "description": "First number.",
+      "constraints": [
+        "T000–T255 or C000–C255; same area."
+      ]
+    },
+    {
+      "name": "N2",
+      "direction": "in",
+      "data_types": [
+        "TIMER/COUNTER"
+      ],
+      "description": "Last number.",
+      "constraints": [
+        "T000–T255 or C000–C255; same area."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Clears completion flags and sets present values of specified range to maximum.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Next timer/counter execution sets PV as specified by instruction."
+  },
+  "constraints": [
+    "Function code: 545",
+    "N1/N2 must both be timer numbers T000–T255 or both counter numbers C000–C255. P_ER ON if areas differ; OFF otherwise.",
+    "Resets CF for inclusive range; PV maximum 9999 (BCD) until next instruction execution, when PV becomes SV according to p.122.",
+    "Does not apply to TIML/TIMLX.",
+    "p.123 says if N1>N2 only the completion flag of the timer/counter number is reset, without identifying which endpoint; preserve ambiguity.",
+    "p.122 operand heading says CNT/CNTX rather than CNR/CNRX."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.122 symbol: @CNR N1 N2."
+    }
+  ]
+}

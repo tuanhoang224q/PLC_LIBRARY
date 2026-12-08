@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_com_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 252,
+      "page_end": 253,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@COM",
+  "name": "Complement",
+  "category": "word_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "Wd",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Word(s) to complement.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Inverts every bit of Wd. The ordinary form reverses the bits every enabled cycle. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 029",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "P_EQ ON if result is zero, OFF otherwise.",
+    "P_N ON if leftmost bit of result is 1, OFF otherwise.",
+    "p.252 P_N refers to R although the only operand is Wd."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.253 LD: CIO 0.00 enables COM D100. The manual lists @COM as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_lbl",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "LBL",
+  "name": "Định nghĩa jump label",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 99,
+      "page_end": 101,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance of wrong program tr.99–100 chỉ còn tiêu đề trong bản trích. Dùng ví dụ hợp lệ có LBL trong mục CJ tr.101."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị jump label.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.99).",
+        "Indexing: chưa xác nhận từ cột trống (tr.99)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Định nghĩa nhãn S làm vị trí đích cho CJ và không thực hiện phép toán (tr.99–101). Step length: 3. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.99).",
+    "execution": "vendor_specific",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.99–101)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.99).",
+    "S từ 0 đến 127. Nhãn duy nhất trong mỗi POU. Các POU khác nhau có thể dùng lại nhãn (tr.99)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nCJ 0\nLD SM0\nMOV 100\nD0\nCFEND\nLBL 0\nLD M1\nMOV\n200 D0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → CJ 0. NO SM0 → MOV 100 D0 rồi CFEND. Sau nhãn LBL 0, NO M1 → MOV 200 D0 (tr.99–101)"
+    }
+  ]
+}

@@ -1,0 +1,666 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_devices",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1)",
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 25,
+      "page_end": 25,
+      "note": "Bảng tài nguyên riêng VC1 xác nhận LM, V, Z và ghi biên counter khác chương 3."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 28,
+      "page_end": 31,
+      "note": "Power-outage backup, EEPROM và Saving Range trong System Block."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 47,
+      "page_end": 49,
+      "note": "Mục lục chương 3, Figure 3-1 và note 1–5."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 50,
+      "page_end": 53,
+      "note": "I/O refresh, auxiliary relay, state relay, timer, counter, D/R, SM và SD."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 54,
+      "page_end": 58,
+      "note": "Biến local, indexing, Kn addressing, dữ liệu 16/32 bit và constant."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 86,
+      "page_end": 87,
+      "note": "TONR tích lũy theo energy flow."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 341,
+      "page_end": 342,
+      "note": "Appendix A: ví dụ SM trạng thái, clock, lỗi, ngắt và quyền truy cập."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 357,
+      "page_end": 358,
+      "note": "Appendix B: ví dụ SD nhận dạng, lỗi, scan time, input filter và quyền truy cập."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 373,
+      "page_end": 373,
+      "note": "Appendix C: các dải N:N dành riêng."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng địa chỉ, note và mục chức năng theo trang PDF trong bản trích manual.",
+    "limitations": [
+      "Tr.48 ghi VC1S 36 inputs với X0–X47 và 24 outputs với Y0–Y27. Các dải bát phân bao hàm lần lượt 40 và 24 địa chỉ. JSON dùng biên địa chỉ in trong bảng.",
+      "VC1: tr.25 ghi 256 (C0–C255), tr.49 ghi 264 (C0–C263). JSON theo tr.49 và nhóm C236–C263 ở tr.52, 58.",
+      "Ô Planning tr.49 của VC3 in 307 (C0–C307) và 1024 (SD0–SD1024). Các dải bao hàm lần lượt 308 và 1025 địa chỉ. Giữ nguyên văn trong MD.",
+      "Tr.49 ghi M ở hệ thập phân, mục 3.1.4 tr.50 lại ghi Octal. JSON theo bảng tài nguyên tr.25, 49.",
+      "Tr.49 ghi Z0–Z15, ví dụ tr.56 dùng Z20. JSON dùng Z0–Z15, được xác nhận cho VC1 ở tr.25.",
+      "Bản trích có ô gộp và ô trống. VC2/VC3/VC5 được đánh dấu Pianning trong manual, ghi ở báo cáo Markdown.",
+      "R ghi / ở VC1S. Ô VC1 để trống ở tr.49 và bảng tr.25 không có R, nên chưa có region R.",
+      "SM/SD chỉ trích một số chức năng và quyền truy cập. Biên nhóm còn lại dùng để tra vị trí trong toàn dải, quyền cụ thể theo Appendix A/B.",
+      "Chưa thử trên Auto Studio hoặc PLC."
+    ]
+  },
+  "regions": [
+    {
+      "name": "Ngõ vào X (VC1S)",
+      "prefix": "X",
+      "radix": 8,
+      "start": 0,
+      "end": 39,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Discrete input point lấy trạng thái từ input image register (tr.50).",
+      "constraints": [
+        "Model: VC1S.",
+        "Note 1 tr.49 và mục 3.1.3 tr.50: đánh số bát phân, X10 có giá trị số 8. Dải bảng là dung lượng hệ thống, số điểm thực tế phụ thuộc phần cứng mở rộng.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "Tr.48 ghi VC1S 36 inputs với X0–X47 và 24 outputs với Y0–Y27. Các dải bát phân bao hàm lần lượt 40 và 24 địa chỉ. JSON dùng biên địa chỉ in trong bảng.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "Ngõ ra Y (VC1S)",
+      "prefix": "Y",
+      "radix": 8,
+      "start": 0,
+      "end": 23,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Discrete output point đưa trạng thái từ output image register ra mạch ngõ ra (tr.50).",
+      "constraints": [
+        "Model: VC1S.",
+        "Note 1 tr.49 và mục 3.1.3 tr.50: đánh số bát phân, X10 có giá trị số 8. Dải bảng là dung lượng hệ thống, số điểm thực tế phụ thuộc phần cứng mở rộng.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "Tr.48 ghi VC1S 36 inputs với X0–X47 và 24 outputs với Y0–Y27. Các dải bát phân bao hàm lần lượt 40 và 24 địa chỉ. JSON dùng biên địa chỉ in trong bảng.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "Ngõ vào X (VC1)",
+      "prefix": "X",
+      "radix": 8,
+      "start": 0,
+      "end": 127,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Discrete input point lấy trạng thái từ input image register (tr.50).",
+      "constraints": [
+        "Model: VC1.",
+        "Note 1 tr.49 và mục 3.1.3 tr.50: đánh số bát phân, X10 có giá trị số 8. Dải bảng là dung lượng hệ thống, số điểm thực tế phụ thuộc phần cứng mở rộng.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "Ngõ ra Y (VC1)",
+      "prefix": "Y",
+      "radix": 8,
+      "start": 0,
+      "end": 127,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Discrete output point đưa trạng thái từ output image register ra mạch ngõ ra (tr.50).",
+      "constraints": [
+        "Model: VC1.",
+        "Note 1 tr.49 và mục 3.1.3 tr.50: đánh số bát phân, X10 có giá trị số 8. Dải bảng là dung lượng hệ thống, số điểm thực tế phụ thuộc phần cứng mở rộng.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "Auxiliary relay M",
+      "prefix": "M",
+      "radix": 10,
+      "start": 0,
+      "end": 2047,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Relay phụ lưu trạng thái trung gian (tr.50–51).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Tr.49 ghi M ở hệ thập phân, mục 3.1.4 tr.50 lại ghi Octal. JSON theo bảng tài nguyên tr.25, 49.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "N:N dùng M1400–M1911 (tr.373)."
+      ]
+    },
+    {
+      "name": "Local auxiliary relay LM",
+      "prefix": "LM",
+      "radix": 10,
+      "start": 0,
+      "end": 63,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Relay phụ cục bộ kiểu Boolean (tr.54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Note 5 tr.49 và mục 3.1.12–13 tr.54: local theo thân chương trình, không khai báo trong global variable table. Khi gọi subprogram hoặc quay lại main program, giá trị được xóa hoặc nhận qua interface parameter transfer.",
+        "Dải VC1 xác nhận ở tr.25.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM trạng thái RUN và lỗi",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 0,
+      "end": 3,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SM0 RUN, SM1 xung scan đầu sau STOP → RUN, SM2 xung power-on, SM3 system error (tr.53, 341).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM trạng thái hệ thống",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 4,
+      "end": 9,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix A. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SM dành riêng mặc định R/W (tr.341).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM clock",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 10,
+      "end": 15,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SM10/11/12 có chu kỳ 10 ms/100 ms/1 s. SM13/14 là 1 min/1 hour. SM15 đảo mỗi scan (tr.341).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM chức năng hệ thống",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 16,
+      "end": 19,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix A. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SM dành riêng mặc định R/W (tr.341).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM lỗi thực thi",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 20,
+      "end": 22,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SM20–SM22 báo lỗi thực thi, lỗi chỉ số hoặc tham số. Mã lỗi vào SD20 (tr.342).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM chức năng hệ thống",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 23,
+      "end": 24,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix A. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SM dành riêng mặc định R/W (tr.341).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM cho phép ngắt X0",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 25,
+      "end": 25,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SM25 cho phép ngắt cạnh lên X0 khi bằng 1 (tr.342).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SM chức năng hệ thống",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 26,
+      "end": 511,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "SM phản ánh trạng thái và điều khiển chức năng hệ thống (tr.53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix A. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SM dành riêng mặc định R/W (tr.341).",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8.",
+        "SM không hỗ trợ Z addressing (tr.56).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "State relay S, initial step flag",
+      "prefix": "S",
+      "radix": 10,
+      "start": 0,
+      "end": 19,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Step flag dùng trong SFC (tr.51).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8."
+      ]
+    },
+    {
+      "name": "State relay S, general step flag",
+      "prefix": "S",
+      "radix": 10,
+      "start": 20,
+      "end": 1023,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Step flag dùng trong SFC (tr.51).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Kn addressing tr.54–58: n từ 1 đến 8, ghép n×4 bit liên tiếp từ địa chỉ gốc. INT dùng n=1–4, DINT dùng n=5–8."
+      ]
+    },
+    {
+      "name": "Timer 100 ms",
+      "prefix": "T",
+      "radix": 10,
+      "start": 0,
+      "end": 209,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Time base 100 ms theo note 2 tr.49 và bảng tr.51. Có timing value 16 bit và timing coil bit.",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Refresh và thời điểm tác động liên quan đến PLC scan cycle.",
+        "TON, TOF, TONR, TMON dùng vùng T (tr.52). TONR giữ giá trị khi energy flow OFF (tr.86–87). Chưa có dải địa chỉ riêng cho TONR.",
+        "VC1S/VC1 không đưa T vào Saving Range. Bảng giữ T tại tr.52 chỉ áp dụng VC2/3/5, xem thêm tr.31."
+      ]
+    },
+    {
+      "name": "Timer 10 ms",
+      "prefix": "T",
+      "radix": 10,
+      "start": 210,
+      "end": 251,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Time base 10 ms theo note 2 tr.49 và bảng tr.51. Có timing value 16 bit và timing coil bit.",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Refresh và thời điểm tác động liên quan đến PLC scan cycle.",
+        "TON, TOF, TONR, TMON dùng vùng T (tr.52). TONR giữ giá trị khi energy flow OFF (tr.86–87). Chưa có dải địa chỉ riêng cho TONR.",
+        "VC1S/VC1 không đưa T vào Saving Range. Bảng giữ T tại tr.52 chỉ áp dụng VC2/3/5, xem thêm tr.31."
+      ]
+    },
+    {
+      "name": "Timer 1 ms",
+      "prefix": "T",
+      "radix": 10,
+      "start": 252,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Time base 1 ms theo note 2 tr.49 và bảng tr.51. Có timing value 16 bit và timing coil bit.",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Timer 1 ms kích hoạt qua interrupt trigger.",
+        "TON, TOF, TONR, TMON dùng vùng T (tr.52). TONR giữ giá trị khi energy flow OFF (tr.86–87). Chưa có dải địa chỉ riêng cho TONR.",
+        "VC1S/VC1 không đưa T vào Saving Range. Bảng giữ T tại tr.52 chỉ áp dụng VC2/3/5, xem thêm tr.31."
+      ]
+    },
+    {
+      "name": "Counter 16 bit, increment counter",
+      "prefix": "C",
+      "radix": 10,
+      "start": 0,
+      "end": 199,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Counter có current value và counter bit. Nhóm 16 bit hỗ trợ increment và cyclic counting. Nhóm high-speed dùng high-speed I/O instruction.",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Note 3 tr.49 và mục 3.1.7 tr.52 chia nhóm theo độ rộng và chức năng. Tr.58 xác nhận kiểu operand INT/DINT."
+      ]
+    },
+    {
+      "name": "Counter 32 bit, increment and decrement counter",
+      "prefix": "C",
+      "radix": 10,
+      "start": 200,
+      "end": 235,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Counter có current value và counter bit. Nhóm 16 bit hỗ trợ increment và cyclic counting. Nhóm high-speed dùng high-speed I/O instruction.",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Note 3 tr.49 và mục 3.1.7 tr.52 chia nhóm theo độ rộng và chức năng. Tr.58 xác nhận kiểu operand INT/DINT."
+      ]
+    },
+    {
+      "name": "Counter 32 bit, high-speed counter (VC1S)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 236,
+      "end": 255,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Counter có current value và counter bit. Nhóm 16 bit hỗ trợ increment và cyclic counting. Nhóm high-speed dùng high-speed I/O instruction.",
+      "constraints": [
+        "Model: VC1S.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Note 3 tr.49 và mục 3.1.7 tr.52 chia nhóm theo độ rộng và chức năng. Tr.58 xác nhận kiểu operand INT/DINT.",
+        "Dải phân loại high-speed chung kết thúc ở C263. Ô tổng VC1S tr.49 giới hạn C0–C255."
+      ]
+    },
+    {
+      "name": "Counter 32 bit, high-speed counter (VC1)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 236,
+      "end": 263,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Counter có current value và counter bit. Nhóm 16 bit hỗ trợ increment và cyclic counting. Nhóm high-speed dùng high-speed I/O instruction.",
+      "constraints": [
+        "Model: VC1.",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Note 3 tr.49 và mục 3.1.7 tr.52 chia nhóm theo độ rộng và chức năng. Tr.58 xác nhận kiểu operand INT/DINT.",
+        "VC1: tr.25 ghi 256 (C0–C255), tr.49 ghi 264 (C0–C263). JSON theo tr.49 và nhóm C236–C263 ở tr.52, 58."
+      ]
+    },
+    {
+      "name": "Data register D",
+      "prefix": "D",
+      "radix": 10,
+      "start": 0,
+      "end": 7999,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Thanh ghi word dùng trong tính toán và điều khiển (tr.52–53).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Hai word liên tiếp tạo dữ liệu 32 bit. Tr.53 nêu word cao ở địa chỉ đầu đối với D/R. Kiểu operand quyết định dùng một hay hai word (tr.57).",
+        "Saving Range trong System Block cho phép cấu hình một nhóm trên VC1S/VC1 và lưu vào EEPROM khi mất điện (tr.28–31). Văn bản chưa xác định biên mặc định.",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Appendix C tr.373 ghi N:N dùng D7700–D7763 và N:N enhanced mode dùng D7500–D7755."
+      ]
+    },
+    {
+      "name": "Local data register V",
+      "prefix": "V",
+      "radix": 10,
+      "start": 0,
+      "end": 63,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Local data register kiểu word theo mục Available forms tr.54 và bảng INT/DINT tr.57.",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Note 5 tr.49 và mục 3.1.12–13 tr.54: local theo thân chương trình, không khai báo trong global variable table. Khi gọi subprogram hoặc quay lại main program, giá trị được xóa hoặc nhận qua interface parameter transfer.",
+        "Dải VC1 xác nhận ở tr.25. Mục Data type tr.54 lại ghi Boolean. Dùng kiểu word theo Available forms và bảng tr.57.",
+        "Operand 32 bit dùng hai word liên tiếp (tr.57).",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "Indexing register Z",
+      "prefix": "Z",
+      "radix": 10,
+      "start": 0,
+      "end": 15,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Thanh ghi 16 bit chứa offset có dấu (tr.54–56).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Tr.49 ghi Z0–Z15, ví dụ tr.56 dùng Z20. JSON dùng Z0–Z15, được xác nhận cho VC1 ở tr.25.",
+        "Z addressing cộng địa chỉ gốc với offset. D0Z0 với Z0=3 truy cập D3. Chỉ dùng địa chỉ kết quả nằm trong dải và operand cho phép Indexing. SM/SD không hỗ trợ Z addressing.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD nhận dạng PLC và lỗi hệ thống",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 0,
+      "end": 3,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SD00 loại PLC, SD01 phiên bản, SD02 dung lượng chương trình, SD03 mã lỗi hệ thống (tr.357).",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD tham số hệ thống",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 4,
+      "end": 19,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix B. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SD dành riêng mặc định chỉ đọc (tr.357).",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD mã lỗi thực thi",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 20,
+      "end": 23,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SD20 chứa mã lỗi thực thi mới nhất trong Operation error code FIFO area (tr.357).",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD tham số hệ thống",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 24,
+      "end": 29,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix B. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SD dành riêng mặc định chỉ đọc (tr.357).",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD thời gian scan",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 30,
+      "end": 34,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SD30/31/32 thời gian scan hiện tại/nhỏ nhất/lớn nhất, đơn vị 0.1 ms. SD33/34 đọc thiết lập constant scan time và user program timeout (tr.358).",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD thiết lập input filter",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 35,
+      "end": 39,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "SD35–SD39 ghi R/W và chỉ cấu hình qua System Block theo tr.358.",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    },
+    {
+      "name": "SD tham số hệ thống",
+      "prefix": "SD",
+      "radix": 10,
+      "start": 40,
+      "end": 511,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Special data register lưu tham số, mã trạng thái và dữ liệu thao tác lệnh (tr.53–54).",
+      "constraints": [
+        "Model: VC1S và VC1.",
+        "Quyền theo từng địa chỉ ở Appendix B. read_write ở cấp vùng biểu thị quyền hỗn hợp, cần tra từng địa chỉ trước khi ghi. SD dành riêng mặc định chỉ đọc (tr.357).",
+        "SD hỗ trợ word và doubleword theo kiểu operand. SD không hỗ trợ Z addressing (tr.56–57).",
+        "Note 4 tr.49: tránh dùng phần tử dành riêng cho hệ thống trong user program, xem Appendix C tr.373.",
+        "Chương 3 chưa nêu cơ chế power-down retention cho vùng này."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_netcfg",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "NETCFG",
+  "name": "NETCFG Network Configuration",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 112,
+      "page_end": 113,
+      "note": "IB-700; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "network",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies a unique # for each ECOM(100) or DCM network to use",
+      "constraints": [
+        "Manual parameter: Network#",
+        "Address types: K",
+        "DL405 Range: K0-255"
+      ]
+    },
+    {
+      "name": "cpu_port_or_slot",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies the CPU port number or slot number of DCM/ECOM(100) used",
+      "constraints": [
+        "Manual parameter: CPU Port or Slot",
+        "Address types: K",
+        "DL405 Range: K0-FF"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Network Config defines all the common information necessary for performing RX/WX Networking using the NETRX and NETWX IBox instructions via a local CPU serial port, DCM or ECOM module. You must have the Network Config instruction at the top of your ladder/stage program with any other configuration IBoxes. If you use more than one local serial port, DCM or ECOM in your PLC for RX/WX Networking, you must have a different Network Config instruction for EACH RX/WX network in your system that utilizes any NETRX/ NETWX IBox instructions. The Workspace parameter is an internal, private register used by the Network Config IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. The 2nd parameter “CPU Port or Slot” is the same value as in the high byte of the first LD instruction if you were coding the RX or WX rung yourself. This value is CPU port specific (check your PLC manual). Use KF1 or KF3 for the DL450 CPU ports 1 or 3. If using a DCM or ECOM module in the local base, use Kx, where x equals the slot where the module is installed. If using either module in an expansion base, use KXx, where X equals the expansion base number and x equals the slot in the expansion base where the module is installed.",
+    "execution": "continuous",
+    "stateful": true,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-700 (TOC p7); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "p112 specifies DL450 ports KF1/KF3; examples use KF2 (p113, p115, p118). Do not infer CPU compatibility from example.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-700 (TOC p7)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[NETCFG: K0; KF2; V400]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np113: The Network Configuration IBox coordinates all of the interaction with other Network IBoxes (NETRX/NETWX). You must have a Network Configuration IBox for each serial port network, DCM module network, or original ECOM module network in your system. Configuration IBoxes must be at the top of your program and must execute every scan. This IBox defines Network# K0 to be for the local CPU serial port #2 (KF2). For local CPU serial ports or DCM/ECOM modules, use the same value you would use in the most significant byte of the first LD instruction in a normal RX/WX rung to reference the port or module. Any NETRX or NETWX IBoxes that need to reference this specific network would enter K0 for their Network# parameter. The Workspace register is used to maintain state information about the port or module, along with proper sharing and interlocking with the other NETRX and NETWX IBoxes in the program. This V-memory register must not be used anywhere else in the entire program.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_netcfg_p112_1.png (p112); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_netcfg_p113_1.png (p113)"
+    }
+  ]
+}

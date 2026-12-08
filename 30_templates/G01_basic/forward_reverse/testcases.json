@@ -1,0 +1,155 @@
+{
+  "template": "forward_reverse",
+  "scan_ms": 100,
+  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "invariants": [
+    "NOT (KM_Fwd AND KM_Rev)"
+  ],
+  "cases": [
+    {
+      "name": "chờ 1 s sau RUN rồi chạy thuận",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "FwdPB": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "KM_Fwd": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "expect": {
+            "IdleTimer.Q": true,
+            "KM_Fwd": true,
+            "KM_Rev": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "nhấn ngược khi đang chạy thuận không có tác dụng; dừng rồi chờ 1 s mới đảo",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "scans": 11
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "expect": {
+            "KM_Fwd": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false,
+            "RevPB": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "KM_Rev": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "RevPB": true
+          },
+          "scans": 10,
+          "expect": {
+            "KM_Rev": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Rev": true,
+            "KM_Fwd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "nhấn đồng thời hai nút thì không chạy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "scans": 11
+        },
+        {
+          "in": {
+            "FwdPB": true,
+            "RevPB": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "quá tải ngắt khi đang chạy ngược",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "scans": 11
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "expect": {
+            "KM_Rev": true
+          }
+        },
+        {
+          "in": {
+            "RevPB": false,
+            "OverloadOK": false
+          },
+          "expect": {
+            "KM_Rev": false
+          }
+        }
+      ]
+    }
+  ]
+}

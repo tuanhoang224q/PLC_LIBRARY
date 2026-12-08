@@ -1,0 +1,698 @@
+{
+  "schema_version": "1.0",
+  "id": "siemens_s7_200_smart_memory",
+  "vendor": "Siemens",
+  "family": "S7-200 SMART",
+  "addressing": "byte_bit",
+  "sources": [
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 20,
+      "page_end": 21,
+      "note": "Nhóm CPU, dung lượng và số HSC."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 67,
+      "page_end": 80,
+      "note": "Cú pháp absolute addressing, quyền AI/AQ và con trỏ."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 137,
+      "page_end": 138,
+      "note": "Cấu hình Retentive Ranges, hành vi power cycle và bảng biên."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 248,
+      "page_end": 248,
+      "note": "HDEF/HSC và số HSC theo nhóm CPU."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 358,
+      "page_end": 360,
+      "note": "Độ phân giải, số hiệu và retention của timer."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 757,
+      "page_end": 758,
+      "note": "Thông số CPU nhóm 20."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 767,
+      "page_end": 769,
+      "note": "Thông số CPU nhóm 30."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 778,
+      "page_end": 780,
+      "note": "Thông số CPU nhóm 40."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 789,
+      "page_end": 791,
+      "note": "Thông số CPU nhóm 60."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 865,
+      "page_end": 868,
+      "note": "D.1, quyền đọc/ghi SM và bit trạng thái SMB0."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 887,
+      "page_end": 887,
+      "note": "Data log status."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 893,
+      "page_end": 893,
+      "note": "PROFINET device status."
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 904,
+      "page_end": 908,
+      "note": "E.5, các dải theo model và PROFINET."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu E.5 với mục 4.2, thông số CPU phụ lục A, bảng Timer resolution, Retentive Ranges và D.1 trong bản trích.",
+    "limitations": [
+      "Chưa thử trong STEP 7-Micro/WIN SMART hoặc trên PLC.",
+      "Chỉ W 16 bit tại byte chẵn. start/end là byte đầu của word. E.5 ghi “--” cho CR. Các bảng thông số xác nhận 56 word mỗi chiều cho SR/ST và Analog image không khả dụng trên CR (tr.757, 767, 778, 789). Địa chỉ khả dụng theo signal board/expansion module (tr.76).",
+      "Ô SR30/ST30 ghi M0 thay vì M0.0 và một số ô trống ở E.5. Dùng biên byte 0–31 theo các đầu mút tr.905, cú pháp tr.69 và dải MB0–MB31 của bảng Retentive Ranges tr.138.",
+      "E.5 tr.905 ghi VB12287 cho vùng V. Bảng Retentive Ranges tr.138 lại ghi VB12281 cho SR30/ST30. Giữ VB12287 cho tra địa chỉ và ghi riêng đầu mút retentive theo bảng tr.138, cần xác nhận trên công cụ đích.",
+      "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region.",
+      "Dòng HC của E.5 có ô trống ở SR/ST từ nhóm 30. Tr.21 và 248 xác nhận cả tám model SR/ST có sáu HSC. Tr.20 xác nhận cả CR40 và CR60 thuộc nhóm bốn HSC.",
+      "Tr.137 không liệt kê CR40/CR60 trong nhóm 2 Kbytes. Dùng bảng thông số tr.20, 778 và 789 để xác nhận. Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+    ]
+  },
+  "regions": [
+    {
+      "name": "Process image input",
+      "prefix": "I",
+      "radix": 10,
+      "start": 0,
+      "end": 31,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "CPU lấy mẫu input vật lý đầu scan.",
+      "constraints": [
+        "e01b21f7169d tr.68, 76, 757, 767, 778, 789, 905.",
+        "Điểm vật lý phụ thuộc cấu hình CPU, signal board và expansion module."
+      ]
+    },
+    {
+      "name": "Process image input PROFINET IO Controller (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "I",
+      "radix": 10,
+      "start": 128,
+      "end": 1151,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Process image cho các PROFINET IO Device.",
+      "constraints": [
+        "e01b21f7169d tr.758, 768–769, 779–780, 791, 906–907.",
+        "Hỗ trợ PROFINET từ firmware V2.4. Địa chỉ sử dụng theo cấu hình thiết bị."
+      ]
+    },
+    {
+      "name": "Process image input PROFINET I-Device (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "I",
+      "radix": 10,
+      "start": 1152,
+      "end": 1279,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Process image dành cho I-Device.",
+      "constraints": [
+        "e01b21f7169d tr.758, 769, 780, 791, 907."
+      ]
+    },
+    {
+      "name": "Process image output",
+      "prefix": "Q",
+      "radix": 10,
+      "start": 0,
+      "end": 31,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "CPU chép process image ra output vật lý cuối scan.",
+      "constraints": [
+        "e01b21f7169d tr.68, 76, 757, 767, 778, 789, 905.",
+        "Điểm vật lý phụ thuộc cấu hình CPU, signal board và expansion module."
+      ]
+    },
+    {
+      "name": "Process image output PROFINET IO Controller (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "Q",
+      "radix": 10,
+      "start": 128,
+      "end": 1151,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Process image cho các PROFINET IO Device.",
+      "constraints": [
+        "e01b21f7169d tr.758, 768–769, 779–780, 791, 906–907.",
+        "Hỗ trợ PROFINET từ firmware V2.4. Địa chỉ sử dụng theo cấu hình thiết bị."
+      ]
+    },
+    {
+      "name": "Process image output PROFINET I-Device (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "Q",
+      "radix": 10,
+      "start": 1152,
+      "end": 1279,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Process image dành cho I-Device.",
+      "constraints": [
+        "e01b21f7169d tr.758, 769, 780, 791, 907."
+      ]
+    },
+    {
+      "name": "Analog input (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "AI",
+      "radix": 10,
+      "start": 0,
+      "end": 110,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Word tại byte chẵn. Chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.73–76, 757, 767, 778, 789, 905.",
+        "Chỉ W 16 bit tại byte chẵn. start/end là byte đầu của word. E.5 ghi “--” cho CR. Các bảng thông số xác nhận 56 word mỗi chiều cho SR/ST và Analog image không khả dụng trên CR (tr.757, 767, 778, 789). Địa chỉ khả dụng theo signal board/expansion module (tr.76)."
+      ]
+    },
+    {
+      "name": "Analog output (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "AQ",
+      "radix": 10,
+      "start": 0,
+      "end": 110,
+      "unit_bits": 16,
+      "access": "write",
+      "retention": "nonretentive",
+      "description": "Word tại byte chẵn. Chỉ ghi.",
+      "constraints": [
+        "e01b21f7169d tr.73–76, 757, 767, 778, 789, 905.",
+        "Chỉ W 16 bit tại byte chẵn. start/end là byte đầu của word. E.5 ghi “--” cho CR. Các bảng thông số xác nhận 56 word mỗi chiều cho SR/ST và Analog image không khả dụng trên CR (tr.757, 767, 778, 789). Địa chỉ khả dụng theo signal board/expansion module (tr.76)."
+      ]
+    },
+    {
+      "name": "Variable memory (CPU CR20s, CR30s, CR40s, CR40, CR60s, CR60, SR20, ST20)",
+      "prefix": "V",
+      "radix": 10,
+      "start": 0,
+      "end": 8191,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Dữ liệu toàn cục và kết quả trung gian.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137–138, 757, 767, 778, 789, 904–905.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ]
+    },
+    {
+      "name": "Variable memory (CPU SR30, ST30)",
+      "prefix": "V",
+      "radix": 10,
+      "start": 0,
+      "end": 12287,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Dữ liệu toàn cục và kết quả trung gian.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137–138, 767, 904–905.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa.",
+        "E.5 tr.905 ghi VB12287 cho vùng V. Bảng Retentive Ranges tr.138 lại ghi VB12281 cho SR30/ST30. Giữ VB12287 cho tra địa chỉ và ghi riêng đầu mút retentive theo bảng tr.138, cần xác nhận trên công cụ đích."
+      ]
+    },
+    {
+      "name": "Variable memory (CPU SR40, ST40)",
+      "prefix": "V",
+      "radix": 10,
+      "start": 0,
+      "end": 16383,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Dữ liệu toàn cục và kết quả trung gian.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137–138, 778, 904–905.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ]
+    },
+    {
+      "name": "Variable memory (CPU SR60, ST60)",
+      "prefix": "V",
+      "radix": 10,
+      "start": 0,
+      "end": 20479,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Dữ liệu toàn cục và kết quả trung gian.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137–138, 789, 904–905.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ]
+    },
+    {
+      "name": "Flag memory",
+      "prefix": "M",
+      "radix": 10,
+      "start": 0,
+      "end": 31,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Relay nội và dữ liệu điều khiển.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137–138, 905.",
+        "Ô SR30/ST30 ghi M0 thay vì M0.0 và một số ô trống ở E.5. Dùng biên byte 0–31 theo các đầu mút tr.905, cú pháp tr.69 và dải MB0–MB31 của bảng Retentive Ranges tr.138.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ]
+    },
+    {
+      "name": "Local memory",
+      "prefix": "L",
+      "radix": 10,
+      "start": 0,
+      "end": 63,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Bộ nhớ cục bộ của POU đang chạy.",
+      "constraints": [
+        "e01b21f7169d tr.72–73, 905–906.",
+        "STEP 7-Micro/WIN SMART dành LB60–LB63 khi lập trình LAD/FBD theo chú thích E.5. Mục 4.2.1 mô tả giới hạn 60 byte cho biến của subroutine LAD/FBD. Khởi tạo TEMP trước khi đọc."
+      ]
+    },
+    {
+      "name": "Sequence control relay",
+      "prefix": "S",
+      "radix": 10,
+      "start": 0,
+      "end": 31,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Bit trạng thái điều khiển SCR.",
+      "constraints": [
+        "e01b21f7169d tr.74, 905."
+      ]
+    },
+    {
+      "name": "Special memory SMB0–SMB29",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 0,
+      "end": 29,
+      "unit_bits": 8,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "System status và trạng thái I/O, chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.72, 865, 867–868, 905.",
+        "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region.",
+        "SM0.0 Always_On luôn TRUE (tr.867).",
+        "SM0.1 First_Scan_On TRUE trong scan đầu (tr.867).",
+        "SM0.5 Clock_1s FALSE 0,5 s rồi TRUE 0,5 s (tr.868)."
+      ]
+    },
+    {
+      "name": "Special memory SMB30–SMB194",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 30,
+      "end": 194,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Cấu hình và điều khiển hệ thống, đọc/ghi.",
+      "constraints": [
+        "e01b21f7169d tr.72, 866–867, 905.",
+        "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region.",
+        "SMB30 cấu hình cổng RS485 Port 0 (tr.866)."
+      ]
+    },
+    {
+      "name": "Special memory SMB480–SMB515",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 480,
+      "end": 515,
+      "unit_bits": 8,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Data log status, chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.72, 865, 887, 905.",
+        "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region."
+      ]
+    },
+    {
+      "name": "Special memory SMB566–SMB749",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 566,
+      "end": 749,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "High-speed output và motion control, đọc/ghi.",
+      "constraints": [
+        "e01b21f7169d tr.72, 866–867, 905.",
+        "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region."
+      ]
+    },
+    {
+      "name": "Special memory SMB1000–SMB1699",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 1000,
+      "end": 1699,
+      "unit_bits": 8,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Nhận dạng phần cứng/firmware và dữ liệu module, chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.72, 865–866, 905.",
+        "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region."
+      ]
+    },
+    {
+      "name": "Special memory SMB1800–SMB1999",
+      "prefix": "SM",
+      "radix": 10,
+      "start": 1800,
+      "end": 1999,
+      "unit_bits": 8,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "PROFINET device status, chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.72, 865–866, 893, 905–906.",
+        "E.5 tr.905 ghi tổng SMB0–SMB2047. D.1 tr.865–866 xác định quyền truy cập, kể cả SMB1800–SMB1999. Các khoảng còn lại không có quyền truy cập được xác nhận trong D.1 nên không được lập region.",
+        "Trạng thái PROFINET từ V2.4. Kiểm tra model và cấu hình PROFINET (tr.866, 906)."
+      ]
+    },
+    {
+      "name": "TONR 1 ms, T0–T0",
+      "prefix": "T",
+      "radix": 10,
+      "start": 0,
+      "end": 0,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "TONR, độ phân giải 1 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "Chỉ current value được cấu hình giữ qua power cycle. Timer bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TONR 1 ms, T64–T64",
+      "prefix": "T",
+      "radix": 10,
+      "start": 64,
+      "end": 64,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "TONR, độ phân giải 1 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "Chỉ current value được cấu hình giữ qua power cycle. Timer bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TONR 10 ms, T1–T4",
+      "prefix": "T",
+      "radix": 10,
+      "start": 1,
+      "end": 4,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "TONR, độ phân giải 10 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "Chỉ current value được cấu hình giữ qua power cycle. Timer bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TONR 10 ms, T65–T68",
+      "prefix": "T",
+      "radix": 10,
+      "start": 65,
+      "end": 68,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "TONR, độ phân giải 10 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "Chỉ current value được cấu hình giữ qua power cycle. Timer bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TONR 100 ms, T5–T31",
+      "prefix": "T",
+      "radix": 10,
+      "start": 5,
+      "end": 31,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "TONR, độ phân giải 100 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "Chỉ current value được cấu hình giữ qua power cycle. Timer bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TONR 100 ms, T69–T95",
+      "prefix": "T",
+      "radix": 10,
+      "start": 69,
+      "end": 95,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "TONR, độ phân giải 100 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "Chỉ current value được cấu hình giữ qua power cycle. Timer bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TON/TOF 1 ms, T32–T32",
+      "prefix": "T",
+      "radix": 10,
+      "start": 32,
+      "end": 32,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "TON/TOF, độ phân giải 1 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "TON và TOF không dùng chung một số timer trong cùng chương trình (tr.359)."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TON/TOF 1 ms, T96–T96",
+      "prefix": "T",
+      "radix": 10,
+      "start": 96,
+      "end": 96,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "TON/TOF, độ phân giải 1 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "TON và TOF không dùng chung một số timer trong cùng chương trình (tr.359)."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TON/TOF 10 ms, T33–T36",
+      "prefix": "T",
+      "radix": 10,
+      "start": 33,
+      "end": 36,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "TON/TOF, độ phân giải 10 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "TON và TOF không dùng chung một số timer trong cùng chương trình (tr.359)."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TON/TOF 10 ms, T97–T100",
+      "prefix": "T",
+      "radix": 10,
+      "start": 97,
+      "end": 100,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "TON/TOF, độ phân giải 10 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "TON và TOF không dùng chung một số timer trong cùng chương trình (tr.359)."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TON/TOF 100 ms, T37–T63",
+      "prefix": "T",
+      "radix": 10,
+      "start": 37,
+      "end": 63,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "TON/TOF, độ phân giải 100 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "TON và TOF không dùng chung một số timer trong cùng chương trình (tr.359)."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "TON/TOF 100 ms, T101–T255",
+      "prefix": "T",
+      "radix": 10,
+      "start": 101,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "TON/TOF, độ phân giải 100 ms. Có timer bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.69, 137, 358–360, 905.",
+        "Operand bit đọc timer bit. Operand word truy cập current value (tr.69).",
+        "TON và TOF không dùng chung một số timer trong cùng chương trình (tr.359)."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "Counter memory",
+      "prefix": "C",
+      "radix": 10,
+      "start": 0,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Counter bit và current value INT 16 bit.",
+      "constraints": [
+        "e01b21f7169d tr.70, 137–138, 905.",
+        "Operand bit truy cập counter bit. Operand word truy cập current value. Chỉ current value được giữ theo cấu hình. Counter bit bị xóa khi cấp nguồn.",
+        "Retentive Ranges mặc định chưa cấu hình. Tổng tối đa 2 Kbytes trên CR và 10 Kbytes trên SR/ST (tr.20–21, 137, 757, 767, 778, 789). Bản trích tr.137–138 không nêu số dải tối đa."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "High-speed counter current value (CPU CR20s, CR30s, CR40s, CR40, CR60s, CR60)",
+      "prefix": "HC",
+      "radix": 10,
+      "start": 0,
+      "end": 3,
+      "unit_bits": 32,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Current value 32 bit có dấu, chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.20–21, 70, 248, 905.",
+        "Chỉ đọc current value dưới dạng double word, không có bit operand HC. HDEF/HSC cấu hình và điều khiển bộ đếm.",
+        "Các ô SR/ST từ nhóm 30 của dòng HC tại E.5 để trống. Tr.20–21 và 248 xác nhận số HSC theo nhóm."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "High-speed counter current value (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)",
+      "prefix": "HC",
+      "radix": 10,
+      "start": 0,
+      "end": 5,
+      "unit_bits": 32,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Current value 32 bit có dấu, chỉ đọc.",
+      "constraints": [
+        "e01b21f7169d tr.20–21, 70, 248, 905.",
+        "Chỉ đọc current value dưới dạng double word, không có bit operand HC. HDEF/HSC cấu hình và điều khiển bộ đếm.",
+        "Các ô SR/ST từ nhóm 30 của dòng HC tại E.5 để trống. Tr.20–21 và 248 xác nhận số HSC theo nhóm."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "Accumulator",
+      "prefix": "AC",
+      "radix": 10,
+      "start": 0,
+      "end": 3,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Accumulator 32 bit đọc/ghi.",
+      "constraints": [
+        "e01b21f7169d tr.71, 905.",
+        "Lệnh quyết định truy cập 8 bit thấp, 16 bit thấp hoặc 32 bit. Không có cú pháp bit operand AC."
+      ],
+      "addressing": "element"
+    }
+  ]
+}

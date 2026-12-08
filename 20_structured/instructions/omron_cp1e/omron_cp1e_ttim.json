@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_ttim",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "TTIM",
+  "name": "BCD accumulative timer",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 110,
+      "page_end": 112,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 96,
+      "page_end": 97,
+      "note": "Timer overview."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "TIMER"
+      ],
+      "description": "Timer number, one word.",
+      "constraints": [
+        "0–255 decimal."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Set value, one word.",
+      "constraints": [
+        "#0000–#9999 (BCD)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Increments PV while timer input ON; holds when OFF and resumes when ON. CF ON when PV reaches SV.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Reset input clears PV to 0 and CF OFF; reset overrides timing."
+  },
+  "constraints": [
+    "Function code: 087",
+    "100 ms units; maximum 999.9 s; accuracy 0 to 0.01 s as printed.",
+    "P_ER ON for invalid BCD S; OFF otherwise. No other flags listed.",
+    "Maximum scan 100 ms; no interrupt tasks; retains PV during interlock/jump.",
+    "Force set CF ON PV=0; force reset CF OFF PV=0, overrides input states.",
+    "p.111 CNR footnote says next PV=SV, although normal reset is PV=0; retain discrepancy."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.110 symbol: TTIM N S with timer input and reset input."
+    }
+  ]
+}

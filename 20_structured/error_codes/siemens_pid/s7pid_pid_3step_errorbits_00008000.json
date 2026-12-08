@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "s7pid_pid_3step_errorbits_00008000",
+  "vendor": "siemens",
+  "family": "S7-1200/S7-1500",
+  "sources": [
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 337,
+      "page_end": 338,
+      "note": "Bảng ErrorBits parameter, gồm dòng tiếp nối."
+    },
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 320,
+      "page_end": 321,
+      "note": "ErrorAck, Reset và đầu ra ErrorBits."
+    },
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 338,
+      "page_end": 339,
+      "note": "Phản ứng theo ActivateRecoverMode và chế độ."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu SIMATIC S7-1200/S7-1500 PID Control Function Manual, số trang vật lý PDF.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "code": "0000_8000",
+  "code_radix": 16,
+  "name": "PID_3Step — Actuator_H và Actuator_L cùng TRUE.",
+  "severity": "fault",
+  "trigger": "Actuator_H và Actuator_L cùng TRUE (tr. 337).",
+  "effect": "Actuator giữ vị trí hiện tại. Trong Automatic mode với ActivateRecoverMode = TRUE, khối trở về Automatic mode khi lỗi hết. Manual mode thông thường không di chuyển được van. Khi ActivateRecoverMode = FALSE, phản ứng từ Automatic mode hoặc tuning là Inactive hoặc Approach substitute output value theo ErrorBehaviour (tr. 338–339). [tr. 337, 338–339]",
+  "recovery_steps": [
+    "Dùng Mode = 10 hoặc đặt Config.ActuatorEndStopOn = FALSE để di chuyển actuator.",
+    "Sau khi xử lý nguyên nhân, dùng cạnh lên ErrorAck để xóa ErrorBits và Warning. Nếu khối đã dừng do ActivateRecoverMode = FALSE, dùng cạnh xuống Reset hoặc cạnh lên ModeActivate để kích hoạt lại (tr. 320–321, 338–339)."
+  ],
+  "reset_conditions": "ErrorBits là retentive và được xóa bằng cạnh lên ErrorAck hoặc Reset (tr. 320–321). Error về FALSE khi lỗi hết (tr. 338)."
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_plsv",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "PLSV",
+  "name": "Phát xung tần số biến đổi",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 241,
+      "page_end": 241,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.241); không tái dựng IL.",
+      "Không đọc được rung LD trong văn bản nguồn (tr.241)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tần số xung Hz có dấu",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.241).",
+        "Indexing: có dấu √ trên dòng operand (tr.241).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.241"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng phát xung",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.241).",
+        "Indexing: ô trống, chưa xác nhận (tr.241).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.241"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tín hiệu hướng",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.241).",
+        "Indexing: ô trống, chưa xác nhận (tr.241).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.241"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "S thay đổi được khi đang phát; S dương D2 ON, S âm D2 OFF. Không ACC/DEC khi start/stop, nguồn gợi ý RAMP nếu cần. Energy flow OFF dừng ngay; monitoring high-speed ON ngăn kích lại sau khi OFF. Không dùng đồng thời PLSY, PLS hoặc positioning trên cùng cổng xung tốc độ cao (tr.241). Step length: 8. Applicable model: VC1S VC1 VC2 VC3 (tr.241).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Energy flow OFF dừng xung ngay (tr.241)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 (tr.241)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → PLSV S D1 D2. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.241–241)."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_rstb_immediate_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "!@RSTB",
+  "name": "Single bit reset",
+  "category": "bit",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 69,
+      "page_end": 70,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 439,
+      "page_end": 439,
+      "note": "Conflicting index function code."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Immediate refresh restrictions."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Word address, one word.",
+      "constraints": []
+    },
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Bit number, one word.",
+      "constraints": [
+        "0000–000F (&0–&15)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Turns bit N of D OFF when enabled. Other bits unaffected.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Retains bit when disabled; another instruction may change it."
+  },
+  "constraints": [
+    "Function code: 533",
+    "P_ER ON if N outside 0000–000F (&0–&15); OFF otherwise. Other flags not listed.",
+    "Cannot set/reset timers or counters by addressing T/C as words. Retains written bit in interlocked or jumped program section.",
+    "Code 533 on p.69; instruction index p.439 lists 534. Retained as printed.",
+    "Upward differentiation: executes on OFF-to-ON transition (p.38).",
+    "Immediate refresh of applicable built-in output bit when instruction executes; general restrictions on immediate refresh p.41."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.69 symbol: !@RSTB D N."
+    }
+  ]
+}

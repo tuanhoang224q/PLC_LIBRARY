@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_keep_immediate",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "!KEEP",
+  "name": "KEEP (reset-priority latch) with immediate refresh",
+  "category": "coil",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 57,
+      "page_end": 60,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 56,
+      "page_end": 56,
+      "note": "TR restrictions."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Immediate refreshing context."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Set execution condition.",
+      "constraints": [
+        "Implicit ladder input, not a separately addressed mnemonic operand."
+      ]
+    },
+    {
+      "name": "Reset",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Reset execution condition.",
+      "constraints": [
+        "Implicit ladder input, not a separately addressed mnemonic operand."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Destination bit R.",
+      "constraints": [
+        "PDF table: CIO, WR, HR, AR and TR; see p.56 limiting TR to LOAD/OUTPUT (inconsistency, verify).",
+        "Immediate refresh writes the built-in output at instruction execution; p.41 specifies word-wide refreshing and excludes CP Expansion/CP Expansion I/O Units."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Set input ON latches R ON until reset input ON; reset takes precedence when both ON. Holds previous status during interlock.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Reset input ON clears R; holding bits can retain across power loss; I/O bits require IOM Hold Bit and PLC Setup hold setting (restart after change)."
+  },
+  "constraints": [
+    "Function code: 011",
+    "No condition flags affected.",
+    "Mnemonic order: set condition, reset condition, KEEP; ladder order set, KEEP, reset.",
+    "Do not use normally closed AC-powered input on reset (power-off timing can reset bit).",
+    "Operand table lists TR OK but p.56 limits TR to LOAD/OUTPUT; verify before use.",
+    "Immediate refresh writes the built-in output at instruction execution; p.41 specifies word-wide refreshing and excludes CP Expansion/CP Expansion I/O Units."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.60: S=NO CIO 0.00, R=NO CIO 0.01 -> !KEEP(011) CIO 100.00 (variation based on p.58 symbol/function)."
+    }
+  ]
+}

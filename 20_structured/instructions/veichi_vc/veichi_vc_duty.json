@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_duty",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DUTY",
+  "name": "Phát xung theo số scan",
+  "category": "other",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 263,
+      "page_end": 263,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.263); không tái dựng IL."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số scan ON",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.263).",
+        "Indexing: có dấu √ trên dòng operand (tr.263).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.263"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số scan OFF",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.263).",
+        "Indexing: có dấu √ trên dòng operand (tr.263).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.263"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Timed pulse output SM430–SM434",
+      "constraints": [
+        "Applicable soft element đọc được: SM (tr.263).",
+        "Indexing: ô trống, chưa xác nhận (tr.263).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.263"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Bắt đầu ở rising edge; D luân phiên ON S1 scan, OFF S2 scan. SM430–SM434 tương ứng SD430–SD434 đếm scan; tối đa 5 lệnh, không trùng D. Cắt energy flow sau khi chạy không dừng; dừng khi STOP hoặc mất điện (tr.263). Step length: 7. Applicable model: VC2 VC3 VC5 (tr.263).",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "STOP hoặc mất điện (tr.263)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.263).",
+    "Ví dụ ghi \"D430\" nhưng bảng ghép SM430 với SD430; chưa xác nhận (tr.263)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Application instance M1 ON, SM430 ON 10 scan và OFF 10 scan; nguồn ghi D430 đếm scan, hình rung không đọc được (tr.263)."
+    }
+  ]
+}

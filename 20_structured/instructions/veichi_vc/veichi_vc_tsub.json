@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_tsub",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "TSUB",
+  "name": "Trừ thời gian",
+  "category": "real_time_clock",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 164,
+      "page_end": 164,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.9.4, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word giờ, phút, giây",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, V, R (tr.164).",
+        "Indexing: có dấu √ (tr.164).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.164"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word giờ, phút, giây",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, V, R (tr.164).",
+        "Indexing: có dấu √ (tr.164).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.164"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.164).",
+        "Indexing: có dấu √ (tr.164).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.164"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Trừ S2 khỏi S1 theo giờ 0–23, phút/giây 0–59, ghi 3 word D. Dữ liệu sai định dạng báo operand error. Bảng ghi Zero SM80 và 'carry flag SM82'; SM82 là Borrow theo tr.69,344. (tr.164). Step length: 7. Applicable model: VC1 VC2 VC3 VC5 (tr.164).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.164)."
+  },
+  "constraints": [
+    "Applicable model: VC1 VC2 VC3 VC5 (tr.164).",
+    "Bảng IL in TADD; mô tả D ghi addition và SM81; Function description và ví dụ là TSUB, ví dụ SM82. (tr.164)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X10\nMOV 23 D10\nMOV 59 D11\nMOV 58 D12\nMOV 23 D20\nMOV 59 D21\nMOV 59 D22\nLD  M0\nTSUB D10 D20\nD30\nLD SM82\nOUT Y10\nLD SM80\nOUT Y11"
+    },
+    {
+      "language": "LD",
+      "code": "NO X10 nạp hai thời gian; NO M0 trừ, kết quả 23:59:59; SM82 ON và SM80 OFF. (tr.164)."
+    }
+  ]
+}

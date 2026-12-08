@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_ld_eq",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "LD=",
+  "name": "Equal (LD input)",
+  "category": "comparison",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 124,
+      "page_end": 126,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 459,
+      "page_end": 459,
+      "note": "W483 instruction index; individual mnemonic."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Comparison data 1, 1 word(s).",
+      "constraints": [
+        "Word areas, indirect DM or constants."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Comparison data 2, 1 word(s).",
+      "constraints": [
+        "Word areas, indirect DM or constants."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares S1=S2 and starts execution condition with comparison result.",
+    "execution": "continuous",
+    "stateful": false,
+    "reset_behavior": "No retained state."
+  },
+  "constraints": [
+    "Function code: 300",
+    "Unsigned accepts BCD or binary; signed uses binary. Double length uses S1+1/S1 and S2+1/S2.",
+    "P_ER and P_N OFF or unchanged. P_GT/P_GE/P_EQ/P_NE/P_LT/P_LE ON when respective comparison holds, OFF otherwise. CY not listed.",
+    "Input comparison cannot be rightmost instruction; must be followed by output instruction.",
+    "LD can connect directly to left bus; AND/OR cannot."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source pp.124–125: LD connection, LD= S1 S2; equality-specific completed rung not supplied."
+    }
+  ]
+}

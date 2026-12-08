@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_tr",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "TR",
+  "name": "Temporary Relay",
+  "category": "sequence_output",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 56,
+      "page_end": 56,
+      "note": "W483, physical PDF pages; instruction description."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "TR",
+      "direction": "inout",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Temporary relay bit TR0 through TR15.",
+      "constraints": [
+        "Only LOAD and OUTPUT; no required order of addresses."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Stores and retrieves intermediate execution-condition state at branching points in mnemonic programming. Direct ladder programming handles this automatically.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "No explicit reset stated; OUT TR writes the condition and LD TR retrieves it."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "TR is an operand mechanism, not a standalone executable opcode.",
+    "Flags not specified in this section."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD 0.00\nOUT TR0\nAND 0.01\nOUT TR1\nAND 0.02\nOUT 100.00\nLD TR1\nAND 0.03\nOUT 100.01\nLD TR0\nAND 0.04\nOUT 100.02\nLD TR0\nAND NOT 100.00\nOUT 100.03"
+    },
+    {
+      "language": "LD",
+      "code": "Source p.56: branches from CIO 0.00 and from CIO 0.00 AND CIO 0.01; four outputs CIO 100.00-100.03; intermediate state handled automatically by ladder editor."
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1_memory",
+  "vendor": "Omron",
+  "family": "CP1H / CP1L",
+  "addressing": "suffix",
+  "sources": [
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 25,
+      "page_end": 25,
+      "note": "Flash and battery retention"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 40,
+      "page_end": 43,
+      "note": "Address syntax and indirect operands"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 93,
+      "page_end": 95,
+      "note": "Task registers and flags"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 120,
+      "page_end": 125,
+      "note": "Operand ranges, CP1L models and condition flags"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 140,
+      "page_end": 140,
+      "note": "TR"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 146,
+      "page_end": 151,
+      "note": "Output operands and holding"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 205,
+      "page_end": 206,
+      "note": "Timer retention"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 229,
+      "page_end": 229,
+      "note": "Counter retention"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 275,
+      "page_end": 278,
+      "note": "DR/IR comparison widths"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 283,
+      "page_end": 284,
+      "note": "IR double-word move"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 300,
+      "page_end": 306,
+      "note": "DR and IR addressing"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 802,
+      "page_end": 804,
+      "note": "CIO subranges in instruction"
+    },
+    {
+      "doc_id": "54e35e85ab3a",
+      "page_start": 980,
+      "page_end": 980,
+      "note": "Fatal error and IOM Hold"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "W451 extracted text, physical PDF page markers; operand tables and retention passages.",
+    "limitations": [
+      "Word.bit uses 16-bit word indices under suffix schema; T/C unit_bits describes PV, flags are separate bit semantics of the same number (pp40–41, 304–305).",
+      "Condition flags are named symbols with no numeric range (pp94,121–125); recorded in companion MD.",
+      "CP1E W483 a06e9257be1d pp38–39 lists operand types but no complete numeric bounds; no CP1E map.",
+      "CIO allocation, individual A bit permissions, retention not explicitly established for W/A/TR/IR/DR/TK; unknown where appropriate.",
+      "IR/DR widths derived from explicit two-word/single-word operand tables, not a separate hardware specification (pp275–284,300–302)."
+    ]
+  },
+  "regions": [
+    {
+      "name": "CIO Area",
+      "prefix": "CIO",
+      "radix": 10,
+      "start": 0,
+      "end": 6143,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Word/bit area, including I/O and other allocated words.",
+      "constraints": [
+        "54e35e85ab3a pp40–41, 120, 122, 146: word and bit operands; actual allocation and writable bits depend on CPU and instruction.",
+        "54e35e85ab3a pp151: IOM Hold and PLC Setup hold allow retention of I/O bits; restart after setup.",
+        "54e35e85ab3a pp802–804: specific instruction distinguishes I/O Bit Area CIO 0–999 and Special I/O Unit Bit Area CIO 2000–2959; these are not a complete I/O allocation table.",
+        "54e35e85ab3a pp980: fatal system error clears CIO with IOM Hold OFF; outputs OFF regardless."
+      ]
+    },
+    {
+      "name": "Work Area",
+      "prefix": "W",
+      "radix": 10,
+      "start": 0,
+      "end": 511,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Work words and bits.",
+      "constraints": [
+        "54e35e85ab3a pp41, 120, 122, 146: word and bit operands.",
+        "54e35e85ab3a pp980: fatal system error clears Work Area if IOM Hold OFF; power-cycle retention not established by this passage."
+      ]
+    },
+    {
+      "name": "Holding Bit Area",
+      "prefix": "H",
+      "radix": 10,
+      "start": 0,
+      "end": 511,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Holding words and bits.",
+      "constraints": [
+        "54e35e85ab3a pp25, 151: battery-dependent power interruption retention; normal program/parameter flash write does not save HR.",
+        "54e35e85ab3a pp40, 120, 122, 146: word and bit operands."
+      ]
+    },
+    {
+      "name": "Auxiliary Area (read-only operand range)",
+      "prefix": "A",
+      "radix": 10,
+      "start": 0,
+      "end": 447,
+      "unit_bits": 16,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Auxiliary system words and bits, read-only operand range.",
+      "constraints": [
+        "54e35e85ab3a pp120, 122, 146, 148, 304: source range includes A0–447; output/destination range begins A448.",
+        "54e35e85ab3a pp25: A402.04 is Battery Error Flag; individual auxiliary bit meanings/access depend on function."
+      ]
+    },
+    {
+      "name": "Auxiliary Area (destination operand range)",
+      "prefix": "A",
+      "radix": 10,
+      "start": 448,
+      "end": 959,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Auxiliary words and bits permitted as destination operands.",
+      "constraints": [
+        "54e35e85ab3a pp120, 122, 146, 148, 304: A448–959 is destination range, not a blanket guarantee of user-writable bits.",
+        "54e35e85ab3a pp205–206: A500.12 IOM Hold Bit; its own status can be protected in PLC Setup."
+      ]
+    },
+    {
+      "name": "Timer Area",
+      "prefix": "T",
+      "radix": 10,
+      "start": 0,
+      "end": 4095,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Timer PV and Completion Flag share the same element number.",
+      "constraints": [
+        "54e35e85ab3a pp41, 120, 122, 205–206, 304–305: PV is word; completion flag is bit; operand/instruction determines which is addressed.",
+        "54e35e85ab3a pp94: T0000–0015 PV updates in standby; T0016–4095 PV is maintained in standby.",
+        "54e35e85ab3a pp205–206: IOM Hold A500.12 plus PLC Setup protection retains PV and flag over power interruption; otherwise reset. Table p205 says PV 0000; narrative p206 says PV=SV. Preserve discrepancy.",
+        "54e35e85ab3a pp304–305: MOVR addresses flag, MOVRW addresses PV."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "Counter Area",
+      "prefix": "C",
+      "radix": 10,
+      "start": 0,
+      "end": 4095,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Counter PV and Completion Flag share the same element number.",
+      "constraints": [
+        "54e35e85ab3a pp25, 41, 120, 122, 229, 304–305: PV and completion retained by battery; not written to flash by program/parameter write.",
+        "54e35e85ab3a pp229: First Cycle Flag A200.11 can reset counter if required.",
+        "54e35e85ab3a pp304–305: MOVR addresses flag, MOVRW addresses PV."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "DM Area (CP1H, CP1L M)",
+      "prefix": "D",
+      "radix": 10,
+      "start": 0,
+      "end": 32767,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Direct DM words for CP1H and CP1L M (30/40 I/O).",
+      "constraints": [
+        "54e35e85ab3a pp25, 41, 121–123, 146: battery-dependent retention; direct word addresses; direct D bit not an LD/OUT operand.",
+        "54e35e85ab3a pp41–43, 122: @D binary and *D BCD indirect operands have separate rules."
+      ]
+    },
+    {
+      "name": "DM Area (CP1L L)",
+      "prefix": "D",
+      "radix": 10,
+      "start": 0,
+      "end": 9999,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Direct lower DM range for CP1L L (14/20 I/O).",
+      "constraints": [
+        "54e35e85ab3a pp25, 41, 121–123, 146: battery-dependent retention; direct word addresses; no direct LD/OUT bit.",
+        "54e35e85ab3a pp122: direct gap D10000–31999; indirect pointer table gives high range starting D30000, not D32000. Preserve discrepancy."
+      ]
+    },
+    {
+      "name": "DM Area high (CP1L L)",
+      "prefix": "D",
+      "radix": 10,
+      "start": 32000,
+      "end": 32767,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Direct high DM range for CP1L L (14/20 I/O).",
+      "constraints": [
+        "54e35e85ab3a pp25, 41, 121–123, 146: battery-dependent retention; word operands.",
+        "54e35e85ab3a pp122: indirect pointer table starts D30000; direct range starts D32000."
+      ]
+    },
+    {
+      "name": "Temporary Relay Area",
+      "prefix": "TR",
+      "radix": 10,
+      "start": 0,
+      "end": 15,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Temporary execution-condition bits.",
+      "constraints": [
+        "54e35e85ab3a pp122, 140, 146: LD and OUT only; mnemonic branching state, not a general-purpose holding relay."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "Index Registers",
+      "prefix": "IR",
+      "radix": 10,
+      "start": 0,
+      "end": 15,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "PLC absolute memory address registers; two-word operand width.",
+      "constraints": [
+        "54e35e85ab3a pp42–43, 277–278, 283–284, 304–306: IR0–15, 32-bit ZCPL and two-word MOVL operands; MOVR/MOVRW load absolute memory address.",
+        "54e35e85ab3a pp93–94: independent by task or shared; interrupt initial values unpredictable, previous values restored afterward.",
+        "54e35e85ab3a pp43: CP1L auto increment/decrement not performed on P_ER/P_AER.",
+        "54e35e85ab3a pp980: cleared on fatal system error if IOM Hold OFF."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "Data Registers",
+      "prefix": "DR",
+      "radix": 10,
+      "start": 0,
+      "end": 15,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Signed offset registers; single-word operand width.",
+      "constraints": [
+        "54e35e85ab3a pp42–43, 275, 300–302: DR0–15; signed binary offset, 16-bit comparison and single-word DIST operand.",
+        "54e35e85ab3a pp93–94: independent or shared by task; interrupt initial values unpredictable, restored afterward.",
+        "54e35e85ab3a pp980: cleared on fatal system error if IOM Hold OFF."
+      ],
+      "addressing": "element"
+    },
+    {
+      "name": "Task Flag Area",
+      "prefix": "TK",
+      "radix": 10,
+      "start": 0,
+      "end": 31,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "unknown",
+      "description": "Cyclic task status flag.",
+      "constraints": [
+        "54e35e85ab3a pp95, 122: READY ON, INI/WAIT OFF; TK00–31; read operand."
+      ],
+      "addressing": "element"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "template": "star_delta",
+  "scan_ms": 100,
+  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "invariants": [
+    "NOT (KM_Star AND KM_Delta)",
+    "NOT (KM_Star AND NOT KM_Main)",
+    "NOT (KM_Delta AND NOT KM_Main)"
+  ],
+  "cases": [
+    {
+      "name": "trình tự sao → hở → tam giác",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Main": true,
+            "KM_Star": true,
+            "KM_Delta": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 48,
+          "expect": {
+            "KM_Star": true,
+            "KM_Delta": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Star": true
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Star": false,
+            "KM_Delta": false,
+            "KM_Main": true
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Star": false,
+            "KM_Delta": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Delta": true,
+            "KM_Main": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect": {
+            "KM_Delta": true,
+            "KM_Star": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng giữa chừng rồi khởi động lại bắt đầu từ sao",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 60,
+          "expect": {
+            "KM_Delta": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Main": false,
+            "KM_Star": false,
+            "KM_Delta": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Star": true,
+            "KM_Delta": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "quá tải trong pha sao",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 10,
+          "expect": {
+            "KM_Star": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "OverloadOK": false
+          },
+          "expect": {
+            "KM_Main": false,
+            "KM_Star": false
+          }
+        }
+      ]
+    }
+  ]
+}

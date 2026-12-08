@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f50_mul",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F50 B*",
+  "name": "4-digit BCD data multiplication [S1*S2=D+1, D]",
+  "category": "bcd_arithmetic",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 302,
+      "page_end": 303,
+      "note": "Instruction detail, operands, flags, LD format and example (physical PDF pages)."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 25,
+      "page_end": 25,
+      "note": "High-level instruction list, mnemonic and step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked extracted manual, PDF word coordinates for operand device marks, and high-level instruction list.",
+    "limitations": [
+      "Original LD format attached as PDF crop; example text describes source operation. No ST supplied in section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Source operand S1",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "BCD4"
+      ],
+      "description": "Source operand S2",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "4-digit BCD data (H constant representation in manual)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BCD8"
+      ],
+      "description": "Destination/result",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I. Index modifier allowed.",
+        "2 consecutive 16-bit words; specify lowest-order word when using a memory area.",
+        "8-digit BCD data (H constant representation in manual)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "BCD arithmetic: S1 × S2 → (D+1, D).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset specified in this instruction section."
+  },
+  "constraints": [
+    "Steps: 7 (p25).",
+    "R9007 R9008 (ER): Turns ON when the area is exceeded in index modification. (pp302-303).",
+    "R9007 R9008 (ER): Turns ON when the specified data is not BCD data (pp302-303).",
+    "R900B (=): Turns ON when the calculation result is\"0\" (pp302-303)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Original source instruction format p302: 20_structured/instructions/panasonic_fp0r/figures/panasonic_fp0r_f50_mul_p302_ld.png"
+    },
+    {
+      "language": "LD",
+      "code": "Source operation example pp302-303: DT10 BCD 8 times DT20 BCD 2; result low DT30, high DT31."
+    }
+  ]
+}

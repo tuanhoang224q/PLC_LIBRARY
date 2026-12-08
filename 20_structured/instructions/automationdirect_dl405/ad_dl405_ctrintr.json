@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrintr",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRINTR",
+  "name": "CTRIO Initialize Preset Table on Reset",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 140,
+      "page_end": 143,
+      "note": "IB-1010; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: specifies a specific CTRIO module based on a user defined number (see CTRIO Config Ibox)",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p140",
+        "Address types: K",
+        "DL405 Range: K0-255 (p141)"
+      ]
+    },
+    {
+      "name": "output",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Output#: specifies a CTRIO output to be used by the instruction",
+      "constraints": [
+        "Manual parameter: Output#",
+        "Source p140",
+        "Address types: K",
+        "DL405 Range: K0-3 (p141)"
+      ]
+    },
+    {
+      "name": "entry_type",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Entry Type: specifies the Entry Type to add during the edit",
+      "constraints": [
+        "Manual parameter: Entry Type",
+        "Source p140",
+        "Address types: V,K",
+        "DL405 Range: K0-5; See DL405 V-memory map - Data Words (p141)"
+      ]
+    },
+    {
+      "name": "pulse_time",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Pulse Time: specifies a pulse time for the Pulse On and Pulse Off Entry Types",
+      "constraints": [
+        "Manual parameter: Pulse Time",
+        "Source p140",
+        "Address types: V,K",
+        "DL405 Range: K0-65535; See DL405 V-memory map - Data Words (p141)"
+      ]
+    },
+    {
+      "name": "preset_count",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Preset Count: specifies an initial count value to begin at after Reset",
+      "constraints": [
+        "Manual parameter: Preset Count",
+        "Source p140",
+        "Address types: V,K",
+        "DL405 Range: K0-2147483647; See DL405 V-memory map (p141)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p140",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words (p141)"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Success: specifies a bit that will turn on once the instruction has successfully completed",
+      "constraints": [
+        "Manual parameter: Success",
+        "Source p140",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p141)"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Error: specifies a bit that will turn on if the instruction does not complete successfully",
+      "constraints": [
+        "Manual parameter: Error",
+        "Source p140",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map (p141)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "CTRIO Initialize Preset Table on Reset, on a leading edge transition to this IBox, defines the initial preset table to be loaded automatically when the reset event occurs, on a specific CTRIO Output resource.This IBox will take more than 1 PLC scan to execute. Either the Success or Error bit will turn on when the command is complete. If the Error Bit is on, you can use the CTRIO Read Error Code (CTRRDER) IBox to get extended error information. Entry Type: K0: Set K1: Reset K2: Pulse On (uses Pulse Time) K3: Pulse Off (uses Pulse Time) K4: Toggle K5: Reset Count Note that the Pulse Time parameter is ignored by some Entry Types. The Workspace register is for internal use by this IBox instruction and MUST NOT be used anywhere else in your program.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1010 (TOC p7); DL450/DL454 (D4-450/D4-454); DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; K2; V400; V2000-V2025; V2030-V2061]\nRung 2 |--|^| C0 --------[CTRINTR: K1; K0; K0; K0; K25; V401; C100; C101]\nRung 3 |--| | C1 --(OUT B2054.1)\nRung 4 |--| | C2 --(OUT B2056.0)\n\nDirectSOFT LD, source example text (whitespace normalized):\np141: CTRINTR Example Rung 1: This sets up the CTRIO card in slot 2 of the local base. Each CTRIO in the system will need a separate CTRIO I-box before any CTRxxxx I-boxes can be used for them. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2030 through V2061 for its output data. (example continued on next page) p142: CTRINTR Example (con’t) Rung 2: This rung is a sample method for enabling the CTRINTR command. A C-bit is used to allow the programmer to control the command from Data View for testing purposes. Turning on C0 will cause the CTRINTR instruction to create a single entry preset table, but not as a file, and use it for output #0, the new preset will be loaded when the current count is reset. In this case the single preset will be a set at a count of 25 for output #0. Operating procedure for this example code is to load the CTRINTR_ex1.cwb file to your CTRIO, then enter the code shown here, change to RUN mode, enable output #0 by turning on C2 in Data View, turn encoder on CTRIO to value above 10 and output #0 light will come on. Now turn on C0 to execute the CTRINTR command, reset the counter with C1, then turn encoder to value of 25+ (output #0 should turn on). (example continued on next page) p143: CTRINTR Example (con’t) Rung 3: This rung allows the programmer to reset the counter from the ladder logic. Rung 4: This rung allows the operator to enable output #0 from the ladder code.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrintr_p140_1.png (p140); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrintr_p141_1.png (p141); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrintr_p142_1.png (p142); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrintr_p143_1.png (p143); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrintr_p143_2.png (p143)"
+    }
+  ]
+}

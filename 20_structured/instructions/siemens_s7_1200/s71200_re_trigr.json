@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_re_trigr",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 280,
+      "page_end": 281,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "RE_TRIGR",
+  "name": "Khởi động lại giám sát chu kỳ",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "Khởi động lại watchdog của scan hiện tại. Từ lần thực thi lệnh gần nhất, giới hạn được kéo dài thêm một khoảng bằng thời gian chu kỳ tối đa.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Mỗi lần lệnh thực thi có tác dụng, watchdog của scan hiện tại khởi động lại."
+  },
+  "constraints": [
+    "Từ firmware 2.2 có thể thực thi trong mọi OB và mức kéo dài tối đa là 10 lần thời gian chu kỳ tối đa đã cấu hình.",
+    "Trước firmware 2.2, lệnh chỉ có tác dụng trong OB chu kỳ và có thể kéo dài scan không giới hạn. Khi gọi từ OB khởi động, OB ngắt hoặc OB lỗi, ENO bằng FALSE và watchdog không reset.",
+    "Thời gian chu kỳ tối đa cấu hình trong Cycle time, từ 1 đến 6000 ms, mặc định 150 ms.",
+    "Khi watchdog hết hạn và có OB 80, CPU thực thi OB này. Khi không có OB 80, CPU bỏ qua lần hết hạn đầu và chuyển STOP nếu hết hạn lần thứ hai trong cùng scan."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Dùng tiếp điểm ChoPhep cấp EN cho hộp RE_TRIGR."
+    },
+    {
+      "language": "ST",
+      "code": "RE_TRIGR();"
+    }
+  ]
+}

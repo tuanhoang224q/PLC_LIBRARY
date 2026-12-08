@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_int",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "INT",
+  "name": "Đổi floating-point sang integer",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 131,
+      "page_end": 132,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.132).",
+        "Indexing: có dấu √ trên dòng operand (tr.132).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.132"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.132).",
+        "Indexing: có dấu √ trên dòng operand (tr.132).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.132"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển S từ floating-point sang integer, ghi D. SM80 khi kết quả bằng 0, Borrow SM82 khi phần thập phân bị loại (“rounded off”), Carry SM81 khi tràn. Note: S >32767 thì D=32767, S <-32768 thì D=-32768. (tr.131–132). Step length: 6. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.131–132).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.131–132)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.131–132).",
+    "Function description ghi “when the result exceeds the data range of the long integer data”, mâu thuẫn với kiểu INT và Note. Ví dụ lặp (D0,D1)=10000.5 thay vì nêu D10; chưa xác nhận quy tắc làm tròn tổng quát. (tr.131–132)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nINT D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → INT D0 D10; (D0,D1)=10000.5; nguồn không nêu D10. (tr.131–132)."
+    }
+  ]
+}

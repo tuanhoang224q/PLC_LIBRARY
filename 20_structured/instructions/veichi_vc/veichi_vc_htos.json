@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_htos",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "HTOS",
+  "name": "Đổi giờ phút giây sang giây",
+  "category": "real_time_clock",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 168,
+      "page_end": 168,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.9.8, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word giờ, phút, giây",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, T, C, D, SD, R (tr.168).",
+        "Indexing: có dấu √ (tr.168).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.168"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Word số giây",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, T, C, D, SD, R (tr.168).",
+        "Indexing: có dấu √ (tr.168).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.168"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Chuyển giờ, phút, giây S..S+2 thành số giây tại D. (tr.168). Step length: 5. Applicable model: VC2 VC3 VC5 (tr.168).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.168)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.168).",
+    "Không nêu miền giá trị hoặc cách xử lý overflow. (tr.168)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nHTOS D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → HTOS D0 D10; D0=3,D1=10,D2=15, D10=11415. (tr.168)."
+    }
+  ]
+}

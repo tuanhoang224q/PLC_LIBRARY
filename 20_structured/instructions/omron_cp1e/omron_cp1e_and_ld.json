@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_and_ld",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "AND LD",
+  "name": "AND LOAD",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 49,
+      "page_end": 51,
+      "note": "W483, physical PDF pages; instruction description."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "Connects two logic blocks in series. Each block starts with LD or LD NOT; combines current and previous unused execution condition.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "No condition flags affected.",
+    "Number of AND LD/OR LD instructions must equal number of LD/LD NOT minus one for connected blocks.",
+    "When accumulating blocks before combining (method 2), maximum eight LD/LD NOT; nine or more use incremental method 1."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD 0.00\nOR 0.01\nLD 0.02\nOR NOT 0.03\nAND LD\nOUT 100.00"
+    },
+    {
+      "language": "LD",
+      "code": "Two parallel-contact blocks connected in series -> CIO 100.00 (p.50)."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f118_udc",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F118 UDC",
+  "name": "Up/down counter",
+  "category": "counter",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 93,
+      "page_end": 95,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Preset",
+      "constraints": [
+        "K-32768 to K32767",
+        "Applicable: WX WY WR WL SV EV DT LD SWR SDT K H"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Count",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Count rising edge adds or subtracts one according to direction input ON/OFF.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Reset ON clears; reset falling edge loads preset; no automatic preset at startup."
+  },
+  "constraints": [
+    "Steps: 5",
+    "No initial count at RUN; comparison immediately following counter.",
+    "Page 94 narrative says R1 ON when R0 changes; compare with rising count description."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 direction, R1 count, R2 reset; F118 UDC DT10 DT0; DT0=K0 drives Y50."
+    }
+  ]
+}

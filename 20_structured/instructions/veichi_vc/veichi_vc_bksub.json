@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_bksub",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "BKSUB",
+  "name": "Trừ dữ liệu theo khối",
+  "category": "bulk_data_processing",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 224,
+      "page_end": 224,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu khối nguồn 1",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, V, R (tr.224).",
+        "Indexing: có dấu √ trên dòng operand (tr.224).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.224"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu khối nguồn 2 hoặc Constant nếu bảng cho phép",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, SD, C, T, V, R (tr.224).",
+        "Indexing: có dấu √ trên dòng operand (tr.224).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.224"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu khối kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, C, T, V, R (tr.224).",
+        "Indexing: có dấu √ trên dòng operand (tr.224).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.224"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số lượng dữ liệu",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.224).",
+        "Indexing: ô trống, chưa xác nhận (tr.224).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.224"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, trừ từng cặp trong S3 word 16-bit BIN từ S1 và S2, lưu S3 kết quả từ D. S2 có thể là Constant 16-bit, dùng chung cho mọi phần tử. Carry SM81 không được đặt ON khi overflow (tr.224). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 9. Applicable model: VC3 VC5 (tr.224).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.224)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.224).",
+    "Operand description S2 ghi \"Constant for performing the addition operation\", mâu thuẫn Function description phép trừ (tr.224)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nBKSUB D10 D100 D1000 5"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → BKSUB D10 D100 D1000 5; D1000=D10-D100, …, D1004=D14-D104 (tr.224)."
+    }
+  ]
+}

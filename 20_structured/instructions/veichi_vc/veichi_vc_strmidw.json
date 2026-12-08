@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_strmidw",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STRMIDW",
+  "name": "Thay ký tự ở vị trí bất kỳ",
+  "category": "character_string",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 232,
+      "page_end": 233,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.232–233).",
+        "Indexing: có dấu √ trên dòng operand (tr.232–233).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.232–233"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi cần thay",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.232–233).",
+        "Indexing: có dấu √ trên dòng operand (tr.232–233).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.232–233"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Vị trí bắt đầu, S2+1 lưu n",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.232–233).",
+        "Indexing: có dấu √ trên dòng operand (tr.232–233).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.232–233"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Thay n ký tự từ vị trí S2 của D bằng n ký tự S1; phần vượt cuối D không lưu. n=-1: nguồn ghi lưu đến ký tự cuối S1 vào các soft element tiếp theo D. n=0 không thao tác. S2≥1 và S2≤chiều dài S1 theo Note. Chuỗi kết thúc ở byte 00H đầu tiên. Thiếu 00H trong miền soft element báo \"The element number of the instruction operand is out of range\" (tr.232–233). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 7. Applicable model: VC3 VC5 (tr.232–233).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.232–233)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.232–233).",
+    "Note ghi nguyên văn \"n is greater than 2.\" mâu thuẫn trường hợp n=0 và n=-1; chưa xác nhận miền n (tr.232–233).",
+    "Ví dụ STRMIDW ghi \"after the D0 (D0=2) characters\" nhưng bảng kết quả bắt đầu thay ở vị trí 2 (tr.232–233)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nSTRMIDW D10 D100 D0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → STRMIDW D10 D100 D0, D0=2, D1=3 (tr.232–233)."
+    }
+  ]
+}

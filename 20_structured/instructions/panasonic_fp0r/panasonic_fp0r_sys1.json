@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_sys1",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "SYS1",
+  "name": "Special settings by character constant",
+  "category": "special_setting",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 162,
+      "page_end": 176,
+      "note": "Instruction description and source LD examples, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 20,
+      "page_end": 20,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked manual instruction description, operand information, examples and step list.",
+    "limitations": [
+      "LD example describes the source diagram or operation; no ST supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "STRING"
+      ],
+      "description": "Character constant",
+      "constraints": [
+        "M character constant; 12 characters right aligned; comma separating keywords without intervening space; double quotes as specified. p162 index footnote says a character constant cannot be specified; verify."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Changes communication settings, password, interrupt setting, PLC link timing, transmission delay or HSC operation mode according to keywords.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Power cycling restores applicable system-register settings; password writes F-ROM; transmission delay cleared on power off and retained in PROG."
+  },
+  "constraints": [
+    "Steps: 13",
+    "Use differential execution. Six modes share same mnemonic and operand signature.",
+    "8.1 pp162-165: COM1/TOOL listed, p163 says specify COM1. B7/B8, PN/PO/PE, S1/S2; baud 300,600,1200,2400,4800,9600,19200,38400,57600,115200. Station No1-No99 direct or D0000-D9999 indirect; STX/NOSTX, ETX/CR/CRLF/NOTERM. RS control mentioned; keyword absent in extracted table.",
+    "Crossing baud threshold (all >=4800 to any <=2400 or reverse) resets all COM; F-ROM access slower <=2400. System ROM unchanged; power restores tool settings; verification error possible.",
+    "8.1 ER R9007/R9008 invalid keyword/range, comma missing, COM1 cassette absent, baud/format change during PLC link or modem initialization COM0/1, header/terminator outside general-purpose, RS control on unsupported cassette, station above max in PLC link, threshold change during F-ROM access (p165).",
+    "8.2 pp166-167: PASS four uppercase hex chars, PAS eight chars (trailing spaces if shorter). F-ROM write about 100 ms; unchanged password no write. ER R9007/R9008 invalid keyword/comma/lowercase keyword or invalid four-digit hex/length.",
+    "8.3 pp168-169: interrupt input UP/DOWN updates system registers, BOTH does not; power restores. ER R9007/R9008 invalid keyword/comma/lowercase.",
+    "8.4 pp170-172: PLC link entry wait and transmission assurance relay error detection time; defaults 400 and 6400 ms, respectively. Set at least twice largest scan and largest linked transmission cycle respectively. Same values at beginning of all linked PLCs, R9014 differential; system registers unchanged. ER invalid keyword/comma/lowercase/range; p172 continuation flag name blank.",
+    "8.5 pp173-174: TOOL/COM1 WAIT0-WAIT999. Delay scan time multiplied by n in computer link or Modbus RTU, n microseconds in PLC link; zero disables. p174 says valid only computer/PLC link, conflicting with Modbus RTU mention. Same values on linked PLCs R9014; system registers unchanged. ER R9007/R9008 invalid keyword/comma/lowercase/no cassette.",
+    "8.6 pp175-176: HSCn n=0..5 UP/DOWN; configure addition/subtraction in advance; same mode unchanged; system ROM unchanged, power restores. p175 example text CH0 versus HSC1 keyword diagram; p176 mentions BOTH despite two-mode list. ER R9007/R9008 invalid keyword/comma/lowercase/unsupported preconfiguration."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source LD p166: R0 DF SYS1 PASS,ABCD; R1 DF SYS1 PAS,abcdefgh (character constant, right-aligned as manual)."
+    },
+    {
+      "language": "LD",
+      "code": "Source LD description p168: R0 ON sets X1 interrupt rising edge."
+    },
+    {
+      "language": "LD",
+      "code": "Source LD description p170: R9014 rising sets both PLC link times to 100 ms."
+    },
+    {
+      "language": "LD",
+      "code": "Source LD p173: R0 DF SYS1 character constant COM1,WAIT2."
+    },
+    {
+      "language": "LD",
+      "code": "Source LD description p175: R0 ON sets CH0 addition mode; keyword diagram discrepancy recorded."
+    }
+  ]
+}

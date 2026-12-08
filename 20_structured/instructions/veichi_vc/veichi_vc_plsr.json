@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_plsr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "PLSR",
+  "name": "Phát xung có tăng giảm tốc",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 181,
+      "page_end": 183,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.11, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Tần số tối đa 10–20000 Hz",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.181–183).",
+        "Indexing: có dấu √ (tr.181–183).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.181"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tổng xung 110–2147483647",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.181–183).",
+        "Indexing: có dấu √ (tr.181–183).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.181"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Thời gian tăng/giảm tốc ms",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.181–183).",
+        "Indexing: có dấu √ (tr.181–183).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.181"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "High-speed pulse output point",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.181–183).",
+        "Indexing: ô trống, chưa xác nhận (tr.181–183).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.181"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Phát xung fixed-dimension với 10 bước tăng/giảm đều, mỗi bước S1/10. S1 gián tiếp vượt miền bị chặn 10 hoặc 20000 và báo operand error nhưng vẫn output; S2 sai miền báo lỗi, không output/chiếm tài nguyên. Nếu S1*S3<100000 thì lấy 100000/S1; nếu >S2*909 thì lấy S2*909/S1; báo parameter error và thời gian không chắc chắn. Các operand được giữ đến OFF→ON mới. Tần số trong 10–20000 Hz, không phụ thuộc scan. Transistor output, tải trong giới hạn định mức; khi lệnh hợp lệ kể cả đã hoàn tất, giữ quyền điều khiển cổng. Với PWM/PLSY/PLSR cùng cổng, lệnh hợp lệ đầu tiên có hiệu lực. SM270/SM290 điều khiển Y0/Y1; SM271/SM291 là output flag Y0/Y1, OFF khi hoàn tất hoặc enable OFF. SD160/161 là MSB/LSB số xung Y0, SD180/181 là MSB/LSB số xung Y1. SM270 hoặc SM290=1 disable cổng tương ứng. (tr.181–183). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 (tr.181–183).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.181–183)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 (tr.181–183).",
+    "Bảng operand ghi D1, cú pháp IL ghi D. Ví dụ S1=10, S3=1000 không thỏa S1*S3≥100000. Note ghi SD160–SD180 dù liệt kê SD181. (tr.181–183)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nPLSR 10 110 1000 Y1\nPLSR 10 110 1000 Y0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → hai PLSR 10 Hz, 110 xung, S3=1000 tại Y1,Y0; dừng khi đủ, OFF tắt, cạnh lên bắt đầu lượt mới. (tr.181–183)."
+    }
+  ]
+}

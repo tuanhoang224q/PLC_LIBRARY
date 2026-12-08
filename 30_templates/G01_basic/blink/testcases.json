@@ -1,0 +1,86 @@
+{
+  "template": "blink",
+  "scan_ms": 100,
+  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "invariants": [
+    "NOT (Lamp AND NOT Enable)"
+  ],
+  "cases": [
+    {
+      "name": "chu kỳ tắt/sáng với scan 100 ms",
+      "steps": [
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "Lamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 6,
+          "expect_each": {
+            "Lamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 6,
+          "expect_each": {
+            "Lamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 6,
+          "expect_each": {
+            "Lamp": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Lamp": false,
+            "CycleDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "tắt Enable giữa pha sáng",
+      "steps": [
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 7,
+          "expect": {
+            "Lamp": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "Lamp": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "Lamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dszr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DSZR",
+  "name": "Trở về zero với DOG và zero signal",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 244,
+      "page_end": 245,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.244–245); không tái dựng IL."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "DOG",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y, M, S (tr.244–245).",
+        "Indexing: ô trống, chưa xác nhận (tr.244–245).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.244–245"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Zero signal X0–X7",
+      "constraints": [
+        "Applicable soft element đọc được: X (tr.244–245).",
+        "Indexing: ô trống, chưa xác nhận (tr.244–245).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.244–245"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng xung",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.244–245).",
+        "Indexing: ô trống, chưa xác nhận (tr.244–245).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.244–245"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng hướng",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.244–245).",
+        "Indexing: ô trống, chưa xác nhận (tr.244–245).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.244–245"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Có FWD/REV limit, gửi clearing signal khi hoàn tất. Trước DOG: chạy hướng ZRN, giảm tốc ở mép trước DOG, dừng tại zero signal đầu tiên sau mép sau DOG. Trong DOG: chạy ngược hướng ZRN, giảm tốc dừng khi rời DOG, quay lại theo hướng ZRN rồi thực hiện như trường hợp trước DOG. Sau DOG: chạy hướng ZRN đến reverse limit, giảm tốc dừng rồi đảo hướng tìm mép trước DOG, dừng, quay lại hướng ZRN và thực hiện về zero. Tại FWD/REV limit: chạy ngược hướng ZRN, giảm tốc khi rời DOG, quay lại hướng ZRN rồi dò zero signal. 0<crawling speed<1/10 max. speed. Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. Không dùng đồng thời PLSY, PLS hoặc positioning trên cùng cổng xung tốc độ cao (tr.244–245). Step length: 9. Applicable model: VC1 VC2 VC3 (tr.244–245).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.244–245)."
+  },
+  "constraints": [
+    "Applicable model: VC1 VC2 VC3 (tr.244–245).",
+    "Operand description ghi \"When an input soft element is designated, the position offset of the zero point increases\" khác cách diễn đạt ZRN; giữ nguyên ý nguồn (tr.244–245).",
+    "Công thức Fmin_acc bị mất (tr.244–245)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Application instance nêu tham số max/base speed, ACC/DEC, zero return speed và crawling speed dùng mặc định hoặc gán soft element; hình rung không đọc được (tr.244–245)."
+    }
+  ]
+}

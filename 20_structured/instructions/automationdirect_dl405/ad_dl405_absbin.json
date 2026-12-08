@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_absbin",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ABSBIN",
+  "name": "Absolute Value - Binary",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 172,
+      "page_end": 173,
+      "note": "IB-504; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 8,
+      "page_end": 8,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "value_word_binary",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Value (WORD Binary): The V-Memory location where the 16-bit Binary (decimal) value is located.",
+      "constraints": [
+        "Manual parameter: Value (WORD Binary)",
+        "Source p172",
+        "Address types: V",
+        "DL405 Range: All V Memory (p172)"
+      ]
+    },
+    {
+      "name": "result_dword_binary",
+      "direction": "out",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Result (DWORD Binary): The first V-Memory location where the 32-bit Binary (decimal) absolute value will be stored.",
+      "constraints": [
+        "Manual parameter: Result (DWORD Binary)",
+        "Source p172",
+        "Address types: V",
+        "DL405 Range: All V Memory (p172)"
+      ]
+    },
+    {
+      "name": "is_negative",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Is Negative: If Value (WORD binary) is negative this bit will be ON. If Value (WORD binary) is not negative (e.g. zero or positive) this bit will be OFF.",
+      "constraints": [
+        "Manual parameter: Is Negative",
+        "Source p172",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: All Bit Memory (p172)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The Absolute Value - Binary IBox returns the absolute value of the number Binary (decimal) found in the specified V-Memory location. If the Value is negative, it negates the Value to make it positive and stores it in Result and turns the Is Negative bit ON. Otherwise, it returns the Value unchanged and the Is Negative bit is OFF. For example: If V2046 = 31415 the result in V2052/V2053 would be 31415, and the Is Negative bit (C40) would be OFF. If V2046 = -31415 the result in V2052/V2053 would be 31415, and the Is Negative bit (C40) would be ON.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-504 (TOC p8); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--| | SP1 --------[ABSBIN: V2046; V2052-V2053; C40]\n\nDirectSOFT LD, source example text (whitespace normalized):\np173: ABSBIN Example In this example the ABSBIN instruction is used to calculate the absolute value of the binary number stored in V2046. The result is stored in V2052-V2053 and C40 will be set if the value of V2046 was negative.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_absbin_p172_1.png (p172); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_absbin_p173_1.png (p173)"
+    }
+  ]
+}

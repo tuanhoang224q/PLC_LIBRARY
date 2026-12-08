@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_rcl",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "RCL",
+  "name": "Quay qua Carry sang trái 16 bit",
+  "category": "bit_shift_rotate",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 147,
+      "page_end": 147,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Source operand 1.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.147).",
+        "Indexing: có dấu √ trên dòng operand (tr.147).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.147"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.147).",
+        "Indexing: có dấu √ trên dòng operand (tr.147).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.147"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số bit dịch/quay.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.147).",
+        "Indexing: có dấu √ trên dòng operand (tr.147).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.147"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Quay vòng S1 16 bit cùng Carry SM81 sang trái S2 bit, ghi D; SM81 tham gia vòng quay. (tr.147). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.147).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.147)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.147).",
+    "S2 ≥0; nếu S1 dùng Kn addressing thì Kn=4. Manual không nêu giới hạn trên của S2. (tr.147).",
+    "Application instance dùng “rightward”, mâu thuẫn với Function description và tiêu đề leftward; giữ kết quả ví dụ theo nguồn. (tr.147).",
+    "Sơ đồ ví dụ ghi SM181, trong khi bảng và Function description xác định Carry SM81 (tr.147)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nRCL D0 D10 16"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → RCL D0 D10 16; 52629, SM81 ban đầu ON → 59082, SM81=ON. (tr.147)."
+    }
+  ]
+}

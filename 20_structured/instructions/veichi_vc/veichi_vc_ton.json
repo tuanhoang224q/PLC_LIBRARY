@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ton",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "TON",
+  "name": "Timer trễ bật",
+  "category": "timer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 86,
+      "page_end": 86,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 49,
+      "page_end": 49,
+      "note": "Độ phân giải timer dùng để đọc đơn vị của preset mẫu T1."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "T element lưu timing value và timing coil.",
+      "constraints": [
+        "Applicable soft element đọc được: T (tr.86).",
+        "Indexing: chưa xác nhận từ cột trống (tr.86)."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Preset value của timer.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.86).",
+        "Indexing: có dấu √ trên dòng operand (tr.86).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.86"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow ON, tăng timing value của D theo thời gian và giữ ở 32.767 khi đạt giới hạn. Timing coil ON khi timing value ≥ S. Ở lần thực thi đầu, đặt timing coil OFF và timing value về 0 (tr.86). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.86).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Khi energy flow OFF, dừng timing, đưa timing value về 0 và timing coil về OFF (tr.86)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.86).",
+    "Chỉ dùng trong main program (tr.86).",
+    "Preset là số bước timer của T element. Ví dụ T1 dùng bước 100 ms (tr.49 và biểu đồ Application instance của nhóm timer)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nTON T1 4\nLD T1\nOUT Y0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → TON T1 với preset trong IL. NO T1 → coil Y0 (tr.86)"
+    }
+  ]
+}

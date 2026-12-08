@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_rsqt",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "RSQT",
+  "name": "Căn bậc hai số thực",
+  "category": "floating_point_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 123,
+      "page_end": 123,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 69,
+      "page_end": 69,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 344,
+      "page_end": 344,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.123).",
+        "Indexing: có dấu √ trên dòng operand (tr.123).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.123"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.123).",
+        "Indexing: có dấu √ trên dòng operand (tr.123).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.123"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, lấy căn bậc hai S ghi D. Zero SM80 khi kết quả bằng 0. Bảng còn ghi Carry và Borrow nhưng không nêu điều kiện. (tr.123). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.123).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.123)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.123).",
+    "Note ghi S ≥ 0 báo operand error và không tính; mâu thuẫn với ví dụ S dương. Chưa xác nhận điều kiện lỗi và miền thực thi. (tr.123).",
+    "Carry = SM81, Borrow = SM82 theo bảng cờ chung (tr.69, 344); RSQT chỉ nêu điều kiện đặt Zero SM80, chưa nêu điều kiện riêng của hai cờ còn lại (tr.123)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nRSQT D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → RSQT D0 D10, (D0,D1)=10000.2, (D10,D11)=100.000999 (tr.123)"
+    }
+  ]
+}

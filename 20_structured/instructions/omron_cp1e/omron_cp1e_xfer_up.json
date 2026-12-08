@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_xfer_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@XFER",
+  "name": "Block transfer",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 153,
+      "page_end": 154,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Number of words.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed.",
+        "0000–FFFF hex (0–65535)."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable number of words."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First destination word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable number of words."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Copies N consecutive words from S to D; source and destination can overlap. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described; written data remains until modified."
+  },
+  "constraints": [
+    "Function code: 070",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "Both ranges must stay inside their respective data area.",
+    "Large transfers take time; interrupt tasks wait until completion. Power failure may cause partial transfer."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.154 base example: CIO 0.00 enables copy D100–D109 to D200–D209. Base LD instruction: XFER &10 D100 D200. Variant @XFER is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

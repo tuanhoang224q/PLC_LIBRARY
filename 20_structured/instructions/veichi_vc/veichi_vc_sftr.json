@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_sftr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "SFTR",
+  "name": "Dịch vùng bit sang phải",
+  "category": "bit_shift_rotate",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 152,
+      "page_end": 152,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Địa chỉ đầu vùng nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y, M, S, LM, SM, C, T (tr.152).",
+        "Indexing: có dấu √ trên dòng operand (tr.152).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.152"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Địa chỉ đầu vùng đích.",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S, LM, C, T (tr.152).",
+        "Indexing: có dấu √ trên dòng operand (tr.152).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.152"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số bit trong vùng đích.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.152).",
+        "Indexing: có dấu √ trên dòng operand (tr.152).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.152"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số bit dịch và số bit nguồn đưa vào.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.152).",
+        "Indexing: có dấu √ trên dòng operand (tr.152).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.152"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, dịch vùng S2 bit từ D sang phải S3 bit (địa chỉ lớn bên trái, nhỏ bên phải). Bỏ S3 bit ở đầu địa chỉ thấp, đưa S3 bit từ S1 vào đầu địa chỉ cao. (tr.152). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.152).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.152)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.152).",
+    "S2 và S3 ≥0; manual không nêu cận trên. (tr.152)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nSFTR X0 M10 10\n3"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → SFTR X0 M10 10 3; X0–X2=1,0,1; M10–M19 trước: 0,1,1,0,0,1,0,0,0,1; sau: 0,0,1,0,0,0,1,1,0,1. (tr.152)."
+    }
+  ]
+}

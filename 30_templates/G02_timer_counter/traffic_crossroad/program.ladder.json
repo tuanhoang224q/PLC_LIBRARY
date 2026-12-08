@@ -1,0 +1,478 @@
+{
+  "schema_version": "1.0",
+  "id": "traffic_crossroad",
+  "title": "Đèn giao thông ngã tư hai hướng A/B có toàn đỏ",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Run",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AGreen",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AYellow",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ARed",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BGreen",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BYellow",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BRed",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CycleDone",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AGreenTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "AYellowTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "ClearABTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "BGreenTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "BYellowTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "ClearBATimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Run": "X000",
+      "AGreen": "Y000",
+      "AYellow": "Y001",
+      "ARed": "Y002",
+      "BGreen": "Y003",
+      "BYellow": "Y004",
+      "BRed": "Y005",
+      "CycleDone": "M0",
+      "AGreenTimer": "T0",
+      "AYellowTimer": "T1",
+      "ClearABTimer": "T2",
+      "BGreenTimer": "T3",
+      "BYellowTimer": "T4",
+      "ClearBATimer": "T5"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Pha A xanh 10 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "AGreenTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CycleDone",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Pha A vàng 3 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "AYellowTimer",
+        "input": {
+          "op": "contact",
+          "ref": "AGreenTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Khoảng toàn đỏ trước khi chuyển A sang B: 1 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "ClearABTimer",
+        "input": {
+          "op": "contact",
+          "ref": "AYellowTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 1000
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Pha B xanh 10 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "BGreenTimer",
+        "input": {
+          "op": "contact",
+          "ref": "ClearABTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Pha B vàng 3 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "BYellowTimer",
+        "input": {
+          "op": "contact",
+          "ref": "BGreenTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Khoảng toàn đỏ trước khi chuyển B sang A: 1 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "ClearBATimer",
+        "input": {
+          "op": "contact",
+          "ref": "BYellowTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 1000
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Kết thúc chu kỳ; reset chuỗi TON ở scan sau.",
+      "action": {
+        "kind": "coil",
+        "target": "CycleDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ClearBATimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "A xanh đầu chu kỳ.",
+      "action": {
+        "kind": "coil",
+        "target": "AGreen",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AGreenTimer.Q",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "A vàng trước khoảng toàn đỏ.",
+      "action": {
+        "kind": "coil",
+        "target": "AYellow",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AGreenTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AYellowTimer.Q",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "A đỏ nếu A không xanh/vàng, kể cả Run OFF.",
+      "action": {
+        "kind": "coil",
+        "target": "ARed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AGreen",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AYellow",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "B xanh sau toàn đỏ và khi A không xanh/vàng.",
+      "action": {
+        "kind": "coil",
+        "target": "BGreen",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ClearABTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BGreenTimer.Q",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AGreen",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AYellow",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "B vàng và khoá chéo với A.",
+      "action": {
+        "kind": "coil",
+        "target": "BYellow",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BGreenTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BYellowTimer.Q",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AGreen",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AYellow",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "B đỏ nếu B không xanh/vàng, kể cả Run OFF.",
+      "action": {
+        "kind": "coil",
+        "target": "BRed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "BGreen",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "BYellow",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 97,
+      "page_end": 98,
+      "note": "State relay và STL/SFC cho điều khiển theo bước; ví dụ chuyển bước."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 100,
+      "note": "Timer FX3U cơ sở 100 ms, vùng T0–T199; timer thường reset khi mất điều kiện."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 102,
+      "page_end": 102,
+      "note": "Preset K, ví dụ 10 giây và độ chính xác phụ thuộc chu kỳ thực thi coil."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 188,
+      "note": "LD/LDI và OUT cho Y, M, T; preset K của timer."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 190,
+      "page_end": 193,
+      "note": "AND/ANI nối tiếp, OR/ORI song song."
+    },
+    {
+      "doc_id": "51d7829ad405",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "FX5 hỗ trợ SFC, biểu diễn chuỗi bước và điều kiện thực thi."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1393,
+      "page_end": 1393,
+      "note": "FX5 TON(_E), TON_10(_E), FB trễ đóng."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 201,
+      "note": "S7-1200 TON IEC, IN/PT/Q/ET và instance DB."
+    },
+    {
+      "doc_id": "fed04eaddbee",
+      "page_start": 11,
+      "page_end": 11,
+      "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+    }
+  ],
+  "assumptions": [
+    "Chỉ dùng học tập, mô phỏng hoặc PLC thí nghiệm/sa bàn; thiết kế nội bộ.",
+    "Điều khiển giao thông thật phải dùng bộ điều khiển tín hiệu giao thông chuyên dụng đạt quy chuẩn địa phương, có giám sát xung đột xanh-xanh độc lập (conflict monitor). Mẫu này không thay thế thiết bị đó.",
+    "Tải có nguy hiểm khi đóng đồng thời phải có khoá chéo cứng ngoài PLC. E-Stop của sa bàn phải là mạch an toàn cứng ngoài PLC; mẫu không đảm nhiệm E-Stop.",
+    "Run là công tắc duy trì cho phép mô phỏng. Địa chỉ X/Y bát phân chỉ là ví dụ; các biến không lưu. Nếu bổ sung tín hiệu StopOK hoặc bảo vệ …OK thì TRUE khi khoẻ.",
+    "Preset cố định, bội 100 ms; chỉ đọc Q sau rung gọi timer, không dùng ET/CV, không đổi preset khi chạy.",
+    "Mô hình 100 ms: scan TRUE đầu tiên của TON có ET=0, Q lên ở scan thứ P/100+1 (đếm từ 1). Chu kỳ reset timer thêm tối đa 1 scan vào từng pha liền kề; thời gian thực phụ thuộc CPU, scan và cập nhật I/O.",
+    "Run OFF: cả hai hướng đỏ trong mô hình có nguồn; khi bật lại khởi đầu A xanh. Mất nguồn không bảo đảm đỏ; không có thời gian toàn đỏ khởi động riêng.",
+    "Night nhấp nháy đồng thời hai đèn vàng không được triển khai vì vi phạm bất biến vô điều kiện cấm A xanh/vàng cùng lúc B xanh/vàng.",
+    "Mô hình 100 ms: A xanh đầu 100 scan, sau reset 101 scan; A vàng 30; toàn đỏ A→B 10; B xanh 100; B vàng 30; toàn đỏ B→A 11 scan. Sai lệch +1 scan ở hai pha liền kề reset vòng."
+  ]
+}

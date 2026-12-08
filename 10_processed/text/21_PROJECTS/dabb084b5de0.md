@@ -1,6 +1,6 @@
 ---
 doc_id: dabb084b5de0
-source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/DarioArzaba-PLC-Programming-Projects-Archive-186ddbb/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_SmoothByPolynomFB.pdf
+source: 00_raw/21_PROJECTS/DarioArzaba_PLCProgramming/SIEMENS TIA 16 PLC/LGF (RNG Practice)/UserFiles/UserDocumentation/en-US/Library Types/LGF_SmoothByPolynomFB.pdf
 pages: 3
 ---
 

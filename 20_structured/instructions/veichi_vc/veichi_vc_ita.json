@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ita",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ITA",
+  "name": "Đổi hexadecimal sang ASCII code",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 137,
+      "page_end": 137,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Dữ liệu hexadecimal nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.137).",
+        "Indexing: có dấu √ trên dòng operand (tr.137).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.137"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu lưu ASCII code.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.137).",
+        "Indexing: có dấu √ trên dòng operand (tr.137).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.137"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số ASCII code chuyển.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.137).",
+        "Indexing: có dấu √ trên dòng operand (tr.137).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.137"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển hexadecimal bắt đầu tại S1 thành S2 ASCII code từ D. SM85 OFF: 2 code/word, code đầu ở low byte; ON: 1 code/word ở low byte. Bảng ghi Zero SM80, Carry SM81, Borrow SM82 (mã cờ theo tr.69), nhưng mục này không nêu điều kiện đặt cờ. (tr.137). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.137).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.137)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.137).",
+    "S2 từ 1–256, ngoài miền báo operand error, giữ D. Nếu S1 hoặc D dùng Kn addressing thì Kn=4. S1 là Constant và S2 ≥4 thì mặc định 4, không báo lỗi. (tr.137)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nITA  16#9876 D20 8"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → ITA  16#9876 D20 8; SM85 OFF: D20=0x3839,D21=0x3637; ON: D20–D23=0x39,0x38,0x37,0x36. (tr.137)."
+    }
+  ]
+}

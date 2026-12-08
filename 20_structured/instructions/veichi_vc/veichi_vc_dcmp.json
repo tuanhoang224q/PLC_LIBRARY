@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dcmp",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DCMP",
+  "name": "So sánh ngày",
+  "category": "real_time_clock",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 166,
+      "page_end": 166,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.9.6, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word dữ liệu 1",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, V, R (tr.166).",
+        "Indexing: có dấu √ (tr.166).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.166"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Ba word dữ liệu 2",
+      "constraints": [
+        "Applicable soft element đọc được: D, SD, V, R (tr.166).",
+        "Indexing: có dấu √ (tr.166).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.166"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Bit kết quả",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S, LM, C, T (tr.166).",
+        "Indexing: ô trống, chưa xác nhận (tr.166).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.166"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "So sánh BIN hai bộ ba word theo =, <, >, <>, >=, <=. D ON khi điều kiện đúng, OFF khi sai. Dữ liệu phải theo solar calendar; 2004/9/31 và 2003/2/29 không hợp lệ. Sai định dạng báo operand error. (tr.166). Step length: 7. Applicable model: VC1 VC2 VC3 VC5 (tr.166).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.166)."
+  },
+  "constraints": [
+    "Applicable model: VC1 VC2 VC3 VC5 (tr.166).",
+    "Tiêu đề in dấu '-' thay cho '>' trong danh sách toán tử; bảng IL và ví dụ dùng >. (tr.166)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  SM0\nMOV 2004 D0\nMOV 10 D1\nMOV 25 D2\nMOV 2004 D10\nMOV 10 D11\nMOV 24 D12\nLD   X0\nDCMP= D0 D10 M0\nDCMP< D0 D10 M1\nDCMP> D0 D10 M2\nDCMP<> D0 D10 M3\nDCMP>= D0 D10 M4\nDCMP<= D0 D10 M5"
+    },
+    {
+      "language": "LD",
+      "code": "SM0 nạp dữ liệu, NO X0 thực hiện sáu phép so sánh, xuất M0–M5. (tr.166)."
+    }
+  ]
+}

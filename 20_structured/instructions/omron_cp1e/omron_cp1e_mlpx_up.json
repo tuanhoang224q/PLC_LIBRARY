@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_mlpx_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 227,
+      "page_end": 231,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@MLPX",
+  "name": "Data decoder",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed."
+      ]
+    },
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Control word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "Hex digits from most to least significant: mode 0 (4-to-16) or 1 (8-to-256), always 0, count minus one, starting digit/byte. Mode 0: count-minus-one and start each 0 to 3; mode 1: each 0 or 1."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "First result word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "1 to 4 words in mode 0; 16 or 32 words in mode 1; all result words in same data area."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Decodes selected digits or bytes right to left with wrap. Each value selects exactly one ON bit in its corresponding 16-bit word or 256-bit block; all other bits in that block OFF. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 076",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if C outside specified ranges, OFF otherwise.",
+    "p.227 4-to-16 diagram says returns to digit 3 after digit 0, whereas p.229 precaution says wrap to rightmost digit after leftmost digit. p.228/229 diagrams label count R=1 although control field is l."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.230 LD: CIO 0.00 enables MLPX 100 #1011 D100; byte 1=2D selects D102 bit 13, byte 0=1A selects D117 bit 10. #0021 example decodes three digits beginning at digit 1. The manual lists @MLPX as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

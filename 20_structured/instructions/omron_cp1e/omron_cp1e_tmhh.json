@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_tmhh",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "TMHH",
+  "name": "BCD decrementing timer",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 108,
+      "page_end": 109,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 96,
+      "page_end": 97,
+      "note": "Timer/counter overview."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 73,
+      "page_end": 73,
+      "note": "Jump overview."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 90,
+      "page_end": 90,
+      "note": "Jump behavior."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 103,
+      "page_end": 103,
+      "note": "Common timer power-reset discrepancy."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "TIMER"
+      ],
+      "description": "Timer number, one word.",
+      "constraints": [
+        "0–15 decimal."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Set value, one word.",
+      "constraints": [
+        "#0000–#9999 (BCD)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Decrements PV in 1 ms units while enabled; CF ON at zero. Holds at timeout until reset or nonzero PV write.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "OFF resets PV to SV and CF OFF."
+  },
+  "constraints": [
+    "Function code: 540",
+    "P_ER ON if BCD S is invalid; OFF otherwise. No CY/EQ/GT/LT/N flags listed.",
+    "Not allowed in interrupt tasks; do not reuse same timer number simultaneously.",
+    "Completion flag and PV refreshed when executed; completion flag may lag by one scan.",
+    "Interlock resets PV to SV and flag OFF; skipped jump PV not refreshed per individual timer pages, whereas pp.73,90 say operating timer continues timing.",
+    "Force set: PV=0, CF ON; force reset: PV=SV, CF OFF. CNR sets PV to maximum until next execution.",
+    "Mode change/power interruption table says PV=0 and CF OFF; p.103 prose says power reset PV=SV. A500.12 IOM hold affects retention on mode change.",
+    "After online overwrite, reset completion flag.",
+    "p.96 says mixed BCD/binary project ignores PLC setup, while preceding paragraph describes setup selecting timer/counter type.",
+    "Time unit 1 ms; maximum 9.999 s; accuracy -0.001 to 0 s as printed."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.108 symbol: TMHH N S."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_bcd",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 223,
+      "page_end": 224,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "BCD",
+  "name": "Binary to BCD",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Source word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word.",
+        "Unsigned binary, 0 through 270F hex (9,999 decimal)."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Result word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Converts 4-digit BCD / 16-bit binary from unsigned binary into BCD. Writes R. Executes while the execution condition is ON.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 024",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if source exceeds 270F hex (9,999 decimal); OFF otherwise.",
+    "P_EQ ON if result is zero; OFF otherwise.",
+    "Manual p.223 symbol descriptions use D for result while the symbol and operand table use R; p.224 diagram caption says BCD-to-binary for binary-to-BCD conversion."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.224 LD symbol BCD(024) S R; conversion diagram S=10EC hex, R=4332 BCD."
+    }
+  ]
+}

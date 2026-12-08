@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_p13_picwt",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "P13 PICWT",
+  "name": "Built-in F-ROM data write",
+  "category": "data_transfer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 230,
+      "page_end": 231,
+      "note": "Instruction detail, operand table and LD diagrams; physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 23,
+      "page_end": 23,
+      "note": "Instruction list and step count."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 869,
+      "page_end": 869,
+      "note": "Normal and differential execution."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared extracted text, PDF operand table glyph positions, LD diagram and instruction list.",
+    "limitations": [
+      "LD is a textual transcription of the source diagram. No ST or IL supplied in this section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First source DT.",
+      "constraints": [
+        "Applicable devices: DT",
+        "Index modification not marked in device table."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Block count K1 only.",
+      "constraints": [
+        "Applicable devices: K",
+        "Index modification not marked in device table."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Destination block selector K0–K15.",
+      "constraints": [
+        "Applicable devices: K",
+        "Index modification not marked in device table."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Writes one 2048-word block to built-in F-ROM on rising execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "OFF-to-ON transition; initial ON at RUN is not detected as an edge."
+  },
+  "constraints": [
+    "Steps: 11",
+    "P-number differential execution; rising edge only.",
+    "Heading and list P13 PICWT; diagram P13 ICWT, retained as printed.",
+    "C32/T32/F32 DT0–DT30720, storable volume 32765 words as printed; C10/C14/C16 DT0–DT12284, 12285 words.",
+    "Approximately 100 ms per block; write multiple blocks across scans. Maximum 10000 writes. No interrupt programs.",
+    "ER R9007/R9008 for source overflow, S2 not one block or nonexistent destination block."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "R0 --| |-- [P13 ICWT DT0 K1 K0]"
+    }
+  ]
+}

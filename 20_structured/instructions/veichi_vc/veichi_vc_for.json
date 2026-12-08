@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_for",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "FOR",
+  "name": "Mở vòng FOR–NEXT",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 98,
+      "page_end": 99,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Văn bản trích chưa cung cấp IL đầy đủ của Application instance (tr.98–99)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số lần lặp.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.98).",
+        "Indexing: có dấu √ trên dòng operand (tr.98).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.98"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Nếu energy flow hợp lệ và S > 0, thực thi thân vòng S lần liên tục rồi tiếp tục sau NEXT. Nếu energy flow OFF hoặc S ≤ 0, bỏ qua thân vòng (tr.98–99). Step length: 3. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.98).",
+    "execution": "vendor_specific",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.98–99)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.98).",
+    "CJ có thể thoát vòng sớm. Không dùng CJ để nhảy vào thân vòng. FOR–NEXT và MC–MCR không được giao chéo. Manual nêu dùng WDT trong thân vòng tốn thời gian (tr.99)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Ví dụ mô tả M2 điều khiển FOR với 100 vòng. Trong thân vòng, INC tăng D0 từ 0 đến 100 trước khi NEXT kết thúc vòng (tr.98–99)"
+    }
+  ]
+}

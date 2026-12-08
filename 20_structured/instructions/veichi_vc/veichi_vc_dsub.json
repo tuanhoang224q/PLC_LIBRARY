@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dsub",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DSUB",
+  "name": "Trừ long integer",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 115,
+      "page_end": 116,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Source operand 1.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.116).",
+        "Indexing: có dấu √ trên dòng operand (tr.116).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.116"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Source operand 2.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.116).",
+        "Indexing: có dấu √ trên dòng operand (tr.116).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.116"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.116).",
+        "Indexing: có dấu √ trên dòng operand (tr.116).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.116"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, D=S1−S2. Carry SM81 khi kết quả >2147483647, Zero SM80 khi bằng 0, Borrow SM82 khi <−2147483648. (tr.115–116). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.115–116).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.115–116)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.115–116)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nDSUB D0 D2 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → DSUB D0 D2 D10, (D10,D11)=−100000 (tr.115–116)"
+    }
+  ]
+}

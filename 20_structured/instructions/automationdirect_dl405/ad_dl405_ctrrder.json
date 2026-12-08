@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ctrrder",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "CTRRDER",
+  "name": "CTRIO Read Error",
+  "category": "counter_io",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 147,
+      "page_end": 148,
+      "note": "IB-1014; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ctrio",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "CTRIO#: specifies a specific CTRIO module based on a user defined number (see CTRIO Config)",
+      "constraints": [
+        "Manual parameter: CTRIO#",
+        "Source p147",
+        "Address types: K",
+        "DL405 Range: K0-255 (p147)"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Workspace: specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Source p147",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words (p147)"
+      ]
+    },
+    {
+      "name": "error_code",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error Code: specifies the location where the Error Code will be written",
+      "constraints": [
+        "Manual parameter: Error Code",
+        "Source p147",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words (p147)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "CTRIO Read Error Code will get the decimal error code value from the CTRIO module (listed below) and place it into the given Error Code register, on a leading edge transition to the IBox. This instruction is not supported when the CTRIO is used in an ERM/EBC configuration. Since the Error Code in the CTRIO is only maintained until another CTRIO command is given, you must use this instruction immediately after the CTRIO IBox that reports an error via its Error bit parameter. The Workspace register is for internal use by this IBox instruction and MUST NOT be used anywhere else in your program. Error Codes: 0: No Error 100: Specified command code is unknown or unsupported 101: File number not found in the file system 102: File type is incorrect for specified output function 103: Profile type is unknown 104: Specified input is not configured as a limit on this output 105: Specified limit input edge is out of range 106: Specified input function is unconfigured or invalid 107: Specified input function number is out of range 108: Specified preset function is invalid 109: Preset table is full 110: Specified Table entry is out of range 111: Specified register number is out of range 112: Specified register is an unconfigured input or output 2001: Error reading Error Code - cannot access CTRIO via ERM",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-1014 (TOC p7); DL450/DL454 (D4-450/D4-454); DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--------[CTRIO: K1; K2; V400; V2000-V2025; V2030-V2061]\nRung 2 |--|^| C0 --------[CTRRDER: K1; V401; V402]\n\nDirectSOFT LD, source example text (whitespace normalized):\np148: CTRRDER Example Rung 1: This sets up the CTRIO card in slot 2 of the local base. Each CTRIO in the system will need a separate CTRIO I-box before any CTRxxxx I-boxes can be used for them. The CTRIO has been configured to use V2000 through V2025 for its input data, and V2030 through V2061 for its output data. Rung 2: This CTRIO Read Error Code IBox will read the Extended Error information from CTRIO #1. This example program requires that you load CTRRDER_IBox.cwb into your Hx-CTRIO module.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrder_p147_1.png (p147); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrder_p148_1.png (p148); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ctrrder_p148_2.png (p148)"
+    }
+  ]
+}

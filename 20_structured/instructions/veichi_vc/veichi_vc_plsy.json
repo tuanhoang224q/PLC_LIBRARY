@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_plsy",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "PLSY",
+  "name": "Phát xung high-speed",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 180,
+      "page_end": 181,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.10, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tần số Hz",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.180–181).",
+        "Indexing: có dấu √ (tr.180–181).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.180"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Số xung PLS; 0 liên tục",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.180–181).",
+        "Indexing: có dấu √ (tr.180–181).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.180"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "High-speed pulse output point",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.180–181).",
+        "Indexing: ô trống, chưa xác nhận (tr.180–181).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.180"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Phát số xung S2 ở tần số S1, duty 50%; S2=0 chạy liên tục khi hợp lệ. S1 thay đổi có hiệu lực ngay, S2 thay đổi có hiệu lực lượt drive kế. Operand ngoài miền báo lỗi, không chiếm tài nguyên; mục này không nêu cận số cụ thể. OFF dừng, OFF→ON chạy lượt mới. Điều khiển qua interrupt độc lập scan. Transistor output, tải trong giới hạn định mức; khi lệnh hợp lệ kể cả đã hoàn tất, giữ quyền điều khiển cổng. Với PWM/PLSY/PLSR cùng cổng, lệnh hợp lệ đầu tiên có hiệu lực. Tải transistor ≤100mA. SM270/SM290 điều khiển Y0/Y1; SM271/SM291 là output flag Y0/Y1, OFF khi hoàn tất hoặc enable OFF. SD160/161 là MSB/LSB số xung Y0, SD180/181 là MSB/LSB số xung Y1. SM290=1 disable Y1; xem yêu cầu high-speed I/O và DHSP khi điều chỉnh tần số. (tr.180–181). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 (tr.180–181).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.180–181)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 (tr.180–181).",
+    "Note ghi SD160–SD180 nhưng liệt kê cả SD181; ví dụ enable M1 nhưng mô tả flag dùng M0. (tr.180–181)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nPLSY 1000 10000 Y1\nPLSY 1000 10000 Y0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → hai PLSY 1000 Hz, 10000 xung ở Y1,Y0; đủ xung dừng, M1 OFF tắt, cạnh lên chạy lượt mới. (tr.180–181)."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_runtime",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 285,
+      "page_end": 287,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "RUNTIME",
+  "name": "Đo thời gian thực thi",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "MEM",
+      "direction": "inout",
+      "data_types": [
+        "LReal"
+      ],
+      "description": "Mốc bắt đầu đo được dùng chung giữa hai lần gọi.",
+      "constraints": []
+    },
+    {
+      "name": "RET_VAL",
+      "direction": "out",
+      "data_types": [
+        "LReal"
+      ],
+      "description": "Thời gian đo được, tính bằng giây.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Lần gọi đầu lưu mốc từ bộ đếm nội bộ vào MEM. Lần gọi thứ hai dùng cùng MEM để tính thời gian đã trôi qua và trả RET_VAL.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Có thể đo toàn chương trình bằng cách gọi trong OB 1. Khi đo riêng một khối hoặc đoạn lệnh, dùng ba mạng liên tiếp cho lần gọi đầu, đoạn cần đo và lần gọi sau.",
+    "Kết quả bao gồm xử lý ngắt và truyền thông xảy ra trong thời gian đo. Bỏ qua kết quả ≤ 0.0 do tràn bộ đếm.",
+    "Tối ưu hóa khi biên dịch có thể thay đổi trình tự lệnh, nên CPU không xác định chính xác thời gian của một đoạn lệnh."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt RUNTIME ở mạng 1 và mạng 3, dùng cùng tag Mem. Đặt lời gọi FB cần đo ở mạng 2 và đọc RET_VAL ở mạng 3."
+    },
+    {
+      "language": "ST",
+      "code": "#moc := RUNTIME(#mem);\n#ket_qua := #a + #b;\n#so_giay := RUNTIME(#mem);"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_movelink",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "MOVELINK",
+  "name": "Đồng bộ chuyển động hai trục",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 254,
+      "page_end": 255,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.254–255); không tái dựng IL.",
+      "Không đọc được rung LD trong văn bản nguồn (tr.254–255)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tổng xung slave",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.254–255).",
+        "Indexing: có dấu √ trên dòng operand (tr.254–255).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.254–255"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tổng xung spindle",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.254–255).",
+        "Indexing: có dấu √ trên dòng operand (tr.254–255).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.254–255"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Xung spindle trước đồng bộ tốc độ",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.254–255).",
+        "Indexing: ô trống, chưa xác nhận (tr.254–255).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.254–255"
+      ]
+    },
+    {
+      "name": "S4",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Xung spindle sau đồng bộ tốc độ",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.254–255).",
+        "Indexing: ô trống, chưa xác nhận (tr.254–255).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.254–255"
+      ]
+    },
+    {
+      "name": "S5",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Slave Y4/Y5",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.254–255).",
+        "Indexing: ô trống, chưa xác nhận (tr.254–255).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.254–255"
+      ]
+    },
+    {
+      "name": "S6",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Spindle Y0–Y7 hoặc high-speed counter C236–C263",
+      "constraints": [
+        "Applicable soft element đọc được: Y, C (tr.254–255).",
+        "Indexing: ô trống, chưa xác nhận (tr.254–255).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.254–255"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Slave theo tốc độ/vị trí spindle. Khi energy flow ON, slave tăng tốc từ dừng; spindle đã phát S3 xung thì đồng tốc, còn S4 xung tới đích thì slave giảm tốc; spindle tới đích slave dừng. S6 là Y0–Y7 nếu output axis, C236–C263 nếu input axis. Giữ tín hiệu hướng. Hỗ trợ main/subprogram/interrupt call. Không dùng đồng thời PLSY, PLS hoặc positioning trên cùng cổng xung tốc độ cao. Note nêu cổng xung Y0,Y2,Y4,Y5,Y6,Y7; Y1/Y3 phối hợp Y0/Y2 làm hướng hoặc reverse pulse (tr.254–255). Step length: 17. Applicable model: ô trống trong bảng nguồn, chưa xác nhận (tr.254–255).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.254–255)."
+  },
+  "constraints": [
+    "Applicable model: ô trống trong bảng nguồn, chưa xác nhận (tr.254–255)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → MOVELINK S1 S2 S3 S4 S5 S6. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.254–255)."
+    }
+  ]
+}

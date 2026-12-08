@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_ed",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ED",
+  "name": "Phát hiện falling edge của energy flow",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 77,
+      "page_end": 78,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Mũi tên trong Function description tr.77 bị đảo. Note tr.78 xác nhận ON → OFF."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "So sánh energy flow scan hiện tại với scan trước. ON → OFF cho đầu ra hợp lệ trong scan hiện tại (tr.77–78). Step length: 2. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.77).",
+    "execution": "falling_edge",
+    "stateful": true,
+    "reset_behavior": "Xung kết thúc sau scan phát hiện cạnh (tr.77–78)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.77).",
+    "Trong LAD, dùng nối tiếp với contact khác và tránh nối trực tiếp vào left energy flow bus (tr.78)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M2\nMPS\nEU\nOUT Y2\nMPP\nED\nOUT Y3"
+    },
+    {
+      "language": "LD",
+      "code": "NO M2 cấp nhánh EU → coil Y2 và nhánh ED → coil Y3 (tr.77–78)"
+    }
+  ]
+}

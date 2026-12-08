@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_deco",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DECO",
+  "name": "Giải mã vị trí bit",
+  "category": "enhanced_bit_processing",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 206,
+      "page_end": 207,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.14.3, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số vị trí bit.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.206).",
+        "Indexing: có dấu √ (tr.206).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.206",
+        "S từ 0 đến 15 (tr.207)."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.206).",
+        "Indexing: có dấu √ (tr.206).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.206"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, set bit S trong D lên 1 và clear các bit còn lại. S ngoài 0–15: giữ D và báo value error của operand (tr.207). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.206). Influenced flag bit để trống (tr.206); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.206–207)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.206)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD   SM0\nDECO  2 D9"
+    },
+    {
+      "language": "LD",
+      "code": "SM0 ON → DECO 2 D9, set bit 2 và clear các bit khác. (tr.206–207)."
+    }
+  ]
+}

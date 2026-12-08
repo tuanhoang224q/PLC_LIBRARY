@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_bcnt",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 263,
+      "page_end": 264,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "BCNT",
+  "name": "Bit counter",
+  "category": "special_math",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Number of words.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants allowed.",
+        "0001 to FFFF hex (1 to 65535 words)."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "First source word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "N consecutive words S through S+(N-1)."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Result word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Result 0 to FFFF hex."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Counts total ON bits in the specified consecutive words, writing binary count to R. Execution is not interrupted by an interrupt; large counts may take significant time. Executes while the execution condition is ON.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 067",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if N=0000 or result exceeds FFFF, OFF otherwise.",
+    "P_EQ ON if result=0000, OFF otherwise."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.264 LD: CIO 0.00 enables BCNT &10 100 D100; counts CIO 100 through CIO 109; sample result 23 hex (35 decimal)."
+    }
+  ]
+}

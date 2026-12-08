@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_strmov",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STRMOV",
+  "name": "Sao chép chuỗi",
+  "category": "character_string",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 234,
+      "page_end": 234,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: String, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.234).",
+        "Indexing: có dấu √ trên dòng operand (tr.234).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.234"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi đích",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.234).",
+        "Indexing: có dấu √ trên dòng operand (tr.234).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.234"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Chuyển toàn bộ S gồm byte 00H sang D. Nếu số ký tự chẵn, cả MSB và LSB của word kết thúc D bằng 00H. Chuỗi kết thúc ở byte 00H đầu tiên. Thiếu 00H trong miền soft element báo \"The element number of the instruction operand is out of range\". Literal tối đa 32 ký tự; comma và double quotation mark là separator của host software (tr.234). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 5. Applicable model: VC3 VC5 (tr.234).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.234)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.234).",
+    "Note gọi operand literal là \"S1\" nhưng signature và bảng operand ghi S (tr.234)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nSTRMOV D10 D100"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → sao chép chuỗi D10 tới D100 (tr.234)."
+    }
+  ]
+}

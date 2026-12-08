@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_pls",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "PLS",
+  "name": "Phát xung theo envelope nhiều đoạn",
+  "category": "high_speed_io",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 184,
+      "page_end": 185,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.12, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu D chứa tham số",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.184–185).",
+        "Indexing: có dấu √ (tr.184–185).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.184"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Số đoạn 0–255",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.184–185).",
+        "Indexing: có dấu √ (tr.184–185).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.184"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "High-speed pulse output point",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.184–185).",
+        "Indexing: ô trống, chưa xác nhận (tr.184–185).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.184"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Auto Studio PTO wizard tạo PLS và subprogram PLS_SET. Khi energy flow ON phát theo cấu hình; S2=0 không output. SM270/290/310 ON tắt high-speed output, cờ khác dùng chung. Bảng tại Dn: đoạn i frequency doubleword Dn+4i−4, pulse doubleword Dn+4i−2; max speed Dn+4M (doubleword), min speed +4M+2, acceleration +4M+3, deceleration +4M+4. Fmin≤FN≤Fmax. Số xung P tối thiểu theo công thức in P≥(FN+F(N−1))*(FN−F(N−1))*Tup/[2000*(Fmax−Fmin)] khi tăng; khi giảm thay Tup bằng Tdown. N=1 dùng Fmin làm F(N−1). Một đoạn dùng F1,Fmin và Tup+Tdown; đoạn cuối dùng FM,F(M−1), Tup+Tdown. Transistor output; giữ quyền cổng kể cả hoàn tất; không dùng đồng thời PLSY, PLSR, PLS, positioning trên cùng cổng. (tr.184–185). Step length: 7. Applicable model: VC1 VC2 VC3 (tr.184–185).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.184–185)."
+  },
+  "constraints": [
+    "Applicable model: VC1 VC2 VC3 (tr.184–185).",
+    "Công thức giảm tốc in FN−F(N−1) dù FN<F(N−1), không tự đổi dấu. Không có Application instance riêng; đoạn PLS_SET là mẫu tham số trong Function description. (tr.184–185)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nDMOV Frequency of the first segment procedure\nDn\nDMOV Pulse number of the first segment\nprocedure Dn ＋ 2\nDMOV Frequency of the second segment\nprocedure Dn ＋ 4\nDMOV Pulse number of the second segment\nprocedure Dn ＋ 6\nDMOV Frequency of the third segment procedure\nDn ＋ 8\nDMOV Pulse number of the third segment\nprocedure Dn ＋ 10\n………\nDMOV Frequency of the M segment procedure Dn\n＋ 4M － 4\nDMOV Pulse number of the M segment procedure\nDn ＋ 4M － 2\nDMOV Max. speed Dn ＋ 4M\nMOV Min. speed Dn ＋ 4M ＋ 2\nMOV Acc eleration time Dn ＋ 4M ＋ 3\nMOV Deceleration time Dn ＋ 4M ＋ 4"
+    },
+    {
+      "language": "LD",
+      "code": "Mẫu PLS_SET: SM0 enable các MOV/DMOV nạp frequency, pulse, max/min speed và thời gian tăng giảm tốc vào bảng; PLS được wizard gọi như subprogram. (tr.184–185)."
+    }
+  ]
+}

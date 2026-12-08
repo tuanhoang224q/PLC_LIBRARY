@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_filterd",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "FILTERD",
+  "name": "Filter Over Time - BCD Double",
+  "category": "analog",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 160,
+      "page_end": 161,
+      "note": "IB-425; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 8,
+      "page_end": 8,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "filter_freq_timer",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Filter Freq Timer: The PLC Timer used to generate the calculation time intervals.",
+      "constraints": [
+        "Manual parameter: Filter Freq Timer",
+        "Source p160",
+        "Address types: T",
+        "DL405 Range: T0-T377 (p160)"
+      ]
+    },
+    {
+      "name": "filter_freq_time_0_01_sec",
+      "direction": "in",
+      "data_types": [
+        "BCD_WORD"
+      ],
+      "description": "Filter Freq Time (0.01 sec): The timer preset value in tens of milliseconds (BCD) which specifies the rate at which the calculations take place.",
+      "constraints": [
+        "Manual parameter: Filter Freq Time (0.01 sec)",
+        "Source p160",
+        "Address types: V, K",
+        "DL405 Range: K0-9999, All V Memory (p160)"
+      ]
+    },
+    {
+      "name": "raw_data_bcd_double",
+      "direction": "in",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "Raw Data (BCD Double): The first V-Memory of two successive V-Memory locations where the 32-bit BCD input data value is stored.",
+      "constraints": [
+        "Manual parameter: Raw Data (BCD Double)",
+        "Source p160",
+        "Address types: V",
+        "DL405 Range: All V Memory (p160)"
+      ]
+    },
+    {
+      "name": "filter_divisor",
+      "direction": "in",
+      "data_types": [
+        "BCD_WORD"
+      ],
+      "description": "Filter Divisor: This value specifies the amount of desired lag (BCD).",
+      "constraints": [
+        "Manual parameter: Filter Divisor",
+        "Source p160",
+        "Address types: V, K",
+        "DL405 Range: K1-100, All V Memory (p160)"
+      ]
+    },
+    {
+      "name": "filter_value_bcd_double",
+      "direction": "inout",
+      "data_types": [
+        "BCD_DWORD"
+      ],
+      "description": "Filter Value (BCD Double): The first V-Memory of two successive V-Memory locations where the new 32-bit filtered output value will be stored.",
+      "constraints": [
+        "Manual parameter: Filter Value (BCD Double)",
+        "Source p160",
+        "Address types: V",
+        "DL405 Range: All V Memory (p160)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The Filter Over Time - BCD Double IBox performs a first-order filter on the specified 32-bit Raw BCD Data value using the specified time interval. A first order is essentially a lag function, so the FDC (Filter Divisor Constant) represents the amount of desired lag. A Value of 1 represents no lag, a value of 100 represents the maximum amount of lag. The formula used is:",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-425 (TOC p8); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available.",
+    "Formula is printed as an image on p160; see source figure(s) below."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--| | SP1 --------[FILTERD: T1; K50; V2054; K2; V2056]\n\nDirectSOFT LD, source example text (whitespace normalized):\np161: FILTERD Example In the following example, the FILTERD instruction is used to filter a double word BCD value that is in V2054-V2055. Timer(T1) is set to 0.5 sec, the rate at which the filter calculation will be performed. The filter constant is set to 2. A larger value will increase the smoothing effect of the filter. A value of 1 results in no filtering. The filtered value will be placed in V2056-V2057.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_filterd_p160_1.png (p160); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_filterd_p160_2.png (p160); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_filterd_p161_1.png (p161)"
+    }
+  ]
+}

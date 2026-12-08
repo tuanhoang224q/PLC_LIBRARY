@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_timlx",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "TIMLX",
+  "name": "Binary long timer",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 113,
+      "page_end": 115,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 96,
+      "page_end": 96,
+      "note": "Conflicting maximum duration."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Completion flag word, one word.",
+      "constraints": []
+    },
+    {
+      "name": "D2",
+      "direction": "inout",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "PV, two words.",
+      "constraints": [
+        "&0?&4294967294 decimal or #00000000–#FFFFFFFF hex (inconsistent upper bounds)."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "SV, two words.",
+      "constraints": [
+        "&0?&4294967294 decimal or #00000000–#FFFFFFFF hex (inconsistent upper bounds)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Decrements PV in 100 ms units while enabled and sets completion flag at zero.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "OFF resets PV to SV and clears completion flag."
+  },
+  "constraints": [
+    "Function code: 553",
+    "100 ms decrementing timer; no timer number; D1 one word, D2 and S each two words.",
+    "S, S+1, D2, D2+1 must be in same data area. Do not overlap D1/D2/D2+1 with other instructions.",
+    "Maximum scan 100 ms; no interrupt task. Interlock resets; jump retains. Force CF does not change PV. CNR does not apply.",
+    "Flag heading present but extracted table supplies no flag details.",
+    "p.96 maximum binary time 49,710 days vs p.114 4,971 days; BCD maximum 115 days. Retain conflict.",
+    "p.113 decimal maximum 4294967294 differs from hex FFFFFFFF."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.115: CIO 0.00 enables long timer; D201/D200 PV, D101/D100 SV, CIO 200.00 completion flag."
+    }
+  ]
+}

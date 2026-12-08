@@ -1,0 +1,85 @@
+{
+  "template": "latch_set_reset",
+  "scan_ms": 100,
+  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "invariants": [
+    "NOT (Pump AND NOT StopOK)",
+    "NOT (Pump AND NOT FaultOK)"
+  ],
+  "cases": [
+    {
+      "name": "set giữ sau khi nhả nút",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "FaultOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 5,
+          "expect": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect": {
+            "Pump": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset ưu tiên khi nhấn đồng thời",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "FaultOK": true,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "FaultOK": false
+          },
+          "expect": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "FaultOK": true
+          },
+          "expect": {
+            "Pump": true
+          }
+        }
+      ]
+    }
+  ]
+}

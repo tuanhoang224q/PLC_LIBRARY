@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_bcdl_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Differentiation notation."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 223,
+      "page_end": 224,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "@BCDL",
+  "name": "Binary to BCD (double word)",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Source word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Two consecutive words, high word at base+1.",
+        "Unsigned binary, 0 through 05F5 E0FF hex (99,999,999 decimal)."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Result word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "Two consecutive words, high word at base+1."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Converts 8-digit BCD / 32-bit binary from unsigned binary into BCD. Writes R. Executes on OFF-to-ON transition of the execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 059",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if source exceeds 05F5 E0FF hex (99,999,999 decimal); OFF otherwise.",
+    "P_EQ ON if result is zero; OFF otherwise.",
+    "Manual p.223 symbol descriptions use D for result while the symbol and operand table use R; p.224 diagram caption says BCD-to-binary for binary-to-BCD conversion."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.224 LD: CIO 0.00 enables BCDL 10 D100; CIO 11:10 converted to D101:D100. The manual lists @BCDL as a differentiated variation; this is the base instruction diagram, not a separate @ example."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_anr",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ANR",
+  "name": "Reset signal alarm",
+  "category": "data_processing",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 262,
+      "page_end": 262,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [],
+  "semantics": {
+    "description": "Energy flow hợp lệ reset alarm S900–S999 có số nhỏ nhất đang ON; khi energy flow hợp lệ lần nữa reset state có số nhỏ nhất kế tiếp. SM400 ON cho phép SM401/SD401 hoạt động; SM401 ON khi có alarm S900–S999; SD401 lưu số state ON nhỏ nhất (tr.262). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 1. Applicable model: VC3 VC5 (tr.262).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Reset từng alarm đang ON theo số nhỏ nhất (tr.262)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.262).",
+    "Nguồn ghi \"when the energy flow is valid again\", không xác nhận chính xác rising edge hay scan (tr.262)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nANR"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → ANR reset alarm đang ON có số nhỏ nhất (tr.262)."
+    }
+  ]
+}

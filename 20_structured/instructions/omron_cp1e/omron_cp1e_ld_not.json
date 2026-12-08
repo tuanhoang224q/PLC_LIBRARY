@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_ld_not",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "LD NOT",
+  "name": "Normally closed LD contact",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 43,
+      "page_end": 44,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Confirmed I/O variation and timing table."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "B",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Specified operand bit.",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, CF, pulse bits; DM, @DM, *DM and constants not allowed (PDF table). TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Starts a logical block using the operand bit after inverting the bit. Read the I/O memory using cyclic refreshing.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Recomputed from the operand on execution; no separate reset stated."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "First contact from bus bar or beginning of logic block.",
+    "No condition flags affected.",
+    "Variations table on p.43 lists @, % and combinations for LD NOT, but p.41 and Precautions p.44 only confirm ! for the negated form. Disputed edge forms deferred."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD NOT 0.04\nAND 0.05"
+    },
+    {
+      "language": "LD",
+      "code": "NC CIO 0.04 in series with NO CIO 0.05 (excerpt of sample p.44)."
+    }
+  ]
+}

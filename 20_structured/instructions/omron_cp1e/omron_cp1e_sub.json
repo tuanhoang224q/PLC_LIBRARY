@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_sub",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "-",
+  "name": "signed binary subtract without carry",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 202,
+      "page_end": 205,
+      "note": "W483 instruction description; physical PDF pages."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 463,
+      "page_end": 463,
+      "note": "W483 alphabetical instruction index."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Mi",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Minuend, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "Su",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Subtrahend, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Result, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Subtracts signed binary Su from Mi and writes the result to R; negative result represented as two’s complement.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; written result remains until modified."
+  },
+  "constraints": [
+    "Function code: 410",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF. P_EQ ON when result is 0, OFF otherwise. P_CY ON when subtraction results in a borrow, OFF otherwise.",
+    "P_OF ON when subtracting a negative number from a positive number yields 8000 to FFFF hex, OFF otherwise.",
+    "P_UF row says subtracting a negative number from a positive number yields 0000 to 7FFF hex, OFF otherwise (manual wording, disputed).",
+    "P_N ON when leftmost result bit is 1, OFF otherwise.",
+    "The manual p.202 heading uses en dash –; p.463 index uses ASCII minus as mnemonic.",
+    "p.204 shows two’s complement and distinguishes signed and unsigned interpretations.",
+    "Manual discrepancy: p.203 Function prints –(400), whereas p.202 mnemonic table and p.463 index specify 410.",
+    "Manual discrepancy: p.202 single-word P_UF row says subtracting a negative number from a positive number; double-word row says positive from negative.",
+    "Manual discrepancy: p.204 example 2 lists Carry Flag OFF in diagram but note 4 says Carry Flag ON. p.205 prose equates borrow with negative result; p.204 distinguishes signed and unsigned interpretation. Do not infer signed negativity from CY alone."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.205: CIO 0.00 enables - D100 D110 D120."
+    }
+  ]
+}

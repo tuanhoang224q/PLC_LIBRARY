@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f32_div",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F32 %",
+  "name": "16-bit data division [S1/S2=D]",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 268,
+      "page_end": 269,
+      "note": "Instruction detail, operands, flags, LD format and example (physical PDF pages)."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 24,
+      "page_end": 24,
+      "note": "High-level instruction list, mnemonic and step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked extracted manual, PDF word coordinates for operand device marks, and high-level instruction list.",
+    "limitations": [
+      "Original LD format attached as PDF crop; example text describes source operation. No ST supplied in section.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Dividend",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Divisor",
+      "constraints": [
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H. Index modifier allowed.",
+        "Zero divisor sets ER R9007/R9008."
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Quotient destination; remainder in special registers",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD I. Index modifier allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Binary arithmetic: S1 ÷ S2 → D; quotient in D; remainder in DT90015 (16-bit).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset specified in this instruction section."
+  },
+  "constraints": [
+    "Steps: 7 (p24).",
+    "R9007 R9008 (ER): Turns ON when the area is exceeded in index modification. (pp268-269).",
+    "R9007 R9008 (ER): Turns ON when [S2] is\"0\" (pp268-269).",
+    "R900B (=): Turns ON when the calculation result is\"0\" (pp268-269).",
+    "R9009 (CY): Turns ON when the negative maximum value is divided by\"–1\" (pp268-269).",
+    "Source discrepancy/limitation: pp245/268/269 heading calls instruction Subtraction, while p24 list and outline say division. The % mnemonic returns quotient, not modulo."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Original source instruction format p268: 20_structured/instructions/panasonic_fp0r/figures/panasonic_fp0r_f32_div_p268_ld.png"
+    },
+    {
+      "language": "LD",
+      "code": "Source operation example pp268-269: R0; DT10=K15, DT20=K4 -> DT30 quotient K3; DT90015 remainder K3."
+    }
+  ]
+}

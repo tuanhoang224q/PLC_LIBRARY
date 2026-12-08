@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_cntx",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "CNTX",
+  "name": "Binary decrementing counter",
+  "category": "counter",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 116,
+      "page_end": 118,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 98,
+      "page_end": 98,
+      "note": "CNT example."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 440,
+      "page_end": 440,
+      "note": "Function code index."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "COUNTER"
+      ],
+      "description": "Counter number, one word.",
+      "constraints": [
+        "0–255 decimal."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Set value, one word.",
+      "constraints": [
+        "&0–&65535 or #0000–#FFFF (binary)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Decrements PV by one for each rising count input; CF ON at zero.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Reset input sets PV=SV and CF OFF, with priority over count."
+  },
+  "constraints": [
+    "Function code: 546",
+    "P_ER ON for invalid BCD S; OFF otherwise. Other flags not listed.",
+    "Reset input takes priority; pulse reset OFF→ON→OFF before counting and after online addition.",
+    "Counter PV retained on power loss subject to backup: E-type 9 h at 60 C/50 h at 25 C; N/NA 7 h/40 h. Zero-clear setting clears PV/flags, DM/H; optional battery on N/NA.",
+    "First-cycle A200.11 can reset counter; force set PV0 CF ON, force reset PV=SV CF OFF.",
+    "p.116 combined table 546 applies to CNTX; BCD CNT no code in p.440."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.116 symbol: CNTX N S with count input and reset input."
+    }
+  ]
+}

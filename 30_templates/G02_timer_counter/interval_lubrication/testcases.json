@@ -1,0 +1,244 @@
+{
+  "template": "interval_lubrication",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa các step. Cold start mỗi case. Mốc t=0 tại scan TRUE đầu tiên; expect_each kiểm tra từng scan.",
+  "invariants": [
+    "NOT (LubePump AND NOT PressureOK)",
+    "NOT (LubePump AND NOT MachineRun AND NOT LubeTestPB)"
+  ],
+  "cases": [
+    {
+      "name": "hai vòng và biên timer",
+      "steps": [
+        {
+          "in": {
+            "MachineRun": true,
+            "PressureOK": true
+          },
+          "scans": 600,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 50,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "LubePump": true,
+            "CycleDone": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 601,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 51,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "LubePump": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "mất áp suất giữa bơm và hồi phục",
+      "steps": [
+        {
+          "in": {
+            "MachineRun": true,
+            "PressureOK": true
+          },
+          "scans": 600,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {
+            "PressureOK": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "LubePump": false,
+            "CycleDone": false
+          }
+        },
+        {
+          "in": {
+            "PressureOK": true
+          },
+          "scans": 600,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "LubePump": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "dừng giữa chờ và bơm",
+      "steps": [
+        {
+          "in": {
+            "MachineRun": true,
+            "PressureOK": true
+          },
+          "scans": 300,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {
+            "MachineRun": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {
+            "MachineRun": true
+          },
+          "scans": 600,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {
+            "MachineRun": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {
+            "MachineRun": true
+          },
+          "scans": 600,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "LubePump": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "chạy tay khi dừng và áp suất khoẻ",
+      "steps": [
+        {
+          "in": {
+            "LubeTestPB": true,
+            "PressureOK": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {
+            "PressureOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {
+            "MachineRun": true
+          },
+          "scans": 600,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {
+            "MachineRun": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {
+            "PressureOK": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "LubePump": false
+          }
+        },
+        {
+          "in": {
+            "PressureOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "LubePump": true
+          }
+        },
+        {
+          "in": {
+            "LubeTestPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LubePump": false
+          }
+        }
+      ]
+    }
+  ]
+}

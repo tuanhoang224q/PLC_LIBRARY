@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_binstor",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "BINSTOR",
+  "name": "Signed Binary to Real with Implied Decimal Point",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 176,
+      "page_end": 177,
+      "note": "IB-568; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 8,
+      "page_end": 8,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown and PDF text, printed parameter table and visual transcription of example ladder figures.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD text is a transcription of displayed rung and box fields; original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "value_word_signed_binary",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Value (WORD Signed Binary): The V-Memory location where the Signed Binary (decimal) value is located, or the constant value to convert.",
+      "constraints": [
+        "Manual parameter: Value (WORD Signed Binary)",
+        "Source p176",
+        "Address types: V,K,P",
+        "DL405 Range: K0 - 32767, All P Memory, All User V Memory (p176)"
+      ]
+    },
+    {
+      "name": "number_of_decimal_points",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "Number of Decimal Points: The desired number of digits to the right of the decimal point in the result.",
+      "constraints": [
+        "Manual parameter: Number of Decimal Points",
+        "Source p176",
+        "Address types: K",
+        "DL405 Range: K0 - 5 (p176)"
+      ]
+    },
+    {
+      "name": "result_dword_real",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Result (DWORD Real): The first V-Memory location where the 32-bit Real (floating point) result will be stored.",
+      "constraints": [
+        "Manual parameter: Result (DWORD Real)",
+        "Source p176",
+        "Address types: V",
+        "DL405 Range: All User V Memory (p176)"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "The Signed Binary to Real with Implied Decimal Point IBox converts the given 16-bit Signed Binary (decimal) value to a 32-bit real number, given an implied number of decimal points. Example: K1234 with the Number of Decimal Points set to K1 would yield R123.4.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Not specified in the instruction section."
+  },
+  "constraints": [
+    "IBox IB-568 (TOC p8); DL450/DL454 (D4-450/D4-454); DS6 ONLY; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table where available."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rungs; | | NO, |^| rising edge or edge-triggered IBox, [ ] box fields in displayed order.\nRung 1 |--| | SP1 --------[BINSTOR: V2174; K4; V2176-V2177]\n\nDirectSOFT LD, source example text (whitespace normalized):\np177: BINSTOR Example In the following example the BINSTOR instruction is used to convert the signed binary value stored in V2174 to a 32 bit real number which is stored in V2176-V2177. K4 in the decimal points implies that the data will have four digits to the right of the decimal point.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_binstor_p176_1.png (p176); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_binstor_p177_1.png (p177)"
+    }
+  ]
+}

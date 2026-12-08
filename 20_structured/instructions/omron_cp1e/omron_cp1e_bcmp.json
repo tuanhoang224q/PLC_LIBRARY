@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_bcmp",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "BCMP",
+  "name": "Block compare",
+  "category": "comparison",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 139,
+      "page_end": 140,
+      "note": "W483 instruction description; physical PDF pages."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 441,
+      "page_end": 441,
+      "note": "W483 instruction execution-time table labels BCMP unsigned block compare."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 457,
+      "page_end": 457,
+      "note": "W483 alphabetical instruction index."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source data, one word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "B",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "First word of 32-word block (16 lower/upper pairs).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "One-word result bit mask.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares source S against 16 inclusive ranges; for n=0..15, bit n of R is ON when B+2n <= S <= B+2n+1, otherwise OFF.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; result word remains until modified."
+  },
+  "constraints": [
+    "Function code: 068",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "P_EQ ON when result word is 0000, OFF otherwise.",
+    "Unsigned block compare (p.441). A lower limit greater than its upper limit yields 0 for that range without error.",
+    "Manual discrepancy: p.139 operand specifications label result D, while symbol, operands and function use R.",
+    "Manual discrepancy: p.140 calls bit 15 the fifteenth range; formulas and offsets indicate range index 15."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.140: CIO 0.00 enables BCMP D100 D200 D300."
+    }
+  ]
+}

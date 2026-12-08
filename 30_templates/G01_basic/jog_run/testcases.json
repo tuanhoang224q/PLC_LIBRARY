@@ -1,0 +1,93 @@
+{
+  "template": "jog_run",
+  "scan_ms": 100,
+  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "invariants": [
+    "NOT (KM AND NOT StopOK)",
+    "NOT (RunLatch AND JogPB)"
+  ],
+  "cases": [
+    {
+      "name": "jog chỉ chạy khi giữ nút",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "JogPB": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM": true,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "JogPB": false
+          },
+          "expect": {
+            "KM": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "chạy liên tục và jog huỷ tự giữ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "KM": true,
+            "RunLatch": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 3,
+          "expect": {
+            "KM": true
+          }
+        },
+        {
+          "in": {
+            "JogPB": true
+          },
+          "expect": {
+            "KM": true,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "JogPB": false
+          },
+          "expect": {
+            "KM": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop thắng jog",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "JogPB": true
+          },
+          "expect": {
+            "KM": false
+          }
+        }
+      ]
+    }
+  ]
+}

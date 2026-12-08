@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_sumr",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "SUMR",
+  "name": "Sum Real Numbers",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 58,
+      "page_end": 59,
+      "note": "IB-542; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "start_address_inclusive_dword",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "specifies the starting address of a block of V-memory location values to be added together (Real)",
+      "constraints": [
+        "Manual parameter: Start Address (inclusive DWORD)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "end_address_inclusive_dword",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "End Address (inclusive DWORD); parameter as listed in DL405 Range table.",
+      "constraints": [
+        "Manual parameter: End Address (inclusive DWORD)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "result_dword",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "specifies the location where the sum of the block of V-memory Real values will be placed",
+      "constraints": [
+        "Manual parameter: Result (DWORD)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Sum Real Numbers sums up a list of consecutive REAL DWORD numbers into a REAL DWORD result. You specify the group’s starting and ending V- memory addresses (inclusive). Remember that Real numbers are DWORDs and occupy 2 words of V memory each, so the number of Real values summed up is equal to half the number of memory locations. Note that the End Address can be EITHER word of the 2 word ending address, for example, if you wanted to add the 4 Real numbers stored in V2000 thru V2007 (V2000, V2002, V2004, and V2006), you can specify V2006 OR V2007 for the ending address and you will get the same result. When enabled, this instruction will add up all the numbers in the group (so you may want to place a differential contact driving the enable). SUMR could be used as the first part of calculating an average.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-542 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-542 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[SUMR: V2000-V2001; V2007; V3000-V3001]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np59: In the following example, the SUMR instruction is used to total the sum of all floating point REAL number values in words V2000 thru V2007 and store the resulting 32-bit floating point REAL number value in V3000 and V3001.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_sumr_p58_1.png (p58); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_sumr_p59_1.png (p59)"
+    }
+  ]
+}

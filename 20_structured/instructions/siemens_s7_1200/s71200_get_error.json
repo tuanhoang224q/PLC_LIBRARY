@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_get_error",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 282,
+      "page_end": 285,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "GET_ERROR",
+  "name": "Đọc chi tiết lỗi cục bộ",
+  "category": "program_control",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ERROR",
+      "direction": "out",
+      "data_types": [
+        "ErrorStruct"
+      ],
+      "description": "Cấu trúc chứa chi tiết lỗi thực thi khối.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Báo lỗi thực thi khối và điền chi tiết lỗi vào ErrorStruct.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Mỗi lần gọi cho phép hệ thống bắt lỗi tiếp theo. Lịch sử lỗi không được lưu."
+  },
+  "constraints": [
+    "Khi có lệnh trong khối, lỗi thực thi được xử lý cục bộ và CPU không ghi lỗi đó vào bộ đệm chẩn đoán.",
+    "Lần gọi đầu báo lỗi đầu tiên kể từ khi bắt đầu khối. Sau đó, mỗi lần gọi báo lỗi đầu tiên kể từ lần gọi GET_ERROR hoặc GET_ERROR_ID trước.",
+    "Khi EN bằng TRUE và lệnh thực thi, ENO bằng TRUE nếu có lỗi và dữ liệu lỗi. ENO bằng FALSE nếu không có lỗi.",
+    "Có thể đặt lệnh ở mạng cuối để báo trạng thái thực thi cho khối gọi.",
+    "Có thể đổi tên biến ErrorStruct, nhưng giữ nguyên tên các thành viên.",
+    "ErrorStruct chứa mã lỗi ERROR_ID, cờ FLAGS, phản ứng REACTION, địa chỉ mã CODE_ADDRESS, MODE, OPERAND_NUMBER, POINTER_NUMBER_LOCATION, SLOT_NUMBER_SCOPE và địa chỉ dữ liệu DATA_ADDRESS."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp GET_ERROR trong khối cần xử lý lỗi. Nối ERROR vào biến nhận lỗi và ENO vào logic phản ứng."
+    },
+    {
+      "language": "ST",
+      "code": "GET_ERROR(#loi);"
+    }
+  ]
+}

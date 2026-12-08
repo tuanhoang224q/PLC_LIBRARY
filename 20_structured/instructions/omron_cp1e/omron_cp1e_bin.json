@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_bin",
+  "vendor": "omron",
+  "family": "CP1E",
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 221,
+      "page_end": 222,
+      "note": "W483 instruction description, physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted instruction sections, with original PDF text layer for control fields and incomplete tables.",
+    "limitations": [
+      "No ST example in this section.",
+      "LD source symbols or diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "mnemonic": "BIN",
+  "name": "BCD to binary",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Source word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word.",
+        "Packed 4-digit BCD; each digit 0 to 9."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Result word(s).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; CF, pulse bits and TR bits not allowed.",
+        "Constants not allowed.",
+        "One word."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Converts 4-digit BCD / 16-bit binary from BCD into unsigned binary. Writes R. Executes while the execution condition is ON.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset described in this instruction section."
+  },
+  "constraints": [
+    "Function code: 023",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if source is not BCD; OFF otherwise.",
+    "P_EQ ON if result is zero; OFF otherwise.",
+    "P_N OFF."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "p.222 LD symbol BIN(023) S R; conversion diagram S=3452 BCD, R=0D7C hex."
+    }
+  ]
+}

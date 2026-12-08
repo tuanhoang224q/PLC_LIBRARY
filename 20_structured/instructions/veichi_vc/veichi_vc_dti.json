@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dti",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DTI",
+  "name": "Đổi long integer sang integer",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 130,
+      "page_end": 130,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.130).",
+        "Indexing: có dấu √ trên dòng operand (tr.130).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.130"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.130).",
+        "Indexing: có dấu √ trên dòng operand (tr.130).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.130"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển S từ long integer thành integer, ghi D. Bảng ghi Zero SM80, Carry SM81, Borrow SM82 (mã cờ theo tr.69), nhưng mục này không nêu điều kiện đặt cờ. (tr.130). Step length: 6. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.130).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.130)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.130).",
+    "S > 32767 hoặc S < -32768: operand error, giữ D. (tr.130)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nDTI D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → DTI D0 D10; (D0,D1)=10000, D10=10000. (tr.130)."
+    }
+  ]
+}

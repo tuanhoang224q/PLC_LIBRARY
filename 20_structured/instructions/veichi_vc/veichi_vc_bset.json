@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_bset",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "BSET",
+  "name": "Word bit coil BSET",
+  "category": "word_contact",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 211,
+      "page_end": 212,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.15.8, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Word đích.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.212).",
+        "Indexing: có dấu √ (tr.212).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.212"
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Vị trí bit.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.212).",
+        "Indexing: có dấu √ (tr.212).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.212",
+        "0≤S≤15, ngoài miền báo operand error (tr.212)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Set lên 1 bit S của D khi energy flow hợp lệ (tr.212). S từ 0–15, ngoài miền báo operand error (tr.212). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.211). Influenced flag bit để trống (tr.211); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.211–212)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.211).",
+    "tr.212: Operand description ghi D/S2 nhưng bảng và IL ghi D/S.",
+    "tr.212: ví dụ ghi D0=33768 (2#1000001111101000) mặc dù bảng khai báo INT; giữ số nguyên văn."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  X0\nBSET D0 15"
+    },
+    {
+      "language": "LD",
+      "code": "X0 ON, D0=1000, BSET D0 15, D0=33768 theo ví dụ. (tr.211–212)."
+    }
+  ]
+}

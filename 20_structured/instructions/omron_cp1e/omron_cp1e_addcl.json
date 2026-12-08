@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_addcl",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "+CL",
+  "name": "Double signed binary add with carry",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 196,
+      "page_end": 197,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Au",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Augend; first word, high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "Ad",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Addend; first word, high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "R",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Result; first word, high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Adds signed binary Au and Ad and input CY and writes the result to R and R+1.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; written result remains until modified."
+  },
+  "constraints": [
+    "Function code: 403",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER OFF.",
+    "P_EQ ON when result is 0, OFF otherwise. P_CY ON when addition results in a carry, OFF otherwise.",
+    "P_OF ON if result of adding two positive numbers and CY is in 80000000 to FFFFFFFF hex; P_UF ON if result of adding two negative numbers and CY is in 00000000 to 7FFFFFFF hex; OFF otherwise.",
+    "P_N ON if leftmost result bit is 1, OFF otherwise.",
+    "8-digit signed binary data and/or constants.",
+    "CY is included as input and updated as output. Manual hint: execute CLC(041) to clear CY before addition when needed."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.197: CIO 0.00 enables +CL D200 D210 D220."
+    }
+  ]
+}

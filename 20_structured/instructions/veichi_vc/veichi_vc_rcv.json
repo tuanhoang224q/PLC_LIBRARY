@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_rcv",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "RCV",
+  "name": "Nhận dữ liệu free-port",
+  "category": "communication",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 199,
+      "page_end": 200,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.12.3, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Kênh truyền thông.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.199).",
+        "Indexing: ô trống, không có dấu √ (tr.199).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.199"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu vùng nhận.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.199).",
+        "Indexing: ô trống, không có dấu √ (tr.199).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.199"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số byte nhận tối đa.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, Z, R (tr.199).",
+        "Indexing: ô trống, không có dấu √ (tr.199).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.199"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Energy flow ON và điều kiện truyền thông thỏa mãn thì nhận liên tục; dùng cạnh lên hoặc SM1 để nhận một lần. Cuối frame không vượt D7999/V63; shutdown dừng nhận. SM111/121 enable set khi dùng, clear khi xong, reset khi hủy; SM113/123 completion set khi xong; SM114/124 idle. SD111/121 start character, SD112/122 end character, SD113/123 inter-character timeout, SD114/124 frame timeout (cấu hình system block). SD115/125 completion code: bit 0 user end, 1 specified end word, 2 max characters, 3 inter-character timeout, 4 frame timeout, 5 parity error, 6–15 reserved. SD116/126 ký tự hiện nhận; SD117/127 tổng số ký tự hiện nhận (tr.200). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.199). Influenced flag bit để trống (tr.199); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Shutdown dừng nhận; SM111/121 clear sau nhận, reset khi hủy (tr.200)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.199).",
+    "Operand description: VC1S kênh 1, 2; Note: S1 0, 1, 2 (tr.200); chưa xác định kênh 0 áp dụng VC1S hay không."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  SM1\nRCV  1 D20 5\nLD  SM123\nINC  D100"
+    },
+    {
+      "language": "LD",
+      "code": "SM1 gọi RCV 1 D20 5 một lần; SM123 điều khiển INC D100. (tr.199–200)."
+    }
+  ]
+}

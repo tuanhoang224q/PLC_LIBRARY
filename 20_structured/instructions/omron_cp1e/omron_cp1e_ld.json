@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_ld",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "LD",
+  "name": "Normally open LD contact",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 43,
+      "page_end": 44,
+      "note": "W483, physical PDF pages; instruction description."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 41,
+      "page_end": 41,
+      "note": "Confirmed I/O variation and timing table."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 50,
+      "page_end": 50,
+      "note": "Coding sample."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted text, including operand table, function, precautions and available examples; PDF text layer checked for merged operand cells.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this instruction section."
+    ]
+  },
+  "operands": [
+    {
+      "name": "B",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Specified operand bit.",
+      "constraints": [
+        "CIO, WR, HR, AR, T, C, CF, pulse bits; DM, @DM, *DM and constants not allowed (PDF table). TR0-TR15 also allowed for LD (p.56); LD NOT excludes TR."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Starts a logical block using the operand bit. Read the I/O memory using cyclic refreshing.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Recomputed from the operand on execution; no separate reset stated."
+  },
+  "constraints": [
+    "Function code: none (--- or blank in manual)",
+    "First contact from bus bar or beginning of logic block.",
+    "No condition flags affected."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD 0.00\nOR 0.01\nLD 0.02\nOR NOT 0.03\nAND LD\nOUT 100.00"
+    },
+    {
+      "language": "LD",
+      "code": "(NO CIO 0.00 OR NO CIO 0.01) in series with (NO CIO 0.02 OR NC CIO 0.03) -> OUT CIO 100.00 (p.50)."
+    }
+  ]
+}

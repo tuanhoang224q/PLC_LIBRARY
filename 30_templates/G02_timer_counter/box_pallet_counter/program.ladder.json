@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "box_pallet_counter",
+  "title": "Đếm 6 sản phẩm/thùng và 4 thùng/pallet",
+  "variables": [
+    {
+      "name": "PartSensor",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BoxFull",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PalletFull",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BoxCount",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "PalletCount",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "PartSensor": "X000",
+      "ResetPB": "X001",
+      "BoxFull": "Y000",
+      "PalletFull": "Y001",
+      "PartPulse": "M0",
+      "PartPrev": "M1",
+      "BoxCount": "C0",
+      "PalletCount": "C1"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Tạo xung cạnh lên từ ảnh input.",
+      "action": {
+        "kind": "coil",
+        "target": "PartPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PartSensor",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Nhớ input mọi scan, kể cả khi reset hoặc đầy pallet.",
+      "action": {
+        "kind": "coil",
+        "target": "PartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PartSensor",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "BoxFull của scan trước tự reset C0; khóa đếm khi pallet đầy.",
+      "action": {
+        "kind": "ctu",
+        "instance": "BoxCount",
+        "count": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PartPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BoxFull",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PalletFull",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "reset": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BoxFull",
+              "negated": false
+            }
+          ]
+        },
+        "preset": 6
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Xung đổi thùng tại scan sản phẩm thứ 6.",
+      "action": {
+        "kind": "coil",
+        "target": "BoxFull",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "BoxCount.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Đếm cạnh BoxFull cùng scan; reset cả pallet khi ResetPB.",
+      "action": {
+        "kind": "ctu",
+        "instance": "PalletCount",
+        "count": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "BoxFull",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "reset": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        },
+        "preset": 4
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Giữ báo đầy đến ResetPB.",
+      "action": {
+        "kind": "coil",
+        "target": "PalletFull",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PalletCount.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 105,
+      "page_end": 108,
+      "note": "Counter 16-bit C0–C99, đếm cạnh, bão hoà, tốc độ scan; ví dụ K10."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193,
+      "note": "LD/LDI, OUT, AND/ANI, OR/ORI."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217,
+      "note": "RST counter, ví dụ C0 K10."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1378,
+      "page_end": 1378,
+      "note": "FX5 R_TRIG phát xung một scan."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1382,
+      "page_end": 1383,
+      "note": "FX5 CTU, CU/R/PV/Q/CV."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 210,
+      "page_end": 211,
+      "note": "S7-1200 CTU, giới hạn tốc độ scan, instance và lưu trạng thái."
+    }
+  ],
+  "assumptions": [
+    "BoxFull là xung một scan, cần cơ cấu nhận xung/handshake riêng. PalletFull giữ đến ResetPB.",
+    "C0 tự reset scan ngay sau BoxFull. Vì sensor vừa lên cạnh ở scan đầy, scan kế tiếp không thể có cạnh lên mới; cạnh sớm nhất là scan kế sau nữa nên không mất cạnh quan sát được.",
+    "Khi pallet đầy bỏ qua sản phẩm; ResetPB ưu tiên và không đếm sensor giữ TRUE qua lúc nhả reset.",
+    "Cold start không lưu; preset cố định; profile không đọc CV, không dùng cạnh độc lập hay số học.",
+    "Cảm biến phải ổn định ON/OFF đủ lâu để PLC lấy mẫu; xung ngắn hơn scan có thể mất, nhiễu có thể đếm thừa.",
+    "Địa chỉ minh họa; X/Y bát phân. Kiểm tra vùng không lưu và cấu hình I/O thật."
+  ]
+}

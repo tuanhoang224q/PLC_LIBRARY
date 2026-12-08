@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dint",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DINT",
+  "name": "Đổi floating-point sang long integer",
+  "category": "value_conversion",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 132,
+      "page_end": 132,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.132).",
+        "Indexing: có dấu √ trên dòng operand (tr.132).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.132"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.132).",
+        "Indexing: có dấu √ trên dòng operand (tr.132).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.132"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, Chuyển S từ floating-point sang long integer, ghi D. SM80 khi kết quả bằng 0, Borrow SM82 khi phần thập phân bị loại (“rounded off”), Carry SM81 khi tràn. Note: S >2147483647 thì D=2147483647. (tr.132). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.132).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.132)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.132).",
+    "Note ghi “When S ＜ -2147483648, D = 2147483648”, thiếu dấu âm, chưa xác nhận hành vi. Ví dụ .5 bị loại nhưng không đủ xác nhận mọi dấu. (tr.132)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nDINT D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → DINT D0 D10; (D0,D1)=100000.5, (D10,D11)=100000. (tr.132)."
+    }
+  ]
+}

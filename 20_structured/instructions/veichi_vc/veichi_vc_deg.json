@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_deg",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DEG",
+  "name": "Đổi radian sang độ",
+  "category": "floating_point_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 129,
+      "page_end": 130,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 69,
+      "page_end": 69,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 344,
+      "page_end": 344,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.130).",
+        "Indexing: có dấu √ trên dòng operand (tr.130).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.130"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.130).",
+        "Indexing: có dấu √ trên dòng operand (tr.130).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.130"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, đổi S từ radian sang độ ghi D. Zero SM80 khi bằng 0, Carry (overflow) SM81 khi tràn; bảng còn ghi Borrow. (tr.129–130). Step length: 7. Applicable model: VC2 VC3 VC5 (tr.129–130).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.129–130)."
+  },
+  "constraints": [
+    "Applicable model: VC2 VC3 VC5 (tr.129–130).",
+    "Borrow = SM82 theo bảng cờ chung (tr.69, 344); DEG không nêu điều kiện đặt Borrow riêng (tr.129–130)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nDEG D0 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO SM0 → DEG D0 D10, S=3.0, kết quả 171.8873 (tr.129–130)"
+    }
+  ]
+}

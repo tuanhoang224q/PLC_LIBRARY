@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_incbl_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@++BL",
+  "name": "Double increment BCD, upward differentiated",
+  "category": "increment_decrement",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "W483 notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 189,
+      "page_end": 191,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Wd",
+      "direction": "inout",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "First word of two-word BCD value (high word Wd+1).",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants, CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Adds 1 to the 8-digit BCD content in place; executes only when the execution condition goes OFF to ON.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "No dedicated reset; written BCD data remains until modified."
+  },
+  "constraints": [
+    "Function code: 595",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if operand content is not BCD, OFF otherwise. P_EQ ON if result is zero, OFF otherwise. P_CY ON if a digit went from 9 to 0 during execution (manual wording), OFF otherwise.",
+    "8-digit BCD; 00000000-99999999.",
+    "Manual discrepancy: p.189 operand table column labels omit B suffix and show ++/++L."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.191: CIO 0.00 enables @++BL D100; D101 is the high word."
+    }
+  ]
+}

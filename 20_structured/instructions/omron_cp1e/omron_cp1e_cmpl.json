@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_cmpl",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "CMPL",
+  "name": "Double compare unsigned binary",
+  "category": "comparison",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 131,
+      "page_end": 133,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction pages and original PDF text layer for symbols, operand table cells, flag definitions and available sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD descriptions transcribe source diagrams or instruction symbols; no CX-Programmer compilation or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Comparison data 1, low word address; high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "UDINT"
+      ],
+      "description": "Comparison data 2, low word address; high word at address+1.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants allowed. CF, pulse bits and TR bits not allowed."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Compares two 32-bit unsigned binary values and reflects the result in auxiliary-area arithmetic flags.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No dedicated reset; arithmetic flags may be changed by subsequent instructions."
+  },
+  "constraints": [
+    "Function code: 060",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_GT, P_GE, P_EQ, P_NE, P_LT, P_LE ON if the respective >, >=, =, <>, <, <= relationship holds, OFF otherwise.",
+    "P_ER and P_N unchanged.",
+    "Branch from the same input condition to the instruction consuming the arithmetic flag; do not insert an instruction that could change the flags."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.133: CIO 0.00 enables CMPL on CIO 0010 and CIO 0008 (high words 0011 and 0009); branches >, =, < to CIO 20.00, 20.01, 20.02."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_modbus",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "MODBUS",
+  "name": "Truyền thông trạm master Modbus",
+  "category": "communication",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 197,
+      "page_end": 198,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.12.1, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Kênh truyền thông.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.197).",
+        "Indexing: ô trống, không có dấu √ (tr.197).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.197"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu gửi.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.197).",
+        "Indexing: ô trống, không có dấu √ (tr.197).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.197"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu vùng nhận.",
+      "constraints": [
+        "Applicable soft element đọc được: D, R (tr.197).",
+        "Indexing: có dấu √ (tr.197).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.197"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Master gửi dữ liệu từ S2, nhận vào S3 khi có cạnh lên; slave không cần lệnh gửi/nhận. Dữ liệu lưu dạng RTU dù chọn ASCII, không chứa ký tự đầu/cuối và checksum; hệ thống tự thêm khi gửi, tự chuyển ASCII sang hex khi nhận, tự xác định chiều dài. Chỉ LSB của word được dùng (tr.197–198). Sau nhận kiểm CRC, địa chỉ và function code; SM136 báo lỗi, SD139 ghi chi tiết. SM114/SM124 chỉ trạng thái idle (tr.198). Mã lỗi hex 01 function code, 02 địa chỉ register, 03 số dữ liệu, 10 timeout, 11 frame nhận, 12 operand/mode/master-slave, 13 trùng địa chỉ trạm (tr.198). Step length: 8. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.197). Influenced flag bit để trống (tr.197); không xác định tác động SM80/SM81/SM82.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.197–198)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.197)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM1\nMOV 3 D0\nMOV 1 D1\nMOV 0 D2\nMOV 10 D3\nMOV 5  D4\nAND SM124\nModbus 1 D0 D100"
+    },
+    {
+      "language": "LD",
+      "code": "SM1 khởi tạo D0–D4, AND SM124 cho phép MODBUS kênh 1, vùng gửi D0, vùng nhận D100. (tr.197–198)."
+    }
+  ]
+}

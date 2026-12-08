@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dvit",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DVIT",
+  "name": "Phát xung sau interrupt",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 245,
+      "page_end": 246,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.245–246); không tái dựng IL.",
+      "Không đọc được rung LD trong văn bản nguồn (tr.245–246)."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Số xung tương đối sau interrupt",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.245–246).",
+        "Indexing: có dấu √ trên dòng operand (tr.245–246).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Tần số xung",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.245–246).",
+        "Indexing: có dấu √ trên dòng operand (tr.245–246).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng xung",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.245–246).",
+        "Indexing: ô trống, chưa xác nhận (tr.245–246).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cổng hướng",
+      "constraints": [
+        "Applicable soft element đọc được: Y, M, S (tr.245–246).",
+        "Indexing: ô trống, chưa xác nhận (tr.245–246).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi interrupt xảy ra, phát số xung và tần số đã đặt. SM284 bật chức năng interrupt input; SM283 đảo logic interrupt ON/OFF. SD176 LSB chọn interrupt Y0, MSB chọn Y1, X0–X7 hoặc user interrupt. SM285 Y0, SM305 Y1, SM325 Y2 theo bảng. Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. Nếu số xung ít hơn số cần giảm tốc thì có thể giảm tần số. Không dùng đồng thời PLSY, PLS hoặc positioning trên cùng cổng xung tốc độ cao (tr.245–246). Step length: 11. Applicable model: VC1 (tr.245–246).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.245–246)."
+  },
+  "constraints": [
+    "Applicable model: VC1 (tr.245–246).",
+    "Bảng operand in S1 hai lần, signature và Operand description dùng S1, S2 (tr.245–246).",
+    "Bảng chọn interrupt có chuỗi \"8×1\" chưa rõ (tr.245–246).",
+    "Công thức Fmin_acc bị mất (tr.245–246)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → DVIT S1 S2 D1 D2. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.245–246)."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_bmov",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "BMOV",
+  "name": "Chép data block",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 105,
+      "page_end": 105,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu data block nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.105).",
+        "Indexing: có dấu √ trên dòng operand (tr.105).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.105"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu data block đích.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, R (tr.105).",
+        "Indexing: có dấu √ trên dòng operand (tr.105).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.105"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số đơn vị trong data block.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.105).",
+        "Indexing: có dấu √ trên dòng operand (tr.105).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.105"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, sao chép S2 đơn vị liên tiếp bắt đầu tại S1 đến S2 đơn vị bắt đầu tại D và giữ nội dung block nguồn (tr.105). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.105).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.105)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.105)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nBMOV D0 D100\n10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → BMOV D0 D100 10, chép D0–D9 sang D100–D109 (tr.105)"
+    }
+  ]
+}

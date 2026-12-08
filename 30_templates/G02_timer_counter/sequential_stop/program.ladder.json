@@ -1,0 +1,604 @@
+{
+  "schema_version": "1.0",
+  "id": "sequential_stop",
+  "title": "Dừng tuần tự ba động cơ băng tải để xả hàng",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Overload1OK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Overload2OK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Overload3OK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopReqPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Motor3",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Motor2",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Motor1",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Drain",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Run",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Stop2Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Stop3Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Start2Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Start1Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "Overload1OK": "X002",
+      "Overload2OK": "X003",
+      "Overload3OK": "X004",
+      "StopReqPB": "X005",
+      "Motor3": "Y000",
+      "Motor2": "Y001",
+      "Motor1": "Y002",
+      "StartPulse": "M0",
+      "StartPrev": "M1",
+      "Healthy": "M2",
+      "Drain": "M3",
+      "Run": "M4",
+      "Stop2Timer": "T0",
+      "Stop3Timer": "T1",
+      "Start2Timer": "T2",
+      "Start1Timer": "T3"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Tạo xung cạnh lên từ bit nhớ scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Cập nhật bit nhớ sau khi tạo xung.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Bất kỳ bảo vệ nào mất thì ngắt toàn bộ.",
+      "action": {
+        "kind": "coil",
+        "target": "Healthy",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Overload1OK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Overload2OK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Overload3OK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Giữ yêu cầu xả khi Motor3 còn chạy; đọc lệnh Motor3 scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "Drain",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Motor3",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "StopReqPB",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Drain",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Dừng thường ưu tiên; chỉ nhận Start khi dây chuyền đã dừng.",
+      "action": {
+        "kind": "coil",
+        "target": "Run",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopReqPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Drain",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Run",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "StartPulse",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Motor3",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Đợi 5 s kể từ yêu cầu dừng thường.",
+      "action": {
+        "kind": "ton",
+        "instance": "Stop2Timer",
+        "input": {
+          "op": "contact",
+          "ref": "Drain",
+          "negated": false
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Đợi thêm 5 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "Stop3Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Drain",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Stop2Timer.Q",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Giữ Motor3 đang chạy đến hết xả; không khởi động trong pha xả.",
+      "action": {
+        "kind": "coil",
+        "target": "Motor3",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Run",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Drain",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Motor3",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Stop3Timer.Q",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Chờ 5 s khởi động Motor2.",
+      "action": {
+        "kind": "ton",
+        "instance": "Start2Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Motor3",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Giữ Motor2 đang chạy tối đa 5 s khi xả.",
+      "action": {
+        "kind": "coil",
+        "target": "Motor2",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Motor3",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Run",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Start2Timer.Q",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Drain",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Motor2",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Stop2Timer.Q",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Chờ thêm 5 s khởi động Motor1.",
+      "action": {
+        "kind": "ton",
+        "instance": "Start1Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Motor2",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Dừng cấp hàng ngay khi mất Run.",
+      "action": {
+        "kind": "coil",
+        "target": "Motor1",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Motor2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Start1Timer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 97,
+      "page_end": 97,
+      "note": "State relay S và STL/SFC cho điều khiển theo bước."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 100,
+      "note": "Timer thường FX3U, cơ sở 100 ms, tiếp điểm Q và reset."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 102,
+      "page_end": 102,
+      "note": "Preset K/D, thời điểm cập nhật tiếp điểm và độ chính xác timer."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193,
+      "note": "LD/LDI, OUT, AND/ANI, OR/ORI và ví dụ."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 782,
+      "page_end": 782,
+      "note": "Ví dụ SFC khởi động 4 động cơ theo timer và dừng theo thứ tự ngược."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1393,
+      "page_end": 1393,
+      "note": "FX5 TON/TON_10, giao diện IN/PT/Q/ET."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 204,
+      "page_end": 204,
+      "note": "S7-1200 TON: Generate ON-delay."
+    }
+  ],
+  "assumptions": [
+    "Motor1 là đầu cấp hàng, Motor3 là cuối dòng; các output chỉ là lệnh chạy, không phải phản hồi contactor.",
+    "StopOK và Overload1OK/2OK/3OK TRUE khi khoẻ. Nút StartPB dùng cạnh lên bằng bit nhớ scan trước; khi giữ Start qua lỗi hoặc dừng, phải nhả rồi nhấn lại.",
+    "Cold start không lưu; StartPB đang TRUE ở cold start được xem là cạnh lên. Nếu máy cần chống khởi động khi cấp điện, phải bổ sung mạch cho phép khởi động và xác nhận reset theo đánh giá rủi ro.",
+    "TON preset cố định 5000 ms. Mô hình hiện hành lấy lần TRUE đầu tiên là t=0; Q TRUE ở quan sát thứ 51 (50 khoảng scan 100 ms). Hai mốc cách nhau đúng 5 s trong mô hình; sai số trên FX3U phụ thuộc tick 100 ms và scan (tr.102).",
+    "E-Stop và chức năng an toàn phải dùng mạch cứng/relay an toàn độc lập; địa chỉ FX3U chỉ là ví dụ. Dùng phản hồi chạy thực tế, giám sát kẹt hàng và liên động cứng nếu đánh giá rủi ro yêu cầu.",
+    "StopReqPB TRUE là dừng thường (NO); StopOK FALSE hoặc bất kỳ quá tải nào dừng nhanh toàn bộ. Dừng nhanh có ưu tiên tuyệt đối.",
+    "Nếu yêu cầu dừng trong khi mới khởi động một phần, chỉ giữ những động cơ đang chạy; Motor3 vẫn xả tối đa 10 s. Start trong pha xả bị bỏ qua, cần cạnh mới sau khi dừng hoàn toàn."
+  ]
+}

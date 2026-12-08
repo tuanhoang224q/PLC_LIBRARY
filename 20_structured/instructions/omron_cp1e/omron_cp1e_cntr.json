@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_cntr",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "CNTR",
+  "name": "BCD reversible counter",
+  "category": "counter",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 119,
+      "page_end": 121,
+      "note": "W483, physical PDF pages; instruction description."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Checked W483 extracted instruction text, symbols, operand and flag tables, precautions and available examples.",
+    "limitations": [
+      "Not compiled in CX-Programmer or tested on a PLC.",
+      "No ST example in this section.",
+      "LD descriptions refer to source symbols or diagrams; not executable ladder files."
+    ]
+  },
+  "operands": [
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "COUNTER"
+      ],
+      "description": "Counter number, one word.",
+      "constraints": [
+        "0–255 decimal."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Set value, one word.",
+      "constraints": [
+        "#0000–#9999 (BCD)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Rising increment/decrement inputs change PV by one; simultaneous edges leave PV unchanged. Wrap SV→0 or 0→SV sets CF; next count clears CF.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Reset input takes priority and clears PV to zero and CF OFF."
+  },
+  "constraints": [
+    "Function code: 012",
+    "P_ER ON for invalid BCD S; OFF otherwise. Other flags not listed.",
+    "IL input order II, DI, R then counter; LD uses increment input, decrement input and reset input."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Source p.120: CIO 0.00 increment, 0.01 decrement, 0.02 reset; SV 3."
+    },
+    {
+      "language": "IL",
+      "code": "LD 0.00\nLD 0.01\nLD 0.02\nCNTR 0006 #5000"
+    }
+  ]
+}

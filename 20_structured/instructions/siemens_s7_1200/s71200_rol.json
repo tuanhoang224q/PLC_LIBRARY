@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_rol",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 301,
+      "page_end": 301,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "ROL",
+  "name": "Quay bit sang trái",
+  "category": "shift",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "Integers"
+      ],
+      "description": "Mẫu bit đầu vào.",
+      "constraints": []
+    },
+    {
+      "name": "N",
+      "direction": "in",
+      "data_types": [
+        "USInt",
+        "UDInt"
+      ],
+      "description": "Số vị trí bit.",
+      "constraints": []
+    },
+    {
+      "name": "OUT",
+      "direction": "out",
+      "data_types": [
+        "Integers"
+      ],
+      "description": "Mẫu bit kết quả.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Quay mẫu bit của IN sang trái N vị trí rồi ghi kết quả vào OUT.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Trong LAD/FBD, chọn kiểu dữ liệu từ danh sách trên phần tử lệnh.",
+    "Khi N bằng 0, OUT nhận IN.",
+    "Bit đi ra một đầu được đưa vào đầu đối diện. Lệnh vẫn quay khi N lớn hơn độ rộng dữ liệu.",
+    "Ví dụ độ rộng trong nguồn là 8 bit cho Byte, 16 bit cho Word và 32 bit cho DWord.",
+    "Bảng kiểu dữ liệu ghi N là USInt hoặc UDInt. Mẫu cú pháp SCL ghi ký hiệu _uint_in.",
+    "ENO bằng TRUE sau khi lệnh thực thi."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp ROL kiểu Word. Nối MauBit vào IN, đặt N bằng 1 và ghi OUT vào KetQua."
+    },
+    {
+      "language": "ST",
+      "code": "#ket_qua := ROL(IN:=#mau_bit, N:=#so_bit);"
+    }
+  ]
+}

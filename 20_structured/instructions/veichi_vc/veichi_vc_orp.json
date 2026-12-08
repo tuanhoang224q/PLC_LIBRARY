@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_orp",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "ORP",
+  "name": "OR với rising edge của contact",
+  "category": "contact_logic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 80,
+      "page_end": 80,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Ô mẫu IL trên bảng tr.80 ghi LD (S). Tên mục và Function description hoặc Application instance xác định mnemonic. Văn bản ví dụ có chỗ lệch ký hiệu contact/coil. IL giữ theo dòng trích được."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tiếp điểm chỉ định.",
+      "constraints": [
+        "Applicable soft element đọc được: X, Y, M, S, LM, SM, C, T (tr.80).",
+        "Indexing: chưa xác nhận từ cột trống (tr.80).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.80"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "OR energy flow hiện tại với xung rising edge của S (tr.80). Step length: 1. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.80).",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Xung chỉ hợp lệ trong scan phát hiện cạnh (tr.80)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.80)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD  M0\nOUT Y0\nLD  M2\nORP M1\nINC  D0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → coil Y0. NO M2 song song ORP M1 → INC D0 (tr.80)"
+    }
+  ]
+}

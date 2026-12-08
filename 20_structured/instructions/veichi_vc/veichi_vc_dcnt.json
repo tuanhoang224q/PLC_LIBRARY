@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dcnt",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DCNT",
+  "name": "Counter tăng hoặc giảm 32 bit",
+  "category": "counter",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 90,
+      "page_end": 91,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "C element lưu count value và counting coil.",
+      "constraints": [
+        "Applicable soft element đọc được: C (tr.90).",
+        "Indexing: chưa xác nhận từ cột trống (tr.90)."
+      ]
+    },
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Preset point của counter.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.90).",
+        "Indexing: có dấu √ trên dòng operand (tr.90).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.90"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Mỗi cạnh OFF → ON tăng hoặc giảm D một đơn vị theo SM tương ứng. Khi đếm tăng, coil ON nếu count value ≥ S. Khi đếm giảm, coil OFF nếu count value ≤ S. Tăng qua 2147483647 quay về −2147483648, giảm qua −2147483648 quay về 2147483647 (tr.90–91). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.90).",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.90–91)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.90).",
+    "D trong C200–C235 (tr.91). SM chọn hướng đếm (tr.91)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M0\nDCNT C235\nD0"
+    },
+    {
+      "language": "LD",
+      "code": "NO M0 → DCNT C235 với preset D0 (tr.90–91)"
+    }
+  ]
+}

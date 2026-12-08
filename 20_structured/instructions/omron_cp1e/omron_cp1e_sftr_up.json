@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "omron_cp1e_sftr_up",
+  "vendor": "omron",
+  "family": "CP1E",
+  "mnemonic": "@SFTR",
+  "name": "Reversible shift register",
+  "category": "data_shift",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Notation for differentiation and immediate refresh."
+    },
+    {
+      "doc_id": "a06e9257be1d",
+      "page_start": 165,
+      "page_end": 166,
+      "note": "W483 instruction description; physical PDF pages."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared W483 extracted pages with original PDF text layer, including operand tables, flags, function and sample diagrams.",
+    "limitations": [
+      "No ST example in these sections.",
+      "LD sample diagrams transcribed as text; no CX-Programmer compile or PLC test."
+    ]
+  },
+  "operands": [
+    {
+      "name": "C",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Control word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Bit 15 reset; bit 14 shift input; bit 13 data input; bit 12 direction (1 left, 0 right)."
+      ]
+    },
+    {
+      "name": "St",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "Starting word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable range; St and E in same area."
+      ]
+    },
+    {
+      "name": "E",
+      "direction": "inout",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "End word.",
+      "constraints": [
+        "Allowed areas: CIO, WR, HR, AR, T, C, DM, @DM, *DM; constants not allowed. CF, pulse bits and TR bits not allowed.",
+        "Variable range; St and E in same area."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "On OFF-to-ON transition of shift input C.14, shifts one bit in direction C.12; inserts C.13 at vacated end; outgoing bit goes to CY. Reset C.15 clears register and CY and overrides shift. Executes on OFF-to-ON transition of execution condition.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "C.15 ON clears register and CY."
+  },
+  "constraints": [
+    "Function code: 084",
+    "Applicable program areas: step program areas, subroutines, interrupt tasks.",
+    "P_ER ON if St > E; OFF otherwise. P_CY set to shifted-out bit; OFF on reset.",
+    "Manual discrepancy: p.166 sample prose says 1: Right, while p.165 control diagram and p.166 left-shift diagram show 1: Left; retain conflict and verify before use."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "W483 p.166 base example: CIO 0.00 enables SFTR with W0 as control and CIO 100–102 as register. Base LD instruction: SFTR W0 100 102. Variant @SFTR is listed separately in the manual; no distinct sample shown here."
+    }
+  ]
+}

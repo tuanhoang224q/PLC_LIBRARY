@@ -47,6 +47,11 @@ Giao tiếp với người dùng bằng **tiếng Việt**.
 - Đầu ra code PLC luôn gồm **ST (text)** và **Ladder**.
 
 
+## Git (2026-12-08)
+- `60_index/library.db` và `10_processed/chunks/` KHÔNG đưa vào Git (sinh lại được). Sau khi clone: `python tools/index_library.py --session Sxx --rebuild`.
+- Không commit `__pycache__/`, `*.log`, `tracking/logs/`, `.vs/`, `.claude/settings.local.json` (xem `.gitignore`).
+- GitHub chặn file >100 MB; file >50 MB bị cảnh báo. Kiểm tra trước khi thêm tài liệu lớn.
+
 ## Điều chỉnh cấu trúc 2026-12-07
 - Các project đã giải nén nằm trực tiếp tại `00_raw/21_PROJECTS/<project>/`; tra `packages.csv.extracted_to` để xác định thư mục gói.
 - `packages.csv.status=ZIP_DELETED`: người dùng đã xoá ZIP; giữ đường dẫn ZIP lịch sử, SHA-256 và thông tin giải nén để truy vết. Không xem đây là tài liệu mất.
@@ -129,4 +134,69 @@ Giao tiếp với người dùng bằng **tiếng Việt**.
 ## GĐ 5.3 Mitsubishi FX đời trước – S16
 
 - Hoàn thành phạm vi 5.3. Bảng đối chiếu FX1S, FX1N và FX2N/FX2NC ở 20_structured/memory_maps/S16_MITSUBISHI_FX1_FX2_DEVICE_COMPARISON.md. Ba JSON bên cạnh ghi dải M/S/T/C/D và cơ chế latch.
-- FX1S có T32–T62 đổi bước theo M8028. FX1N tách vùng EEPROM và giữ bằng tụ. Đọc ghi chú nguồn khi tra timer tích lũy và latch cố định FX2NC. Tiếp tục GĐ 5.4 theo GOAL_MAP.
+- FX1S có T32–T62 đổi bước theo M8028. FX1N tách vùng EEPROM và giữ bằng tụ. Đọc ghi chú nguồn khi tra timer tích lũy và latch cố định FX2NC.
+
+## Thứ tự mới (chốt 2026-12-08) – xem GOAL_MAP mục 3A
+- **GĐ 8.0 xong ở S17.** MCP server `plc-library` (`tools/mcp_server.py`, đăng ký trong `.mcp.json`) có 4 tool chỉ đọc: `list_sources`, `get_instruction`, `map_address`, `search_manual`. Thử không cần Claude: `python tools/mcp_server.py call <tool> '<json>'`. Skill quy trình nằm ở `.claude/skills/plc-programming/SKILL.md`. Khi thêm nhóm dữ liệu mới vào `20_structured/` thì server tự đọc; cập nhật câu `not_covered_yet` trong `list_sources`.
+- **GĐ 7.0 xong ở S18.** Bộ đề `50_eval/eval_v0.json` (44 câu) chấm bằng `python tools/evaluate_eval.py`; điểm cơ sở ở `tracking/eval_baseline.json`. Sau mỗi thay đổi tìm kiếm phải chạy lại và so với baseline; không sửa đáp án để nâng điểm. Kết luận: **cần GĐ 3.1** (search_manual không tìm được bằng tiếng Việt; bản ghi lệnh thiếu alias tiếng Anh/đồng nghĩa). Gói tiếp theo là GĐ 3.1.
+- **GĐ 3.1 xong ở S19.** Chính sách: người dùng nói tiếng Việt, agent tra cứu bằng thuật ngữ tiếng Anh/mnemonic. `tools/build_aliases.py` sinh `20_structured/instructions/aliases_en.json` (alias tiếng Anh lấy từ manual nguồn, có doc_id + trang). **Chạy lại script này sau mỗi gói GĐ 5 có thêm bản ghi lệnh**, rồi chạy `evaluate_eval.py`. Eval assisted 100% (`tracking/eval_s19.json`).
+
+## GĐ 5.4 Siemens – S20 gói 1
+- 56 lệnh S7-1200 trong `20_structured/instructions/siemens_s7_1200/` (đọc README nhóm). Đối chiếu chéo IEC ↔ FX5 ↔ S7-1200 ở `20_structured/crossref/instruction_equivalents.json`; gói sau thêm dòng vào file này, chỉ dùng id có thật.
+- Quy trình dùng Codex để giảm token: Claude viết prompt (phạm vi trang, schema, file được phép sửa) → `codex.exe exec -C <repo> -s workspace-write -o <out> - < prompt` (bản trong extension VS Code `openai.chatgpt`) → Claude tự chạy lại validator trên repo thật, đối chiếu ≥10% bản ghi với PDF, `build_aliases.py`, `evaluate_eval.py`. Sandbox Codex không đọc được `library.db`.
+- `validate_knowledge.py` chấp nhận mnemonic ký hiệu (=, <>, >=…). S21 gói 2: thêm 46 lệnh chương 8.6–8.10, nhóm có 102 bản ghi. Gói tiếp theo: vùng nhớ S7-1200 (I/Q/M/DB, retentive) → `20_structured/memory_maps/`.
+- Thứ tự gốc: **GĐ 7.0**: eval sớm 30–50 câu có câu tiếng Việt. Tiếp theo **GĐ 3.1** Hybrid search, chỉ làm nếu eval yêu cầu. Cuối cùng mới quay lại GĐ 5.4 Siemens.
+- Không dựng GraphRAG/graph DB hay framework agentic riêng. Không để AI tự ghi tri thức khi chưa qua validate và người dùng duyệt.
+
+## GĐ 5.4 Siemens – S22 gói 3 (vùng nhớ)
+- Bảng `20_structured/memory_maps/siemens_s7_1200_memory.json` (`addressing: byte_bit`, start/end là **địa chỉ byte**). Đọc `S22_SIEMENS_S7_1200_MEMORY_AREAS.md` để tra system/clock memory, retentive và đối chiếu FX3U/FX5U.
+- `map_address` nhận I0.0, IW64, MD20, I0.3:P, DB5.DBX2.1 (có hoặc không có `%`). Không có region DB/L vì manual không nêu dải. Kiểm tra mọi bảng vùng nhớ bằng `python tools/validate_memory_map.py`.
+
+## GĐ 5.4 Siemens – S23 gói 3b
+- `siemens_s7_200_smart_memory.json`: region có `addressing: element` cho T/C/HC/AC (start/end là số phần tử). `map_address` lọc theo model (vd family "SR30"). Đọc `S23_SIEMENS_S7_200_SMART_S7_1500_MEMORY.md`: SR30 có VB12287 (E.5) và VB12281 (Retentive Ranges), S7-1500 chỉ có khác biệt định tính.
+- Agent phụ: chỉ dùng Codex (người dùng chốt 2026-12-08).
+
+## GĐ 5.4 Siemens – S24 gói 4 (PID)
+- Lệnh `20_structured/instructions/siemens_pid/` (PID_Compact V2/V3, PID_3Step V2, PID_Temp). Mã lỗi ở thư mục mới `20_structured/error_codes/siemens_pid/` (57 ErrorBits, mỗi mã một file, theo error_code.schema). Kiểm tra: `python tools/validate_knowledge.py --group siemens_pid --kind error_code`.
+- MCP có tool thứ 5 `get_error_code`. Nhóm mã lỗi mới đặt trong `error_codes/<group>/` thì server tự đọc.
+
+## GĐ 5.5 Veichi VC – S25 gói 1
+- 60 lệnh trong `20_structured/instructions/veichi_vc/` từ 8d9225e42bea tr.70–107 (chương 5 và 6.1–6.2.8, tới XCH). Đọc README nhóm. Manual chỉ có IL/LD, không có ST. Bảng soft element có ô gộp, đọc constraints của operand.
+- Gói tiếp: bảng soft element VC (chương 3) vào `memory_maps/`, sau đó lệnh từ DXCH (tr.107).
+
+## GĐ 5.5 Veichi VC – S26 gói 2
+- Bảng `20_structured/memory_maps/veichi_vc_devices.json` chỉ có VC1S/VC1; truyền model vào family của `map_address` (vd "VC1S"). X/Y là bát phân. Đọc `S26_VEICHI_VC_SOFT_ELEMENTS.md` để tra time base T, loại C, Saving Range và chênh lệch manual. Không có region R/VC2/3/5.
+
+## GĐ 5.5 Veichi VC – S27 gói 3
+- veichi_vc có 106 lệnh (tới 6.4.20 DEG, tr.130). Lệnh 32 bit (D…) và số thực (R…) là bản ghi riêng. Manual có lỗi in ở điều kiện lỗi SQT/DIV và ví dụ DMUL; đọc constraints trước khi dùng. Gói tiếp: 6.5 Value conversion (tr.130).
+
+## GĐ 5.5 Veichi VC – S28 gói 4
+- veichi_vc có 153 lệnh (tới 6.8.8 EROMWR, tr.158). FROM/TO/DFROM/DTO chỉ dùng cho VC2/VC3/VC5. Số hiệu cờ chung: Zero SM80, Carry SM81, Borrow SM82 (tr.69, 344); SM85 chọn chế độ ASCII.
+- Có thể chạy song song luồng Codex thứ 2 với `-s read-only` để rà chéo (không ghi repo); luồng ghi repo chỉ chạy một.
+
+## GĐ 5.5 Veichi VC – S29 gói 5
+- veichi_vc có 264 lệnh, phủ hết chương 5–6 (tới 6.23, tr.263). Tiếp điểm so sánh 6.16 là veichi_vc_ld_cmp/and_cmp/or_cmp (kèm ldd/ldr…); veichi_vc_ld/and/or là tiếp điểm cơ bản. Nhiều lệnh chỉ dùng cho VC2/VC3/VC5.
+- Chạy song song nhiều luồng Codex ghi: chia phạm vi không chồng nhau; mỗi luồng chỉ tạo file riêng và ghi phần dùng chung vào tracking/_parallel/; Claude gộp, đổi tên file trùng, validate, rồi xóa thư mục tạm.
+
+## GĐ 5.5–5.9 – S30 (5 luồng Codex song song)
+- Veichi xong 5.5: thêm `error_codes/veichi_vc/` 65 mã. Nhóm lệnh mới `omron_cp1e` (56), `panasonic_fp0r` (58), `automationdirect_dl405` (50, hình nguồn ở `figures/`). Bảng `memory_maps/omron_cp1_memory.json` CP1H/CP1L; map_address nhận địa chỉ Omron (CIO 0.00, W5.03, D200, T0000; family "CP1H"/"CP1L").
+- Mnemonic có ký hiệu (ST/, OR↑, ST=) là bản ghi riêng; get_instruction ưu tiên khớp nguyên văn. Inovance chưa có manual lệnh trong kho.
+- Song song 5 luồng: mỗi luồng một hãng/thư mục; validator chạy `--no-report`; Claude gộp `tracking/_parallel/` → instructions_done.csv, crossref, `tracking/sNN_review_sample.json`, rồi xoá thư mục tạm. Kiểm tra mọi file nguồn trỏ vào `_parallel` trước khi xoá.
+
+## GĐ 5.7–5.9 – S31 gói 2
+- omron_cp1e 164 lệnh, panasonic_fp0r 114 lệnh + `memory_maps/panasonic_fp0r_devices.json` (map_address: R10F = word 10 bit F, family "FP0R"/"C32"/"T32"), automationdirect_dl405 100 IBox (hết manual). Chỗ dừng ghi ở README từng nhóm và GOAL_MAP.
+- Codex trên Windows hay biến "–" thành "?": sau mỗi đợt grep `[0-9A-Za-z]\?[0-9A-Za-z]` trong 20_structured rồi sửa. Khi gộp crossref chỉ nối phần ghi chú mới (nhiều luồng cùng mở rộng một dòng).
+
+## GĐ 5.7–5.8 – S32 gói 3
+- omron_cp1e 320 lệnh (đủ 72 tiếp điểm so sánh, so sánh thời gian =DT…, chuyển đổi/logic tới tr.264), panasonic_fp0r 166 lệnh (tới hết chương 12). Bản ghi FP0R phân biệt chữ ký bằng số F (vd panasonic_fp0r_f32_div); get_instruction tìm theo mnemonic "F32" với family "FP0R".
+- Không có W480 trong kho nên chưa có bảng vùng nhớ CP1E. Review gộp ở tracking/s32_review_sample.json.
+
+## GĐ 6.1 – S33 mẫu cơ bản
+- 6 mẫu trong `30_templates/G01_basic/` (đọc README nhóm). Chỉ sửa `program.ladder.json` rồi chạy `python tools/ladder_ir.py export <json> --out <thư mục>`; không sửa tay các file sinh ra.
+- Kiểm tra: `python tools/evaluate_templates.py --group G01_basic` (test case trong testcases.json chạy trên mô hình ST và IL) và `powershell -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G01_basic -Expected 6 -ReportPath tracking\template_xml_validation.json`. Checklist ở tracking/templates_done.csv (software_checked).
+- Quy ước: StopOK/OverloadOK là TRUE khi khoẻ; dừng ưu tiên; tải loại trừ nhau bắt buộc có khoá chéo cứng. Profile core_scan_v1 không có cạnh, so sánh hay số học; mẫu cần những thứ đó phải mở rộng Ladder-IR trước.
+
+## GĐ 6.2 – S34 mẫu timer/counter
+- 10 mẫu trong `30_templates/G02_timer_counter/` (đọc README nhóm). Kiểm tra: `python tools/evaluate_templates.py --group G02_timer_counter` và `evaluate_ladder_xml.ps1 -Folder 30_templates\G02_timer_counter -Expected 10 -ReportPath tracking\template_xml_validation_g02.json`.
+- Luồng song song dùng `evaluate_templates.py --only <id...> --no-report`. Cạnh lên dựng bằng bit nhớ scan trước; trễ tắt dựng bằng TON. Đèn giao thông chỉ cho học tập/sa bàn.
+- Codex có thể từ chối đề tài nghe "nhạy cảm" (đèn giao thông): ghi rõ bối cảnh học tập và giới hạn an toàn trong prompt.

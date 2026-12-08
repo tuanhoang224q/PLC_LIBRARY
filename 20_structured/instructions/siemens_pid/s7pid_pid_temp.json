@@ -1,0 +1,357 @@
+{
+  "schema_version": "1.0",
+  "id": "s7pid_pid_temp",
+  "vendor": "siemens",
+  "family": "S7-1200/S7-1500",
+  "sources": [
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 369,
+      "page_end": 430,
+      "note": "SIMATIC S7-1200/S7-1500 PID Control Function Manual, mục 11.3."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu SIMATIC S7-1200/S7-1500 PID Control Function Manual, số trang vật lý PDF.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "mnemonic": "PID_Temp",
+  "name": "Bộ điều khiển PID nhiệt độ heating/cooling",
+  "category": "pid_control",
+  "languages": [
+    "LD",
+    "ST"
+  ],
+  "operands": [
+    {
+      "name": "Setpoint",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Giá trị đặt Automatic mode, trong cả hai dải Config.SetpointLowerLimit–Config.SetpointUpperLimit và Config.InputLowerLimit–Config.InputUpperLimit. (tr. 383).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 383)."
+      ]
+    },
+    {
+      "name": "Input",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Process value lấy từ tag chương trình khi Config.InputPerOn = FALSE. (tr. 383).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 383)."
+      ]
+    },
+    {
+      "name": "Input_PER",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Process value lấy từ analog input khi Config.InputPerOn = TRUE. (tr. 383).",
+      "constraints": [
+        "Mặc định 0 (tr. 383)."
+      ]
+    },
+    {
+      "name": "Disturbance",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Biến nhiễu hoặc giá trị precontrol. (tr. 383).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 383)."
+      ]
+    },
+    {
+      "name": "ManualEnable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cạnh lên kích hoạt Manual mode (State = 4), giữ nguyên Mode. Khi TRUE, ModeActivate không đổi chế độ. Cạnh xuống áp dụng Mode. (tr. 383).",
+      "constraints": [
+        "Mặc định FALSE (tr. 383)."
+      ]
+    },
+    {
+      "name": "ManualValue",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Đặt PidOutputSum trong Manual mode. Khi bật cả hai nhánh, giá trị dương cho heating, âm cho cooling. Giới hạn theo Config.Output.Heat và Config.Output.Cool. (tr. 383).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 383)."
+      ]
+    },
+    {
+      "name": "ErrorAck",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cạnh lên xóa ErrorBits và Warning. (tr. 384).",
+      "constraints": [
+        "Mặc định FALSE (tr. 384)."
+      ]
+    },
+    {
+      "name": "Reset",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cạnh lên chuyển sang Inactive và xóa ErrorBits, Warning. Giữ TRUE duy trì Inactive và khóa đổi chế độ. Cạnh xuống áp dụng Mode nếu ManualEnable = FALSE. (tr. 384).",
+      "constraints": [
+        "Mặc định FALSE (tr. 384)."
+      ]
+    },
+    {
+      "name": "ModeActivate",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cạnh lên áp dụng chế độ đang ghi ở Mode. (tr. 384).",
+      "constraints": [
+        "Mặc định FALSE (tr. 384)."
+      ]
+    },
+    {
+      "name": "ScaledInput",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Process value đã scale. (tr. 384).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 384)."
+      ]
+    },
+    {
+      "name": "OutputHeat",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Đầu ra Heat dạng REAL, scale PidOutputSum theo Config.Output.Heat. Với PID_Temp V2, chỉ tính khi Config.ActivateHeating = TRUE. V1.x luôn tính OutputHeat. (tr. 384).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 384)."
+      ]
+    },
+    {
+      "name": "OutputCool",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Đầu ra Cool dạng REAL, scale PidOutputSum theo Config.Output.Cool. Với PID_Temp V2, chỉ tính khi Config.ActivateCooling = TRUE. Chỉ tính khi cooling được bật. (tr. 384).",
+      "constraints": [
+        "Mặc định 0.0 (tr. 384)."
+      ]
+    },
+    {
+      "name": "OutputHeat_PER",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu ra analog Heat, scale theo Config.Output.Heat.PerLowerScaling và PerUpperScaling. Chỉ tính khi Config.ActivateHeating = TRUE và Config.Output.Heat.Select = 2. (tr. 384).",
+      "constraints": [
+        "Mặc định 0 (tr. 384)."
+      ]
+    },
+    {
+      "name": "OutputCool_PER",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu ra analog Cool, scale theo Config.Output.Cool.PerLowerScaling và PerUpperScaling. Chỉ tính khi Config.ActivateCooling = TRUE và Config.Output.Cool.Select = 2. (tr. 385).",
+      "constraints": [
+        "Mặc định 0 (tr. 385)."
+      ]
+    },
+    {
+      "name": "OutputHeat_PWM",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đầu ra PWM Heat, scale theo Config.Output.Heat.PwmLowerScaling và PwmUpperScaling. Chỉ tính khi Config.ActivateHeating = TRUE và Config.Output.Heat.Select = 1. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "OutputCool_PWM",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đầu ra PWM Cool, scale theo Config.Output.Cool.PwmLowerScaling và PwmUpperScaling. Chỉ tính khi Config.ActivateCooling = TRUE và Config.Output.Cool.Select = 1. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "SetpointLimit_H",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "TRUE khi Setpoint đạt hoặc vượt giá trị nhỏ hơn giữa Config.SetpointUpperLimit và Config.InputUpperLimit. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "SetpointLimit_L",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "TRUE khi Setpoint đạt hoặc thấp hơn giá trị lớn hơn giữa Config.SetpointLowerLimit và Config.InputLowerLimit. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "InputWarning_H",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "TRUE khi ScaledInput ≥ Config.InputUpperWarning. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "InputWarning_L",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "TRUE khi ScaledInput ≤ Config.InputLowerWarning. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "State",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chế độ đang hoạt động. Xem bảng State/Mode trong semantics. (tr. 385).",
+      "constraints": [
+        "Mặc định 0 (tr. 385)."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "TRUE khi có ít nhất một lỗi đang xảy ra trong chu kỳ hiện tại. (tr. 385).",
+      "constraints": [
+        "Mặc định FALSE (tr. 385)."
+      ]
+    },
+    {
+      "name": "ErrorBits",
+      "direction": "out",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Bitmask lỗi retentive. Cạnh lên Reset hoặc ErrorAck xóa giá trị. (tr. 385).",
+      "constraints": [
+        "Mặc định DW#16#0 (tr. 385)."
+      ]
+    },
+    {
+      "name": "Mode",
+      "direction": "inout",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chế độ yêu cầu, retentive. Xem bảng State/Mode trong semantics. (tr. 386).",
+      "constraints": [
+        "Mặc định 4 (tr. 386)."
+      ]
+    },
+    {
+      "name": "Master",
+      "direction": "inout",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Giao diện cascade của slave. Khi Config.Cascade.IsSlave = TRUE, nối với Slave của master. Gọi master trước slave trong cùng cyclic interrupt OB. (tr. 386).",
+      "constraints": [
+        "Mặc định DW#16#0 (tr. 386)."
+      ]
+    },
+    {
+      "name": "Slave",
+      "direction": "inout",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "Giao diện cascade để trao đổi chế độ, giới hạn và substitute setpoint với master. (tr. 386).",
+      "constraints": [
+        "Mặc định DW#16#0 (tr. 386)."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Tạo PidOutputSum từ sai lệch điều khiển rồi scale riêng cho heating và cooling. PID parameter switching dùng bộ tham số riêng cho từng nhánh. Trong cascade, master và slave trao đổi dữ liệu qua Master/Slave và master được gọi trước slave trong cùng cyclic interrupt OB (tr. 372–382, 384–386).\n\nState cho biết chế độ hiện tại. Ghi Mode rồi tạo cạnh lên ModeActivate để yêu cầu chuyển chế độ. Mode là InOut retentive, cũng được áp dụng ở cạnh xuống Reset (khi ManualEnable = FALSE), cạnh xuống ManualEnable hoặc khi CPU cold restart nếu RunModeByStartup = TRUE. Mode nhận 0, 1, 2, 3, 4 (tr. 383–386, 416–422). Khi bắt đầu tuning, khối cất State trước đó vào Mode. Tuning thành công chuyển sang Automatic mode (tr. 383–386, 416–422).\n\nBảng State / Mode (tr. 383–386, 416–422)\n0 → Inactive\n1 → Pretuning\n2 → Fine tuning\n3 → Automatic mode\n4 → Manual mode\n5 → Substitute output value with error monitoring\n\nInactive đặt PidOutputSum, các đầu ra REAL và analog về 0, PWM về FALSE. ManualValue đặt PidOutputSum trong Manual mode. Heat.EnableTuning và Cool.EnableTuning chọn nhánh để tuning (tr. 383, 386, 416–421).\n\nCạnh lên ManualEnable buộc State = 4 và giữ nguyên Mode. Khi ManualEnable = TRUE, cạnh lên ModeActivate không đổi chế độ. Cạnh xuống ManualEnable áp dụng Mode (tr. 383).\n\nGọi instance vô điều kiện trong cyclic interrupt OB. Sampling time của khối là khoảng giữa hai lần gọi, lý tưởng bằng chu kỳ OB. Khi khởi động hoặc đổi mode, khối lấy trung bình 10 mẫu đầu. Lỗi 0800h xuất hiện khi trung bình mới ≥ 1.1 hoặc ≤ 0.9 lần trung bình cũ trong tuning, hoặc ≥ 1.5 hoặc ≤ 0.5 lần trong Automatic mode. CycleTime.EnMonitoring = FALSE cho phép gọi trong OB1 với chất lượng điều khiển giảm. Sampling time của thuật toán PID là khoảng giữa hai lần tính output, được xác định khi tuning và làm tròn theo bội số chu kỳ gọi. Các chức năng khác thực hiện mỗi lần gọi. (tr. 381–382, 423). Khi có cả heating và cooling với PID parameter switching, mỗi nhánh dùng một sampling time thuật toán. Chu kỳ PWM lấy từ sampling time tương ứng hoặc từ Config.Output.Heat.PwmPeriode/Config.Output.Cool.PwmPeriode khi đặt chu kỳ ngắn hơn (tr. 382, 428–429).\n\nKhi ActivateRecoverMode = FALSE, lỗi đưa khối về Inactive. Khởi động lại bằng cạnh xuống Reset hoặc cạnh lên ModeActivate. Khi TRUE ở Automatic mode, lỗi 0000_0001, 0000_0800 và 0004_0000 cho phép tiếp tục Automatic mode. Các lỗi 0000_0002, 0000_0200, 0000_0400 và 0000_1000 chuyển sang State = 5. Khối trở về Automatic mode khi nguyên nhân lỗi hết. SetSubstituteOutput = TRUE dùng SubstituteOutput, FALSE giữ giá trị hợp lệ cuối. Lỗi 0800_0000 cũng cho phép tiếp tục Automatic mode khi recovery bật. Trong Manual mode, ActivateRecoverMode = TRUE giữ mode và dùng SubstituteOutput khi ManualValue sai định dạng. Bảng ErrorBits nêu fallback theo nhánh khi SubstituteOutput sai định dạng, xem ghi chú nguồn mã 0002_0000 (tr. 421–426).",
+    "execution": "continuous",
+    "stateful": true,
+    "reset_behavior": "Cạnh lên Reset chuyển State = 0 và xóa ErrorBits, Warning. Giữ Reset = TRUE duy trì Inactive. Cạnh xuống Reset áp dụng Mode khi ManualEnable = FALSE. Cạnh lên ErrorAck xóa ErrorBits và Warning (tr. 384–385). Khi cạnh xuống Reset vào Mode = 3, IntegralResetMode quyết định cách khởi tạo integral action (tr. 384, 430)."
+  },
+  "constraints": [
+    "Compatibility with CPU and FW (tr. 370). S7-1200 FW từ V4.2 → V1.1<br>V1.0. S7-1200 FW V4.1 → V1.0. S7-1200 G2 FW từ V4.1 → V2.0<br>V1.1. S7-1200 G2 FW V1.0–V4.0 → V1.1. S7-1500 FW từ V4.1 → V2.0<br>V1.1. S7-1500 FW V3.0–V4.0 → V1.1. S7-1500 FW V2.0–V2.9 → V1.1<br>V1.0. S7-1500 FW V1.7–V1.8 → V1.0.",
+    "V2.0 hỗ trợ chỉ cooling, DisableHeating, giữ integral action theo từng chiều và giới hạn integral action chủ động để có thể đổi giới hạn trong Automatic mode (tr. 369).",
+    "Setpoint phải nằm trong giao của dải Config.SetpointLowerLimit/Config.SetpointUpperLimit và dải Config.InputLowerLimit/Config.InputUpperLimit (tr. 383–385).",
+    "SubstituteOutput phải nằm trong giới hạn PidOutputSum. Scaling Config.Output.Heat và Config.Output.Cool xác định giá trị đầu ra tương ứng (tr. 381, 387–388).",
+    "Dải ManualValue theo PidLowerLimit/PidUpperLimit của nhánh duy nhất được bật. Khi bật cả hai nhánh, Config.Output.Cool.PidLowerLimit ≤ ManualValue ≤ Config.Output.Heat.PidUpperLimit. Config.Output.Heat/Cool xác định scaling đầu ra (tr. 383–385).",
+    "Retain.CtrlParams.Heat và Retain.CtrlParams.Cool lưu tham số PID, gồm Gain và Cycle. Bảng static tag ghi Heat.Gain và Cool.Gain ≥ 0.0 còn mô tả Warning 0004_0000 nêu chỉ hỗ trợ giá trị dương. Config.CoolFactor > 0.0 (tr. 394, 410, 413, 427).",
+    "Warning 0000_0000 — không có cảnh báo (tr. 426).",
+    "Warning 0000_0001 — không tìm thấy điểm uốn khi Pretuning (tr. 426).",
+    "Warning 0000_0004 — Setpoint bị giới hạn (tr. 426).",
+    "Warning 0000_0008 — thiếu đặc tính quá trình, dùng phương pháp tính 3 (tr. 426).",
+    "Warning 0000_0010 — Reset hoặc ManualEnable khóa đổi mode (tr. 426).",
+    "Warning 0000_0020 — chu kỳ OB giới hạn sample time thuật toán (tr. 427).",
+    "Warning 0000_0040 — process value vượt ngưỡng cảnh báo (tr. 427).",
+    "Warning 0000_0080 — Mode không hợp lệ (tr. 427).",
+    "Warning 0000_0100 — ManualValue bị giới hạn (tr. 427).",
+    "Warning 0000_0200 — tuning rule không được hỗ trợ (tr. 427).",
+    "Warning 0000_1000 — substitute output vượt giới hạn (tr. 427).",
+    "Warning 0000_4000 — lựa chọn output không được hỗ trợ, dùng OutputHeat hoặc OutputCool (tr. 427).",
+    "Warning 0000_8000 — PIDSelfTune.SUT.AdaptDelayTime không hợp lệ, dùng 0 (tr. 427).",
+    "Warning 0001_0000 — PIDSelfTune.SUT.CoolingMode không hợp lệ, dùng 0 (tr. 427).",
+    "Warning 0002_0000 — master cascade bật đồng thời heating/cooling, PID_Temp chuyển sang heating controller (tr. 427).",
+    "Warning 0004_0000 — Gain hoặc Config.CoolFactor không hợp lệ, giữ Automatic mode với PidOutputSum = 0.0 và dừng tích phân (tr. 427)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Trong cyclic interrupt OB, gọi trực tiếp hộp master rồi hộp slave PID_Temp. Nối Slave của master vào Master của slave và OutputHeat của master vào Setpoint của slave (ví dụ cascade, tr. 386)."
+    },
+    {
+      "language": "ST",
+      "code": "// Ví dụ cascade theo manual. Master được gọi trước đó trong cùng cyclic interrupt OB (tr. 386).\n\"PID_Temp_2\"(Master := \"PID_Temp_1\".Slave, Setpoint := \"PID_Temp_1\".OutputHeat);"
+    }
+  ]
+}

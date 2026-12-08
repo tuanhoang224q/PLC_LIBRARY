@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_strlen",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STRLEN",
+  "name": "Đo chiều dài chuỗi",
+  "category": "character_string",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 230,
+      "page_end": 230,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chuỗi nguồn",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, R (tr.230).",
+        "Indexing: có dấu √ trên dòng operand (tr.230).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.230"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Chiều dài chuỗi",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, SD, C, T, V, R (tr.230).",
+        "Indexing: có dấu √ trên dòng operand (tr.230).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.230"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, ghi chiều dài chuỗi S vào D. Chuỗi kết thúc ở byte 00H đầu tiên. Thiếu 00H trong miền soft element báo \"The element number of the instruction operand is out of range\" (tr.230). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 5. Applicable model: VC3 VC5 (tr.230).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.230)."
+  },
+  "constraints": [
+    "Applicable model: VC3 VC5 (tr.230)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD M1\nSTRLEN D10 D100"
+    },
+    {
+      "language": "LD",
+      "code": "NO M1 → chiều dài chuỗi D10 lưu D100 (tr.230)."
+    }
+  ]
+}

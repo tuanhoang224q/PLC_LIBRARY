@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_xmt",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "XMT",
+  "name": "Gửi dữ liệu free-port",
+  "category": "communication",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 198,
+      "page_end": 199,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.12.2, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Kênh truyền thông; VC1: 1 hoặc 2.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant (tr.198).",
+        "Indexing: ô trống, không có dấu √ (tr.198).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.198"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Địa chỉ đầu dữ liệu gửi.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.198).",
+        "Indexing: ô trống, không có dấu √ (tr.198).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.198"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số byte gửi.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, Z, R (tr.198).",
+        "Indexing: ô trống, không có dấu √ (tr.198).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.198"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Energy flow ON và điều kiện truyền thông thỏa mãn thì gửi qua kênh và địa chỉ chỉ định. Cuối frame không vượt D7999 hoặc V63 tương ứng. Shutdown dừng gửi. SM110/SM120 enable được set khi dùng XMT, clear khi xong, reset khi hủy; SM112/SM122 completion được set khi hoàn tất; SM114/SM124 idle khi không có task (tr.198). VC2 chỉ gửi low byte của word; cấu hình free-port, baud rate, parity, data bit, stop bit (tr.199). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.198). Influenced flag bit để trống (tr.198); không xác định tác động SM80/SM81/SM82.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Shutdown dừng gửi; SM110/SM120 clear sau gửi và reset khi hủy; ví dụ RST SM122 trước gửi (tr.198–199)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.198)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD   SM0\nTON  T0 100\nLD   T0\nRST   T0\nMOV  16# 1 D0\nMOV  16#0 D1\nMOV  16#1 D2\nMOV  16#1 D3\nMOV  16#2 D4\nRST   SM122\nXMT 1 D0 5\nLD   SM122\nINC   D100"
+    },
+    {
+      "language": "LD",
+      "code": "SM0 chạy timer T0 100; T0 reset timer, ghi D0–D4, reset SM122, XMT 1 D0 5; SM122 điều khiển INC D100. Manual nêu chu kỳ gửi 10 s. (tr.198–199)."
+    }
+  ]
+}

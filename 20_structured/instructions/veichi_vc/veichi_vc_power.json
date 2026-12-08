@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_power",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "POWER",
+  "name": "Lũy thừa số thực",
+  "category": "floating_point_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 126,
+      "page_end": 126,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 69,
+      "page_end": 69,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 344,
+      "page_end": 344,
+      "note": "Định danh cờ chung Zero SM80, Carry SM81, Borrow SM82."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand 1.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.126).",
+        "Indexing: có dấu √ trên dòng operand (tr.126).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.126"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Source operand 2.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, D, V, R (tr.126).",
+        "Indexing: có dấu √ trên dòng operand (tr.126).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.126"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: D, V, R (tr.126).",
+        "Indexing: có dấu √ trên dòng operand (tr.126).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.126"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, D=S1 mũ S2. Nguồn ghi Carry SM81 khi ngoài ±1.701412e+038 và Zero SM81 khi bằng 0; bảng còn ghi Borrow. (tr.126). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.126).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.126)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.126).",
+    "S1=0 và S2 ≤ 0, hoặc S1<0 và mantissa của S2 khác 0: báo operand value error và không thực hiện. Nguồn dùng SM81 cho cả Carry và Zero; chưa xác nhận. (tr.126).",
+    "Bảng cờ chung quy định Zero SM80, Carry SM81, Borrow SM82 (tr.69, 344). POWER tr.126 lại ghi Zero SM81 và Carry SM81; giữ nguyên mâu thuẫn, chưa xác nhận cờ Zero thực tế của POWER. Borrow SM82 theo bảng chung; điều kiện đặt riêng chưa nêu."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nPOWER D0 D2 D10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → POWER D0 D2 D10, 55.0 mũ 3.0 =166375.0 (tr.126)"
+    }
+  ]
+}

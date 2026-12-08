@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dsqt",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DSQT",
+  "name": "Căn bậc hai long integer",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 117,
+      "page_end": 117,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Source operand.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.117).",
+        "Indexing: có dấu √ trên dòng operand (tr.117).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.117"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Destination operand.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.117).",
+        "Indexing: có dấu √ trên dòng operand (tr.117).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.117"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, lấy căn bậc hai S ghi D. Zero SM80 nếu D=0; nguồn gọi SM82 là Carry khi làm tròn, bảng ghi Zero/Carry/Borrow. (tr.117). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.117).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.117)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.117).",
+    "Note ghi S ≥ 0 báo operand error và không tính; mâu thuẫn với ví dụ S dương. Chưa xác nhận điều kiện lỗi và miền thực thi. Tên Carry SM82 không thống nhất với DADD (SM81). (tr.117)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nDSQT D0\nD10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → DSQT D0 D10, (D0,D1)=83000, (D10,D11)=288 (tr.117)"
+    }
+  ]
+}

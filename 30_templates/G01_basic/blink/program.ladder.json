@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "blink",
+  "title": "Nhấp nháy bằng hai TON (0,5 s tắt / 0,5 s sáng)",
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Lamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CycleDone",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OffTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "OnTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Lamp": "Y000",
+      "CycleDone": "M0",
+      "OffTimer": "T0",
+      "OnTimer": "T1"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Pha tắt 0,5 s; CycleDone (scan trước) reset vòng.",
+      "action": {
+        "kind": "ton",
+        "instance": "OffTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CycleDone",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 500
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Pha sáng 0,5 s bắt đầu khi hết pha tắt.",
+      "action": {
+        "kind": "ton",
+        "instance": "OnTimer",
+        "input": {
+          "op": "contact",
+          "ref": "OffTimer.Q",
+          "negated": false
+        },
+        "preset_ms": 500
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Hết pha sáng: báo reset OffTimer ở scan sau.",
+      "action": {
+        "kind": "coil",
+        "target": "CycleDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "OnTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Đèn sáng trong pha sáng.",
+      "action": {
+        "kind": "coil",
+        "target": "Lamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "OffTimer.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 96,
+      "page_end": 101
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 103,
+      "page_end": 103
+    }
+  ],
+  "assumptions": [
+    "Profile core_scan_v1 không cho đọc Q trước khi gọi FB, nên dùng bit CycleDone (scan trước) thay vì nối ngược OnTimer.Q về OffTimer như ví dụ flicker của manual (42ccf0ec3a21 tr.103).",
+    "Mỗi pha dài preset + 1 scan; với scan 100 ms trong test: 600 ms tắt / 600 ms sáng. Với scan vài ms sai lệch nhỏ.",
+    "Tắt Enable làm đèn tắt ngay và reset cả hai timer.",
+    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Có thể thay bằng ALT/STMR hoặc bit đồng hồ M8013 (1 s) nếu không cần chu kỳ tuỳ chỉnh."
+  ]
+}

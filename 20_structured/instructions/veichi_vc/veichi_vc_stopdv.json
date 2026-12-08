@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_stopdv",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "STOPDV",
+  "name": "Dừng trục với số xung chỉ định",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 246,
+      "page_end": 247,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.246–247); không tái dựng IL."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Số xung tương đối sau khi kích",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.246–247).",
+        "Indexing: có dấu √ trên dòng operand (tr.246–247).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Base speed giảm tốc",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.246–247).",
+        "Indexing: có dấu √ trên dòng operand (tr.246–247).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+      ]
+    },
+    {
+      "name": "S3",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Thời gian giảm từ tốc độ hiện tại về base speed",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.246–247).",
+        "Indexing: có dấu √ trên dòng operand (tr.246–247).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Trục Y0–Y7",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.246–247).",
+        "Indexing: ô trống, chưa xác nhận (tr.246–247).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Dừng trục đang chạy PLSY/PLS/positioning: S1=0 dừng ngay, S1>0 tiếp tục xung rồi giảm tốc đến base speed và dừng. S2/S3 không thay đổi special data register của trục; giữ hướng ban đầu. SD85/86 Fmax và SD87 T (ms) liên quan giới hạn Fmin_acc. Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. Trục đã dừng hoặc đang LIN/CW/CCW thì không thao tác. Khi gọi STOPDV cần cắt energy flow của lệnh phát xung main program để tránh khởi động lại (tr.246–247). Step length: 12. Applicable model: VC3 (tr.246–247).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.246–247)."
+  },
+  "constraints": [
+    "Applicable model: VC3 (tr.246–247).",
+    "Công thức Fmin_acc bị mất (tr.246–247)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Main program M0 điều khiển PLSY Y0; interrupt cạnh lên X6 gọi STOPDV, ví dụ 30000 xung rồi dừng; S1=0 dừng ngay. Hình rung không đọc được (tr.246–247)."
+    }
+  ]
+}

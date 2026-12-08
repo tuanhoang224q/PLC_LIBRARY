@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_tof",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "TOF",
+  "name": "Timer trễ tắt",
+  "category": "timer",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Tín hiệu điều khiển timer.",
+      "constraints": []
+    },
+    {
+      "name": "PT",
+      "direction": "in",
+      "data_types": [
+        "Time"
+      ],
+      "description": "Thời gian đặt.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "Bool"
+      ],
+      "description": "Bit đầu ra timer.",
+      "constraints": []
+    },
+    {
+      "name": "ET",
+      "direction": "out",
+      "data_types": [
+        "Time"
+      ],
+      "description": "Thời gian đã đếm.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Cạnh xuống ở đầu vào bắt đầu khoảng trễ PT trước khi Q tắt. Thay đổi PT trong lúc đếm không ảnh hưởng lần đếm đang chạy.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "IN về TRUE trong lúc đếm sẽ dừng và reset khoảng trễ."
+  },
+  "constraints": [
+    "Mỗi timer dùng một cấu trúc IEC_Timer trong DB. Ví dụ SCL gọi qua instance DB.",
+    "PT và ET được lưu theo mili giây dưới dạng DInt. PT âm được xử lý thành 0.",
+    "Khi cần giá trị nhất quán suốt một scan, dùng tag nối Q và ET. Truy cập trực tiếp Q hoặc ELAPSED trong DB có thể cập nhật timer thêm lần nữa.",
+    "Để giữ dữ liệu qua RUN-STOP-RUN hoặc mất nguồn, cấu hình Retain trong global DB hoặc multi-instance DB."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm Lenh cấp IN cho hộp TOF có instance DB và PT bằng T#200ms. Nối Q đến bit Bao."
+    },
+    {
+      "language": "ST",
+      "code": "\"IEC_Timer_0_DB\".TOF(IN:=#lenh, PT:=T#200ms, Q=>#bao, ET=>#da_dem);"
+    }
+  ]
+}

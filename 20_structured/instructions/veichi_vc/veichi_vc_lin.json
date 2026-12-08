@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_lin",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "LIN",
+  "name": "Nội suy đường thẳng",
+  "category": "positioning",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 247,
+      "page_end": 249,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
+      "Application instance không có IL đọc được trong văn bản nguồn (tr.247–249); không tái dựng IL."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Địa chỉ đầu bảng tham số",
+      "constraints": [
+        "Applicable soft element đọc được: D (tr.247–249).",
+        "Indexing: ô trống, chưa xác nhận (tr.247–249).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.247–249"
+      ]
+    },
+    {
+      "name": "D1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "X pulse/forward pulse, chỉ Y0",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.247–249).",
+        "Indexing: ô trống, chưa xác nhận (tr.247–249).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.247–249"
+      ]
+    },
+    {
+      "name": "D2",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "X direction/reverse pulse, chỉ Y1",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.247–249).",
+        "Indexing: ô trống, chưa xác nhận (tr.247–249).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.247–249"
+      ]
+    },
+    {
+      "name": "D3",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Y pulse/forward pulse, chỉ Y2",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.247–249).",
+        "Indexing: ô trống, chưa xác nhận (tr.247–249).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.247–249"
+      ]
+    },
+    {
+      "name": "D4",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Y direction/reverse pulse, chỉ Y3",
+      "constraints": [
+        "Applicable soft element đọc được: Y (tr.247–249).",
+        "Indexing: ô trống, chưa xác nhận (tr.247–249).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.247–249"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Chạy theo đường thẳng tới target tại vector/line speed đặt trước. S reserved. Max speed riêng từng trục và resultant đều 200k. S+1 code decimal: 00 incremental pulse+direction (forward ON/reverse OFF), 01 incremental forward+reverse pulse, 10 absolute pulse+direction, 11 absolute forward+reverse pulse. Các cặp MSB/LSB: S+2/3 initial speed, S+4/5 resultant speed, S+6/7 ACC/DEC time ms, S+8/9 X target/moving distance, S+10/11 Y target/moving distance. Incremental là quãng dịch chuyển tương đối, absolute là tọa độ tuyệt đối. Chỉ dùng cặp Y0/Y1 và Y2/Y3. Max speed 200k; mỗi trục -8388608…8388607 xung. Chỉ trapezoidal ACC/DEC, không đặt DEC riêng; completion interrupt chỉ một (Y0Y1). Không dùng đồng thời PLSY, PLS hoặc positioning trên cùng cổng xung tốc độ cao (tr.247–249). Step length: 12. Applicable model: VC3 (tr.247–249).",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.247–249)."
+  },
+  "constraints": [
+    "Applicable model: VC3 (tr.247–249).",
+    "Nguồn ghi nguyên văn \"The range of acceleration and deceleration time is 55000ms.\" không rõ dấu phân cách miền; chưa xác nhận (tr.247–249)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Application instance mô tả incremental và absolute; hình chương trình không đọc được (tr.247–249)."
+    }
+  ]
+}

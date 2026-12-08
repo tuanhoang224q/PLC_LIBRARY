@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "panasonic_fp0r_f183_dstm",
+  "vendor": "panasonic",
+  "family": "FP0R",
+  "mnemonic": "F183 DSTM",
+  "name": "32-bit auxiliary elapsed timer",
+  "category": "timer",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 82,
+      "page_end": 84,
+      "note": "Instruction detail, physical PDF pages."
+    },
+    {
+      "doc_id": "cf83f16babc5",
+      "page_start": 18,
+      "page_end": 19,
+      "note": "Instruction list, step count."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Compared instruction detail, operand table and step-count list.",
+    "limitations": [
+      "LD example described from manual where available; no ST given.",
+      "Not compiled or tested on PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Preset pair",
+      "constraints": [
+        "K1 to K2147483647",
+        "Applicable: WX WY WR WL SV EV DT LD I SWR SDT K H"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "inout",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Elapsed pair",
+      "constraints": [
+        "Applicable: WY WR WL SV EV DT LD"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Accumulates elapsed value in D/D+1 from zero in 0.01 s units; OT and R900D ON when elapsed reaches preset S/S+1.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Input OFF clears elapsed value and timer output."
+  },
+  "constraints": [
+    "Steps: 7",
+    "Time range 0.01 to 21474836.47 s.",
+    "Page 82 describes >= preset; page 83 uses equals wording.",
+    "R900D read immediately after timer line; execute once per scan; avoid overlapping memory."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD timer rung uses F183 DSTM with preset and elapsed register pairs."
+    }
+  ]
+}

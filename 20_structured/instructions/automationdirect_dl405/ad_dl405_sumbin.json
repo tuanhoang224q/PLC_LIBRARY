@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_sumbin",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "SUMBIN",
+  "name": "Sum Binary Numbers",
+  "category": "math",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 56,
+      "page_end": 57,
+      "note": "IB-502; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 6,
+      "page_end": 6,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "start_address",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the starting address of a block of V-memory location values to be added together (Binary)",
+      "constraints": [
+        "Manual parameter: Start Address",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "end_address_inclusive",
+      "direction": "in",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "End Address (inclusive); parameter as listed in DL405 Range table.",
+      "constraints": [
+        "Manual parameter: End Address (inclusive)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "result_dword_binary",
+      "direction": "out",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "specifies the location where the sum of the block of V-memory binary values will be placed",
+      "constraints": [
+        "Manual parameter: Result (DWORD Binary)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Sum Binary Numbers sums up a list of consecutive 16-bit WORD Binary numbers into a 32-bit DWORD binary result. You specify the group’s starting and ending V- memory addresses (inclusive). When enabled, this instruction will add up all the numbers in the group (so you may want to place a differential contact driving the enable). SUMBIN could be used as the first part of calculating an average.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-502 (TOC p6); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "p57 calls result an 8-digit double word Binary value; p56 defines a 32-bit binary result. Preserve both.",
+    "Permissive in example: unconditional (NC denoted by /); Instruction # as printed: IB-502 (TOC p6)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |---------------[SUMBIN: V2000; V2007; V3000-V3001]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np57: In the following example, the SUMBIN instruction is used to total the sum of all Binary values in words V2000 thru V2007 and store the resulting 8-digit double word Binary value in V3000 and V3001.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_sumbin_p56_1.png (p56); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_sumbin_p57_1.png (p57)"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_sum",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "SUM",
+  "name": "Tính tổng số nguyên",
+  "category": "integer_arithmetic",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 119,
+      "page_end": 120,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Đầu vùng tích lũy.",
+      "constraints": [
+        "Applicable soft element đọc được: KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.119).",
+        "Indexing: có dấu √ trên dòng operand (tr.119).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.119"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số giá trị cần cộng.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.119).",
+        "Indexing: có dấu √ trên dòng operand (tr.119).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.119"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Accumulation result.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.119).",
+        "Indexing: có dấu √ trên dòng operand (tr.119).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.119"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, cộng S2 word INT bắt đầu từ S1, ghi tổng 32 bit DINT vào D. Carry và Borrow luôn 0, Zero phụ thuộc tổng cuối. (tr.119–120). Step length: 8. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.119–120).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.119–120)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.119–120).",
+    "Note ghi 0 ≤ S2 ≤ 255 báo operand error, mâu thuẫn với ví dụ S2=5. Chưa xác nhận miền hợp lệ. (tr.119–120)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD SM0\nMOV 1000 D0\nMOV 2000 D1\nMOV 3000 D2\nMOV 4000 D3\nMOV 5000 D4\nLD X0\nSUM D0 5\nD100"
+    },
+    {
+      "language": "LD",
+      "code": "NO SM0 → MOV 1000 D0, MOV 2000 D1, MOV 3000 D2, MOV 4000 D3, MOV 5000 D4; NO X0 → SUM D0 5 D100, (D100,D101)=15000 (tr.119–120)"
+    }
+  ]
+}

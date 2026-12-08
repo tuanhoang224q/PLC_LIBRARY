@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "id": "off_delay_fan",
+  "title": "Quạt làm mát trễ tắt 30 giây theo Heater",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Heater",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FanOverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fan",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OffTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Heater": "X000",
+      "FanOverloadOK": "X001",
+      "Fan": "Y000",
+      "OffTimer": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Đếm khi heater tắt, quạt còn chạy từ scan trước và bảo vệ khoẻ.",
+      "action": {
+        "kind": "ton",
+        "instance": "OffTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Heater",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Fan",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FanOverloadOK",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 30000
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Heater bật hoặc tự giữ trong thời gian trễ; quá tải ngắt ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "Fan",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FanOverloadOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Heater",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Fan",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "OffTimer.Q",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 102,
+      "note": "FX3 timer, cơ sở thời gian và độ chính xác."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 103,
+      "page_end": 103,
+      "note": "Ví dụ off-delay timer và STMR."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193,
+      "note": "LD/LDI, OUT, AND/ANI, OR/ORI."
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41,
+      "note": "IEC 61131-3 (1996), TOF và biểu đồ thời gian."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206,
+      "note": "S7-1200 TOF, instance DB, thời điểm cập nhật."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1395,
+      "page_end": 1396,
+      "note": "FX5 TOF và TOF_10."
+    }
+  ],
+  "assumptions": [
+    "Thiết kế nội bộ cho quạt/heater, dựa trên ví dụ off-delay của manual FX3.",
+    "Cold start không lưu; heater tắt thì quạt không chạy và không tự bắt đầu trễ.",
+    "Preset cố định 30.000 ms, không đọc ET. Mô hình ST/IL lấy scan TRUE đầu tiên là t=0: Q bật ở scan thứ 301 (sau 300 khoảng scan 100 ms). CPU thực có sai lệch theo tick và chu kỳ scan.",
+    "Khi quá tải, mất thời gian trễ đang chạy. Nếu bảo vệ hồi phục khi Heater vẫn TRUE, quạt tự chạy theo yêu cầu làm mát; nếu Heater FALSE, quạt vẫn tắt. Cần duyệt chính sách khởi động lại.",
+    "Địa chỉ chỉ là ví dụ; xác nhận cấu hình timer và module I/O."
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "id": "ad_dl405_ecrx",
+  "vendor": "automationdirect",
+  "family": "DL405",
+  "mnemonic": "ECRX",
+  "name": "ECOM100 RX Network Read",
+  "category": "communication",
+  "languages": [
+    "LD"
+  ],
+  "sources": [
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 106,
+      "page_end": 108,
+      "note": "IB-740; instruction section and example"
+    },
+    {
+      "doc_id": "a2e86730511d",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "IBox number and title in TOC"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Source Markdown section and parameter table, with visual comparison of printed PDF example ladder and IB number.",
+    "limitations": [
+      "No DirectSOFT or PLC execution test.",
+      "LD is a text transcription of the printed rung, not a DirectSOFT import format. Original figures retained."
+    ]
+  },
+  "operands": [
+    {
+      "name": "ecom100",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "this is a logical number associated with this specific ECOM100 module in the specified slot. All other ECxxxx IBoxes that need to reference this ECOM100 module must reference this logical number",
+      "constraints": [
+        "Manual parameter: ECOM100#",
+        "Address types: K",
+        "DL405 Range: K0-255"
+      ]
+    },
+    {
+      "name": "workspace",
+      "direction": "inout",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies a V-memory location that will be used by the instruction",
+      "constraints": [
+        "Manual parameter: Workspace",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "slave_id",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies the slave ECOM(100) PLC that will be targeted by the ECRX instruction",
+      "constraints": [
+        "Manual parameter: Slave ID",
+        "Address types: K",
+        "DL405 Range: K0-90"
+      ]
+    },
+    {
+      "name": "from_slave_element_src",
+      "direction": "in",
+      "data_types": [
+        "DL405_OPERAND"
+      ],
+      "description": "specifies the slave address of the data to be read",
+      "constraints": [
+        "Manual parameter: From Slave Element (Src)",
+        "Address types: X,Y,C,S,T,CT,GX,GY,V",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "number_of_bytes",
+      "direction": "in",
+      "data_types": [
+        "CONSTANT"
+      ],
+      "description": "specifies the number of bytes to read from the slave ECOM(100) PLC",
+      "constraints": [
+        "Manual parameter: Number of Bytes",
+        "Address types: K",
+        "DL405 Range: K1-128"
+      ]
+    },
+    {
+      "name": "to_master_element_dest",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "specifies the location where the slave data will be placed in the master ECOM100 PLC",
+      "constraints": [
+        "Manual parameter: To Master Element (Dest)",
+        "Address types: V",
+        "DL405 Range: See DL405 V-memory map - Data Words"
+      ]
+    },
+    {
+      "name": "success",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on once the request is completed successfully",
+      "constraints": [
+        "Manual parameter: Success",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    },
+    {
+      "name": "error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "specifies a bit that will turn on if the instruction is not successfully completed",
+      "constraints": [
+        "Manual parameter: Error",
+        "Address types: X,Y,C,GX,GY,B",
+        "DL405 Range: See DL405 V-memory map"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "ECOM100 RX Network Read performs the RX instruction with built-in interlocking with all other ECOM100 RX (ECRX) and ECOM100 WX (ECWX) IBoxes in your program to simplify communications networking. It will perform the RX on the specified ECOM100#’s network, which corresponds to a specific unique ECOM100 Configuration (ECOM100) IBox at the top of your program. The Workspace parameter is an internal, private register used by this IBox and MUST BE UNIQUE in this one instruction and MUST NOT be used anywhere else in your program. Whenever this IBox has power, it will read element data from the specified slave into the given destination V memory buffer, giving other ECOM100 RX and ECOM100 WX IBoxes on that ECOM100# network a chance to execute. For example, if you wish to read and write data continuously from 5 different slaves, you can have all of these ECRX and ECWX instructions in ONE RUNG driven by SP1 (Always On). They will execute round-robin style, automatically.",
+    "execution": "vendor_specific",
+    "stateful": true,
+    "reset_behavior": "No separate reset behavior specified in this section."
+  },
+  "constraints": [
+    "IBox IB-740 (TOC p7); DirectSOFT DL450/DL454 (D4-450/D4-454), DS5/6; HPP N/A.",
+    "Address classes and ranges are reproduced from the parameter table; see DL405 V-memory map where referenced.",
+    "Permissive in example: SP1 (NC denoted by /); Instruction # as printed: IB-740 (TOC p7)."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "LD transcription of printed DirectSOFT rung(s), positional box fields in displayed order; | | NO, |/| NC, [ ] IBox; not import syntax.\nRung 1 |----------------[ECOM100: K0; K1; V400; V401; V402-V502]\nRung 2 |--| | SP1 --+--[ECRX: K0; V503; K7; X0; K1; VC200; C100; C101]\n                       +--[ECWX: K0; V504; K5; VC200; K1; VC300; C102; C103]\n\nDirectSOFT LD, manual example text (verbatim after whitespace normalization):\np107: Rung 1: The ECOM100 Config IBox is responsible for coordination/interlocking of all ECOM100 type IBoxes for one specific ECOM100 module. Tag the ECOM100 in slot 1 as ECOM100# K0. All other ECxxxx IBoxes refer to this module # as K0. If you need to move the module in the base to a different slot, then you only need to change this one IBox. V400 is used as a global result status register for the other ECxxxx IBoxes using this specific ECOM100 module.V401 is used to coordinate/interlock the logic in all of the other ECxxxx IBoxes using this specific ECOM100 module. V402-V502 is a common 130 byte buffer available for use by the other ECxxxx IBoxes using this specific ECOM100 module.\np108: Rung 2: Using ECOM100# K0, read X0-X7 from Slave K7 and write them to slave K5 as fast as possible. Store them in this local PLC in C200-C207, and write them to C300-C307 in slave K5. Both the ECRX and ECWX work with the ECOM100 Config IBox to simplify all networking by handling all of the interlocks and proper resource sharing. They also provide very simplified error reporting. You no longer need to worry about any SP “busy bits” or “error bits”, or what slot number a module is in, or have any counters or shift registers or any other interlocks for resource management. In this example, SP1 (always ON) is driving both the ECRX and ECWX IBoxes in the same rung. On the scan that the Network Read completes, the Network Write will start that same scan. As soon as the Network Write completes, any pending operations below it in the program would get a turn. If there are no pending ECOM100 IBoxes below the ECWX, then the very next scan the ECRX would start its request again. Using the ECRX and ECWX for all of your ECOM100 network reads and writes is the fastest the PLC can do networking. For local Serial Ports, DCM modules, or the original ECOM modules, use the NETCFG and NETRX/NETWX IBoxes.\nOriginal embedded ladder/box images: 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrx_p106_1.png (p106); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrx_p107_1.png (p107); 20_structured/instructions/automationdirect_dl405/figures/ad_dl405_ecrx_p108_1.png (p108)"
+    }
+  ]
+}

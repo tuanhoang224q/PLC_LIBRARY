@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "id": "s71200_demux",
+  "vendor": "siemens",
+  "family": "S7-1200",
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 298,
+      "page_end": 299,
+      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+    }
+  ],
+  "mnemonic": "DEMUX",
+  "name": "Ghi vào một trong nhiều đầu ra",
+  "category": "word_logic",
+  "languages": [
+    "LD",
+    "FBD",
+    "ST"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong TIA Portal.",
+      "Chưa chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "K",
+      "direction": "in",
+      "data_types": [
+        "UInt"
+      ],
+      "description": "Chỉ số chọn đầu ra, bắt đầu từ 0.",
+      "constraints": []
+    },
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal",
+        "Byte",
+        "Word",
+        "DWord",
+        "Time",
+        "Date",
+        "TOD",
+        "Char",
+        "WChar"
+      ],
+      "description": "Giá trị cần sao chép.",
+      "constraints": []
+    },
+    {
+      "name": "OUT1_OUTn",
+      "direction": "out",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal",
+        "Byte",
+        "Word",
+        "DWord",
+        "Time",
+        "Date",
+        "TOD",
+        "Char",
+        "WChar"
+      ],
+      "description": "Các đích có thể chọn.",
+      "constraints": []
+    },
+    {
+      "name": "ELSE",
+      "direction": "out",
+      "data_types": [
+        "SInt",
+        "Int",
+        "DInt",
+        "USInt",
+        "UInt",
+        "UDInt",
+        "Real",
+        "LReal",
+        "Byte",
+        "Word",
+        "DWord",
+        "Time",
+        "Date",
+        "TOD",
+        "Char",
+        "WChar"
+      ],
+      "description": "Đích thay thế tùy chọn.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Ghi IN vào đầu ra do K chọn. Khi K vượt số đầu ra trừ 1, ENO bằng 0 và IN được ghi vào ELSE nếu có, hoặc mọi đầu ra giữ nguyên.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+  },
+  "constraints": [
+    "Trong LAD/FBD, chọn kiểu dữ liệu từ danh sách trên phần tử lệnh.",
+    "Các toán hạng dữ liệu đầu vào và đầu ra phải cùng kiểu.",
+    "Có thể thêm đầu ra trên hộp LAD/FBD.",
+    "Mô tả chỉ số trong bảng 8-184 và cú pháp SCL trong bảng 8-183 dùng OUT1 cho K bằng 0 và OUT2 cho K bằng 1, dù dòng liệt kê tham số trong bảng 8-184 có OUT0. Ví dụ cú pháp SCL dùng OUTELSE cho đích ELSE."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt hộp DEMUX. Nối ChiSo vào K, GiaTri vào IN và hai tag Dich1, Dich2 vào hai đầu ra dữ liệu."
+    },
+    {
+      "language": "ST",
+      "code": "DEMUX(K:=#chi_so, IN:=#gia_tri, OUT1:=#dich1, OUT2:=#dich2, OUTELSE:=#dich_mac_dinh);"
+    }
+  ]
+}

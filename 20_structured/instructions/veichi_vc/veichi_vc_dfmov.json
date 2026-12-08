@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "veichi_vc_dfmov",
+  "vendor": "veichi",
+  "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+  "mnemonic": "DFMOV",
+  "name": "Điền data block theo double word",
+  "category": "data_transfer",
+  "languages": [
+    "LD",
+    "IL"
+  ],
+  "sources": [
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 106,
+      "page_end": 106,
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "limitations": [
+      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+    ]
+  },
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Giá trị nguồn.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.106).",
+        "Indexing: có dấu √ trên dòng operand (tr.106).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.106"
+      ]
+    },
+    {
+      "name": "D",
+      "direction": "out",
+      "data_types": [
+        "DINT"
+      ],
+      "description": "Đầu data block đích.",
+      "constraints": [
+        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, V, R (tr.106).",
+        "Indexing: có dấu √ trên dòng operand (tr.106).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.106"
+      ]
+    },
+    {
+      "name": "S2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Số đơn vị cần điền.",
+      "constraints": [
+        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.106).",
+        "Indexing: có dấu √ trên dòng operand (tr.106).",
+        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.106"
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Khi energy flow hợp lệ, điền S1 vào S2 đơn vị double word liên tiếp từ D và giữ nguyên S1 (tr.106). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.106).",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.106)."
+  },
+  "constraints": [
+    "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.106).",
+    "S2 > 0. Nếu S1 và D đều dùng Kn addressing thì Kn phải bằng nhau (tr.106). Note ghi chỉ dùng C 32 bit cho S1, D và S2. Bảng cùng trang khai báo S2 là INT. Cần kiểm tra lại khi chọn C làm S2 (tr.106)."
+  ],
+  "examples": [
+    {
+      "language": "IL",
+      "code": "LD X0\nDFMOV D0 D10 10"
+    },
+    {
+      "language": "LD",
+      "code": "NO X0 → DFMOV D0 D10 10, điền các cặp từ D10/D11 đến D28/D29 bằng D0/D1 (tr.106)"
+    }
+  ]
+}
