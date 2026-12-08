@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_readstatus",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 76,
+      "page_end": 76,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "MC_ReadStatus",
+  "name": "Đọc trạng thái của máy trạng thái trục",
+  "category": "motion_read",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Tham chiếu tới trục đã cấu hình.",
+      "constraints": []
+    },
+    {
+      "name": "Enable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Yêu cầu cập nhật liên tục khi TRUE.",
+      "constraints": []
+    },
+    {
+      "name": "Valid",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Dữ liệu đầu ra có hiệu lực.",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang xử lý, có thể có dữ liệu mới.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Có lỗi khi thực thi khối.",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Mã lỗi của khối.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "ErrorStop",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Dừng do lỗi.",
+      "constraints": []
+    },
+    {
+      "name": "Disabled",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Trục bị vô hiệu.",
+      "constraints": []
+    },
+    {
+      "name": "Stopping",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang dừng.",
+      "constraints": []
+    },
+    {
+      "name": "Homing",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang tìm gốc.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "Standstill",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đứng yên.",
+      "constraints": []
+    },
+    {
+      "name": "DiscreteMotion",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang chuyển động rời rạc.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "ContinuousMotion",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang chuyển động liên tục.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "SynchronizedMotion",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang chuyển động đồng bộ.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Đọc trạng thái của máy trạng thái trục khi Enable đang bật. Chỉ dùng đầu ra có cờ Valid.",
+    "stateful": true,
+    "execution": "continuous",
+    "reset_behavior": "Khi tắt Enable, ngừng sử dụng dữ liệu đọc. Kiểm tra thời điểm Valid hạ và giá trị các chân theo thư viện đích."
+  },
+  "constraints": [
+    "Hồ sơ PLCopen Part 1 v2.0. Kiểm tra chân E, tên chân, kiểu dữ liệu, đơn vị và enum theo thư viện đích.",
+    "Nếu giữ result để hiển thị khi Valid=FALSE, phải lưu cờ chất lượng riêng để nhận biết dữ liệu cũ."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : MC_ReadStatus; END_VAR\nfb(Axis := axis_ref, Enable := read_enable);\nIF fb.Valid THEN result := fb.Standstill; END_IF;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_ReadStatus, instance fb, nối Axis := axis_ref, Enable := read_enable. Chỉ cập nhật result từ Standstill khi Valid."
+    }
+  ]
+}

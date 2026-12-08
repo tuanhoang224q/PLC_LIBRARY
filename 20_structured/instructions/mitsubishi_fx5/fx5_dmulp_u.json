@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_dmulp_u",
+  "mnemonic": "DMULP_U",
+  "name": "Nhân nhị phân 32 bit không dấu theo cạnh lên",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "arithmetic",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 248,
+      "page_end": 249,
+      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện đầu vào của khối ST.",
+      "constraints": []
+    },
+    {
+      "name": "s1",
+      "data_types": [
+        "ANY32_U"
+      ],
+      "direction": "in",
+      "description": "Toán hạng thứ nhất.",
+      "constraints": []
+    },
+    {
+      "name": "s2",
+      "data_types": [
+        "ANY32_U"
+      ],
+      "direction": "in",
+      "description": "Toán hạng thứ hai.",
+      "constraints": []
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANY32_U_ARRAY"
+      ],
+      "direction": "out",
+      "description": "Thiết bị đầu vùng đích.",
+      "constraints": [
+        "D30–D31 chứa 32 bit thấp. D32–D33 chứa 32 bit cao của tích."
+      ]
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả đầu ra của khối ST.",
+      "constraints": []
+    }
+  ],
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → DMULP_U K7 K2 D30."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := DMULP_U(X0, input_a, input_b, result_pair);"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+    ]
+  },
+  "semantics": {
+    "description": "Nhân s1 với s2 theo số không dấu 32 bit rồi ghi kết quả từ d. Thực thi một lần ở cạnh lên của điều kiện.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+  },
+  "constraints": [
+    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
+    "Trong ST, khai báo input_a và input_b là UDINT, result_pair là ARRAY[0..1] OF UDINT.",
+    "Ví dụ dùng input_a = 7 và input_b = 2.",
+    "D30–D31 chứa 32 bit thấp. D32–D33 chứa 32 bit cao của tích."
+  ]
+}

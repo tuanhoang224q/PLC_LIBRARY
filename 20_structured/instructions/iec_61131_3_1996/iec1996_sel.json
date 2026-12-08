@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_sel",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 28,
+      "page_end": 28,
+      "note": "Trang vật lý PDF, 1-based; bảng/hình trong Common Elements."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu nội dung trang trích xuất; kiểm tra schema và nguồn; mẫu ngẫu nhiên 6/51 được đối chiếu ảnh PDF theo audit S07.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên IDE/PLC đích.",
+      "Không đồng nhất chữ ký IEC 1996 với CODESYS/Siemens/Mitsubishi hiện hành."
+    ]
+  },
+  "mnemonic": "SEL",
+  "name": "Chọn IN0 khi G=FALSE, chọn IN1 khi G=TRUE",
+  "category": "selection",
+  "languages": [
+    "ST",
+    "FBD",
+    "LD"
+  ],
+  "operands": [
+    {
+      "name": "G",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "G",
+      "constraints": []
+    },
+    {
+      "name": "IN0",
+      "direction": "in",
+      "data_types": [
+        "ANY"
+      ],
+      "description": "IN0",
+      "constraints": []
+    },
+    {
+      "name": "IN1",
+      "direction": "in",
+      "data_types": [
+        "ANY"
+      ],
+      "description": "IN1",
+      "constraints": []
+    },
+    {
+      "name": "OUT",
+      "direction": "out",
+      "data_types": [
+        "ANY"
+      ],
+      "description": "Kết quả",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Chọn IN0 khi G=FALSE, chọn IN1 khi G=TRUE.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không có trạng thái nội bộ để reset; hàm tính lại từ các đầu vào."
+  },
+  "constraints": [
+    "Hai nhánh cần tương thích kiểu; không dựa vào short-circuit hoặc side effect của nhánh không chọn.",
+    "Nguồn cơ sở là bản trích IEC 61131-3 năm 1996; phải đối chiếu edition và runtime đích trước khi dùng.",
+    "Ví dụ là đoạn minh hoạ; khai báo biến/kiểu và ánh xạ I/O trước khi biên dịch. LD là hộp ký hiệu, chưa phải Ladder-IR có thể xuất tự động.",
+    "Nếu dùng LD có Enable, phải xác định chính sách EN/ENO của runtime; ST ví dụ được gọi mỗi lần thực thi."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "result := SEL(G := FALSE, IN0 := INT#10, IN1 := INT#20);"
+    },
+    {
+      "language": "LD",
+      "code": "Sơ đồ LD ký hiệu (không phải file import):\n|--[Enable]--[SEL G:=g, IN0:=in0, IN1:=in1; OUT=>result]--|"
+    }
+  ]
+}

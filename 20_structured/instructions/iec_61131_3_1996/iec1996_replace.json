@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_replace",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 30,
+      "page_end": 30,
+      "note": "Trang vật lý PDF, 1-based; bảng/hình trong Common Elements."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu nội dung trang trích xuất; kiểm tra schema và nguồn; mẫu ngẫu nhiên 6/51 được đối chiếu ảnh PDF theo audit S07.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên IDE/PLC đích.",
+      "Không đồng nhất chữ ký IEC 1996 với CODESYS/Siemens/Mitsubishi hiện hành."
+    ]
+  },
+  "mnemonic": "REPLACE",
+  "name": "Thay L ký tự của IN1 từ vị trí P bằng toàn bộ IN2",
+  "category": "string",
+  "languages": [
+    "ST",
+    "FBD",
+    "LD"
+  ],
+  "operands": [
+    {
+      "name": "IN1",
+      "direction": "in",
+      "data_types": [
+        "STRING"
+      ],
+      "description": "IN1",
+      "constraints": []
+    },
+    {
+      "name": "IN2",
+      "direction": "in",
+      "data_types": [
+        "STRING"
+      ],
+      "description": "IN2",
+      "constraints": []
+    },
+    {
+      "name": "L",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "L",
+      "constraints": []
+    },
+    {
+      "name": "P",
+      "direction": "in",
+      "data_types": [
+        "UINT"
+      ],
+      "description": "P",
+      "constraints": []
+    },
+    {
+      "name": "OUT",
+      "direction": "out",
+      "data_types": [
+        "STRING"
+      ],
+      "description": "Kết quả",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Thay L ký tự của IN1 từ vị trí P bằng toàn bộ IN2.",
+    "execution": "level",
+    "stateful": false,
+    "reset_behavior": "Không có trạng thái nội bộ để reset; hàm tính lại từ các đầu vào."
+  },
+  "constraints": [
+    "P bắt đầu từ 1; chiều dài kết quả có thể thay đổi.",
+    "Giới hạn bộ đệm/encoding và kiểu chân L/P có thể khác giữa thư viện đích; ví dụ chỉ dùng ASCII và miền chỉ số hợp lệ.",
+    "Nguồn cơ sở là bản trích IEC 61131-3 năm 1996; phải đối chiếu edition và runtime đích trước khi dùng.",
+    "Ví dụ là đoạn minh hoạ; khai báo biến/kiểu và ánh xạ I/O trước khi biên dịch. LD là hộp ký hiệu, chưa phải Ladder-IR có thể xuất tự động.",
+    "Nếu dùng LD có Enable, phải xác định chính sách EN/ENO của runtime; ST ví dụ được gọi mỗi lần thực thi."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "result := REPLACE(IN1 := 'ABCDE', IN2 := 'X', L := UINT#2, P := UINT#3);"
+    },
+    {
+      "language": "LD",
+      "code": "Sơ đồ LD ký hiệu (không phải file import):\n|--[Enable]--[REPLACE IN1:=in1, IN2:=in2, L:=l, P:=p; OUT=>result]--|"
+    }
+  ]
+}

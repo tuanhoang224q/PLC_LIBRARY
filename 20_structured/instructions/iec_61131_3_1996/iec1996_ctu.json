@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_ctu",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 39,
+      "page_end": 39,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "CTU",
+  "name": "Bộ đếm lên",
+  "category": "counter",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "CU",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tăng một đơn vị theo cạnh lên được khối quan sát.",
+      "constraints": []
+    },
+    {
+      "name": "R",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đặt CV về 0 khi TRUE.",
+      "constraints": []
+    },
+    {
+      "name": "PV",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị đặt hoặc giá trị để nạp, tùy khối.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "CV >= PV.",
+      "constraints": []
+    },
+    {
+      "name": "CV",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị đếm hiện hành.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Tăng CV khi có cạnh lên CU và CV < PVmax. Q phản ánh CV >= PV.",
+    "stateful": true,
+    "execution": "rising_edge",
+    "reset_behavior": "R ưu tiên so với cạnh đếm và đặt CV về 0."
+  },
+  "constraints": [
+    "PVmin/PVmax là giới hạn do triển khai quy định. Không lấy PV làm giới hạn bão hòa của mô tả IEC này.",
+    "Gọi cùng instance theo chu kỳ để quan sát cạnh. Chân và kiểu của CODESYS được đối chiếu riêng trong hồ sơ S08."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : CTU; END_VAR\nfb(CU := count_up, R := reset_request, PV := INT#3);\nresult := fb.Q;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp CTU, instance fb, nối CU := count_up, R := reset_request, PV := INT#3. Chân Q → result."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "on_delay",
+  "title": "TON không lưu, trễ 2 giây",
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Done",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Delay": "T0",
+      "Done": "Y000"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Gọi TON mỗi scan kể cả khi Enable=FALSE.",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "preset_ms": 2000
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Đọc Q sau khi gọi FB.",
+      "action": {
+        "kind": "coil",
+        "target": "Done",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Delay.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 96,
+      "page_end": 101
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 188,
+      "page_end": 188
+    }
+  ],
+  "assumptions": [
+    "FX3U T0 dùng cơ sở 100 ms: 2000 ms = K20. Không dùng timer có lưu.",
+    "Sai số thời điểm phần cứng phụ thuộc tick và scan; mô hình logic kiểm tra ở mốc tick, không chứng nhận thời gian thực."
+  ]
+}

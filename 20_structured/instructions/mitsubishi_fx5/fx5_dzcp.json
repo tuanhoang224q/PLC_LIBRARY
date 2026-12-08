@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_dzcp",
+  "mnemonic": "DZCP",
+  "name": "So sánh 32 bit có dấu với dải đóng",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "compare",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 206,
+      "page_end": 207,
+      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+    ]
+  },
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện thực thi.",
+      "constraints": []
+    },
+    {
+      "name": "s1",
+      "data_types": [
+        "ANY32_S"
+      ],
+      "direction": "in",
+      "description": "Cận dưới.",
+      "constraints": []
+    },
+    {
+      "name": "s2",
+      "data_types": [
+        "ANY32_S"
+      ],
+      "direction": "in",
+      "description": "Cận trên.",
+      "constraints": []
+    },
+    {
+      "name": "s3",
+      "data_types": [
+        "ANY32_S"
+      ],
+      "direction": "in",
+      "description": "Giá trị được so sánh.",
+      "constraints": []
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANYBIT_ARRAY"
+      ],
+      "direction": "out",
+      "description": "Ba bit kết quả liên tiếp bắt đầu tại d.",
+      "constraints": [
+        "Ví dụ ST dùng nhãn mảng bit có đúng 3 phần tử (cmp_bits)."
+      ]
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả thực thi của khối.",
+      "constraints": []
+    }
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → DZCP K10 K20 D10 M20."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := DZCP(X0, 10, 20, D10, cmp_bits);"
+    }
+  ],
+  "semantics": {
+    "description": "So sánh 32 bit có dấu với dải đóng. d bật khi s3 < s1, d+1 khi s1 ≤ s3 ≤ s2 và d+2 khi s3 > s2. Thực thi ở mỗi chu kỳ có điều kiện ON.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Ba bit giữ kết quả lần thực thi trước khi điều kiện OFF. Xóa riêng nếu ứng dụng cần báo chưa có kết quả."
+  },
+  "constraints": [
+    "Kiểm tra bảng device của đúng lệnh và model FX5.",
+    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
+    "Dành riêng ba bit kết quả. Ví dụ Ladder dùng M20–M22.",
+    "Chọn s1 < s2 cho so sánh theo dải như mẫu trong manual.",
+    "D10 dùng D10:D11 và D14 dùng D14:D15 nếu được dùng làm đầu dữ liệu 32 bit."
+  ]
+}

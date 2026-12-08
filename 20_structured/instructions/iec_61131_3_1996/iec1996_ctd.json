@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_ctd",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 39,
+      "page_end": 39,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "CTD",
+  "name": "Bộ đếm xuống",
+  "category": "counter",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "CD",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Giảm một đơn vị theo cạnh lên được khối quan sát.",
+      "constraints": []
+    },
+    {
+      "name": "LD",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Nạp PV vào CV khi TRUE.",
+      "constraints": []
+    },
+    {
+      "name": "PV",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị đặt hoặc giá trị để nạp, tùy khối.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "CV <= 0 theo nguồn IEC.",
+      "constraints": []
+    },
+    {
+      "name": "CV",
+      "direction": "out",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Giá trị đếm hiện hành.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Giảm CV khi có cạnh lên CD và CV > PVmin. Q phản ánh CV <= 0.",
+    "stateful": true,
+    "execution": "rising_edge",
+    "reset_behavior": "LD nạp PV vào CV và ưu tiên so với cạnh đếm."
+  },
+  "constraints": [
+    "PVmin/PVmax là giới hạn do triển khai quy định. Không lấy PV làm giới hạn bão hòa của mô tả IEC này.",
+    "Gọi cùng instance theo chu kỳ để quan sát cạnh. Chân và kiểu của CODESYS được đối chiếu riêng trong hồ sơ S08."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : CTD; END_VAR\nfb(CD := count_down, LD := load_request, PV := INT#3);\nresult := fb.Q;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp CTD, instance fb, nối CD := count_down, LD := load_request, PV := INT#3. Chân Q → result."
+    }
+  ]
+}

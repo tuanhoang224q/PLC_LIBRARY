@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_sr",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 38,
+      "page_end": 38,
+      "note": "Trang vật lý PDF, 1-based; bảng/hình trong Common Elements."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu nội dung trang trích xuất; kiểm tra schema và nguồn; mẫu ngẫu nhiên 6/51 được đối chiếu ảnh PDF theo audit S07.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên IDE/PLC đích.",
+      "Không đồng nhất chữ ký IEC 1996 với CODESYS/Siemens/Mitsubishi hiện hành."
+    ]
+  },
+  "mnemonic": "SR",
+  "name": "Chốt ưu tiên set: Q1_next = S1 OR (Q1_previous AND NOT R)",
+  "category": "bistable",
+  "languages": [
+    "ST",
+    "FBD",
+    "LD"
+  ],
+  "operands": [
+    {
+      "name": "S1",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "S1",
+      "constraints": []
+    },
+    {
+      "name": "R",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "R",
+      "constraints": []
+    },
+    {
+      "name": "Q1",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Kết quả",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Chốt ưu tiên set: Q1_next = S1 OR (Q1_previous AND NOT R).",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "R chỉ xóa Q1 khi S1=FALSE; trạng thái khởi tạo/retention phải được cấu hình."
+  },
+  "constraints": [
+    "S1=R=TRUE cho Q1=TRUE.",
+    "Nguồn cơ sở là bản trích IEC 61131-3 năm 1996; phải đối chiếu edition và runtime đích trước khi dùng.",
+    "Ví dụ là đoạn minh hoạ; khai báo biến/kiểu và ánh xạ I/O trước khi biên dịch. LD là hộp ký hiệu, chưa phải Ladder-IR có thể xuất tự động.",
+    "Nếu dùng LD có Enable, phải xác định chính sách EN/ENO của runtime; ST ví dụ được gọi mỗi lần thực thi.",
+    "Gọi cùng instance ở mỗi chu kỳ cần quan sát; việc bỏ gọi có thể làm khác trạng thái/khả năng phát hiện cạnh. Retention và khởi tạo phải khai báo theo runtime."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : SR; END_VAR\nfb(S1 := set_request, R := reset_request);\nresult := fb.Q1;"
+    },
+    {
+      "language": "LD",
+      "code": "Sơ đồ LD ký hiệu (không phải file import):\n|--[Enable]--[SR instance=fb S1:=s1, R:=r; Q1=>result]--|"
+    }
+  ]
+}

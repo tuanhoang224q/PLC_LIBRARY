@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_power",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_Power",
+  "name": "Điều khiển tầng công suất trục theo Enable",
+  "category": "motion_admin",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 29,
+      "page_end": 29,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the axis",
+      "constraints": []
+    },
+    {
+      "name": "Enable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "As long as ‘Enable’ is true, power is being enabled.",
+      "constraints": []
+    },
+    {
+      "name": "EnablePositive",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "As long as ‘Enable’ is true, this permits motion in positive direction",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "EnableNegative",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "As long as ‘Enable’ is true, this permits motion in negative direction",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Status",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Effective state of the power stage",
+      "constraints": []
+    },
+    {
+      "name": "Valid",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "If true, a valid set of outputs is available at the FB",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Điều khiển tầng công suất trục theo Enable. Status phản ánh trạng thái tầng công suất.",
+    "execution": "continuous",
+    "stateful": true,
+    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
+    "EnablePositive/EnableNegative là chân E. Không ánh xạ nguyên tên chân sang SoftMotion."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_Power; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    EnablePositive := arg_enablepositive,\n    EnableNegative := arg_enablenegative\n);\nfb_valid := fb.Valid;\nfb_error := fb.Error;\nfb_status := fb.Status;\nfb_errorid := fb.ErrorID;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_Power instance fb. Chân vào: Axis := arg_axis, Enable := arg_enable, EnablePositive := arg_enablepositive, EnableNegative := arg_enablenegative. Đọc chân Valid, Error, Status, ErrorID."
+    }
+  ]
+}

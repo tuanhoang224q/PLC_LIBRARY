@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201">
+  <fileHeader companyName="PLC_LIBRARY" productName="Ladder-IR core exporter" productVersion="1.0" creationDateTime="2026-12-07T00:00:00Z" />
+  <contentHeader name="start_stop">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous>
+      <pou name="start_stop" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="Start">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="StopOK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="Fault">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="Run">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+          </localVars>
+        </interface>
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="0" y="80" />
+              <connectionPointOut formalParameter="rail">
+                <relPosition x="0" y="0" />
+              </connectionPointOut>
+            </leftPowerRail>
+            <contact localId="2" negated="false">
+              <position x="100" y="80" />
+              <connectionPointIn>
+                <relPosition x="0" y="0" />
+                <connection refLocalId="1" formalParameter="rail" />
+              </connectionPointIn>
+              <connectionPointOut>
+                <relPosition x="0" y="0" />
+              </connectionPointOut>
+              <variable>StopOK</variable>
+            </contact>
+            <contact localId="3" negated="true">
+              <position x="220" y="80" />
+              <connectionPointIn>
+                <relPosition x="0" y="0" />
+                <connection refLocalId="2" />
+              </connectionPointIn>
+              <connectionPointOut>
+                <relPosition x="0" y="0" />
+              </connectionPointOut>
+              <variable>Fault</variable>
+            </contact>
+            <contact localId="4" negated="false">
+              <position x="340" y="80" />
+              <connectionPointIn>
+                <relPosition x="0" y="0" />
+                <connection refLocalId="3" />
+              </connectionPointIn>
+              <connectionPointOut>
+                <relPosition x="0" y="0" />
+              </connectionPointOut>
+              <variable>Start</variable>
+            </contact>
+            <contact localId="5" negated="false">
+              <position x="340" y="150" />
+              <connectionPointIn>
+                <relPosition x="0" y="0" />
+                <connection refLocalId="3" />
+              </connectionPointIn>
+              <connectionPointOut>
+                <relPosition x="0" y="0" />
+              </connectionPointOut>
+              <variable>Run</variable>
+            </contact>
+            <coil localId="6" storage="none" executionOrderId="1">
+              <position x="460" y="80" />
+              <connectionPointIn>
+                <relPosition x="0" y="0" />
+                <connection refLocalId="4" />
+                <connection refLocalId="5" />
+              </connectionPointIn>
+              <connectionPointOut>
+                <relPosition x="0" y="0" />
+              </connectionPointOut>
+              <variable>Run</variable>
+            </coil>
+            <rightPowerRail localId="7">
+              <position x="560" y="80" />
+              <connectionPointIn>
+                <relPosition x="0" y="0" />
+                <connection refLocalId="6" />
+              </connectionPointIn>
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations />
+  </instances>
+</project>

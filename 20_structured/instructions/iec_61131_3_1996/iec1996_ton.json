@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_ton",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "TON",
+  "name": "Timer trễ bật",
+  "category": "timer",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tín hiệu điều khiển timer.",
+      "constraints": []
+    },
+    {
+      "name": "PT",
+      "direction": "in",
+      "data_types": [
+        "TIME"
+      ],
+      "description": "Thời gian đặt.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đầu ra timer.",
+      "constraints": []
+    },
+    {
+      "name": "ET",
+      "direction": "out",
+      "data_types": [
+        "TIME"
+      ],
+      "description": "Thời gian đã đếm.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Khi IN duy trì TRUE đủ PT, Q chuyển TRUE. Nếu IN trở FALSE trước PT, Q vẫn FALSE.",
+    "stateful": true,
+    "execution": "level",
+    "reset_behavior": "IN=FALSE đặt Q=FALSE và ET về 0."
+  },
+  "constraints": [
+    "Gọi cùng instance theo chu kỳ. Ví dụ giữ PT dương và cố định trong suốt khoảng đếm.",
+    "Cạnh đầu vào phải được task quan sát. Thời điểm chuyển Q quan sát được phụ thuộc chu kỳ task."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : TON; END_VAR\nfb(IN := signal, PT := T#500ms);\nresult := fb.Q;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp TON, instance fb, nối IN := signal, PT := T#500ms. Chân Q → result."
+    }
+  ]
+}

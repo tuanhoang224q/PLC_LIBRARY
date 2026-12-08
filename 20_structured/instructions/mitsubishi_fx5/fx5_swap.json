@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_swap",
+  "mnemonic": "SWAP",
+  "name": "Đổi byte tại chỗ trên 16 bit",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "data_transfer",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 423,
+      "page_end": 423,
+      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện đầu vào của khối ST.",
+      "constraints": []
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANY16"
+      ],
+      "direction": "inout",
+      "description": "Thiết bị đầu vùng đổi byte tại chỗ.",
+      "constraints": []
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả đầu ra của khối ST.",
+      "constraints": []
+    }
+  ],
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → SWAP D30."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := SWAP(X0, D30);"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+    ]
+  },
+  "semantics": {
+    "description": "Hoán đổi byte cao và byte thấp trong từng word của vùng 16 bit từ d. Thực thi mỗi scan khi điều kiện ON.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+  },
+  "constraints": [
+    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
+    "Ví dụ dùng D30.",
+    "Word giữ nguyên vị trí. Dạng theo mức tiếp tục đổi byte mỗi scan khi X0 giữ ON."
+  ]
+}

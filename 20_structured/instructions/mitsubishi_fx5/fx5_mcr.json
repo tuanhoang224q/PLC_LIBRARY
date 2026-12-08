@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_mcr",
+  "mnemonic": "MCR",
+  "name": "Kết thúc phạm vi master control ở mức lồng đã chọn",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "sequence_control",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 185,
+      "page_end": 188,
+      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+    ]
+  },
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện thực thi.",
+      "constraints": []
+    },
+    {
+      "name": "n",
+      "data_types": [
+        "ANY16_S"
+      ],
+      "direction": "in",
+      "description": "Mức lồng của master control.",
+      "constraints": [
+        "0..14, ký hiệu N0..N14 trong Ladder."
+      ]
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả thực thi của khối.",
+      "constraints": []
+    }
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Đặt MCR N0 tại cuối vùng MC N0, trực tiếp trên thanh nguồn Ladder."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := MCR(TRUE, nest_level);"
+    }
+  ],
+  "semantics": {
+    "description": "Kết thúc phạm vi master control ở mức lồng đã chọn.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Kết thúc vùng đang mở. Không xóa dữ liệu ứng dụng theo từng thiết bị."
+  },
+  "constraints": [
+    "Kiểm tra bảng device của đúng lệnh và model FX5.",
+    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
+    "Trong Ladder không đặt tiếp điểm điều kiện trước MCR. Dùng mức N tương ứng với cấu trúc lồng."
+  ]
+}

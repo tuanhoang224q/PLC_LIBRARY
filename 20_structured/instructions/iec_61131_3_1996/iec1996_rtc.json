@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_rtc",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 40,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "RTC",
+  "name": "Khối đồng hồ thời gian thực",
+  "category": "clock",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Cho phép, theo sơ đồ chân của bản trích.",
+      "constraints": []
+    },
+    {
+      "name": "PDT",
+      "direction": "in",
+      "data_types": [
+        "DT"
+      ],
+      "description": "Ngày giờ đặt trước.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Phản ánh đầu vào cho phép.",
+      "constraints": []
+    },
+    {
+      "name": "CDT",
+      "direction": "out",
+      "data_types": [
+        "DT"
+      ],
+      "description": "Ngày giờ hiện hành khi cho phép.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Cạnh lên của tín hiệu cho phép nạp PDT. CDT cung cấp thời gian đang chạy trong thời gian cho phép.",
+    "stateful": true,
+    "execution": "level",
+    "reset_behavior": "Khi tắt cho phép, CDT không còn giá trị theo điều kiện hợp lệ trong bản trích."
+  },
+  "constraints": [
+    "Bản trích dùng IN ở sơ đồ và EN ở phần mô tả. Ví dụ theo sơ đồ. CODESYS Standard 3.5.22.0 công bố chân EN.",
+    "Xác minh chính sách đồng hồ, fallback, múi giờ và độ chính xác theo runtime."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : RTC; END_VAR\nfb(IN := clock_enable, PDT := DT#2026-01-01-00:00:00);\nresult := fb.CDT;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp RTC, instance fb, nối IN := clock_enable, PDT := DT#2026-01-01-00:00:00. Chân CDT → result."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_tp",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 40,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "TP",
+  "name": "Timer phát xung",
+  "category": "timer",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tín hiệu điều khiển timer.",
+      "constraints": []
+    },
+    {
+      "name": "PT",
+      "direction": "in",
+      "data_types": [
+        "TIME"
+      ],
+      "description": "Thời gian đặt.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đầu ra timer.",
+      "constraints": []
+    },
+    {
+      "name": "ET",
+      "direction": "out",
+      "data_types": [
+        "TIME"
+      ],
+      "description": "Thời gian đã đếm.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Cạnh lên IN khởi động xung Q dài PT. IN xuống sớm không rút ngắn xung đang chạy và cạnh lên trong lúc Q đang bật không kéo dài xung.",
+    "stateful": true,
+    "execution": "rising_edge",
+    "reset_behavior": "Hết PT kết thúc xung. IN giữ TRUE không tự tạo xung tiếp theo."
+  },
+  "constraints": [
+    "Gọi cùng instance theo chu kỳ. Ví dụ giữ PT dương và cố định trong suốt khoảng đếm.",
+    "Cạnh đầu vào phải được task quan sát. Thời điểm chuyển Q quan sát được phụ thuộc chu kỳ task."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : TP; END_VAR\nfb(IN := signal, PT := T#500ms);\nresult := fb.Q;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp TP, instance fb, nối IN := signal, PT := T#500ms. Chân Q → result."
+    }
+  ]
+}

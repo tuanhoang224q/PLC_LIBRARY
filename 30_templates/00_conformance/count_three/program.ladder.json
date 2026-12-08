@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "count_three",
+  "title": "Đếm 3 cạnh lên, reset ưu tiên",
+  "variables": [
+    {
+      "name": "Pulse",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Count",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Reached",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Pulse": "X000",
+      "Reset": "X001",
+      "Count": "C0",
+      "Reached": "Y000"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Đếm cạnh lên; reset ưu tiên; bão hoà tại preset 3.",
+      "action": {
+        "kind": "ctu",
+        "instance": "Count",
+        "count": {
+          "op": "contact",
+          "ref": "Pulse",
+          "negated": false
+        },
+        "reset": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        },
+        "preset": 3
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Đọc Q sau phần reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Reached",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Count.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 105,
+      "page_end": 109
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 188,
+      "page_end": 188
+    }
+  ],
+  "assumptions": [
+    "Counter không lưu, CV=0, Q=FALSE và bộ nhớ cạnh=FALSE ở cold start. Giữ Pulse TRUE nhiều scan chỉ đếm một lần.",
+    "Preset cố định 3 trong quá trình chạy. Sau reset phải có Pulse FALSE trước cạnh đếm tiếp theo; chuỗi reset khi Pulse giữ TRUE cần thử riêng trên CPU đích."
+  ]
+}

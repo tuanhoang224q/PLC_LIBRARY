@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_readaxisinfo",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 78,
+      "page_end": 78,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "MC_ReadAxisInfo",
+  "name": "Đọc thông tin của trục và drive",
+  "category": "motion_read",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Tham chiếu tới trục đã cấu hình.",
+      "constraints": []
+    },
+    {
+      "name": "Enable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Yêu cầu cập nhật liên tục khi TRUE.",
+      "constraints": []
+    },
+    {
+      "name": "Valid",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Dữ liệu đầu ra có hiệu lực.",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang xử lý, có thể có dữ liệu mới.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Có lỗi khi thực thi khối.",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Mã lỗi của khối.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "HomeAbsSwitch",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tín hiệu công tắc gốc.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "LimitSwitchPos",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Giới hạn phần cứng chiều dương.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "LimitSwitchNeg",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Giới hạn phần cứng chiều âm.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "Simulation",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang mô phỏng.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "CommunicationReady",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Mạng sẵn sàng.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "ReadyForPowerOn",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Drive sẵn sàng cho phép.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "PowerOn",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tầng công suất đang bật.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "IsHomed",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đã biết mốc vị trí tuyệt đối.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "AxisWarning",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Trục có cảnh báo.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Đọc thông tin của trục và drive khi Enable đang bật. Chỉ dùng đầu ra có cờ Valid.",
+    "stateful": true,
+    "execution": "continuous",
+    "reset_behavior": "Khi tắt Enable, ngừng sử dụng dữ liệu đọc. Kiểm tra thời điểm Valid hạ và giá trị các chân theo thư viện đích."
+  },
+  "constraints": [
+    "Hồ sơ PLCopen Part 1 v2.0. Kiểm tra chân E, tên chân, kiểu dữ liệu, đơn vị và enum theo thư viện đích.",
+    "Nếu giữ result để hiển thị khi Valid=FALSE, phải lưu cờ chất lượng riêng để nhận biết dữ liệu cũ."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : MC_ReadAxisInfo; END_VAR\nfb(Axis := axis_ref, Enable := read_enable);\nIF fb.Valid THEN result := fb.IsHomed; END_IF;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_ReadAxisInfo, instance fb, nối Axis := axis_ref, Enable := read_enable. Chỉ cập nhật result từ IsHomed khi Valid."
+    }
+  ]
+}

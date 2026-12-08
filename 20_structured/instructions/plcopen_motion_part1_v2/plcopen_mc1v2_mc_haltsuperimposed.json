@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_haltsuperimposed",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_HaltSuperimposed",
+  "name": "Dừng phần chuyển động chồng lên",
+  "category": "motion_stop",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 44,
+      "page_end": 44,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the axis",
+      "constraints": []
+    },
+    {
+      "name": "Execute",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Start the action at rising edge",
+      "constraints": []
+    },
+    {
+      "name": "Deceleration",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the deceleration [u/s2]",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Jerk",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the Jerk [u/s3]",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Done",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Superimposed motion halted",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "CommandAborted",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "‘Command’ is aborted by another command",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Dừng phần chuyển động chồng lên. Chuyển động nền của trục tiếp tục.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
+    "Done không có nghĩa trục nền đã dừng.",
+    "Sơ đồ trang 44 có Active nhưng bảng chân không liệt kê. Bản ghi theo bảng chân, cần xác minh Active ở runtime đích."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_HaltSuperimposed; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    Deceleration := arg_deceleration,\n    Jerk := arg_jerk\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_errorid := fb.ErrorID;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_HaltSuperimposed instance fb. Chân vào: Axis := arg_axis, Execute := arg_execute, Deceleration := arg_deceleration, Jerk := arg_jerk. Đọc chân Done, Busy, Error, CommandAborted, ErrorID."
+    }
+  ]
+}

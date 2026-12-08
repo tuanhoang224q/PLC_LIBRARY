@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_daddp_u",
+  "mnemonic": "DADDP_U",
+  "name": "Cộng nhị phân 32 bit không dấu theo cạnh lên",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "arithmetic",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 230,
+      "page_end": 231,
+      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện đầu vào của khối ST.",
+      "constraints": []
+    },
+    {
+      "name": "s1",
+      "data_types": [
+        "ANY32_U"
+      ],
+      "direction": "in",
+      "description": "Toán hạng thứ nhất.",
+      "constraints": []
+    },
+    {
+      "name": "s2",
+      "data_types": [
+        "ANY32_U"
+      ],
+      "direction": "in",
+      "description": "Toán hạng thứ hai.",
+      "constraints": []
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANY32_U"
+      ],
+      "direction": "out",
+      "description": "Thiết bị đầu vùng đích.",
+      "constraints": [
+        "D30–D31 chứa kết quả."
+      ]
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả đầu ra của khối ST.",
+      "constraints": []
+    }
+  ],
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → DADDP_U K7 K2 D30."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := DADDP_U(X0, input_a, input_b, result_value);"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+    ]
+  },
+  "semantics": {
+    "description": "Cộng s1 và s2 theo số không dấu 32 bit rồi ghi kết quả từ d. Thực thi một lần ở cạnh lên của điều kiện.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+  },
+  "constraints": [
+    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
+    "Trong ST, khai báo input_a và input_b là UDINT, result_value là UDINT.",
+    "Ví dụ dùng input_a = 7 và input_b = 2.",
+    "D30–D31 chứa kết quả.",
+    "Khi thay đầu vào, bảo đảm kết quả toán học nằm trong miền của đích."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_tof",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "TOF",
+  "name": "Timer trễ tắt",
+  "category": "timer",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "IN",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Tín hiệu điều khiển timer.",
+      "constraints": []
+    },
+    {
+      "name": "PT",
+      "direction": "in",
+      "data_types": [
+        "TIME"
+      ],
+      "description": "Thời gian đặt.",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đầu ra timer.",
+      "constraints": []
+    },
+    {
+      "name": "ET",
+      "direction": "out",
+      "data_types": [
+        "TIME"
+      ],
+      "description": "Thời gian đã đếm.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Q bật khi IN=TRUE. Sau cạnh xuống, Q giữ TRUE đến khi hết PT nếu IN vẫn FALSE.",
+    "stateful": true,
+    "execution": "falling_edge",
+    "reset_behavior": "IN trở TRUE hủy khoảng trễ tắt, ET về 0 và Q=TRUE."
+  },
+  "constraints": [
+    "Gọi cùng instance theo chu kỳ. Ví dụ giữ PT dương và cố định trong suốt khoảng đếm.",
+    "Cạnh đầu vào phải được task quan sát. Thời điểm chuyển Q quan sát được phụ thuộc chu kỳ task."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : TOF; END_VAR\nfb(IN := signal, PT := T#500ms);\nresult := fb.Q;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp TOF, instance fb, nối IN := signal, PT := T#500ms. Chân Q → result."
+    }
+  ]
+}

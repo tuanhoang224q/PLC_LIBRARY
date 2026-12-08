@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_out_c",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "mnemonic": "OUT C",
+  "name": "Bộ đếm 16 bit không dấu tăng tại cạnh lên của rung",
+  "category": "counter",
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 141,
+      "page_end": 142,
+      "note": "Trang vật lý PDF của JY997D55801-AC."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Kiểm tra theo bảng toán hạng, chức năng và trang PDF Mitsubishi S10.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Ví dụ LD mô tả rung, không phải file import."
+    ]
+  },
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện thực thi hoặc kết quả logic đưa vào khối.",
+      "constraints": []
+    },
+    {
+      "name": "Coil",
+      "data_types": [
+        "COUNTER"
+      ],
+      "direction": "inout",
+      "description": "Thiết bị/nhãn bộ đếm đúng loại.",
+      "constraints": []
+    },
+    {
+      "name": "Value",
+      "data_types": [
+        "ANY_INT"
+      ],
+      "direction": "in",
+      "description": "Preset theo bảng nguồn.",
+      "constraints": [
+        "Dải 0..65535 theo tài liệu."
+      ]
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả thực thi theo giao diện trong manual.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Bộ đếm 16 bit không dấu tăng tại cạnh lên của rung. Tiếp điểm NO dẫn khi đạt preset.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Rung OFF không xóa giá trị. Sau khi đạt preset, giá trị và tiếp điểm được giữ cho đến khi reset."
+  },
+  "constraints": [
+    "Phạm vi FX5S/FX5UJ/FX5U/FX5UC theo trang nguồn. Đối chiếu CPU, cấu hình và bảng device của đúng lệnh.",
+    "Địa chỉ và biến trong ví dụ dùng riêng cho từng rung. Khai báo kiểu và kiểm tra trùng ghi thiết bị trước khi ghép.",
+    "C là bộ đếm không dấu theo bảng FX5."
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → OUT C0 K10. Đọc tiếp điểm C0 ở rung sau."
+    },
+    {
+      "language": "ST",
+      "code": "result := OUT_C(X0, C0, 10);"
+    }
+  ]
+}

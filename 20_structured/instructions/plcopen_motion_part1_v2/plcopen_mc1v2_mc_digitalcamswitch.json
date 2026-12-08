@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_digitalcamswitch",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_DigitalCamSwitch",
+  "name": "Điều khiển các tín hiệu số theo profile cam gắn với vị trí trục và cấu hình track",
+  "category": "motion_trigger",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 81,
+      "page_end": 81,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the axis",
+      "constraints": []
+    },
+    {
+      "name": "Switches",
+      "direction": "inout",
+      "data_types": [
+        "MC_CAMSWITCH_REF"
+      ],
+      "description": "Reference to the switching actions.",
+      "constraints": []
+    },
+    {
+      "name": "Outputs",
+      "direction": "inout",
+      "data_types": [
+        "MC_OUTPUT_REF"
+      ],
+      "description": "Reference to the signal outputs, directly related to the referenced tracks. (max. 32 per function block) (First output = first TrackNumber)",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "TrackOptions",
+      "direction": "inout",
+      "data_types": [
+        "MC_TRACK_REF"
+      ],
+      "description": "Reference to structure containing track related properties, e.g. the ON and OFF compensations per output/track.",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Enable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Enables the ‘Switches’ outputs",
+      "constraints": []
+    },
+    {
+      "name": "EnableMask",
+      "direction": "in",
+      "data_types": [
+        "DWORD"
+      ],
+      "description": "32 bits of BOOL. Enables the different tracks. Least significant data is related to the lowest TrackNumber. With data SET (to ‘1’ resp. TRUE) the related TrackNumber is enabled.",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "ValueSource",
+      "direction": "in",
+      "data_types": [
+        "MC_SOURCE"
+      ],
+      "description": "Defines the source for axis values (e.g. positions): mcSetValue - Synchronization on set value mcActualValue - Synchronization on actual value",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "InOperation",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The commanded tracks are enabled",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Điều khiển các tín hiệu số theo profile cam gắn với vị trí trục và cấu hình track.",
+    "execution": "continuous",
+    "stateful": true,
+    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_DigitalCamSwitch; END_VAR\nfb(\n    Axis := arg_axis,\n    Switches := arg_switches,\n    Outputs := arg_outputs,\n    TrackOptions := arg_trackoptions,\n    Enable := arg_enable,\n    EnableMask := arg_enablemask,\n    ValueSource := arg_valuesource\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_inoperation := fb.InOperation;\nfb_errorid := fb.ErrorID;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_DigitalCamSwitch instance fb. Chân vào: Axis := arg_axis, Switches := arg_switches, Outputs := arg_outputs, TrackOptions := arg_trackoptions, Enable := arg_enable, EnableMask := arg_enablemask, ValueSource := arg_valuesource. Đọc chân Busy, Error, InOperation, ErrorID."
+    }
+  ]
+}

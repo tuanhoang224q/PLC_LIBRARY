@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_touchprobe",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_TouchProbe",
+  "name": "Ghi nhận vị trí trục tại sự kiện trigger đầu tiên sau khi khối được kích hoạt",
+  "category": "motion_trigger",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 85,
+      "page_end": 85,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the axis",
+      "constraints": []
+    },
+    {
+      "name": "TriggerInput",
+      "direction": "inout",
+      "data_types": [
+        "MC_TRIGGER_REF"
+      ],
+      "description": "Reference to the trigger signal source. Trigger input may be specified by the AXIS_REF.",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Execute",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Starts touch probe recording at rising edge",
+      "constraints": []
+    },
+    {
+      "name": "WindowOnly",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "If SET, only use the window (defined hereunder) to accept trigger events",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "FirstPosition",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Start position from where (positive direction) trigger events are accepted (in technical units [u]). Value included in window.",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "LastPosition",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Stop position of the window (in technical units [u]). Value included in window.",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Done",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Trigger event recorded",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "CommandAborted",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "‘Command’ is aborted by another command (MC_AbortTrigger)",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "RecordedPosition",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Position where trigger event occurred (in technical units [u])",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Ghi nhận vị trí trục tại sự kiện trigger đầu tiên sau khi khối được kích hoạt.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
+    "Nếu dùng cửa sổ, xác minh thứ tự biên và quy ước chiều theo trục. Đọc RecordedPosition khi Done."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_TouchProbe; END_VAR\nfb(\n    Axis := arg_axis,\n    TriggerInput := arg_triggerinput,\n    Execute := arg_execute,\n    WindowOnly := arg_windowonly,\n    FirstPosition := arg_firstposition,\n    LastPosition := arg_lastposition\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_errorid := fb.ErrorID;\nIF fb.Done AND NOT fb.Error THEN\n    result_value := fb.RecordedPosition;\nEND_IF;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_TouchProbe instance fb. Chân vào: Axis := arg_axis, TriggerInput := arg_triggerinput, Execute := arg_execute, WindowOnly := arg_windowonly, FirstPosition := arg_firstposition, LastPosition := arg_lastposition. Đọc chân Done, Busy, Error, CommandAborted, ErrorID, RecordedPosition."
+    }
+  ]
+}

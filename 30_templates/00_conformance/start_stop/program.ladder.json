@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "start_stop",
+  "title": "Start-stop tự giữ với StopOK và Fault",
+  "variables": [
+    {
+      "name": "Start",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Run",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Start": "X000",
+      "StopOK": "X001",
+      "Fault": "X002",
+      "Run": "Y000"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "StopOK mất hoặc Fault có sẽ ưu tiên ngắt Run.",
+      "action": {
+        "kind": "coil",
+        "target": "Run",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Start",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Run",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 201,
+      "page_end": 204
+    }
+  ],
+  "assumptions": [
+    "StopOK=TRUE nghĩa là tín hiệu cho phép dừng đang khoẻ; Fault=TRUE nghĩa là có lỗi. NO/NC trong IR là phép kiểm tra bit, không mô tả dây điện.",
+    "Run khởi tạo FALSE. Nếu Start được giữ TRUE khi StopOK trở lại, Run có thể bật; đây là tự giữ cơ bản, chưa có chống tự khởi động."
+  ]
+}

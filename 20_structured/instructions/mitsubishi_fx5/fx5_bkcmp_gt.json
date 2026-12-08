@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_bkcmp_gt",
+  "mnemonic": "BKCMP>",
+  "name": "So sánh khối 16 bit lớn hơn",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "compare",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 208,
+      "page_end": 210,
+      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 59,
+      "page_end": 59,
+      "note": "Bảng ký hiệu đầy đủ của lệnh Ladder. Số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện đầu vào của khối ST.",
+      "constraints": []
+    },
+    {
+      "name": "s1",
+      "data_types": [
+        "ANY16_S"
+      ],
+      "direction": "in",
+      "description": "Thiết bị đầu dãy bên trái. Manual cho phép dùng một hằng số.",
+      "constraints": []
+    },
+    {
+      "name": "s2",
+      "data_types": [
+        "ANY16_S"
+      ],
+      "direction": "in",
+      "description": "Thiết bị đầu dãy bên phải.",
+      "constraints": []
+    },
+    {
+      "name": "n",
+      "data_types": [
+        "ANY16"
+      ],
+      "direction": "in",
+      "description": "Số phần tử so sánh.",
+      "constraints": [
+        "Bảng thiết lập ghi 0..65535. Dùng n dương và vừa vùng thiết bị."
+      ]
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANY_BOOL"
+      ],
+      "direction": "out",
+      "description": "Địa chỉ bit đầu tiên trong n bit kết quả liên tiếp.",
+      "constraints": []
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả đầu ra của khối ST.",
+      "constraints": []
+    }
+  ],
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → BKCMP> D10 D30 M20 K4."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := BKCMP_GT(X0, D10, D30, 4, M20);"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+    ]
+  },
+  "semantics": {
+    "description": "So sánh n cặp phần tử 16 bit có dấu. Bit d+i ON khi giá trị bên trái lớn hơn giá trị bên phải ở phần tử i, OFF khi điều kiện sai. Mỗi phần tử chiếm 1 word tại mỗi nguồn.",
+    "execution": "level",
+    "stateful": true,
+    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+  },
+  "constraints": [
+    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
+    "Dành vùng riêng D10–D13, D30–D33 và M20–M23. Ánh xạ đầu vùng theo đúng độ rộng.",
+    "Thứ tự Ladder là s1, s2, d, n. ST dùng EN, s1, s2, n, d và trả về ENO.",
+    "ST yêu cầu engineering tool từ 1.035M."
+  ]
+}

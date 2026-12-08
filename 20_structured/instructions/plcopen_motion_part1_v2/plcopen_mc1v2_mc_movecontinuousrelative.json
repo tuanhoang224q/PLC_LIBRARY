@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_movecontinuousrelative",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_MoveContinuousRelative",
+  "name": "Đi một khoảng tương đối với vận tốc cuối đặt trước và tiếp tục chạy theo vận tốc đó nếu chưa có lệnh kế",
+  "category": "motion_move",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 50,
+      "page_end": 50,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the axis",
+      "constraints": []
+    },
+    {
+      "name": "Execute",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Start the motion at rising edge",
+      "constraints": []
+    },
+    {
+      "name": "ContinuousUpdate",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "See 2.4.6 The input ‘ContinuousUpdate’",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Distance",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Relative distance for the motion [u]",
+      "constraints": []
+    },
+    {
+      "name": "EndVelocity",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the end velocity [u/s]. Signed value",
+      "constraints": []
+    },
+    {
+      "name": "Velocity",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the maximum velocity [u/s]",
+      "constraints": []
+    },
+    {
+      "name": "Acceleration",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the acceleration [u/s2]",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Deceleration",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the deceleration [u/s2]",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Jerk",
+      "direction": "in",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the Jerk [u/s3]",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "BufferMode",
+      "direction": "in",
+      "data_types": [
+        "MC_BUFFER_MODE"
+      ],
+      "description": "Defines the chronological sequence of the FB. See 2.4.2 Aborting versus Buffered modes",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "InEndVelocity",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Commanded distance reached and running at requested end velocity",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Active",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Indicates that the FB has control on the axis",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "CommandAborted",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "‘Command’ is aborted by another command",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Đi một khoảng tương đối với vận tốc cuối đặt trước và tiếp tục chạy theo vận tốc đó nếu chưa có lệnh kế.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_MoveContinuousRelative; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    ContinuousUpdate := arg_continuousupdate,\n    Distance := arg_distance,\n    EndVelocity := arg_endvelocity,\n    Velocity := arg_velocity,\n    Acceleration := arg_acceleration,\n    Deceleration := arg_deceleration,\n    Jerk := arg_jerk,\n    BufferMode := arg_buffermode\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_errorid := fb.ErrorID;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_MoveContinuousRelative instance fb. Chân vào: Axis := arg_axis, Execute := arg_execute, ContinuousUpdate := arg_continuousupdate, Distance := arg_distance, EndVelocity := arg_endvelocity, Velocity := arg_velocity, Acceleration := arg_acceleration, Deceleration := arg_deceleration, Jerk := arg_jerk, BufferMode := arg_buffermode. Đọc chân Busy, Error, CommandAborted, Active, ErrorID."
+    }
+  ]
+}

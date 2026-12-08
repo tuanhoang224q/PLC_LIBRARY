@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_cmpp",
+  "mnemonic": "CMPP",
+  "name": "So sánh s1 với s2 theo 16 bit có dấu",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "compare",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 200,
+      "page_end": 201,
+      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+    ]
+  },
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện thực thi.",
+      "constraints": []
+    },
+    {
+      "name": "s1",
+      "data_types": [
+        "ANY16_S"
+      ],
+      "direction": "in",
+      "description": "Giá trị thứ nhất.",
+      "constraints": []
+    },
+    {
+      "name": "s2",
+      "data_types": [
+        "ANY16_S"
+      ],
+      "direction": "in",
+      "description": "Giá trị thứ hai.",
+      "constraints": []
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANYBIT_ARRAY"
+      ],
+      "direction": "out",
+      "description": "Ba bit kết quả liên tiếp bắt đầu tại d.",
+      "constraints": [
+        "Ví dụ ST dùng nhãn mảng bit có đúng 3 phần tử (cmp_bits)."
+      ]
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả thực thi của khối.",
+      "constraints": []
+    }
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → CMPP D10 D14 M20."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := CMPP(X0, D10, D14, cmp_bits);"
+    }
+  ],
+  "semantics": {
+    "description": "So sánh s1 với s2 theo 16 bit có dấu. d bật khi s1 > s2, d+1 khi bằng và d+2 khi s1 < s2. Thực thi một lần ở cạnh lên của điều kiện.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Ba bit giữ kết quả lần thực thi trước khi điều kiện OFF. Xóa riêng nếu ứng dụng cần báo chưa có kết quả."
+  },
+  "constraints": [
+    "Kiểm tra bảng device của đúng lệnh và model FX5.",
+    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
+    "Dành riêng ba bit kết quả. Ví dụ Ladder dùng M20–M22."
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_writedigitaloutput",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_WriteDigitalOutput",
+  "name": "Ghi một lần giá trị BOOL vào đầu ra được tham chiếu khi nhận cạnh lên Execute",
+  "category": "motion_write",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 72,
+      "page_end": 72,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Output",
+      "direction": "inout",
+      "data_types": [
+        "MC_OUTPUT_REF"
+      ],
+      "description": "Reference to the signal output",
+      "constraints": []
+    },
+    {
+      "name": "Execute",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Write the value of the selected output",
+      "constraints": []
+    },
+    {
+      "name": "OutputNumber",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Selects the output. Can be part of MC_OUTPUT_REF, if only one single input is referenced.",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Value",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The value of the selected output",
+      "constraints": []
+    },
+    {
+      "name": "ExecutionMode",
+      "direction": "in",
+      "data_types": [
+        "MC_EXECUTION_MODE"
+      ],
+      "description": "Defines the chronological sequence of the FB. _mcImmediately_ - the functionality is immediately valid and may influence the on-going motion but not the state (note: is the default behaviour) _mcQueued_ - Same functionality as buffer mode ‘Buffered’",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Done",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Writing of the output signal value is done",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Ghi một lần giá trị BOOL vào đầu ra được tham chiếu khi nhận cạnh lên Execute.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_WriteDigitalOutput; END_VAR\nfb(\n    Output := arg_output,\n    Execute := arg_execute,\n    OutputNumber := arg_outputnumber,\n    Value := arg_value,\n    ExecutionMode := arg_executionmode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_WriteDigitalOutput instance fb. Chân vào: Output := arg_output, Execute := arg_execute, OutputNumber := arg_outputnumber, Value := arg_value, ExecutionMode := arg_executionmode. Đọc chân Done, Busy, Error, ErrorID."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "fx5_brstp",
+  "mnemonic": "BRSTP",
+  "name": "Xóa một bit của word theo cạnh lên",
+  "vendor": "mitsubishi",
+  "family": "iQ-F/FX5",
+  "category": "bit_processing",
+  "sources": [
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 315,
+      "page_end": 315,
+      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+    }
+  ],
+  "operands": [
+    {
+      "name": "EN",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "in",
+      "description": "Điều kiện đầu vào của khối ST.",
+      "constraints": []
+    },
+    {
+      "name": "n",
+      "data_types": [
+        "ANY16"
+      ],
+      "direction": "in",
+      "description": "Vị trí bit 0..15.",
+      "constraints": []
+    },
+    {
+      "name": "d",
+      "data_types": [
+        "ANY16"
+      ],
+      "direction": "inout",
+      "description": "Word cần cập nhật.",
+      "constraints": []
+    },
+    {
+      "name": "ENO",
+      "data_types": [
+        "BOOL"
+      ],
+      "direction": "out",
+      "description": "Kết quả đầu ra của khối ST.",
+      "constraints": []
+    }
+  ],
+  "languages": [
+    "LD",
+    "ST",
+    "FBD"
+  ],
+  "examples": [
+    {
+      "language": "LD",
+      "code": "Tiếp điểm X0 → BRSTP D30 K6."
+    },
+    {
+      "language": "ST",
+      "code": "eno_result := BRSTP(X0, 6, D30);"
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "limitations": [
+      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
+      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+    ]
+  },
+  "semantics": {
+    "description": "Đặt bit n của d thành 0, giữ các bit còn lại. Thực thi một lần ở cạnh lên của điều kiện.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+  },
+  "constraints": [
+    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
+    "Ladder đặt d trước n. ST đặt n trước d. Dùng chỉ số bit trong 0..15."
+  ]
+}

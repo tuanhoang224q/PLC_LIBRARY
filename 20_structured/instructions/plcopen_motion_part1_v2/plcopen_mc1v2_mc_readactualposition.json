@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_readactualposition",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 73,
+      "page_end": 73,
+      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+    }
+  ],
+  "mnemonic": "MC_ReadActualPosition",
+  "name": "Đọc vị trí tuyệt đối thực tế",
+  "category": "motion_read",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "limitations": [
+      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
+      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Tham chiếu tới trục đã cấu hình.",
+      "constraints": []
+    },
+    {
+      "name": "Enable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Yêu cầu cập nhật liên tục khi TRUE.",
+      "constraints": []
+    },
+    {
+      "name": "Valid",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Dữ liệu đầu ra có hiệu lực.",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Đang xử lý, có thể có dữ liệu mới.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Có lỗi khi thực thi khối.",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Mã lỗi của khối.",
+      "constraints": [
+        "Chân mở rộng E."
+      ]
+    },
+    {
+      "name": "Position",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Vị trí theo đơn vị cấu hình của trục.",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Đọc vị trí tuyệt đối thực tế khi Enable đang bật. Chỉ dùng đầu ra có cờ Valid.",
+    "stateful": true,
+    "execution": "continuous",
+    "reset_behavior": "Khi tắt Enable, ngừng sử dụng dữ liệu đọc. Kiểm tra thời điểm Valid hạ và giá trị các chân theo thư viện đích."
+  },
+  "constraints": [
+    "Hồ sơ PLCopen Part 1 v2.0. Kiểm tra chân E, tên chân, kiểu dữ liệu, đơn vị và enum theo thư viện đích.",
+    "Nếu giữ result để hiển thị khi Valid=FALSE, phải lưu cờ chất lượng riêng để nhận biết dữ liệu cũ."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : MC_ReadActualPosition; END_VAR\nfb(Axis := axis_ref, Enable := read_enable);\nIF fb.Valid THEN result := fb.Position; END_IF;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_ReadActualPosition, instance fb, nối Axis := axis_ref, Enable := read_enable. Chỉ cập nhật result từ Position khi Valid."
+    }
+  ]
+}

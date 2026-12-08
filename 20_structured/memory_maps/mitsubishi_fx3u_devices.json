@@ -1,0 +1,558 @@
+{
+  "schema_version": "1.0",
+  "id": "mitsubishi_fx3u_devices",
+  "vendor": "mitsubishi",
+  "family": "MELSEC-F/FX3U",
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 93,
+      "note": "Bảng địa chỉ và quy tắc X/Y của FX3U."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 44,
+      "page_end": 46,
+      "note": "Vùng giữ giá trị và tham số latch."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 95,
+      "page_end": 105,
+      "note": "Relay, trạng thái, timer và bộ đếm."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 119,
+      "page_end": 121,
+      "note": "Phân loại và gán ngõ vào bộ đếm tốc độ cao."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134,
+      "note": "Thanh ghi D và thứ tự hai word."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 141,
+      "page_end": 141,
+      "note": "Thanh ghi mở rộng và cassette."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151,
+      "note": "Thanh ghi chỉ số V/Z."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827,
+      "note": "Ý nghĩa quyền truy cập vùng đặc biệt."
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 62,
+      "page_end": 68,
+      "note": "Đối chiếu T/ST, C/LC và thiết bị hệ thống của FX5U."
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131,
+      "note": "Đối chiếu tham số latch của FX5U."
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 298,
+      "page_end": 299,
+      "note": "Chế độ bộ đếm tốc độ cao tương thích FX3 của FX5U."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "So khớp toàn bộ biên địa chỉ với bảng thiết bị FX3U và kiểm tra mẫu ảnh PDF.",
+    "limitations": [
+      "Số trang PDF đếm từ 1. Dữ liệu theo FX3U, các dòng FX khác tra theo bảng của từng CPU.",
+      "Retention mô tả khả năng giữ dữ liệu khi mất nguồn. Cấu hình latch và pin tác động đến hành vi thực.",
+      "Chưa kiểm tra trong GX Works2/GX Works3 hoặc trên PLC."
+    ]
+  },
+  "regions": [
+    {
+      "name": "Ngõ vào số",
+      "prefix": "X",
+      "radix": 8,
+      "start": 0,
+      "end": 247,
+      "unit_bits": 1,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Hình ảnh ngõ vào đọc bởi chương trình.",
+      "constraints": [
+        "Hậu tố địa chỉ dùng hệ bát phân. Số I/O thực lắp tùy CPU và mở rộng. Giới hạn tổng số điểm vào và ra là 256 theo bảng FX3U."
+      ]
+    },
+    {
+      "name": "Ngõ ra số",
+      "prefix": "Y",
+      "radix": 8,
+      "start": 0,
+      "end": 247,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Hình ảnh ngõ ra của chương trình.",
+      "constraints": [
+        "Hậu tố địa chỉ dùng hệ bát phân. Số I/O thực lắp tùy CPU và mở rộng. Giới hạn tổng số điểm vào và ra là 256 theo bảng FX3U."
+      ]
+    },
+    {
+      "name": "Relay phụ thông thường",
+      "prefix": "M",
+      "radix": 10,
+      "start": 0,
+      "end": 499,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Mặc định là vùng thông thường.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Relay phụ latch có thể đổi",
+      "prefix": "M",
+      "radix": 10,
+      "start": 500,
+      "end": 1023,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Mặc định là vùng latch.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Relay phụ latch cố định",
+      "prefix": "M",
+      "radix": 10,
+      "start": 1024,
+      "end": 7679,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Relay nội giữ trạng thái khi mất nguồn với pin còn tốt.",
+      "constraints": [
+        "Vùng latch cố định của FX3U cần pin còn tốt.",
+        "M2800–M3071 có lưu ý riêng khi dùng lệnh phát hiện cạnh. Tra mục 7.5."
+      ]
+    },
+    {
+      "name": "Relay phụ đặc biệt",
+      "prefix": "M",
+      "radix": 10,
+      "start": 8000,
+      "end": 8511,
+      "unit_bits": 1,
+      "access": "reserved",
+      "retention": "unknown",
+      "description": "Bit hệ thống dành cho trạng thái và điều khiển CPU.",
+      "constraints": [
+        "Tra quyền đọc/ghi theo từng địa chỉ. Địa chỉ trống hoặc chưa định nghĩa dành cho CPU."
+      ]
+    },
+    {
+      "name": "Relay trạng thái khởi đầu",
+      "prefix": "S",
+      "radix": 10,
+      "start": 0,
+      "end": 9,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Vùng trạng thái khởi đầu của trình tự. Mặc định thông thường.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Relay trạng thái thông thường",
+      "prefix": "S",
+      "radix": 10,
+      "start": 10,
+      "end": 499,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Vùng trạng thái thông thường của trình tự.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Relay trạng thái latch có thể đổi",
+      "prefix": "S",
+      "radix": 10,
+      "start": 500,
+      "end": 899,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Mặc định giữ trạng thái khi có pin còn tốt.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Vùng trạng thái báo lỗi",
+      "prefix": "S",
+      "radix": 10,
+      "start": 900,
+      "end": 999,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Vùng trạng thái annunciator mặc định có latch.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U.",
+        "Tra mục 4.4 để xác nhận cách dùng cho annunciator."
+      ]
+    },
+    {
+      "name": "Relay trạng thái latch cố định",
+      "prefix": "S",
+      "radix": 10,
+      "start": 1000,
+      "end": 4095,
+      "unit_bits": 1,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Vùng giữ trạng thái cố định của trình tự.",
+      "constraints": [
+        "Vùng latch cố định của FX3U cần pin còn tốt."
+      ]
+    },
+    {
+      "name": "Timer 100 ms (0–191)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 0,
+      "end": 191,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Timer thông thường 100 ms.",
+      "constraints": [
+        "Độ rộng 16 bit là giá trị hiện tại. Cùng địa chỉ còn có coil và tiếp điểm.",
+        "Với preset K dương 1–32767, thời gian đặt bằng K × 100 ms.",
+        "OUT T giữ đơn vị 100 ms."
+      ]
+    },
+    {
+      "name": "Timer 100 ms (192–199)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 192,
+      "end": 199,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Routine timer 100 ms cho chương trình con hoặc ngắt.",
+      "constraints": [
+        "Độ rộng 16 bit là giá trị hiện tại. Cùng địa chỉ còn có coil và tiếp điểm.",
+        "Với preset K dương 1–32767, thời gian đặt bằng K × 100 ms.",
+        "Trên FX5U, bật routine timer trong CPU Parameter và đặt địa chỉ bắt đầu phù hợp."
+      ]
+    },
+    {
+      "name": "Timer 10 ms (200–245)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 200,
+      "end": 245,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Timer thông thường 10 ms.",
+      "constraints": [
+        "Độ rộng 16 bit là giá trị hiện tại. Cùng địa chỉ còn có coil và tiếp điểm.",
+        "Với preset K dương 1–32767, thời gian đặt bằng K × 10 ms.",
+        "Khi chuyển FX5U, dùng OUTH T."
+      ]
+    },
+    {
+      "name": "Timer 1 ms (246–249)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 246,
+      "end": 249,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Timer tích lũy 1 ms, giữ số đếm khi coil OFF.",
+      "constraints": [
+        "Độ rộng 16 bit là giá trị hiện tại. Cùng địa chỉ còn có coil và tiếp điểm.",
+        "Với preset K dương 1–32767, thời gian đặt bằng K × 1 ms.",
+        "FX3U dùng pin cho latch. Hướng dẫn chuyển FX5U ánh xạ sang OUTHS ST0–ST3."
+      ]
+    },
+    {
+      "name": "Timer 100 ms (250–255)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 250,
+      "end": 255,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Timer tích lũy 100 ms, giữ số đếm khi coil OFF.",
+      "constraints": [
+        "Độ rộng 16 bit là giá trị hiện tại. Cùng địa chỉ còn có coil và tiếp điểm.",
+        "Với preset K dương 1–32767, thời gian đặt bằng K × 100 ms.",
+        "FX3U dùng pin cho latch. Hướng dẫn chuyển FX5U ánh xạ sang OUT ST4–ST9."
+      ]
+    },
+    {
+      "name": "Timer 1 ms (256–511)",
+      "prefix": "T",
+      "radix": 10,
+      "start": 256,
+      "end": 511,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Timer thông thường 1 ms.",
+      "constraints": [
+        "Độ rộng 16 bit là giá trị hiện tại. Cùng địa chỉ còn có coil và tiếp điểm.",
+        "Với preset K dương 1–32767, thời gian đặt bằng K × 1 ms.",
+        "Khi chuyển FX5U, dùng OUTHS T."
+      ]
+    },
+    {
+      "name": "Bộ đếm nội 16 bit (0–99)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 0,
+      "end": 99,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm nội đếm lên. Mặc định là vùng thông thường.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Bộ đếm nội 16 bit (100–199)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 100,
+      "end": 199,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm nội đếm lên. Mặc định là vùng latch.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U."
+      ]
+    },
+    {
+      "name": "Bộ đếm nội 32 bit (200–219)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 200,
+      "end": 219,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm nội đếm lên/xuống. Mặc định là vùng thông thường.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U.",
+        "Khi chuyển sang LC của FX5U, xác nhận chiều đếm, giá trị âm và giới hạn của lệnh được chọn."
+      ]
+    },
+    {
+      "name": "Bộ đếm nội 32 bit (220–234)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 220,
+      "end": 234,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm nội đếm lên/xuống. Mặc định là vùng latch.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U.",
+        "Khi chuyển sang LC của FX5U, xác nhận chiều đếm, giá trị âm và giới hạn của lệnh được chọn."
+      ]
+    },
+    {
+      "name": "Bộ đếm tốc độ cao (235–245)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 235,
+      "end": 245,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm tốc độ cao hai chiều, một pha, một ngõ đếm. Mặc định có latch.",
+      "constraints": [
+        "Chỉ áp dụng cho main unit có ngõ vào DC. Nguồn ghi tối đa 8 bộ đếm đồng thời trong C235–C255.",
+        "Phân công ngõ vào và giới hạn tần số phụ thuộc bộ đếm và chế độ phần cứng/phần mềm.",
+        "Chế độ FX3-compatible của FX5U dùng dải LC35–LC55 và cần tham số tương thích."
+      ]
+    },
+    {
+      "name": "Bộ đếm tốc độ cao (246–250)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 246,
+      "end": 250,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm tốc độ cao hai chiều, một pha, hai ngõ đếm. Mặc định có latch.",
+      "constraints": [
+        "Chỉ áp dụng cho main unit có ngõ vào DC. Nguồn ghi tối đa 8 bộ đếm đồng thời trong C235–C255.",
+        "Phân công ngõ vào và giới hạn tần số phụ thuộc bộ đếm và chế độ phần cứng/phần mềm.",
+        "Chế độ FX3-compatible của FX5U dùng dải LC35–LC55 và cần tham số tương thích."
+      ]
+    },
+    {
+      "name": "Bộ đếm tốc độ cao (251–255)",
+      "prefix": "C",
+      "radix": 10,
+      "start": 251,
+      "end": 255,
+      "unit_bits": 32,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Bộ đếm tốc độ cao hai chiều, hai pha, hai ngõ đếm. Mặc định có latch.",
+      "constraints": [
+        "Chỉ áp dụng cho main unit có ngõ vào DC. Nguồn ghi tối đa 8 bộ đếm đồng thời trong C235–C255.",
+        "Phân công ngõ vào và giới hạn tần số phụ thuộc bộ đếm và chế độ phần cứng/phần mềm.",
+        "Chế độ FX3-compatible của FX5U dùng dải LC35–LC55 và cần tham số tương thích."
+      ]
+    },
+    {
+      "name": "Thanh ghi dữ liệu thông thường",
+      "prefix": "D",
+      "radix": 10,
+      "start": 0,
+      "end": 199,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Mặc định là vùng dữ liệu thông thường.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U.",
+        "Giá trị 32 bit chiếm hai word liên tiếp, word thấp ở địa chỉ nhỏ hơn."
+      ]
+    },
+    {
+      "name": "Thanh ghi dữ liệu latch có thể đổi",
+      "prefix": "D",
+      "radix": 10,
+      "start": 200,
+      "end": 511,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Mặc định là vùng lưu dữ liệu có latch.",
+      "constraints": [
+        "Có thể đổi vùng giữ giá trị bằng tham số FX3U.",
+        "Giá trị 32 bit chiếm hai word liên tiếp, word thấp ở địa chỉ nhỏ hơn."
+      ]
+    },
+    {
+      "name": "Thanh ghi dữ liệu latch cố định",
+      "prefix": "D",
+      "radix": 10,
+      "start": 512,
+      "end": 7999,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Dữ liệu latch cố định. D1000 trở lên có thể cấu hình thêm làm file register, theo khối 500 điểm.",
+      "constraints": [
+        "Vùng latch cố định của FX3U cần pin còn tốt.",
+        "Giá trị 32 bit chiếm hai word liên tiếp, word thấp ở địa chỉ nhỏ hơn."
+      ]
+    },
+    {
+      "name": "Thanh ghi dữ liệu đặc biệt",
+      "prefix": "D",
+      "radix": 10,
+      "start": 8000,
+      "end": 8511,
+      "unit_bits": 16,
+      "access": "reserved",
+      "retention": "unknown",
+      "description": "Thanh ghi chức năng hệ thống.",
+      "constraints": [
+        "Tra quyền đọc/ghi theo từng địa chỉ. Địa chỉ trống hoặc chưa định nghĩa dành cho CPU."
+      ]
+    },
+    {
+      "name": "Thanh ghi mở rộng trong RAM",
+      "prefix": "R",
+      "radix": 10,
+      "start": 0,
+      "end": 32767,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Thanh ghi mở rộng trong RAM có pin duy trì.",
+      "constraints": [
+        "Giá trị 32 bit chiếm hai word liên tiếp, word thấp ở địa chỉ nhỏ hơn."
+      ]
+    },
+    {
+      "name": "Tệp thanh ghi mở rộng",
+      "prefix": "ER",
+      "radix": 10,
+      "start": 0,
+      "end": 32767,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "retentive",
+      "description": "Dữ liệu lưu trong flash của cassette khi đã lắp cassette.",
+      "constraints": [
+        "Đọc/ghi trong chương trình qua các lệnh chuyên dụng."
+      ]
+    },
+    {
+      "name": "Thanh ghi chỉ số V",
+      "prefix": "V",
+      "radix": 10,
+      "start": 0,
+      "end": 7,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Cặp Vn:Zn dùng cho chỉ số 32 bit, V là word cao.",
+      "constraints": [
+        "V và Z đều dùng được cho chỉ số 16 bit. Dùng Z tương ứng khi chỉ số 32 bit."
+      ]
+    },
+    {
+      "name": "Thanh ghi chỉ số Z",
+      "prefix": "Z",
+      "radix": 10,
+      "start": 0,
+      "end": 7,
+      "unit_bits": 16,
+      "access": "read_write",
+      "retention": "unknown",
+      "description": "Cặp Vn:Zn dùng cho chỉ số 32 bit, Z là word thấp.",
+      "constraints": [
+        "V và Z đều dùng được cho chỉ số 16 bit. Dùng Z tương ứng khi chỉ số 32 bit."
+      ]
+    }
+  ]
+}

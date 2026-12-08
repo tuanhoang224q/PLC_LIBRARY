@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "id": "iec1996_f_trig",
+  "vendor": "iec",
+  "family": "IEC 61131-3 (1996 excerpt)",
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 38,
+      "page_end": 39,
+      "note": "Trang vật lý PDF, 1-based; bảng/hình trong Common Elements."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu nội dung trang trích xuất; kiểm tra schema và nguồn; mẫu ngẫu nhiên 6/51 được đối chiếu ảnh PDF theo audit S07.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên IDE/PLC đích.",
+      "Không đồng nhất chữ ký IEC 1996 với CODESYS/Siemens/Mitsubishi hiện hành."
+    ]
+  },
+  "mnemonic": "F_TRIG",
+  "name": "Phát hiện cạnh xuống theo định nghĩa nguồn: Q = NOT CLK AND NOT M; sau đó M := NOT CLK",
+  "category": "edge",
+  "languages": [
+    "ST",
+    "FBD",
+    "LD"
+  ],
+  "operands": [
+    {
+      "name": "CLK",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "CLK",
+      "constraints": []
+    },
+    {
+      "name": "Q",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Kết quả",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Phát hiện cạnh xuống theo định nghĩa nguồn: Q = NOT CLK AND NOT M; sau đó M := NOT CLK. Q giữ đến lần gọi kế tiếp.",
+    "execution": "falling_edge",
+    "stateful": true,
+    "reset_behavior": "Không có chân reset; trạng thái M lúc khởi tạo/khôi phục ảnh hưởng lần gọi đầu."
+  },
+  "constraints": [
+    "Định nghĩa nguồn có VAR RETAIN M. Nếu M khởi tạo FALSE và CLK=FALSE ngay lần đầu, Q=TRUE; không thay bằng giả định luôn im lặng ở startup. Khác biệt profile cần ghi riêng.",
+    "Nguồn cơ sở là bản trích IEC 61131-3 năm 1996; phải đối chiếu edition và runtime đích trước khi dùng.",
+    "Ví dụ là đoạn minh hoạ; khai báo biến/kiểu và ánh xạ I/O trước khi biên dịch. LD là hộp ký hiệu, chưa phải Ladder-IR có thể xuất tự động.",
+    "Nếu dùng LD có Enable, phải xác định chính sách EN/ENO của runtime; ST ví dụ được gọi mỗi lần thực thi.",
+    "Gọi cùng instance ở mỗi chu kỳ cần quan sát; việc bỏ gọi có thể làm khác trạng thái/khả năng phát hiện cạnh. Retention và khởi tạo phải khai báo theo runtime."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "VAR fb : F_TRIG; END_VAR\nfb(CLK := signal);\nresult := fb.Q;"
+    },
+    {
+      "language": "LD",
+      "code": "Sơ đồ LD ký hiệu (không phải file import):\n|--[Enable]--[F_TRIG instance=fb CLK:=clk; Q=>result]--|"
+    }
+  ]
+}

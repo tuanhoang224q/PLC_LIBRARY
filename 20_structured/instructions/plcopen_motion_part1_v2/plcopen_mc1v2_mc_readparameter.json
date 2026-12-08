@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_readparameter",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_ReadParameter",
+  "name": "Đọc tham số theo số hoặc tên tượng trưng được hỗ trợ",
+  "category": "motion_read",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 66,
+      "page_end": 66,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Axis",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the axis",
+      "constraints": []
+    },
+    {
+      "name": "Enable",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Get the value of the parameter continuously while enabled",
+      "constraints": []
+    },
+    {
+      "name": "ParameterNumber",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Number of the parameter. One can also use symbolic parameter names which are declared as VAR CONST.",
+      "constraints": []
+    },
+    {
+      "name": "Valid",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "A valid output is available at the FB",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Value",
+      "direction": "out",
+      "data_types": [
+        "REAL"
+      ],
+      "description": "Value of the specified parameter in the datatype, as specified by the vendor",
+      "constraints": []
+    }
+  ],
+  "semantics": {
+    "description": "Đọc tham số theo số hoặc tên tượng trưng được hỗ trợ. Dùng Value kiểu REAL khi Valid.",
+    "execution": "continuous",
+    "stateful": true,
+    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
+    "Xác minh mã, quyền và kiểu tham số trong tài liệu drive. Không suy đoán danh mục tham số từ số chân."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_ReadParameter; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    ParameterNumber := arg_parameternumber\n);\nfb_valid := fb.Valid;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;\nIF fb.Valid AND NOT fb.Error THEN\n    result_value := fb.Value;\nEND_IF;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_ReadParameter instance fb. Chân vào: Axis := arg_axis, Enable := arg_enable, ParameterNumber := arg_parameternumber. Đọc chân Valid, Busy, Error, ErrorID, Value."
+    }
+  ]
+}

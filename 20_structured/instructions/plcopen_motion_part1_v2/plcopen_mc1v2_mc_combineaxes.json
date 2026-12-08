@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "id": "plcopen_mc1v2_mc_combineaxes",
+  "vendor": "plcopen",
+  "family": "PLCopen Motion Control Part 1 v2.0",
+  "mnemonic": "MC_CombineAxes",
+  "name": "Tính điểm đặt cho trục kết quả từ hai trục master theo phương pháp kết hợp đã chọn",
+  "category": "motion_sync",
+  "languages": [
+    "ST",
+    "LD",
+    "FBD"
+  ],
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 105,
+      "page_end": 105,
+      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+    }
+  ],
+  "verification": {
+    "status": "source_checked",
+    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "limitations": [
+      "Chưa biên dịch hoặc chạy trên PLC.",
+      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+    ]
+  },
+  "operands": [
+    {
+      "name": "Master1",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the first master axis",
+      "constraints": []
+    },
+    {
+      "name": "Master2",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the second master axis",
+      "constraints": []
+    },
+    {
+      "name": "Slave",
+      "direction": "inout",
+      "data_types": [
+        "AXIS_REF"
+      ],
+      "description": "Reference to the resulting combined axis. Can be a virtual axis or linked directly to a real axis",
+      "constraints": []
+    },
+    {
+      "name": "Execute",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Start the combination process at the rising edge",
+      "constraints": []
+    },
+    {
+      "name": "ContinuousUpdate",
+      "direction": "in",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "See 2.4.6 The input ‘ContinuousUpdate’",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "CombineMode",
+      "direction": "in",
+      "data_types": [
+        "MC_COMBINE_MODE"
+      ],
+      "description": "Defines the type of combination applied to AxisOut : mcAddAxes : Addition of the 2 input axes positions mcSubAxes : Substraction of the 2 input axes positions",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "GearRatioNumeratorM1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Numerator for the gear factor for master axis 1 towards the slave",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "GearRatioDenominatorM1",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Corresponding denominator for master axis 1",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "GearRatioNumeratorM2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Numerator for the gear factor for master axis 2 towards the slave",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "GearRatioDenominatorM2",
+      "direction": "in",
+      "data_types": [
+        "INT"
+      ],
+      "description": "Corresponding denominator for master axis 2",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "MasterValueSourceM1",
+      "direction": "in",
+      "data_types": [
+        "MC_SOURCE"
+      ],
+      "description": "Defines the source for synchronization for master axis 1: mcSetValue - Synchronization on master set value mcActualValue - Synchronization on master actual value",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "MasterValueSourceM2",
+      "direction": "in",
+      "data_types": [
+        "MC_SOURCE"
+      ],
+      "description": "Defines the source for synchronization for master axis 2: mcSetValue - Synchronization on master set value mcActualValue - Synchronization on master actual value",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "BufferMode",
+      "direction": "in",
+      "data_types": [
+        "MC_BUFFER_MODE"
+      ],
+      "description": "Defines the behavior of the axis: modes are ‘Aborting’, ‘Buffered’, ‘Blending’",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "InSync",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Is TRUE if the set value = the commanded value.",
+      "constraints": []
+    },
+    {
+      "name": "Busy",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "The FB is not finished and new output values are to be expected",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Active",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Indicates that the FB has control on the combined axis",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "CommandAborted",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "‘Command’ is aborted by another command",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    },
+    {
+      "name": "Error",
+      "direction": "out",
+      "data_types": [
+        "BOOL"
+      ],
+      "description": "Signals that an error has occurred within the Function Block",
+      "constraints": []
+    },
+    {
+      "name": "ErrorID",
+      "direction": "out",
+      "data_types": [
+        "WORD"
+      ],
+      "description": "Error identification",
+      "constraints": [
+        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+      ]
+    }
+  ],
+  "semantics": {
+    "description": "Tính điểm đặt cho trục kết quả từ hai trục master theo phương pháp kết hợp đã chọn.",
+    "execution": "rising_edge",
+    "stateful": true,
+    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+  },
+  "constraints": [
+    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
+    "Mẫu số của mỗi tỷ số phải khác 0. Xác minh mode và nguồn điểm đặt từng master."
+  ],
+  "examples": [
+    {
+      "language": "ST",
+      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_CombineAxes; END_VAR\nfb(\n    Master1 := arg_master1,\n    Master2 := arg_master2,\n    Slave := arg_slave,\n    Execute := arg_execute,\n    ContinuousUpdate := arg_continuousupdate,\n    CombineMode := arg_combinemode,\n    GearRatioNumeratorM1 := arg_gearrationumeratorm1,\n    GearRatioDenominatorM1 := arg_gearratiodenominatorm1,\n    GearRatioNumeratorM2 := arg_gearrationumeratorm2,\n    GearRatioDenominatorM2 := arg_gearratiodenominatorm2,\n    MasterValueSourceM1 := arg_mastervaluesourcem1,\n    MasterValueSourceM2 := arg_mastervaluesourcem2,\n    BufferMode := arg_buffermode\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_insync := fb.InSync;\nfb_errorid := fb.ErrorID;"
+    },
+    {
+      "language": "LD",
+      "code": "Hộp MC_CombineAxes instance fb. Chân vào: Master1 := arg_master1, Master2 := arg_master2, Slave := arg_slave, Execute := arg_execute, ContinuousUpdate := arg_continuousupdate, CombineMode := arg_combinemode, GearRatioNumeratorM1 := arg_gearrationumeratorm1, GearRatioDenominatorM1 := arg_gearratiodenominatorm1, GearRatioNumeratorM2 := arg_gearrationumeratorm2, GearRatioDenominatorM2 := arg_gearratiodenominatorm2, MasterValueSourceM1 := arg_mastervaluesourcem1, MasterValueSourceM2 := arg_mastervaluesourcem2, BufferMode := arg_buffermode. Đọc chân Busy, Error, CommandAborted, Active, InSync, ErrorID."
+    }
+  ]
+}
