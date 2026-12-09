@@ -1,0 +1,137 @@
+{
+  "template": "ce12_distance_alarm_band",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "band",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Distance": 799
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Distance": 800
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 751
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Valid": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true,
+            "Distance": 751
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "extremes",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Distance": -32768
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Distance": 32767
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        }
+      ]
+    }
+  ]
+}

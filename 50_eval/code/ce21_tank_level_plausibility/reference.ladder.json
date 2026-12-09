@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "id": "ce21_tank_level_plausibility",
+  "title": "ce21_tank_level_plausibility",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "LowWet",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighWet",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Impossible",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainPermit",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce21_tank_level_plausibility",
+      "action": {
+        "kind": "coil",
+        "target": "Impossible",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighWet",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LowWet",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce21_tank_level_plausibility",
+      "action": {
+        "kind": "coil",
+        "target": "DrainPermit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LowWet",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "LowWet": "X000",
+      "HighWet": "X001",
+      "StopOK": "X002",
+      "Impossible": "Y000",
+      "DrainPermit": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "f68fdb80e0e9",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Công tắc mức thấp/cao"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -621,3 +621,125 @@
 - Thống kê tiến độ (tổng ≈49,5 phiên): xong ≈36,9 (≈74,5%), còn ≈25,5% (~13 phiên).
 - Giới hạn: software_checked, chưa IDE/PLC thật.
 - Tiếp theo: GĐ 6.9–6.10 dự án mẫu tổng hợp, hoặc GĐ 8.1 get_template (đã có 66 mẫu). Nên chạy `mutate_templates.py --all` cho G05/G06/G07.
+
+
+## S42 – 2026-12-09 – GĐ 8.1 MCP get_template / validate_code / convert_ladder (5 luồng Codex)
+
+- Đầu phiên: status.py chỉ có cảnh báo đã biết (Lessons_In_Industrial_Instrumentation.pdf 103 MB không có trên đĩa). Thư mục 00_inbox/ và 60_index/ không còn.
+- Claude viết đặc tả giao diện chung và `tools/plc_io.py` (nạp IR/template/testcases, giới hạn 512 KB, chặn id lạ).
+- 5 luồng Codex gpt-6.2-sol, effort high:
+  - A: plc_templates.py (get_template).
+  - B: plc_lint.py, 12 luật, 21 fixture.
+  - C: plc_validate.py (validate_code).
+  - D: plc_convert.py (convert_ladder).
+  - E: evaluate_mcp_tools.py.
+- Sự cố cầu nối: xhigh không được hỗ trợ. Kill giữa chừng để lại tab giữ chỗ nên bị chặn bởi giới hạn 5 lượt. Người dùng đóng tab, chạy lại cách 30 s thì cả 5 luồng xong.
+- Claude sửa:
+  - L011 bỏ tự giữ cùng rung và gộp theo biến (565 → 253 info); cập nhật fixture L011.json.
+  - Harness so file đĩa sau chuẩn hoá CRLF (repo LF, checkout CRLF).
+  - Tích hợp 3 tool vào mcp_server.py (8 tool, v0.2.0; validate_code mặc định lint_level=warning; list_sources có mục templates).
+  - Cập nhật Skill plc-programming.
+- Kết quả Claude chạy lại:
+  - 4 self-test PASS; harness 274/274 (tracking/mcp_tools_eval.json).
+  - 10 truy vấn thêm đúng top 1.
+  - 8 đột biến làm fail ca test có tên.
+  - validate_code 66/66 ok (chậm nhất washing_machine 36 s).
+  - Không BOM, không "?".
+- Dựng lại 60_index (514 tài liệu, 65.680 đoạn). Eval assisted 100%, literal 86% (baseline 82%).
+- Lint trên 72 mẫu: 0 error, 62 warning (L005 40, L012 12, L003 7, L009 3), đều có lý do theo rung trong tracking/s42_review_sample.json.
+- Điểm cần người duyệt:
+  - axis_home_sequence RejectFault chỉ có RESET.
+  - L012 suy cặp theo tên.
+  - L009 chưa truy vết bit trung gian.
+  - ST viết tay chưa kiểm (GĐ 7.3).
+- Xoá tracking/_parallel. Không đổi registry.
+- Thống kê tiến độ: xong ≈37,9/49,5 phiên (≈76,5%).
+- Tiếp theo: GĐ 6.9–6.10 dự án mẫu tổng hợp, hoặc GĐ 7.1–7.3 (quy tắc, mở rộng eval, parser ST cho validate_code).
+
+## S43 – 2026-12-09 – GĐ 6.9 Dự án mẫu tổng hợp (5 luồng Codex)
+
+- Đầu phiên: tiếp ngay sau S42 (chưa commit theo yêu cầu người dùng).
+- 5 luồng Codex gpt-6.2-sol, effort high. Mỗi luồng một project MIT trong 00_raw/21_PROJECTS → `30_templates/G09_projects/<id>/` (IR, 4 file xuất, testcases, README có "Khác bản gốc", vendor_project.md):
+  - A: conveyor_jam_auto_manual (316d537c3afb). core_scan_v1, 21 rung, 15 ca.
+  - B: tank_level_pump_valve (f68fdb80e0e9). core_scan_v1, 32 rung, 16 ca.
+  - C: motor_dol_fault_hmi (aa1f01fc1069). analog_v1, 29 rung.
+  - D: pneumatic_pick_place_station (6c11a7ce365e). analog_v1, 116 rung, 81 ca.
+  - E: pump_station_pid_vfd (9d6386c3bf57). analog_v1, 44 rung, 19 ca.
+- Luồng C và D không đo xong đột biến. Claude tự đo cả 5 mẫu bằng mutate_templates.py --all:
+  - 14/14, 38/40, 28/34, 29/30, 154/172.
+  - motor_dol lần đầu 26/34: có 2 lỗ hổng test thật (r15 bỏ FaultTemp làm AlarmLamp không sáng; r07 bỏ EStopOK). Claude thêm ca 18.
+  - Mọi đột biến lọt còn lại tương đương (lý do trong README mẫu và tracking/s43_review_sample.json).
+- Claude chạy lại:
+  - evaluate G09 273/273, XSD 5/5, lint 0 error/0 warning.
+  - Xuất lại giống nội dung; không BOM, không "?".
+  - Đối chiếu 4 trang nguồn khớp.
+- Claude sửa tool:
+  - plc_templates (71 mẫu, thêm đồng nghĩa băng tải/áp suất/khí nén/gắp đặt/dự án) và evaluate_mcp_tools (71/77). Harness 289/289.
+  - Mô tả get_template trong mcp_server.
+- Gộp 5 dòng templates_done.csv. Xoá tracking/_parallel. Không đổi registry.
+- Điểm cần người duyệt: trạm bơm bỏ P2 DOL/flow/van; motor chọn DOL (nguồn lẫn sao-tam giác); bồn mức thay giám sát chạy khô bằng SupplyLowOK.
+- Thống kê tiến độ: xong ≈38,9/49,5 phiên (≈78,6%).
+- Tiếp theo: GĐ 6.10 (dự án từ 20_TEXTBOOKS) hoặc GĐ 7.1–7.3.
+
+## S44 – 2026-12-09 – GĐ 6.10 Dự án mẫu từ giáo trình (5 luồng Codex)
+
+- Nguồn 20_TEXTBOOKS chỉ có khái niệm (PLC Handbook 6a68d631c972, Lessons In Industrial Instrumentation 22256a8f4e25), không có chương trình Ladder. Luồng tự thiết kế; phần bổ sung ngoài sách ghi trong README từng mẫu.
+- 5 luồng Codex gpt-6.2-sol, effort high, vào `30_templates/G10_textbook_projects/<id>/`:
+  - A: motor_starter_permissive_reversing. core_scan_v1, 33 rung, 35 ca.
+  - B: ultrasonic_hopper_level_station. analog_v1, 38 rung, 26 ca.
+  - C: trash_rack_screen_cleaner. core_scan_v1, 37 rung, 21 ca.
+  - D: cascade_temp_flow_control. analog_v1, 56 rung, 25 ca.
+  - E: ratio_blending_control. analog_v1, 33 rung, 20 ca.
+- Sự cố: luồng C và E lần đầu thoát ngay (C: "chưa thực thi"; E: chỉ ghi kế hoạch). Chạy lại với dòng đầu prompt "HÃY THỰC HIỆN NGAY bằng công cụ, không dừng trước khi xong kiểm tra" thì xong. Luồng C bị "Reconnecting 1/2" một lần nhưng tự phục hồi.
+- Prompt S43 bị xoá cùng `tracking/_parallel`; dựng lại COMMON.md từ transcript. Lần sau giữ prompt gốc ngoài `_parallel` hoặc chỉ xoá sau khi chốt.
+- Kết quả Claude tự đo:
+  - Đột biến 63/70, 30/31, 35/40, 27/28, 25/26 (khớp số luồng báo). Mọi đột biến lọt đều là khoá chéo hoặc permissive đặt lặp, đã bị rung trước chặn trong cùng scan.
+  - evaluate G10 244/244, XSD 5/5.
+  - Lint: 0 error; thêm 1 warning L003 (Initialized, cold start có chủ ý), tổng 63.
+  - Xuất lại giống nội dung; không BOM, không "?".
+  - Đối chiếu nguồn: Lessons tr.747, 851, 2540; FX5 tr.1382; analog 0c230f03bb59 tr.98 khớp.
+- Claude sửa tool:
+  - plc_templates và evaluate_mcp_tools (76 mẫu, 82 kèm conformance), thêm đồng nghĩa tỷ lệ/cascade/lưới chắn rác/siêu âm/đảo chiều; harness 304/304.
+  - mcp_server: mô tả get_template 76 mẫu.
+- Gộp 5 dòng templates_done.csv. Xoá tracking/_parallel. Không đổi registry.
+- Điểm cần người duyệt: ngưỡng/thời gian/mã lỗi là thiết kế thêm; chu kỳ hẹn giờ 30 phút của trash_rack là mô phỏng rút ngắn; ratio_blending dùng on/off có trễ.
+- Thống kê tiến độ: xong ≈39,9/49,5 phiên (≈80,6%). GĐ 6 xong trọn vẹn: 76 mẫu chính (G01–G10) và 6 mẫu conformance.
+- Tiếp theo: GĐ 7.1–7.3 (quy tắc, mở rộng eval, parser ST cho validate_code) hoặc GĐ 8.2.
+
+## S45 – 2026-12-09 – GĐ 7.1–7.3 (5 luồng Codex)
+
+- Luồng (gpt-6.2-sol, effort high; prompt ở tracking/_prompts_s45/): A `40_rules/` (60 quy tắc, validate_rules.py); B 40 câu eval tra cứu; C 30 đề code có test + `tools/evaluate_code_eval.py`; D `st_parser.py` + `st_interp.py`; E lint L013–L024 + `plc_property.py`. Cả 5 luồng xong, không phải chạy lại.
+- Claude tự chạy lại: validate_rules 0 lỗi; st_parser 49/49, st_interp self-test, `--check-templates` 82/82 mẫu, 941 ca; lint 45/45, 0 error, 97 warning (34 mới: L018=32, L023=2, đều là giao diện không dùng/REAL→INT, xem s45_review_sample.json); plc_property 12/12, 82 mẫu 0 lỗi; evaluate_templates 2264 qua; code eval reference 30/30, đột biến bắt 88/103 (85,4%); harness MCP 304/304.
+- Gộp eval: `50_eval/eval_v1.json` = v0 (44) + B (40) = 84 câu (60 vi, 30 paraphrase). Nới giới hạn evaluate_eval lên 150 câu. Baseline v1: literal 83%, assisted 99% (v0 giữ ở eval_baseline_v0.json). Sửa filter family sai ở check B37/B39 (không đổi đáp án). Còn B37 (search_manual Input_PER, trang 277 không vào top 10) = lỗi truy xuất thật; nhóm manual assisted 86%.
+- MCP: `validate_code` nhận `st_code` + `interface`; cập nhật mô tả và Skill. Đưa 7.2 chưa đủ 100–150: có 84 câu + 30 đề code = 114.
+- Dọn: tracking/_parallel đã xoá; báo cáo đề code ghi vào tracking/code_eval_reference.json (đã sửa đường dẫn tạm ra tracking/code_eval_reports, bị .gitignore).
+- Cần người duyệt: quy tắc `repo_convention` không có nguồn PDF; đề code là thiết kế thêm; ST chưa hỗ trợ FB tự viết/mảng/RETAIN; chưa kiểm IDE/PLC thật.
+- Cảnh báo cũ của status.py: registry mất file Lessons_In_Industrial_Instrumentation.pdf (chưa xử lý).
+- Thống kê tiến độ: ≈42,9/49,5 phiên (≈86,7%). Tiếp theo: GĐ 7.4, GĐ 8.2, rồi các mục GĐ 5 còn lại (Inovance, 5.10).
+
+## S45b – 2026-12-09 – GĐ 8.2 (dở dang, Codex lỗi)
+
+- Đo end-to-end bằng 5 luồng Codex đóng vai agent (đầu vào chỉ có câu hỏi, prompt ở tracking/_prompts_s45/e82_*.md; đầu ra ở tracking/_eval82/). Codex lỗi: "model at capacity" làm T1/T2 thoát giữa chừng; C1/C2 chết vì giới hạn 5 tab ChatGPT Web. Theo yêu cầu người dùng, dừng khởi chạy lại và kill các tiến trình còn chạy.
+- Kết quả có được: 58/84 câu tra cứu (T3 đủ 28, T1 18, T2 12). Điểm end-to-end trung bình 0,965 (instruction 0,995; address 0,95; cross 0,908; manual 1,0 (5 câu); code 0,938 (4 câu)); có trích doc_id 55/58. Câu điểm thấp: A05, A10, C01, K05. Lưu ý: chấm tự động thô, 26 câu chưa trả lời không tính; **30 đề code chưa có lời giải nào nên chưa chấm** (`evaluate_code_eval.py --answers` chưa chạy). Không có baseline end-to-end 7.0 để so; baseline 7.0 chỉ là truy xuất (literal 82%/assisted 93% → v1 83%/99%).
+- Phát hiện từ issues của agent: (1) PowerShell làm mất dấu nháy JSON khi gọi `mcp_server.py call` → thêm `@file.json` và `-` (stdin); (2) `search_manual` mất DB trong sandbox Codex → lỗi sqlite khó hiểu, nay trả `error` + `fallback` rõ ràng; (3) máy không có `rg`. Skill thêm mục 6a–6c. Harness MCP 304/304 sau sửa.
+- GĐ 8.2 CHƯA xong: còn chạy 26 câu và 30 đề code (khi Codex ổn định hoặc dùng cách khác), rồi chấm và chỉnh Skill/CLAUDE.md lần nữa.
+
+## S45c – 2026-12-09 – GĐ 8.2 hoàn tất đo end-to-end (Codex chạy lại được)
+
+- Codex chạy lại: C1, C2 (đề code) xong; T1b/T2b (26 câu còn thiếu) xong ở lượt sau. Đủ 84/84 câu + 30/30 đề code.
+- Điểm: câu tra cứu TB 0,972 (instruction 0,992; address 0,96; cross 0,943; manual 1,0; code 0,964), cite 81/84; (vi,paraphrase) 0,99. Đề code: Ladder 30/30 (232/232 ca), ST 30/30. Không luồng nào mở 50_eval (kiểm log). Đề code còn dễ → chỉ báo yếu.
+- Sửa theo agent: bộ chấm ST (VAR thường = role không xác định, trước đó chấm oan 33%); `validate_code` nhận interface danh sách {name,type,role}; self-test plc_validate 66→76 mẫu (lỗi cũ). Harness MCP 304/304.
+- Cần người duyệt: 4 câu điểm thấp (A05, A10, C01, K05) là khác biệt cách trích/cách giải, không nhất thiết sai; chấm tự động chỉ khớp chuỗi.
+- Tiếp theo: GĐ 7.4; đề code khó hơn (ngoài biến thể mẫu); GĐ 5 còn lại.
+
+## S46 – 2026-12-09 – GĐ 7.4 (5 luồng Codex)
+
+- Luồng A sổ lỗi, B apply_proposal, C verification_levels, D/E kiểm toán (prompt ở tracking/_prompts_s45/f74_*.md). Cả 5 xong, không phải chạy lại. Claude tự chạy lại: 3 self-test PASS (apply_proposal 20/20), `check` OK, validate_knowledge PASS; `git diff` không đổi dữ liệu 20_structured.
+- Kiểm toán D: 80 bản ghi (IEC, PLCopen, FX5, FP0R) → 27 missing_data (6 high: MC_SetOverride, VelocityProfile, CombineAxes, MC_Power, FX5 RST, FP0R INT), 13 chưa xác minh. E: 90 mục → 5 lỗi (4 thiếu, 1 sai: veichi_vc_limit mô tả S1/S2). Tự đối chiếu: 31/32 trích dẫn khớp nguyên văn trang PDF (1 là ghi chú tiếng Việt); xem tay MC_Power p29, FX5 RST p150, LIMIT p225.
+- Đã ingest 32 phát hiện vào sổ lỗi (61 lỗi). Chưa dựng đề xuất, chưa sửa tri thức, chưa nâng mức kiểm chứng.
+- Cần người duyệt: duyệt/từ chối từng phát hiện (nhất là 6 high); cung cấp bằng chứng IDE/PLC thật nếu muốn target_tested; B37 do Claude tự xử lý (cần DB).
+- Dọn: tracking/_parallel đã xoá, kết quả D/E giữ ở tracking/audit_s46/.
+- Tiếp theo: xử lý B37, dựng đề xuất cho phát hiện đã xác nhận (chờ người duyệt), đề code khó hơn, GĐ 5 còn lại (Inovance, 5.10).
+- B37 (KI-0014) xử lý sau đó: `Input_PER` có trên 49 trang PID manual, trang 277 chỉ nhắc 1 lần nên truy vấn một định danh không thể xếp 277 vào top 10 (đổi tokenizer FTS5 cũng không giúp; tra web: tokenchars chỉ giữ `_` trong token). Check chỉ là viết sai so với câu hỏi; đổi query thành "ErrorBits 0002 Input_PER" → trang 277 hạng 2, literal 83%→84%. Không đổi công cụ/tri thức. Issue vẫn OPEN vì set-status không cho OPEN→VERIFIED; cần người đóng.
+- S46 (tiếp): KI-0014 đóng WONTFIX (check B37 viết sai, không phải lỗi tool/tri thức). Chia đôi Lessons (Codex): `00_raw/20_TEXTBOOKS/_split_lessons/` part1of2 (1655 trang, 47,9 MB) + part2of2 (1656 trang, 53,9 MB), `tools/split_pdf.py split|join|verify` (Claude chạy lại: 3311 trang, 66/66 trang văn bản, 4/4 render khớp); file gốc giữ nguyên, vẫn bị .gitignore; trích dẫn vẫn dùng doc_id 22256a8f4e25 + số trang file gốc; status.py bỏ qua thư mục `_split_*`. 32 đề xuất sửa `tracking/proposals/KI-0030…KI-0061.json` (Codex P1–P3): Claude chạy lại validate+plan 32/32 PASS, 20_structured không đổi. CHƯA apply: chờ người ghi approvals.csv. Tra web chỉ xác nhận một phần (MC_SetOverride dải khác nhau theo hãng; RST/MC_Power không tìm thấy), nội dung dựa trang PDF nguồn.
+- S46 (duyệt + áp dụng): người dùng duyệt cả 32 đề xuất (approvals.csv, approver tuanhoang224q). `apply_proposal.py apply` 32/32 PASS (9 nhóm: dl405, iec1996, fx5, cp1e, fp0r, plcopen part1/part4, s7_1200, veichi_vc); validate_knowledge 9 nhóm PASS; không có "?" hỏng. build_aliases (1233/1373), eval_v1 literal 84,5%/assisted 100%, harness MCP 304/304 → 32 issue VERIFIED (mức kiểm chứng vẫn source_checked; chưa kiểm PLC thật). Hoàn tác được bằng `apply_proposal.py revert <change_id>` (tracking/knowledge_changes.csv). Sổ lỗi: 61 lỗi, 36 VERIFIED, 1 WONTFIX, 24 OPEN (chủ yếu retrieval literal/paraphrase và ghi chú agent).

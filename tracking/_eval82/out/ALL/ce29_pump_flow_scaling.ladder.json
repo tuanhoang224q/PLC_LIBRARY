@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.1",
+  "id": "ce29_pump_flow_scaling",
+  "title": "Raw INT giả định 0..10000 tương ứng 0..50 L/min. Flow REAL = Raw × 0.005 nếu Valid và Raw trong dải; ngược lại Flow=0 và BadSignal TRUE. Cold start mặc định mất Valid.",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Flow",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "BadSignal",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SignalOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RawReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "SignalOK",
+      "action": {
+        "kind": "coil",
+        "target": "SignalOK",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 10000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "BadSignal",
+      "action": {
+        "kind": "coil",
+        "target": "BadSignal",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SignalOK",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "RawReal",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "dst": "RawReal",
+        "src": "Raw",
+        "condition": {
+          "op": "contact",
+          "ref": "SignalOK",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Flow",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "out": "Flow",
+        "in1": "RawReal",
+        "in2": {
+          "type": "REAL",
+          "value": 0.005
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "SignalOK",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Flow",
+      "action": {
+        "kind": "move",
+        "dst": "Flow",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "SignalOK",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Raw": "D0",
+      "Valid": "X000",
+      "Flow": "D1",
+      "BadSignal": "Y000",
+      "SignalOK": "M0",
+      "RawReal": "D3"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 24,
+      "page_end": 24
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 26,
+      "page_end": 26
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 28,
+      "page_end": 28
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 787,
+      "page_end": 787
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 520
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng.",
+    "Raw 0..10000 là dải giả định theo đề, Flow L/min. Hai nhánh ghi Flow loại trừ nhau."
+  ]
+}

@@ -1,0 +1,1 @@
+VAR f:CTU; n:WORD; END_VAR f(CU:=TRUE,RESET:=FALSE,PV:=WORD#4); n:=f.CV;

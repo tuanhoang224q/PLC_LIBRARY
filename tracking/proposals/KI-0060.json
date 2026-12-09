@@ -1,0 +1,53 @@
+{
+  "issue_id": "KI-0060",
+  "group": "omron_cp1e",
+  "created_by": "codex-agent",
+  "rationale": "Trang 114 mô tả điều kiện khởi động lại TIMLX sau timeout và độ trễ tối đa một chu kỳ của Completion Flag.",
+  "ops": [
+    {
+      "op": "set",
+      "file": "20_structured/instructions/omron_cp1e/omron_cp1e_timlx.json",
+      "pointer": "/semantics/description",
+      "old": "Decrements PV in 100 ms units while enabled and sets completion flag at zero.",
+      "value": "Decrements PV in 100 ms units while enabled and sets completion flag at zero. After timeout, PV and Completion Flag retain their states; restart by switching the timer input OFF then ON, or changing PV to a non-zero value (e.g. with MOV(021)).",
+      "source": {
+        "doc_id": "a06e9257be1d",
+        "pages": [
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "op": "set",
+      "file": "20_structured/instructions/omron_cp1e/omron_cp1e_timlx.json",
+      "pointer": "/constraints",
+      "old": [
+        "Function code: 553",
+        "100 ms decrementing timer; no timer number; D1 one word, D2 and S each two words.",
+        "S, S+1, D2, D2+1 must be in same data area. Do not overlap D1/D2/D2+1 with other instructions.",
+        "Maximum scan 100 ms; no interrupt task. Interlock resets; jump retains. Force CF does not change PV. CNR does not apply.",
+        "Flag heading present but extracted table supplies no flag details.",
+        "p.96 maximum binary time 49,710 days vs p.114 4,971 days; BCD maximum 115 days. Retain conflict.",
+        "p.113 decimal maximum 4294967294 differs from hex FFFFFFFF."
+      ],
+      "value": [
+        "Function code: 553",
+        "100 ms decrementing timer; no timer number; D1 one word, D2 and S each two words.",
+        "S, S+1, D2, D2+1 must be in same data area. Do not overlap D1/D2/D2+1 with other instructions.",
+        "Maximum scan 100 ms; no interrupt task. Interlock resets; jump retains. Force CF does not change PV. CNR does not apply.",
+        "Flag heading present but extracted table supplies no flag details.",
+        "p.96 maximum binary time 49,710 days vs p.114 4,971 days; BCD maximum 115 days. Retain conflict.",
+        "p.113 decimal maximum 4294967294 differs from hex FFFFFFFF.",
+        "Completion Flag is refreshed only when TIMLX is executed; it may turn ON up to one cycle after timeout."
+      ],
+      "source": {
+        "doc_id": "a06e9257be1d",
+        "pages": [
+          114,
+          114
+        ]
+      }
+    }
+  ]
+}

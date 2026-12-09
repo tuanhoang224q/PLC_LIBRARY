@@ -1,0 +1,121 @@
+{
+  "template": "ce07_missing_flow",
+  "scan_ms": 100,
+  "inputs": {
+    "FlowOK": "BOOL",
+    "Running": "BOOL"
+  },
+  "outputs": {
+    "MissingFlow": "BOOL"
+  },
+  "invariants": [],
+  "cases": [
+    {
+      "name": "Cold start và biên thời gian",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {
+            "FlowOK": false,
+            "Running": true
+          },
+          "scans": 7,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "MissingFlow": true
+          }
+        },
+        {
+          "in": {
+            "FlowOK": true,
+            "Running": true
+          },
+          "scans": 1,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {
+            "FlowOK": false,
+            "Running": true
+          },
+          "scans": 7,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "MissingFlow": true
+          }
+        },
+        {
+          "in": {
+            "Running": false
+          },
+          "scans": 1,
+          "expect": {
+            "MissingFlow": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất điều kiện giữa thời gian",
+      "steps": [
+        {
+          "in": {
+            "FlowOK": false,
+            "Running": true
+          },
+          "scans": 6,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {
+            "FlowOK": true,
+            "Running": true
+          },
+          "scans": 1,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {
+            "FlowOK": false,
+            "Running": true
+          },
+          "scans": 7,
+          "expect": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "MissingFlow": true
+          }
+        }
+      ]
+    }
+  ]
+}

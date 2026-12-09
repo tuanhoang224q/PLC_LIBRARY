@@ -1,0 +1,1 @@
+VAR a,b:INT; END_VAR IF b<>0 THEN a:=a/b; END_IF;

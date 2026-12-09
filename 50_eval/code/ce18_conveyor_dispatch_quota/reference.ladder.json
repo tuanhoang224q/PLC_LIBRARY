@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "id": "ce18_conveyor_dispatch_quota",
+  "title": "ce18_conveyor_dispatch_quota",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "ExitPulse",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetLot",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DispatchEnabled",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LotDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Counter",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce18_conveyor_dispatch_quota",
+      "action": {
+        "kind": "ctu",
+        "instance": "Counter",
+        "count": {
+          "op": "contact",
+          "ref": "ExitPulse",
+          "negated": false
+        },
+        "reset": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetLot",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DispatchEnabled",
+              "negated": true
+            }
+          ]
+        },
+        "preset": 5
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce18_conveyor_dispatch_quota",
+      "action": {
+        "kind": "coil",
+        "target": "LotDone",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Counter.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DispatchEnabled",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetLot",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "ExitPulse": "X000",
+      "ResetLot": "X001",
+      "DispatchEnabled": "X002",
+      "LotDone": "Y000",
+      "Counter": "C0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "316d537c3afb",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Cảm biến ra SEN_Exit"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

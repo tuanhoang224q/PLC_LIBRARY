@@ -1,0 +1,1 @@
+VAR x:STRING; END_VAR

@@ -1,0 +1,141 @@
+{
+  "template": "ce28_pump_pressure_band",
+  "scan_ms": 100,
+  "invariants": [
+    "NOT (NOT Valid AND NOT HighAlarm)"
+  ],
+  "cases": [
+    {
+      "name": "boundaries and hysteresis",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Pressure": 111
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Pressure": 119
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Pressure": 120
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 119
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 111
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Valid": false,
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": 111
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid cold start",
+      "steps": [
+        {
+          "in": {
+            "Valid": false,
+            "Pressure": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": 120
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

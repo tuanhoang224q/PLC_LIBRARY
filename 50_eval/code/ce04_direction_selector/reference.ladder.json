@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "id": "ce04_direction_selector",
+  "title": "ce04_direction_selector",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "FwdPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RevPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Rev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce04_direction_selector",
+      "action": {
+        "kind": "coil",
+        "target": "Fwd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FwdPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce04_direction_selector",
+      "action": {
+        "kind": "coil",
+        "target": "Rev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RevPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "FwdPB": "X000",
+      "RevPB": "X001",
+      "StopOK": "X002",
+      "Fwd": "Y000",
+      "Rev": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 44,
+      "page_end": 44,
+      "note": "Khái niệm: Đảo chiều và liên động"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

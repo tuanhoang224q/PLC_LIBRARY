@@ -1,0 +1,535 @@
+{
+  "schema_version": "1.1",
+  "id": "ce27_pick_three_stages",
+  "title": "Chu trình 3 bước: StartPB cạnh lên khi HomeOK và StopOK thì DownCmd; thấy DownReached thì GripCmd; thấy GripReached thì UpCmd; thấy UpReached thì về rỗi. Mỗi scan tiến tối đa một bước, cảm biến bước sau không bỏ qua bước hiện tại. StopOK FALSE hủy chu trình và tắt mọi lệnh ngay. StartPB đang giữ lúc khởi động hoặc phục hồi StopOK không tự chạy. Ba output loại trừ nhau.",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HomeOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DownReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "UpReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DownCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "UpCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Stage",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "OldStage",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StartArmed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "OldStage",
+      "action": {
+        "kind": "move",
+        "dst": "OldStage",
+        "src": "Stage",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Stage",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "StopOK",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Stage",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HomeOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartArmed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "OldStage",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Stage",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DownReached",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "OldStage",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Stage",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 3
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GripReached",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "OldStage",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Stage",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "UpReached",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "OldStage",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "DownCmd",
+      "action": {
+        "kind": "coil",
+        "target": "DownCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "GripCmd",
+      "action": {
+        "kind": "coil",
+        "target": "GripCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "UpCmd",
+      "action": {
+        "kind": "coil",
+        "target": "UpCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "StartArmed",
+      "action": {
+        "kind": "coil",
+        "target": "StartArmed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "HomeOK": "X002",
+      "DownReached": "X003",
+      "GripReached": "X004",
+      "UpReached": "X005",
+      "DownCmd": "Y000",
+      "GripCmd": "Y001",
+      "UpCmd": "Y002",
+      "Stage": "D0",
+      "OldStage": "D1",
+      "StartArmed": "M0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 194,
+      "page_end": 195
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 28,
+      "page_end": 28
+    },
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 109
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 204
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 276
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 657
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 55,
+      "page_end": 56
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 230,
+      "page_end": 231
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 82
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 214,
+      "page_end": 214
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 219,
+      "page_end": 220
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 26,
+      "page_end": 26
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng.",
+    "Snapshot OldStage bảo đảm mỗi scan tối đa một chuyển bước. StartArmed chỉ được thiết lập khi StopOK và nút đã nhả. Không tự homing; HomeOK phải phản ánh trạng thái thật. Timeout từng bước, fault/reset và trạng thái an toàn cơ khí cần thông số cơ cấu; đề không cung cấp nên mô hình chỉ thực hiện trình tự yêu cầu."
+  ]
+}

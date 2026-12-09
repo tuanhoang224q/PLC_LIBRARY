@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "id": "ce01_guarded_lamp",
+  "title": "ce01_guarded_lamp",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "DoorClosed",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Lamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce01_guarded_lamp",
+      "action": {
+        "kind": "coil",
+        "target": "Lamp",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DoorClosed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "DoorClosed": "X000",
+      "Enable": "X001",
+      "Lamp": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 27,
+      "page_end": 28,
+      "note": "Khái niệm: Tiếp điểm và coil"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

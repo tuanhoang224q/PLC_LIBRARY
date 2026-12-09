@@ -1,0 +1,1 @@
+VAR CONSTANT x:INT:=3; END_VAR x:=2;

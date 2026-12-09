@@ -1,0 +1,98 @@
+{
+  "template": "ce20_tank_overflow_memory",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "memory",
+      "steps": [
+        {
+          "in": {
+            "HighHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighHigh": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "fault_priority",
+      "steps": [
+        {
+          "in": {
+            "HighHigh": true,
+            "Ack": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset_idle",
+      "steps": [
+        {
+          "in": {
+            "Ack": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

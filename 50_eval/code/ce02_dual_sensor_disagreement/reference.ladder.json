@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "id": "ce02_dual_sensor_disagreement",
+  "title": "ce02_dual_sensor_disagreement",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "A",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "B",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Mismatch",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce02_dual_sensor_disagreement",
+      "action": {
+        "kind": "coil",
+        "target": "Mismatch",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "A",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "B",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "A",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "B",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "A": "X000",
+      "B": "X001",
+      "Mismatch": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 37,
+      "page_end": 38,
+      "note": "Khái niệm: Cảm biến vị trí và quang"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

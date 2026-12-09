@@ -1,0 +1,1739 @@
+{
+  "template": "tank_level_pump_valve",
+  "scan_ms": 100,
+  "note": "Mỗi ca khởi động lạnh; input giữ giữa các bước. Kỳ vọng độc lập theo trình tự và biên thời gian.",
+  "invariants": [
+    "NOT ((PumpCmd OR FillValve OR DrainValve) AND (NOT MasterEnable OR NOT StopOK OR NOT OverloadOK OR NOT SupplyLowOK OR LevelHighHigh OR SensorInvalid OR Reset))",
+    "NOT (PumpCmd AND DrainValve)",
+    "PumpCmd == FillValve",
+    "RunLamp == PumpCmd",
+    "DrainLamp == DrainValve",
+    "FillActive == PumpCmd",
+    "DrainActive == DrainValve",
+    "TankEmpty == (NOT LevelLowLow)",
+    "TankFull == LevelHigh",
+    "NOT (PumpCmd AND LevelHigh)",
+    "NOT (DrainValve AND (ModeAuto OR NOT LevelLowLow OR NOT ManDrain OR ManFill))",
+    "NOT (PumpCmd AND NOT ModeAuto AND (NOT ManFill OR ManDrain))",
+    "FaultAny == (FaultOverflow OR FaultDryRun OR FaultSensor OR FaultOverload OR FaultFillTimeout OR FaultDrainTimeout)",
+    "NOT (MasterEnable AND FaultAny)",
+    "AlarmLamp == (FaultAny OR NOT StopOK)",
+    "AutoMode == (MasterEnable AND ModeAuto)",
+    "ManualMode == (MasterEnable AND NOT ModeAuto)",
+    "SensorInvalid == ((LevelLow AND NOT LevelLowLow) OR (LevelHigh AND NOT LevelLow) OR (LevelHighHigh AND NOT LevelHigh))",
+    "Healthy == (StopOK AND SupplyLowOK AND OverloadOK AND NOT LevelHighHigh AND NOT SensorInvalid)",
+    "NOT (LevelHighHigh AND NOT FaultOverflow)",
+    "NOT (SensorInvalid AND NOT FaultSensor)",
+    "NOT (NOT SupplyLowOK AND NOT FaultDryRun)",
+    "NOT (NOT OverloadOK AND NOT FaultOverload)",
+    "ResetOK == (ResetRise AND Healthy AND NOT ManFill AND NOT ManDrain)",
+    "NOT (Permit AND (NOT Healthy OR Reset))",
+    "NOT (ManualReady AND (NOT Permit OR ModeAuto))",
+    "NOT (FillRequest AND NOT ModeAuto AND NOT ManualReady)",
+    "NOT (DrainRequest AND ManFill)"
+  ],
+  "cases": [
+    {
+      "name": "Liên động yêu cầu nội bộ và nút giữ khi chuyển chế độ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "LevelLowLow": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "Permit": false,
+            "AutoDemand": false,
+            "ManualReady": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "Permit": false,
+            "ResetOK": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "Permit": true
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": false,
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ManualReady": false,
+            "FillRequest": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ManualReady": false,
+            "FillRequest": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ManualReady": true
+          }
+        },
+        {
+          "in": {
+            "ManFill": true,
+            "ManDrain": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FillRequest": false,
+            "DrainRequest": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "DrainValve": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "Permit": false,
+            "ManualReady": false,
+            "DrainRequest": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ResetOK": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "Permit": false,
+            "ManualReady": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ResetOK": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "ManDrain": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "Permit": false,
+            "ManualReady": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ResetOK": true,
+            "MasterEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto: trễ mức, dừng đầy, khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn, reset giữ không tự khởi động",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tràn tự giữ, reset chỉ khi hết lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true,
+            "LevelLow": true,
+            "LevelHigh": true,
+            "LevelHighHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultOverflow": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultOverflow": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelHighHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultOverflow": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultOverflow": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "LevelHigh": false,
+            "LevelLow": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất nước nguồn khi bơm, bồn nhận cạn vẫn nạp được",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "SupplyLowOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultDryRun": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultDryRun": true
+          }
+        },
+        {
+          "in": {
+            "SupplyLowOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultDryRun": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultDryRun": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến High không có Low",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true,
+            "LevelLowLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultSensor": true
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultSensor": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mâu thuẫn Low/LowLow và HighHigh/High",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultSensor": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultSensor": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "LevelHighHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultSensor": true,
+            "FaultOverflow": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelHighHigh": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        }
+      ]
+    },
+    {
+      "name": "Manual nạp/xả, xung đột nút, cạn, đầy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": false,
+            "LevelLowLow": true,
+            "LevelLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManDrain": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelLowLow": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        },
+        {
+          "in": {
+            "ManDrain": false,
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true,
+            "LevelLow": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chuyển Auto/Manual và khoá chéo một scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true,
+            "LevelLowLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": false,
+            "ManDrain": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ManualReady": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManDrain": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "ManualReady": true
+          }
+        },
+        {
+          "in": {
+            "ManDrain": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManDrain": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": false,
+            "ManDrain": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout nạp 120 s và phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1199,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultFillTimeout": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "FaultFillTimeout": true,
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "High đúng biên 120 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1199,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true,
+            "LevelLow": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultFillTimeout": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout xả 180 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": false,
+            "LevelLowLow": true,
+            "LevelLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManDrain": true
+          },
+          "scans": 1800,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultDrainTimeout": true
+          }
+        },
+        {
+          "in": {
+            "ManDrain": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "FaultDrainTimeout": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ManDrain": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cạn đúng biên 180 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": false,
+            "LevelLowLow": true,
+            "LevelLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManDrain": true
+          },
+          "scans": 1800,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelLowLow": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultDrainTimeout": false,
+            "MasterEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start Manual giữ nút, reset không hợp lệ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ManFill": true,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải, giữ Reset và lệnh tay",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultOverload": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultOverload": true
+          }
+        },
+        {
+          "in": {
+            "ManFill": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultOverload": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "FaultAny": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ManFill": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ Reset chặn tải và xoá trễ Auto",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "SupplyLowOK": true,
+            "OverloadOK": true,
+            "ModeAuto": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false,
+            "MasterEnable": true
+          }
+        },
+        {
+          "in": {
+            "LevelLowLow": true,
+            "LevelLow": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": false,
+            "DrainValve": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "PumpCmd": true,
+            "DrainValve": false
+          }
+        }
+      ]
+    }
+  ]
+}

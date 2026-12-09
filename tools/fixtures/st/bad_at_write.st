@@ -1,0 +1,1 @@
+VAR x AT %IX0.0:BOOL; END_VAR x:=FALSE;

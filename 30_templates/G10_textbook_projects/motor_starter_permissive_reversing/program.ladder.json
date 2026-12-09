@@ -1,0 +1,1607 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "id": "motor_starter_permissive_reversing",
+  "title": "Khởi động động cơ đảo chiều với chuỗi cho phép, cảnh báo và chờ dừng",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "EStopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CBOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FwdPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RevPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RemoteSelect",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FwdFeedback",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RevFeedback",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HMI_Fwd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HMI_Rev",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HMI_Stop",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM_Fwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM_Rev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Buzzer",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RunLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AlarmLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Released",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartArmed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SelectedFwd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SelectedRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FwdPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RevPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ModeChanged",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopRequest",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterEnable",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FwdRequest",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RevRequest",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CoastActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Ready",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevFwd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevMode",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "IdleForStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CoastTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "FwdPickup",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "RevPickup",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "FwdDropout",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "RevDropout",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "AlarmTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "EStopOK": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "CBOK": "X003",
+      "FwdPB": "X004",
+      "RevPB": "X005",
+      "ResetPB": "X006",
+      "RemoteSelect": "X007",
+      "FwdFeedback": "X010",
+      "RevFeedback": "X011",
+      "HMI_Fwd": "X012",
+      "HMI_Rev": "X013",
+      "HMI_Stop": "X014",
+      "KM_Fwd": "Y000",
+      "KM_Rev": "Y001",
+      "Buzzer": "Y002",
+      "RunLamp": "Y003",
+      "StopLamp": "Y004",
+      "AlarmLamp": "Y005",
+      "Released": "M0",
+      "StartArmed": "M1",
+      "SelectedFwd": "M2",
+      "SelectedRev": "M3",
+      "FwdPulse": "M4",
+      "RevPulse": "M5",
+      "ModeChanged": "M6",
+      "StopRequest": "M7",
+      "Healthy": "M8",
+      "ResetAllowed": "M9",
+      "Fault": "M10",
+      "MasterEnable": "M11",
+      "FwdRequest": "M12",
+      "RevRequest": "M13",
+      "CoastActive": "M14",
+      "Ready": "M15",
+      "PrevFwd": "M16",
+      "PrevRev": "M17",
+      "PrevReset": "M18",
+      "PrevMode": "M19",
+      "CoastTimer": "T0",
+      "FwdPickup": "T1",
+      "RevPickup": "T2",
+      "FwdDropout": "T3",
+      "RevDropout": "T4",
+      "AlarmTimer": "T5",
+      "IdleForStart": "M20"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r01",
+      "comment": "Tất cả Start nhả",
+      "action": {
+        "kind": "coil",
+        "target": "Released",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FwdPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "HMI_Fwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "HMI_Rev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r02",
+      "comment": "Đã quan sát nhả Start",
+      "action": {
+        "kind": "coil",
+        "target": "StartArmed",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartArmed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Released",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r03",
+      "comment": "Lệnh thuận theo quyền",
+      "action": {
+        "kind": "coil",
+        "target": "SelectedFwd",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "FwdPB",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "HMI_Fwd",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r04",
+      "comment": "Lệnh nghịch theo quyền",
+      "action": {
+        "kind": "coil",
+        "target": "SelectedRev",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "RevPB",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "HMI_Rev",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r05",
+      "comment": "Cạnh lên thuận",
+      "action": {
+        "kind": "coil",
+        "target": "FwdPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartArmed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SelectedFwd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevFwd",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r06",
+      "comment": "Cạnh lên nghịch",
+      "action": {
+        "kind": "coil",
+        "target": "RevPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartArmed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SelectedRev",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r07",
+      "comment": "Đổi quyền",
+      "action": {
+        "kind": "coil",
+        "target": "ModeChanged",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "PrevMode",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "PrevMode",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r08",
+      "comment": "Yêu cầu dừng",
+      "action": {
+        "kind": "coil",
+        "target": "StopRequest",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RemoteSelect",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "HMI_Stop",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r09",
+      "comment": "Bảo vệ khỏe",
+      "action": {
+        "kind": "coil",
+        "target": "Healthy",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CBOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Nghỉ liên tục 5 s",
+      "action": {
+        "kind": "ton",
+        "instance": "CoastTimer",
+        "preset_ms": 5000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FwdFeedback",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevFeedback",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Giám sát đóng thuận 1 s",
+      "action": {
+        "kind": "ton",
+        "instance": "FwdPickup",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdFeedback",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopRequest",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Giám sát đóng nghịch 1 s",
+      "action": {
+        "kind": "ton",
+        "instance": "RevPickup",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevFeedback",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopRequest",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Giám sát nhả thuận 1 s",
+      "action": {
+        "kind": "ton",
+        "instance": "FwdDropout",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FwdFeedback",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Giám sát nhả nghịch 1 s",
+      "action": {
+        "kind": "ton",
+        "instance": "RevDropout",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevFeedback",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Cạnh Reset hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "ResetAllowed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Released",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FwdFeedback",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevFeedback",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Lỗi tự giữ",
+      "action": {
+        "kind": "coil",
+        "target": "Fault",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetAllowed",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Fault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "EStopOK",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "OverloadOK",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "CBOK",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "FwdPickup.Q",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RevPickup.Q",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "FwdDropout.Q",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RevDropout.Q",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "FwdFeedback",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "RevFeedback",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Cho phép logic",
+      "action": {
+        "kind": "coil",
+        "target": "MasterEnable",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopRequest",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17a",
+      "comment": "Chỉ nhận phiên mới khi phiên cũ đã kết thúc và đủ coast",
+      "action": {
+        "kind": "coil",
+        "target": "IdleForStart",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FwdRequest",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevRequest",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CoastTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Tự giữ phiên thuận",
+      "action": {
+        "kind": "coil",
+        "target": "FwdRequest",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevRequest",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevFeedback",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "FwdRequest",
+                      "negated": false
+                    },
+                    {
+                      "op": "parallel",
+                      "children": [
+                        {
+                          "op": "contact",
+                          "ref": "KM_Fwd",
+                          "negated": false
+                        },
+                        {
+                          "op": "contact",
+                          "ref": "FwdFeedback",
+                          "negated": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "FwdPulse",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "SelectedRev",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "IdleForStart",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Tự giữ phiên nghịch",
+      "action": {
+        "kind": "coil",
+        "target": "RevRequest",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdRequest",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FwdFeedback",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "RevRequest",
+                      "negated": false
+                    },
+                    {
+                      "op": "parallel",
+                      "children": [
+                        {
+                          "op": "contact",
+                          "ref": "KM_Rev",
+                          "negated": false
+                        },
+                        {
+                          "op": "contact",
+                          "ref": "RevFeedback",
+                          "negated": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "RevPulse",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "SelectedFwd",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "IdleForStart",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Cảnh báo trước chạy 3 s",
+      "action": {
+        "kind": "ton",
+        "instance": "AlarmTimer",
+        "preset_ms": 3000,
+        "input": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FwdRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevRequest",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Lệnh contactor thuận",
+      "action": {
+        "kind": "coil",
+        "target": "KM_Fwd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FwdRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AlarmTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Lệnh contactor nghịch",
+      "action": {
+        "kind": "coil",
+        "target": "KM_Rev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RevRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AlarmTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Còi cảnh báo trước chạy",
+      "action": {
+        "kind": "coil",
+        "target": "Buzzer",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FwdRequest",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RevRequest",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "AlarmTimer.Q",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Đèn chạy xác nhận",
+      "action": {
+        "kind": "coil",
+        "target": "RunLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "KM_Fwd",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "FwdFeedback",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "KM_Rev",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RevFeedback",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Đèn contactor đã nhả",
+      "action": {
+        "kind": "coil",
+        "target": "StopLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FwdFeedback",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevFeedback",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Đèn lỗi chốt",
+      "action": {
+        "kind": "coil",
+        "target": "AlarmLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Fault",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Khóa chờ coast khi không cấp lệnh",
+      "action": {
+        "kind": "coil",
+        "target": "CoastActive",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CoastTimer.Q",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Fwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "KM_Rev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Sẵn sàng nhận Start",
+      "action": {
+        "kind": "coil",
+        "target": "Ready",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartArmed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Released",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CoastTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdRequest",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevRequest",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Nhớ lệnh thuận",
+      "action": {
+        "kind": "coil",
+        "target": "PrevFwd",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SelectedFwd",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Nhớ lệnh nghịch",
+      "action": {
+        "kind": "coil",
+        "target": "PrevRev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SelectedRev",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Nhớ Reset",
+      "action": {
+        "kind": "coil",
+        "target": "PrevReset",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Nhớ quyền",
+      "action": {
+        "kind": "coil",
+        "target": "PrevMode",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "RemoteSelect",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 43,
+      "page_end": 45,
+      "note": "Contactor, quá tải, đảo chiều, permissive, tự giữ và cảnh báo trước chạy"
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 747,
+      "page_end": 747,
+      "note": "Mục 10.4"
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 757,
+      "page_end": 762,
+      "note": "Contactor và bảo vệ động cơ"
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 767,
+      "page_end": 773,
+      "note": "Mạch bật tắt, tự giữ, đảo chiều và giám sát"
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 103,
+      "note": "Thiết bị FX3U và timer"
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 204,
+      "note": "Tiếp điểm và coil"
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 55,
+      "page_end": 56,
+      "note": "Lệnh FX5"
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 139,
+      "note": "Timer FX5"
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 81,
+      "page_end": 91,
+      "note": "Bộ nhớ S7-1200"
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206,
+      "note": "IEC TON S7-1200"
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41,
+      "note": "TON IEC"
+    }
+  ],
+  "assumptions": [
+    "Mẫu sa bàn; EStopOK, StopOK, OverloadOK, CBOK TRUE khi khỏe; mạch cứng bảo vệ và khóa chéo độc lập.",
+    "Local/Remote chọn nguồn Start, Stop HMI chỉ Remote. Đổi quyền và Reset luôn hủy phiên chạy; cần cạnh Start mới.",
+    "Chờ 5 s liên tục khi lệnh và phản hồi hai chiều đều OFF, kể cả cold start. Còi báo 3 s trước cấp lệnh.",
+    "Giám sát 1 s từ ảnh lệnh scan trước; phản hồi hai chiều đồng thời chốt lỗi ngay. Reset cạnh mới khi bảo vệ khỏe, tải và Start đã nhả.",
+    "HMI dạng xung đủ ít nhất một scan; X012-X014 là proxy. Mọi biến không lưu."
+  ]
+}

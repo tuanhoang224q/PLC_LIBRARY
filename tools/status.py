@@ -78,8 +78,8 @@ def main() -> int:
     known_pkgs = {p["path"] for p in load_packages()}
     orphans, orphan_zips = [], []
     for p in walk_files(RAW):
-        if ARCHIVES in p.parents:
-            continue
+        if ARCHIVES in p.parents or any(x.startswith("_split_") for x in p.parts):
+            continue  # _split_*: bản cắt của file đã đăng ký (xem README trong thư mục)
         ext = p.suffix.lower()
         key = rel(p)
         if args.group and f"/{args.group}/" not in f"/{key}":

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "ce11_relay_trip_memory",
+  "title": "ce11_relay_trip_memory",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "TripInput",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Clear",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TripLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce11_relay_trip_memory",
+      "action": {
+        "kind": "coil",
+        "target": "TripLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TripInput",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "TripLamp",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Clear",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "TripInput": "X000",
+      "Clear": "X001",
+      "TripLamp": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 769,
+      "page_end": 769,
+      "note": "Khái niệm: Mạch tự giữ"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

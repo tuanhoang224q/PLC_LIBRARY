@@ -1,15 +1,21 @@
 """PLC_LIBRARY MCP server (GĐ 8.0) – stdio JSON-RPC, không cần thư viện ngoài.
 
 Chỉ đọc dữ liệu đã có: chỉ mục 60_index/library.db, 20_structured/instructions, 20_structured/memory_maps.
+GĐ 8.1 (S42): get_template (30_templates), validate_code (Ladder-IR + lint + test mô phỏng), convert_ladder
+(Ladder-IR -> ST/FX3U IL/PLCopen XML/mô tả Siemens LAD). Không ghi file.
 
 Chạy bởi Claude Code qua .mcp.json. Thử tay:
     python tools/mcp_server.py call list_sources
     python tools/mcp_server.py call get_instruction "{\"mnemonic\": \"ADD\", \"family\": \"FX5\"}"
     python tools/mcp_server.py call map_address "{\"address\": \"X17\", \"family\": \"FX3U\"}"
     python tools/mcp_server.py call search_manual "{\"query\": \"TON timer\", \"vendor\": \"mitsubishi\"}"
+    python tools/mcp_server.py call get_template "{\"query\": \"sao tam giac\"}"
+    python tools/mcp_server.py call validate_code "{\"template_id\": \"star_delta\"}"
+    python tools/mcp_server.py call convert_ladder "{\"template_id\": \"star_delta\", \"targets\": [\"st\", \"il\"]}"
 """
 from __future__ import annotations
 import json
+import sqlite3
 import re
 import sys
 import unicodedata
@@ -19,8 +25,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plclib import ROOT  # noqa: E402
 import search as _search  # noqa: E402
+import plc_templates as _templates  # noqa: E402
+import plc_validate as _validate  # noqa: E402
+import plc_convert as _convert  # noqa: E402
 
-SERVER = {'name': 'plc-library', 'version': '0.1.0'}
+SERVER = {'name': 'plc-library', 'version': '0.2.0'}
 INSTR_DIR = ROOT / '20_structured/instructions'
 MAP_DIR = ROOT / '20_structured/memory_maps'
 ERROR_DIR = ROOT / '20_structured/error_codes'
@@ -175,6 +184,9 @@ def list_sources() -> dict:
         'memory_maps': [{'id': m['id'], 'vendor': m.get('vendor'), 'family': m.get('family'), 'regions': len(m.get('regions', []))} for m in _maps()],
         'search_index': DB_PATH.exists(),
         'not_covered_yet': 'Siemens đã có PID_Compact, PID_3Step và PID_Temp. Chưa có PID basic functions, các hàm 11.5–11.12 của PID Control Function Manual, Motion S7-1500, bảng địa chỉ S7-1500 và Serialize/Scatter/Variant/Array. Veichi VC có 264 lệnh (toàn bộ chương 5 và 6, tới 6.23 DUTY) và bảng soft element VC1S/VC1; chưa có bảng VC2/VC3/VC5 và chương 7 SFC tutor; mã lỗi VC (65 mã: hệ thống, Modbus, bit SD) tra bằng get_error_code. Omron: 320 lệnh CP1E (tr.41–205 và 221–264: tiếp điểm, OUT/KEEP/SET/RSET/SETB, sequence control, timer/counter, mọi tiếp điểm so sánh, so sánh thời gian/CMP/ZCP, data movement/shift, ++/-- nhị phân và BCD, cộng, trừ nhị phân không carry, conversion, logic word, special math; chưa có trừ có carry/BCD, nhân, chia tr.206–220 và số thực tr.265 trở đi) và bảng vùng nhớ CP1H/CP1L (chưa có CP1E). Panasonic FP0R: 166 lệnh (chương 2–12: sequence, timer/counter, control, step ladder, subroutine, interrupt, SYS1/SYS2, so sánh, transfer, số học nhị phân và BCD; chưa có chương 13 trở đi) và bảng vùng nhớ FP0R C10–C32/T32/F32 (map_address: R10F, WR10, DT90000; family FP0R/C32/T32). AutomationDirect DL405: 100 IBox (hết manual IBox, tr.10–240); chưa có lệnh cơ bản và bảng V-memory. Inovance chưa có manual lệnh, chỉ tra qua search_manual.',
+        'templates': {**_templates.get_template(limit=1)['groups'],
+                      'tools': 'get_template (tìm/lấy mẫu), validate_code (kiểm Ladder-IR + lint + test mô phỏng), convert_ladder (IR -> ST/FX3U IL/PLCopen XML/Siemens LAD)',
+                      'level': 'software_checked: mô hình ST + FX3U IL, chưa import/compile IDE, chưa chạy PLC thật'},
         'crossref': '20_structured/crossref/instruction_equivalents.json (IEC ↔ FX5 ↔ S7-1200 ↔ Veichi VC ↔ Omron CP1E ↔ Panasonic FP0R ↔ AD DL405)',
         'note': NOTE,
     }
@@ -506,14 +518,46 @@ def search_manual(query: str, vendor: str | None = None, family: str | None = No
                   priority: str | None = None, limit: int = 5) -> dict:
     if not DB_PATH.exists():
         return {'error': '60_index/library.db chưa có. Chạy: python tools/index_library.py --session Sxx --rebuild'}
-    rows = _search.search(DB_PATH, query, vendor=vendor, family=family, priority=priority, doc_type=doc_type,
-                          limit=max(1, min(limit, 20)))
+    try:
+        rows = _search.search(DB_PATH, query, vendor=vendor, family=family, priority=priority, doc_type=doc_type,
+                              limit=max(1, min(limit, 20)))
+    except sqlite3.Error as exc:
+        return {'error': f'Không mở được 60_index/library.db ({exc}).',
+                'fallback': 'Tra tracking/registry.csv lấy doc_id, rồi tìm trực tiếp trong 10_processed/text/<nhóm>/<doc_id>.md '
+                            '(marker <!-- page: N --> cho số trang). Ghi rõ đã dùng đường dự phòng này.'}
     return {'count': len(rows), 'results': rows,
             'hint': None if rows else 'Không có kết quả. Các từ được nối AND: bớt từ, dùng thuật ngữ tiếng Anh của manual.',
             'note': 'Tìm kiếm từ khóa FTS5 (AND). page_start/page_end là số trang PDF, có thể khác số in trong sách.'}
 
 
+_SEVERITY = {'info': 0, 'warning': 1, 'error': 2}
+
+
+def get_template(template_id: str | None = None, query: str | None = None, group: str | None = None,
+                 profile: str | None = None, formats=None, include_conformance: bool = False, limit: int = 10) -> dict:
+    return _templates.get_template(template_id=template_id, query=query, group=group, profile=profile, formats=formats,
+                                   include_conformance=include_conformance, limit=max(1, min(int(limit), 72)))
+
+
+def validate_code(ladder_ir=None, template_id: str | None = None, testcases=None, run_lint: bool = True,
+                  st_code: str | None = None, lint_level: str = 'warning',
+                  interface=None) -> dict:
+    out = _validate.validate_code(ladder_ir=ladder_ir, template_id=template_id, testcases=testcases,
+                                  run_lint=run_lint, st_code=st_code, interface=interface)
+    floor = _SEVERITY.get(lint_level, 1)
+    hidden = [f for f in out.get('lint', []) if _SEVERITY.get(f.get('severity'), 0) < floor]
+    if hidden:
+        out['lint'] = [f for f in out['lint'] if _SEVERITY.get(f.get('severity'), 0) >= floor]
+        out['lint_hidden'] = f'{len(hidden)} phát hiện dưới mức {lint_level} đã ẩn (lint_level=info để xem).'
+    return out
+
+
+def convert_ladder(ladder_ir=None, template_id: str | None = None, targets=None) -> dict:
+    return _convert.convert_ladder(ladder_ir=ladder_ir, template_id=template_id, targets=targets)
+
+
 STR = {'type': 'string'}
+IR_ARG = {'description': 'Ladder-IR (object JSON hoặc chuỗi JSON) theo 20_structured/schemas/ladder_ir.schema.json, profile core_scan_v1 hoặc analog_v1.'}
 TOOLS = {
     'list_sources': (list_sources, 'Liệt kê dữ liệu cấu trúc đang có (nhóm lệnh, bảng vùng nhớ) và phạm vi CHƯA có. Gọi trước khi trả lời để biết nên tra tool nào.',
                      {'type': 'object', 'properties': {}}),
@@ -538,6 +582,31 @@ TOOLS = {
                           'family': {**STR, 'description': 'Chuỗi con của family, VD FX5, S7-1200'},
                           'doc_type': STR, 'priority': {**STR, 'description': 'A, B hoặc C'},
                           'limit': {'type': 'integer', 'default': 5}}}),
+    'get_template': (get_template, 'Tìm và lấy mẫu code PLC đã kiểm thử phần mềm (76 mẫu: cơ bản, timer/counter, tuần tự, analog, Modbus, biến tần, motion, hệ thống, dự án tích hợp, dự án từ giáo trình). Không có template_id: tìm theo query (tiếng Việt hoặc Anh) và trả danh sách. Có template_id: trả bảng biến, giả định, nguồn và nội dung các định dạng ST, Ladder-IR, FX3U IL, PLCopen XML, mô tả Siemens LAD, testcases.',
+                     {'type': 'object', 'properties': {
+                         'template_id': {**STR, 'description': 'VD: star_delta hoặc g01_star_delta'},
+                         'query': {**STR, 'description': 'VD: sao tam giác, bơm luân phiên, modbus timeout, recipe'},
+                         'group': {**STR, 'description': 'Chuỗi con của nhóm: G01..G10, analog, motion, projects, textbook...'},
+                         'profile': {**STR, 'description': 'core_scan_v1 hoặc analog_v1'},
+                         'formats': {'description': "Danh sách trong readme, st, ladder_ir, fx3u_il, plcopen_xml, siemens_lad, testcases, vendor_notes; hoặc 'all'. Mặc định readme, st, ladder_ir, fx3u_il",
+                                     'anyOf': [STR, {'type': 'array', 'items': STR}]},
+                         'include_conformance': {'type': 'boolean', 'default': False},
+                         'limit': {'type': 'integer', 'default': 10}}}),
+    'validate_code': (validate_code, 'Kiểm tra Ladder-IR: schema + ngữ nghĩa (liệt kê mọi lỗi kèm đường dẫn), lint tĩnh (double coil, thiếu khoá chéo, DIV không chặn 0, SET thiếu RESET...), và chạy testcases trên mô hình ST + FX3U IL. ok=true nghĩa là đạt ở mức phần mềm, CHƯA phải đã biên dịch trong IDE hay chạy PLC thật. ST tự viết (st_code) được parse + kiểm ngữ nghĩa (tập con ST của CODESYS Standard) và chạy testcases bằng trình thông dịch; lỗi báo tiếng Việt kèm dòng:cột.',
+                      {'type': 'object', 'properties': {
+                          'ladder_ir': IR_ARG,
+                          'template_id': {**STR, 'description': 'Kiểm tra lại một mẫu có sẵn (thay cho ladder_ir)'},
+                          'testcases': {'description': 'Object/chuỗi JSON định dạng testcases.json của 30_templates (cases[].steps[].in/expect, invariants)'},
+                          'run_lint': {'type': 'boolean', 'default': True},
+                          'lint_level': {**STR, 'enum': ['info', 'warning', 'error'], 'default': 'warning'},
+                          'st_code': {**STR, 'description': 'ST tự viết (PROGRAM … END_PROGRAM). Dùng thay cho ladder_ir; thêm testcases để chạy mô phỏng'},
+                          'interface': {'description': 'Tuỳ chọn cho st_code: danh sách biến bắt buộc {name,type,role} hoặc testcases.json'}}}),
+    'convert_ladder': (convert_ladder, 'Chuyển Ladder-IR hợp lệ sang ST (CODESYS), mnemonic FX3U IL (GX Works), PLCopen XML LD (CODESYS) và mô tả network Siemens LAD (dựng tay trong TIA). Kiểm tra IR trước; IR sai thì không sinh code. Trả thêm bảng địa chỉ FX3U và cảnh báo chuyển đổi.',
+                       {'type': 'object', 'properties': {
+                           'ladder_ir': IR_ARG,
+                           'template_id': {**STR, 'description': 'Chuyển một mẫu có sẵn (thay cho ladder_ir)'},
+                           'targets': {'description': 'st, fx3u_il, plcopen_xml, siemens_lad (hoặc alias mitsubishi, il, codesys, xml, siemens, tia). Mặc định tất cả',
+                                       'anyOf': [STR, {'type': 'array', 'items': STR}]}}}),
 }
 
 
@@ -598,6 +667,12 @@ def serve() -> None:
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == 'call':
         sys.stdout.reconfigure(encoding='utf-8')
-        print(json.dumps(call_tool(sys.argv[2], json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}), ensure_ascii=False, indent=1))
+        # Đối số JSON: chuỗi, '@file.json' (tránh PowerShell làm mất dấu nháy) hoặc '-' (đọc stdin)
+        raw = sys.argv[3] if len(sys.argv) > 3 else '{}'
+        if raw == '-':
+            raw = sys.stdin.read()
+        elif raw.startswith('@'):
+            raw = Path(raw[1:]).read_text(encoding='utf-8-sig')
+        print(json.dumps(call_tool(sys.argv[2], json.loads(raw)), ensure_ascii=False, indent=1))
     else:
         serve()

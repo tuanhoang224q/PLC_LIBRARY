@@ -1,0 +1,1 @@
+VAR f:TON; END_VAR f(IN:=TRUE,PT:=5);

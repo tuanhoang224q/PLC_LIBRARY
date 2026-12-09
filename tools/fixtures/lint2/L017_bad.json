@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "L017_bad",
+  "title": "L017_bad",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "role": "input",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "Timer",
+      "role": "instance",
+      "type": "TON",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Fixture",
+      "action": {
+        "kind": "ton",
+        "instance": "Timer",
+        "input": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 100
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "Timer": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: fixture."
+  ]
+}

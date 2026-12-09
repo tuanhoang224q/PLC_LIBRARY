@@ -1,0 +1,4508 @@
+{
+  "template": "motor_dol_fault_hmi",
+  "scan_ms": 100,
+  "invariants": [
+    "EStopOK or (FaultEStop and not KM_Cmd)",
+    "OverloadOK or (FaultOverload and not KM_Cmd)",
+    "not HighTemp or (FaultTemp and not KM_Cmd)",
+    "StopOK or not KM_Cmd",
+    "not KM_Cmd or (MasterEnable and RunRequest and not Fault and not StopRequest and not ResetPB)",
+    "Fault == (FaultEStop or FaultOverload or FaultTemp or FaultFeedback)",
+    "MasterEnable == (not Fault)",
+    "AlarmLamp == Fault",
+    "Running == (KM_Cmd and KM_Feedback)",
+    "RunLamp == Running",
+    "StopLamp == (not KM_Cmd and not KM_Feedback)",
+    "Remote == RemoteSelect",
+    "StopRequest == (not StopOK or (RemoteSelect and HMI_Stop) or ModeChanged)",
+    "Ready == (MasterEnable and not StopRequest and not ResetPB and not KM_Cmd and not KM_Feedback and StartArmed)",
+    "not ResetAllowed or (ResetRise and EStopOK and OverloadOK and not HighTemp and not KM_Feedback and not StartPB and not HMI_Start)",
+    "not NewStart or (KM_Cmd and StartArmed)",
+    "StartCount >= 0 and StartCount <= 99",
+    "PrevLocal == StartPB",
+    "PrevHMI == HMI_Start",
+    "PrevReset == ResetPB",
+    "PrevMode == RemoteSelect",
+    "not LocalRise or StartPB",
+    "not RemoteRise or HMI_Start",
+    "not ResetRise or ResetPB",
+    "not ModeChanged or not KM_Cmd"
+  ],
+  "cases": [
+    {
+      "name": "Local DOL và giữ Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0,
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Cmd": true,
+            "LocalRise": false,
+            "StartCount": 1
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Running": false,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Running": false,
+            "NewStart": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remote HMI và Stop cứng",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "RemoteSelect": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0,
+            "Remote": true,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "LocalRise": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "RemoteRise": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Stop": true,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Running": false,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Stop": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Running": false,
+            "NewStart": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local bỏ HMI, Stop thắng Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "RemoteRise": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": false,
+            "StopOK": false,
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "LocalRise": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "LocalRise": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Stop": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Running": false,
+            "NewStart": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi chế độ khi chạy và xung trong scan chuyển",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "RemoteSelect": true,
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "ModeChanged": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "RemoteRise": false,
+            "ModeChanged": false,
+            "Ready": true
+          },
+          "scans": 2
+        },
+        {
+          "in": {
+            "HMI_Start": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "RemoteSelect": false,
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "ModeChanged": true,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "ModeChanged": false,
+            "LocalRise": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn và reset giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false,
+            "ResetPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": true,
+            "FaultEStop": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false,
+            "ResetRise": false
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true,
+            "KM_Cmd": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải và reset khi Start giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "FaultOverload": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "KM_Feedback": false
+          },
+          "expect": {
+            "ResetAllowed": false,
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "Fault": true,
+            "KM_Cmd": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "ResetAllowed": false,
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "ResetAllowed": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhiệt và nhiều lỗi chồng nhau",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "HighTemp": true,
+            "OverloadOK": false
+          },
+          "expect": {
+            "FaultTemp": true,
+            "FaultOverload": true,
+            "KM_Cmd": false
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false,
+            "OverloadOK": true,
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": true,
+            "FaultTemp": true,
+            "FaultOverload": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "HighTemp": false,
+            "ResetPB": false
+          },
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "HMI_Start": true
+          },
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": false,
+            "ResetPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "FaultTemp": false,
+            "FaultOverload": false,
+            "ResetAllowed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout đóng đúng biên 1 giây",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Cmd": true,
+            "FaultFeedback": false
+          },
+          "scans": 9
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Cmd": false,
+            "FaultFeedback": true,
+            "Fault": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ResetPB": false
+          },
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true,
+            "KM_Cmd": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi đóng sát biên, mất thoáng qua",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "FaultFeedback": false
+          },
+          "scans": 9
+        },
+        {
+          "in": {
+            "KM_Feedback": true
+          },
+          "expect": {
+            "Running": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false
+          },
+          "expect": {
+            "Running": false,
+            "KM_Cmd": true,
+            "Fault": false
+          },
+          "scans": 9
+        },
+        {
+          "in": {
+            "KM_Feedback": true
+          },
+          "expect": {
+            "Running": true,
+            "Fault": false,
+            "StartCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout nhả và reset khi phản hồi còn ON",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Fault": false,
+            "KM_Cmd": false
+          },
+          "scans": 9
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": true,
+            "FaultFeedback": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false
+          },
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ Local hoặc HMI Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0,
+            "StartArmed": false,
+            "Ready": false,
+            "LocalRise": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "StartArmed": false,
+            "KM_Cmd": false
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": true
+          },
+          "expect": {
+            "StartArmed": false,
+            "KM_Cmd": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": false
+          },
+          "expect": {
+            "StartArmed": true,
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start Remote với phản hồi dính",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "RemoteSelect": true,
+            "HMI_Start": true,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0,
+            "StartArmed": false,
+            "ModeChanged": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false
+          },
+          "scans": 9
+        },
+        {
+          "in": {},
+          "expect": {
+            "FaultFeedback": true,
+            "KM_Cmd": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": false,
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false,
+            "ResetPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset đang chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "ResetAllowed": false,
+            "Fault": false,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false,
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "HMI Stop cùng Start và Start giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "RemoteSelect": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": true,
+            "HMI_Stop": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "RemoteRise": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Stop": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "RemoteRise": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Start": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "HMI_Start": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "HMI_Start": false,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "Running": true,
+            "NewStart": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start mất bảo vệ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": false,
+            "StopOK": true,
+            "OverloadOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "FaultEStop": true,
+            "FaultOverload": true,
+            "Fault": true,
+            "StartCount": 0
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chặn lệnh khi feedback đã ON",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "KM_Feedback": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "LocalRise": true
+          }
+        },
+        {
+          "in": {
+            "KM_Feedback": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "LocalRise": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bão hòa bộ đếm 99",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Fault": false,
+            "StartCount": 0,
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 1
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 2
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 3
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 3
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 3
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 4
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 4
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 4
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 5
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 5
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 5
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 6
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 6
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 6
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 7
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 7
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 7
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 8
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 8
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 8
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 9
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 9
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 9
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 10
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 10
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 10
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 11
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 11
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 11
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 12
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 12
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 12
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 13
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 13
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 13
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 14
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 14
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 14
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 15
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 15
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 15
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 16
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 16
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 16
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 17
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 17
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 17
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 18
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 18
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 18
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 19
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 19
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 19
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 20
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 20
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 20
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 21
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 21
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 21
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 22
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 22
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 22
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 23
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 23
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 23
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 24
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 24
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 24
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 25
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 25
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 25
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 26
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 26
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 26
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 27
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 27
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 27
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 28
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 28
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 28
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 29
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 29
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 29
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 30
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 30
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 30
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 31
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 31
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 31
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 32
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 32
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 32
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 33
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 33
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 33
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 34
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 34
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 34
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 35
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 35
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 35
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 36
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 36
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 36
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 37
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 37
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 37
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 38
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 38
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 38
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 39
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 39
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 39
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 40
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 40
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 40
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 41
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 41
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 41
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 42
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 42
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 42
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 43
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 43
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 43
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 44
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 44
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 44
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 45
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 45
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 45
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 46
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 46
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 46
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 47
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 47
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 47
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 48
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 48
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 48
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 49
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 49
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 49
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 50
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 50
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 50
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 51
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 51
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 51
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 52
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 52
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 52
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 53
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 53
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 53
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 54
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 54
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 54
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 55
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 55
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 55
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 56
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 56
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 56
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 57
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 57
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 57
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 58
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 58
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 58
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 59
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 59
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 59
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 60
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 60
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 60
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 61
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 61
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 61
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 62
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 62
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 62
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 63
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 63
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 63
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 64
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 64
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 64
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 65
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 65
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 65
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 66
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 66
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 66
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 67
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 67
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 67
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 68
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 68
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 68
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 69
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 69
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 69
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 70
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 70
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 70
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 71
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 71
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 71
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 72
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 72
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 72
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 73
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 73
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 73
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 74
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 74
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 74
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 75
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 75
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 75
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 76
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 76
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 76
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 77
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 77
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 77
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 78
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 78
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 78
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 79
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 79
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 79
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 80
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 80
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 80
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 81
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 81
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 81
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 82
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 82
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 82
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 83
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 83
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 83
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 84
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 84
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 84
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 85
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 85
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 85
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 86
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 86
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 86
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 87
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 87
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 87
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 88
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 88
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 88
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 89
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 89
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 89
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 90
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 90
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 90
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 91
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 91
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 91
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 92
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 92
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 92
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 93
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 93
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 93
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 94
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 94
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 94
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 95
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 95
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 95
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 96
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 96
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 96
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 97
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 97
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 97
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 98
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 98
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 98
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 99
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 99
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 99
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "KM_Cmd": true,
+            "NewStart": true,
+            "StartCount": 99
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "StartCount": 99
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "KM_Cmd": false,
+            "Ready": true,
+            "StartCount": 99
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhiệt đơn lẻ báo AlarmLamp; Reset khi E-Stop chưa phục hồi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "expect": {
+            "Fault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "HighTemp": true
+          },
+          "expect": {
+            "FaultTemp": true,
+            "Fault": true,
+            "AlarmLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "HighTemp": false
+          },
+          "expect": {
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Fault": false,
+            "AlarmLamp": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "EStopOK": false
+          },
+          "expect": {
+            "FaultEStop": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "ResetAllowed": false,
+            "FaultEStop": true,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "EStopOK": true
+          },
+          "expect": {
+            "FaultEStop": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "ResetAllowed": true,
+            "FaultEStop": false,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

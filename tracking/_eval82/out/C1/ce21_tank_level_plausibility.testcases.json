@@ -1,0 +1,119 @@
+{
+  "template": "ce21_tank_level_plausibility",
+  "scan_ms": 100,
+  "inputs": {
+    "LowWet": "BOOL",
+    "HighWet": "BOOL",
+    "StopOK": "BOOL"
+  },
+  "outputs": {
+    "Impossible": "BOOL",
+    "DrainPermit": "BOOL"
+  },
+  "invariants": [
+    "not DrainPermit or (StopOK and not Impossible)"
+  ],
+  "cases": [
+    {
+      "name": "Bảng chân trị",
+      "steps": [
+        {
+          "in": {
+            "LowWet": false,
+            "HighWet": false,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": false,
+            "DrainPermit": false
+          }
+        },
+        {
+          "in": {
+            "LowWet": false,
+            "HighWet": false,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": false,
+            "DrainPermit": false
+          }
+        },
+        {
+          "in": {
+            "LowWet": false,
+            "HighWet": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": true,
+            "DrainPermit": false
+          }
+        },
+        {
+          "in": {
+            "LowWet": false,
+            "HighWet": true,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": true,
+            "DrainPermit": false
+          }
+        },
+        {
+          "in": {
+            "LowWet": true,
+            "HighWet": false,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": false,
+            "DrainPermit": false
+          }
+        },
+        {
+          "in": {
+            "LowWet": true,
+            "HighWet": false,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": false,
+            "DrainPermit": true
+          }
+        },
+        {
+          "in": {
+            "LowWet": true,
+            "HighWet": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": false,
+            "DrainPermit": false
+          }
+        },
+        {
+          "in": {
+            "LowWet": true,
+            "HighWet": true,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Impossible": false,
+            "DrainPermit": true
+          }
+        }
+      ]
+    }
+  ]
+}

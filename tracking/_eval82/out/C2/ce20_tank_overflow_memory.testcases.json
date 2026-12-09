@@ -1,0 +1,89 @@
+{
+  "template": "ce20_tank_overflow_memory",
+  "scan_ms": 100,
+  "invariants": [
+    "NOT (HighHigh AND NOT OverflowLamp)"
+  ],
+  "cases": [
+    {
+      "name": "fault priority and reset",
+      "steps": [
+        {
+          "in": {
+            "HighHigh": false,
+            "Ack": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        },
+        {
+          "in": {
+            "HighHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighHigh": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighHigh": true,
+            "Ack": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighHigh": false,
+            "Ack": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        },
+        {
+          "in": {
+            "HighHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "OverflowLamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

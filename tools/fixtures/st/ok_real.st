@@ -1,0 +1,1 @@
+VAR x:INT:=2; r:REAL; END_VAR r:=INT_TO_REAL(x)*REAL#1.25e2;

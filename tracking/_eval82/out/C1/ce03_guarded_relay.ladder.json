@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "ce03_guarded_relay",
+  "title": "RelayCmd follows Request only when GuardOK and StopOK are both true. Any loss of permission switches it off in the same scan.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Request",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GuardOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RelayCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "RelayCmd",
+      "action": {
+        "kind": "coil",
+        "target": "RelayCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Request",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GuardOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Request": "X000",
+      "GuardOK": "X001",
+      "StopOK": "X002",
+      "RelayCmd": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 194,
+      "page_end": 195
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng."
+  ]
+}

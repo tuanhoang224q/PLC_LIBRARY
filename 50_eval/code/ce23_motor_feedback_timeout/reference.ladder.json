@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "id": "ce23_motor_feedback_timeout",
+  "title": "ce23_motor_feedback_timeout",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Feedback",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CmdOn",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "NoFeedback",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce23_motor_feedback_timeout",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Feedback",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CmdOn",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 600
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce23_motor_feedback_timeout",
+      "action": {
+        "kind": "coil",
+        "target": "NoFeedback",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Delay.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CmdOn",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Feedback": "X000",
+      "CmdOn": "X001",
+      "NoFeedback": "Y000",
+      "Delay": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "aa1f01fc1069",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Giám sát phản hồi contactor"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knowledge proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "issue_id",
+    "group",
+    "created_by",
+    "rationale",
+    "ops"
+  ],
+  "properties": {
+    "issue_id": {
+      "type": "string",
+      "pattern": "^KI-[0-9]{4,}$"
+    },
+    "group": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "file",
+          "pointer",
+          "source"
+        ],
+        "properties": {
+          "op": {
+            "enum": [
+              "set",
+              "add_alias",
+              "add_record",
+              "remove_field"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^(20_structured|30_templates|40_rules)/[^\\\\:]+\\.json$"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          },
+          "old": {},
+          "value": {},
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "doc_id",
+              "pages"
+            ],
+            "properties": {
+              "doc_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{12}$"
+              },
+              "pages": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "enum": [
+                    "set",
+                    "remove_field"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "old"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "enum": [
+                    "set",
+                    "add_alias",
+                    "add_record"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "value"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "const": "add_record"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pointer": {
+                  "const": ""
+                },
+                "value": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "pointer": {
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

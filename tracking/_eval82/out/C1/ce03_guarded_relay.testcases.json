@@ -1,0 +1,110 @@
+{
+  "template": "ce03_guarded_relay",
+  "scan_ms": 100,
+  "inputs": {
+    "Request": "BOOL",
+    "GuardOK": "BOOL",
+    "StopOK": "BOOL"
+  },
+  "outputs": {
+    "RelayCmd": "BOOL"
+  },
+  "invariants": [
+    "not RelayCmd or (GuardOK and StopOK)"
+  ],
+  "cases": [
+    {
+      "name": "Bảng chân trị",
+      "steps": [
+        {
+          "in": {
+            "Request": false,
+            "GuardOK": false,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": false,
+            "GuardOK": false,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": false,
+            "GuardOK": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": false,
+            "GuardOK": true,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": true,
+            "GuardOK": false,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": true,
+            "GuardOK": false,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": true,
+            "GuardOK": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": false
+          }
+        },
+        {
+          "in": {
+            "Request": true,
+            "GuardOK": true,
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "RelayCmd": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "ce16_conveyor_exit_gate",
+  "title": "ce16_conveyor_exit_gate",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Demand",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ExitBlocked",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Conveyor",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce16_conveyor_exit_gate",
+      "action": {
+        "kind": "coil",
+        "target": "Conveyor",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Demand",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ExitBlocked",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Demand": "X000",
+      "ExitBlocked": "X001",
+      "StopOK": "X002",
+      "Conveyor": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "316d537c3afb",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Cảm biến ra băng tải và cho phép"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

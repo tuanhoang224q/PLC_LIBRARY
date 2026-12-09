@@ -1,0 +1,3163 @@
+{
+  "template": "trash_rack_screen_cleaner",
+  "scan_ms": 100,
+  "invariants": [
+    "HandMode == (SelHand and not SelAuto)",
+    "AutoMode == (SelAuto and not SelHand)",
+    "Healthy == (EStopOK and StopOK and BeltOverloadOK and RakeOverloadOK)",
+    "MasterEnable == (Healthy and not Fault and not ResetPB and (HandMode or AutoMode))",
+    "AutoPermit == (AutoMode and MasterEnable and not Clogged)",
+    "not BeltCmd or MasterEnable",
+    "not RakeCmd or (MasterEnable and BeltCmd and BeltFB)",
+    "not (PrePhase and RakePhase)",
+    "not (PrePhase and PostPhase)",
+    "not (RakePhase and PostPhase)",
+    "not (PrePhase or RakePhase or PostPhase) or AutoPermit",
+    "BeltCmd == (MasterEnable and (PrePhase or RakePhase or PostPhase or (HandArmed and HandBelt)))",
+    "RakeCmd == (MasterEnable and BeltCmd and BeltFB and (RakePhase or (HandArmed and HandRake)))",
+    "not HandArmed or (HandMode and MasterEnable)",
+    "not HandMode or not (PrePhase or RakePhase or PostPhase)",
+    "not FaultCause or Fault",
+    "Horn == Fault",
+    "FaultLamp == Fault",
+    "ClogAlarm == Clogged",
+    "AutoLamp == AutoMode",
+    "HandLamp == HandMode",
+    "PrevStroke == StrokeSensor",
+    "PrevReset == ResetPB",
+    "not ResetAllowed or (ResetRise and Healthy and not SelAuto and not SelHand and not BeltFB)",
+    "not ResetRise or ResetPB",
+    "not StrokeRise or StrokeSensor",
+    "not StartCycle or (AutoPermit and PrePhase)",
+    "not Finish or not PostPhase",
+    "not ToRake or not PrePhase",
+    "not ToPost or not RakePhase",
+    "not Clogged or not AutoPermit"
+  ],
+  "cases": [
+    {
+      "name": "Khởi động lạnh thiếu tín hiệu khỏe",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false,
+            "AutoLamp": false,
+            "HandLamp": false,
+            "ClogAlarm": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "ResetPB": true,
+            "SelAuto": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto theo chênh mức, trễ và đếm hành trình",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false,
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "Finish": true
+          }
+        },
+        {
+          "in": {
+            "BeltFB": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Finish": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto theo hẹn giờ sa bàn",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": false
+          },
+          "scans": 300,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": false
+          },
+          "scans": 300,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chênh mức mất trước ngưỡng",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 49,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop trong bước băng tải",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn giữa bước cào và Reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false,
+            "BeltFB": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "ResetAllowed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải cào, Reset khi lỗi còn",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "RakeOverloadOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false,
+            "BeltFB": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "RakeOverloadOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải băng tải trong Hand",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelHand": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": true
+          }
+        },
+        {
+          "in": {
+            "HandBelt": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltOverloadOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout phản hồi 5 s",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất phản hồi khi đang cào",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "BeltFB": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog thiếu cạnh 20 s",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 200,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout tổng Auto 30 s",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 149,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 150,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cạnh trước bước cào và đổi chế độ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true,
+            "BeltFB": true
+          },
+          "scans": 31,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false,
+            "SelHand": true,
+            "HandBelt": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": false
+          }
+        },
+        {
+          "in": {
+            "SelHand": false,
+            "HandBelt": false,
+            "BeltFB": false,
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand, khóa phản hồi và nhả nút",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelHand": true,
+            "HandRake": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": false,
+            "HandLamp": true
+          }
+        },
+        {
+          "in": {
+            "HandRake": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": true
+          }
+        },
+        {
+          "in": {
+            "HandRake": true,
+            "BeltFB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": false,
+            "HandBelt": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "HandRake": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "HandBelt": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "HandBelt": true,
+            "HandRake": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "HandBelt": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": true,
+            "HandBelt": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": false,
+            "AutoLamp": false,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": false
+          }
+        },
+        {
+          "in": {
+            "HandRake": false,
+            "HandBelt": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset yêu cầu Off thật",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": false,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "BeltFB": true,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "SelHand": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "SelHand": false,
+            "SelAuto": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "SelAuto": false
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nghẽn sau ba lần chạy lại",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false,
+            "ClogAlarm": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false,
+            "ClogAlarm": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false,
+            "ClogAlarm": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "ClogAlarm": true,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "ClogAlarm": true
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false,
+            "SelHand": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": true,
+            "ClogAlarm": true
+          }
+        },
+        {
+          "in": {
+            "HandBelt": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": false,
+            "ClogAlarm": true
+          }
+        },
+        {
+          "in": {
+            "HandBelt": false,
+            "SelHand": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "ClogAlarm": true
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "ClogAlarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "ClogAlarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "ClogAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chênh mức hết, xóa ngân sách chạy lại",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false,
+            "ClogAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand giữ nút sau Stop",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelHand": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": true
+          }
+        },
+        {
+          "in": {
+            "HandBelt": true,
+            "HandRake": true,
+            "BeltFB": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": false
+          }
+        },
+        {
+          "in": {
+            "HandBelt": false,
+            "HandRake": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "HandArmed": true
+          }
+        },
+        {
+          "in": {
+            "HandBelt": true,
+            "HandRake": true
+          },
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 200,
+          "expect_each": {
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": true,
+            "Horn": true,
+            "FaultLamp": true,
+            "MasterEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset giữ trong Auto khóa tải",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "MasterEnable": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 50,
+          "expect_each": {
+            "BeltCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BeltCmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop đúng biên kết thúc xả",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false,
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Finish": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi sang Hand đúng biên kết thúc xả",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BeltOverloadOK": true,
+            "RakeOverloadOK": true,
+            "SelAuto": true,
+            "DiffHigh": true
+          },
+          "scans": 50,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false,
+            "Horn": false,
+            "FaultLamp": false,
+            "ClogAlarm": false,
+            "AutoLamp": true,
+            "HandLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "BeltFB": true
+          },
+          "scans": 30,
+          "expect_each": {
+            "PrePhase": true,
+            "RakePhase": false,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true,
+            "StrokeRise": false
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": false
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": true,
+            "PostPhase": false,
+            "BeltCmd": true,
+            "RakeCmd": true
+          }
+        },
+        {
+          "in": {
+            "StrokeSensor": true
+          },
+          "scans": 1,
+          "expect": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "DiffHigh": false,
+            "StrokeSensor": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "PrePhase": false,
+            "RakePhase": false,
+            "PostPhase": true,
+            "BeltCmd": true,
+            "RakeCmd": false
+          }
+        },
+        {
+          "in": {
+            "SelAuto": false,
+            "SelHand": true
+          },
+          "scans": 1,
+          "expect": {
+            "Finish": false,
+            "PostPhase": false,
+            "BeltCmd": false,
+            "RakeCmd": false,
+            "Fault": false
+          }
+        }
+      ]
+    }
+  ]
+}

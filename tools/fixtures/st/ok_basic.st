@@ -1,0 +1,5 @@
+PROGRAM P
+VAR_INPUT start:BOOL; END_VAR
+VAR_OUTPUT motor:BOOL; END_VAR
+motor:=start;
+END_PROGRAM

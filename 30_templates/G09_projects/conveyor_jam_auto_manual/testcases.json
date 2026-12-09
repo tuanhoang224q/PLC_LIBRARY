@@ -1,0 +1,1342 @@
+{
+  "template": "conveyor_jam_auto_manual",
+  "scan_ms": 100,
+  "invariants": [
+    "not MotorCmd or (MasterEnable and not Fault and RunLatch and StopOK and EStopOK and not ResetPB and not ModeChanged)",
+    "not AutoRunCmd or (ModeAuto and RunLatch and not ExitSensor)",
+    "not MotorCmd or ModeAuto or StartPB",
+    "not MotorCmd or not ModeAuto or AutoRunCmd",
+    "not (RunLatch and Fault)",
+    "not TimeoutFault or Fault",
+    "RunLamp == MotorCmd",
+    "AutoLamp == ModeAuto",
+    "AlarmLamp == (Fault or not EStopOK)",
+    "MasterEnable == (StopOK and EStopOK)",
+    "not EntryConsumed or (EntrySensor and RunLatch)",
+    "MotorCmd == (RunLatch and (AutoRunCmd or (not ModeAuto and StartPB)))",
+    "AutoRunCmd == (AutoDemand and RunLatch)",
+    "not ResetAllowed or (ResetPulse and MasterEnable and JamOK)",
+    "StartReleased == (not StartPB)",
+    "ResetReleased == (not ResetPB)",
+    "PrevModeAuto == ModeAuto"
+  ],
+  "cases": [
+    {
+      "name": "Manual, tự giữ, Stop và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto giao hàng và chống nhận lặp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false,
+            "EntryConsumed": true,
+            "AutoRunCmd": true
+          }
+        },
+        {
+          "in": {
+            "EntrySensor": false
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false,
+            "EntryConsumed": true
+          }
+        },
+        {
+          "in": {
+            "ExitSensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false,
+            "EntryConsumed": true
+          }
+        },
+        {
+          "in": {
+            "ExitSensor": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false,
+            "EntryConsumed": true
+          }
+        },
+        {
+          "in": {
+            "EntrySensor": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false,
+            "EntryConsumed": false
+          }
+        },
+        {
+          "in": {
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn giữa giao hàng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "MasterEnable": false,
+            "AlarmLamp": true,
+            "AutoRunCmd": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹt gián đoạn, đủ 3 giây, Reset mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "JamOK": false
+          },
+          "scans": 30,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "JamOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "JamOK": false
+          },
+          "scans": 30,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "JamOK": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 15 giây và xác nhận đầu ra",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "EntrySensor": false
+          },
+          "scans": 149,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "TimeoutFault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ExitSensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false,
+            "TimeoutFault": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "ExitSensor": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến ra đúng biên timeout",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "EntrySensor": false
+          },
+          "scans": 149,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ExitSensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false,
+            "TimeoutFault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi chế độ khi chạy và giữ Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ cả Start và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true,
+            "StartPB": true,
+            "ResetPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹt khi dừng và Reset bị khóa bởi Stop",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "JamOK": false
+          },
+          "scans": 30,
+          "expect_each": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "JamOK": true,
+            "StopOK": false,
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop hủy timer giao hàng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 100,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 149,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đầu ra bận, Manual độc lập cảm biến",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true,
+            "EntrySensor": true,
+            "ExitSensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ExitSensor": false
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ModeAuto": false,
+            "ExitSensor": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset hủy phiên và chặn Start đồng thời",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start khi Fault còn giữ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "JamOK": false
+          },
+          "scans": 30,
+          "expect_each": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "JamOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "RunRequest": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start trong khi Stop hoặc EStop đang tác động",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false,
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout và kẹt chồng nhau",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "EStopOK": true,
+            "JamOK": true,
+            "ModeAuto": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "EntrySensor": true
+          },
+          "expect": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 120,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "JamOK": false
+          },
+          "scans": 29,
+          "expect_each": {
+            "MotorCmd": true,
+            "RunLatch": true,
+            "Fault": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ExitSensor": true,
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "JamOK": true,
+            "ResetPB": false
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "MotorCmd": false,
+            "RunLatch": false,
+            "Fault": false,
+            "TimeoutFault": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "id": "L022_good",
+  "title": "L022_good",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "role": "input",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "Memory",
+      "role": "internal",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "Run",
+      "role": "output",
+      "type": "BOOL",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Fixture",
+      "action": {
+        "kind": "coil",
+        "target": "Run",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Memory",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Fixture",
+      "action": {
+        "kind": "coil",
+        "target": "Memory",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "Memory": "M0",
+      "Run": "Y0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: fixture."
+  ]
+}

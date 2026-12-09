@@ -1,0 +1,232 @@
+{
+  "template": "ce18_conveyor_dispatch_quota",
+  "scan_ms": 100,
+  "invariants": [
+    "NOT (LotDone AND NOT DispatchEnabled)",
+    "NOT (LotDone AND ResetLot)"
+  ],
+  "cases": [
+    {
+      "name": "held pulse and quota reset",
+      "steps": [
+        {
+          "in": {
+            "ExitPulse": true,
+            "DispatchEnabled": false,
+            "ResetLot": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "DispatchEnabled": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": true
+          }
+        },
+        {
+          "in": {
+            "ResetLot": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ResetLot": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "DispatchEnabled": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "DispatchEnabled": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset wins on edge",
+      "steps": [
+        {
+          "in": {
+            "DispatchEnabled": true,
+            "ExitPulse": false,
+            "ResetLot": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true,
+            "ResetLot": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ResetLot": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        },
+        {
+          "in": {
+            "ExitPulse": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "LotDone": false
+          }
+        }
+      ]
+    }
+  ]
+}

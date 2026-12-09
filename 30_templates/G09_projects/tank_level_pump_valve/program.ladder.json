@@ -1,0 +1,1347 @@
+{
+  "schema_version": "1.0",
+  "id": "tank_level_pump_valve",
+  "title": "Điều khiển mức bồn, bơm cấp và van xả",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ModeAuto",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelLowLow",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelLow",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelHigh",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelHighHigh",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ManDrain",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ManFill",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SupplyLowOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PumpCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RunLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AlarmLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SensorInvalid",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Permit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ManualReady",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AutoDemand",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillRequest",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainRequest",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultOverflow",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultDryRun",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultSensor",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultOverload",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultFillTimeout",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultDrainTimeout",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultAny",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterEnable",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AutoMode",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ManualMode",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TankEmpty",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TankFull",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "DrainTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StopOK": "X000",
+      "Reset": "X001",
+      "ModeAuto": "X002",
+      "LevelLowLow": "X003",
+      "LevelLow": "X004",
+      "LevelHigh": "X005",
+      "LevelHighHigh": "X006",
+      "ManDrain": "X007",
+      "ManFill": "X010",
+      "SupplyLowOK": "X011",
+      "OverloadOK": "X012",
+      "PumpCmd": "Y000",
+      "FillValve": "Y001",
+      "DrainValve": "Y002",
+      "RunLamp": "Y003",
+      "AlarmLamp": "Y004",
+      "DrainLamp": "Y005",
+      "ResetRise": "M0",
+      "PrevReset": "M1",
+      "SensorInvalid": "M2",
+      "Healthy": "M3",
+      "ResetOK": "M4",
+      "Permit": "M5",
+      "ManualReady": "M6",
+      "AutoDemand": "M7",
+      "FillRequest": "M8",
+      "DrainRequest": "M9",
+      "FaultOverflow": "M10",
+      "FaultDryRun": "M11",
+      "FaultSensor": "M12",
+      "FaultOverload": "M13",
+      "FaultFillTimeout": "M14",
+      "FaultDrainTimeout": "M15",
+      "FaultAny": "M16",
+      "MasterEnable": "M17",
+      "AutoMode": "M18",
+      "ManualMode": "M19",
+      "FillActive": "M20",
+      "DrainActive": "M21",
+      "TankEmpty": "M22",
+      "TankFull": "M23",
+      "FillTimer": "T0",
+      "DrainTimer": "T1"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Cạnh lên Reset.",
+      "action": {
+        "kind": "coil",
+        "target": "ResetRise",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Lưu ảnh nút Reset.",
+      "action": {
+        "kind": "coil",
+        "target": "PrevReset",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Kiểm tra thứ tự mức.",
+      "action": {
+        "kind": "coil",
+        "target": "SensorInvalid",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LevelLow",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelLowLow",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LevelHigh",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelLow",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LevelHighHigh",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelHigh",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Điều kiện bảo vệ hiện tại.",
+      "action": {
+        "kind": "coil",
+        "target": "Healthy",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SupplyLowOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LevelHighHigh",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SensorInvalid",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Chỉ nhận reset mới khi khoẻ và nút tay đã nhả.",
+      "action": {
+        "kind": "coil",
+        "target": "ResetOK",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ManFill",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ManDrain",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Dùng MasterEnable scan trước; dừng ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "Permit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Vào Manual phải nhả cả hai nút.",
+      "action": {
+        "kind": "coil",
+        "target": "ManualReady",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeAuto",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "ManualReady",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "ManFill",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "ManDrain",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Trễ hai ngưỡng Low/High.",
+      "action": {
+        "kind": "coil",
+        "target": "AutoDemand",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeAuto",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LevelHigh",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LevelLow",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "AutoDemand",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Yêu cầu nạp, khoá ảnh van xả scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "FillRequest",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrainValve",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AutoDemand",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "ManualReady",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "ManFill",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "ManDrain",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "LevelHigh",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Yêu cầu xả, dừng khi cạn; khoá ảnh bơm scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "DrainRequest",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ManualReady",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ManDrain",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ManFill",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "LevelLowLow",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PumpCmd",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Giám sát yêu cầu nạp liên tục 120 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "FillTimer",
+        "input": {
+          "op": "contact",
+          "ref": "FillRequest",
+          "negated": false
+        },
+        "preset_ms": 120000
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Giám sát yêu cầu xả liên tục 180 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "DrainTimer",
+        "input": {
+          "op": "contact",
+          "ref": "DrainRequest",
+          "negated": false
+        },
+        "preset_ms": 180000
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Tràn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultOverflow",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LevelHighHigh",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultOverflow",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Thiếu nước nguồn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultDryRun",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SupplyLowOK",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultDryRun",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Mức mâu thuẫn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultSensor",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SensorInvalid",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultSensor",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Quá tải: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultOverload",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultOverload",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Nạp quá hạn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultFillTimeout",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FillTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultFillTimeout",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Xả quá hạn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultDrainTimeout",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrainTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultDrainTimeout",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Tổng hợp lỗi.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultAny",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultOverflow",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultDryRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultSensor",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultOverload",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultFillTimeout",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultDrainTimeout",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "MCR phần mềm, chỉ phục hồi bằng cạnh Reset hợp lệ.",
+      "action": {
+        "kind": "coil",
+        "target": "MasterEnable",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultAny",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "MasterEnable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetOK",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Lệnh bơm cấp.",
+      "action": {
+        "kind": "coil",
+        "target": "PumpCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FillRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrainValve",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Van cấp theo bơm.",
+      "action": {
+        "kind": "coil",
+        "target": "FillValve",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PumpCmd",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Van xả, khoá chéo với bơm.",
+      "action": {
+        "kind": "coil",
+        "target": "DrainValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrainRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PumpCmd",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Đèn bơm.",
+      "action": {
+        "kind": "coil",
+        "target": "RunLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PumpCmd",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Đèn báo lỗi hoặc dừng khẩn.",
+      "action": {
+        "kind": "coil",
+        "target": "AlarmLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultAny",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Đèn xả.",
+      "action": {
+        "kind": "coil",
+        "target": "DrainLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "DrainValve",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Trạng thái Auto.",
+      "action": {
+        "kind": "coil",
+        "target": "AutoMode",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeAuto",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Trạng thái Manual.",
+      "action": {
+        "kind": "coil",
+        "target": "ManualMode",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeAuto",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Trạng thái nạp.",
+      "action": {
+        "kind": "coil",
+        "target": "FillActive",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "PumpCmd",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Trạng thái xả.",
+      "action": {
+        "kind": "coil",
+        "target": "DrainActive",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "DrainValve",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Bồn nhận cạn.",
+      "action": {
+        "kind": "coil",
+        "target": "TankEmpty",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "LevelLowLow",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Bồn nhận đầy.",
+      "action": {
+        "kind": "coil",
+        "target": "TankFull",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "LevelHigh",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "f68fdb80e0e9",
+      "page_start": 1,
+      "page_end": 2,
+      "note": "Bảng I/O và chức năng dự án gốc."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 103,
+      "note": "Vùng X/Y/M/T và timer FX3U."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193,
+      "note": "Tiếp điểm và OUT."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 202,
+      "page_end": 204,
+      "note": "ANB/ORB."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 54,
+      "page_end": 55,
+      "note": "Tiếp điểm, OUT và OUT T FX5U."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 81,
+      "page_end": 95,
+      "note": "Vùng nhớ Siemens."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206,
+      "note": "TON IEC Siemens."
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41,
+      "note": "TON IEC."
+    }
+  ],
+  "assumptions": [
+    "Sa bàn học tập; bảo vệ và khoá chéo cứng độc lập.",
+    "Bốn công tắc bồn nhận TRUE khi ngập; LowLow thấp nhất, HighHigh cao nhất.",
+    "SupplyLowOK là công tắc nguồn hút riêng, TRUE khi đủ nước; không dùng mức bồn nhận để suy ra chạy khô.",
+    "StopOK và OverloadOK TRUE khi khoẻ. Mọi trạng thái không lưu qua cold start.",
+    "Reset cạnh lên khi khoẻ, cả nút tay nhả; giữ Reset chặn lệnh tải. Auto có thể nạp khi nhả Reset.",
+    "Manual nhấn giữ, hai nút cùng bật thì dừng; chuyển nạp/xả có một scan không tải.",
+    "Giám sát lệnh liên tục, không có feedback thiết bị; 120 s nạp, 180 s xả."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "L011",
+  "title": "Ca kiểm thử L011",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Run",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Lamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r0",
+      "comment": "Đọc Run trước rung ghi Run (giá trị scan trước)",
+      "action": {
+        "kind": "coil",
+        "target": "Lamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Run",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r1",
+      "comment": "Rung kiểm thử L011",
+      "action": {
+        "kind": "coil",
+        "target": "Run",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "Run": "Y0",
+      "Lamp": "Y1"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Dữ liệu giả lập chỉ dùng kiểm thử lint."
+  ]
+}

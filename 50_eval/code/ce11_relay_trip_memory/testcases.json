@@ -1,0 +1,98 @@
+{
+  "template": "ce11_relay_trip_memory",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "TripLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "memory",
+      "steps": [
+        {
+          "in": {
+            "TripInput": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "TripLamp": true
+          }
+        },
+        {
+          "in": {
+            "TripInput": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "TripLamp": true
+          }
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "TripLamp": false
+          }
+        },
+        {
+          "in": {
+            "Clear": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "TripLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "fault_priority",
+      "steps": [
+        {
+          "in": {
+            "TripInput": true,
+            "Clear": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "TripLamp": true
+          }
+        },
+        {
+          "in": {
+            "TripInput": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "TripLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset_idle",
+      "steps": [
+        {
+          "in": {
+            "Clear": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "TripLamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

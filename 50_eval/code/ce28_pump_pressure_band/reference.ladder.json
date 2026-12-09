@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "id": "ce28_pump_pressure_band",
+  "title": "ce28_pump_pressure_band",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Pressure",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighAlarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce28_pump_pressure_band",
+      "action": {
+        "kind": "coil",
+        "target": "HighAlarm",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Pressure",
+              "in2": {
+                "type": "INT",
+                "value": 120
+              }
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "HighAlarm",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Pressure",
+                  "in2": {
+                    "type": "INT",
+                    "value": 110
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Pressure": "D0",
+      "Valid": "X000",
+      "HighAlarm": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 3,
+      "page_end": 3,
+      "note": "Khái niệm: Cảnh báo áp suất có ngưỡng reset"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "template": "ce08_delayed_guard_warning",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Warning": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "boundary_reset",
+      "steps": [
+        {
+          "in": {
+            "GuardOpen": true,
+            "Enable": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Warning": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Warning": true
+          }
+        },
+        {
+          "in": {
+            "GuardOpen": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Warning": false
+          }
+        },
+        {
+          "in": {
+            "GuardOpen": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Warning": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Warning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "gate_priority",
+      "steps": [
+        {
+          "in": {
+            "GuardOpen": true,
+            "Enable": true
+          },
+          "scans": 4,
+          "expect": {
+            "Warning": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "Warning": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Warning": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Warning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_signal",
+      "steps": [
+        {
+          "in": {
+            "GuardOpen": false,
+            "Enable": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "Warning": false
+          }
+        }
+      ]
+    }
+  ]
+}

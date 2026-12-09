@@ -1,0 +1,114 @@
+{
+  "template": "ce13_ratio_dose_limit",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Dose": 0,
+            "BadSignal": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "range",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Valid": true,
+            "BaseFlow": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 0,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 500
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 1000,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 1000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 2000,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 1001
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 0,
+            "BadSignal": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 0,
+            "BadSignal": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "loss",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Valid": true,
+            "BaseFlow": 100
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 200,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "Valid": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 0,
+            "BadSignal": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Dose": 0,
+            "BadSignal": false
+          }
+        }
+      ]
+    }
+  ]
+}

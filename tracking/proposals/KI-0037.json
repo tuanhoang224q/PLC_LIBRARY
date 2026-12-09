@@ -1,0 +1,59 @@
+{
+  "issue_id": "KI-0037",
+  "group": "plcopen_motion_part1_v2",
+  "created_by": "codex-agent",
+  "rationale": "Trang 50 liệt kê InEndVelocity là đầu ra B và mô tả trục tiếp tục chạy ở EndVelocity nếu chưa có lệnh chuyển động mới trong buffer. Bổ sung liên kết chân trong hai ví dụ và giải thích ý nghĩa cờ.",
+  "ops": [
+    {
+      "op": "set",
+      "file": "20_structured/instructions/plcopen_motion_part1_v2/plcopen_mc1v2_mc_movecontinuousrelative.json",
+      "pointer": "/examples/0/code",
+      "old": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_MoveContinuousRelative; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    ContinuousUpdate := arg_continuousupdate,\n    Distance := arg_distance,\n    EndVelocity := arg_endvelocity,\n    Velocity := arg_velocity,\n    Acceleration := arg_acceleration,\n    Deceleration := arg_deceleration,\n    Jerk := arg_jerk,\n    BufferMode := arg_buffermode\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_errorid := fb.ErrorID;",
+      "value": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_MoveContinuousRelative; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    ContinuousUpdate := arg_continuousupdate,\n    Distance := arg_distance,\n    EndVelocity := arg_endvelocity,\n    Velocity := arg_velocity,\n    Acceleration := arg_acceleration,\n    Deceleration := arg_deceleration,\n    Jerk := arg_jerk,\n    BufferMode := arg_buffermode\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_errorid := fb.ErrorID;\nfb_inendvelocity := fb.InEndVelocity;",
+      "source": {
+        "doc_id": "adac5d8d5f77",
+        "pages": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "op": "set",
+      "file": "20_structured/instructions/plcopen_motion_part1_v2/plcopen_mc1v2_mc_movecontinuousrelative.json",
+      "pointer": "/examples/1/code",
+      "old": "Hộp MC_MoveContinuousRelative instance fb. Chân vào: Axis := arg_axis, Execute := arg_execute, ContinuousUpdate := arg_continuousupdate, Distance := arg_distance, EndVelocity := arg_endvelocity, Velocity := arg_velocity, Acceleration := arg_acceleration, Deceleration := arg_deceleration, Jerk := arg_jerk, BufferMode := arg_buffermode. Đọc chân Busy, Error, CommandAborted, Active, ErrorID.",
+      "value": "Hộp MC_MoveContinuousRelative instance fb. Chân vào: Axis := arg_axis, Execute := arg_execute, ContinuousUpdate := arg_continuousupdate, Distance := arg_distance, EndVelocity := arg_endvelocity, Velocity := arg_velocity, Acceleration := arg_acceleration, Deceleration := arg_deceleration, Jerk := arg_jerk, BufferMode := arg_buffermode. Đọc chân Busy, Error, CommandAborted, Active, ErrorID, InEndVelocity.",
+      "source": {
+        "doc_id": "adac5d8d5f77",
+        "pages": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "op": "set",
+      "file": "20_structured/instructions/plcopen_motion_part1_v2/plcopen_mc1v2_mc_movecontinuousrelative.json",
+      "pointer": "/constraints",
+      "old": [
+        "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+        "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+        "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+      ],
+      "value": [
+        "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
+        "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
+        "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
+        "InEndVelocity báo đã đạt quãng đường yêu cầu và đang chạy ở EndVelocity yêu cầu; không dùng cờ này để xác nhận trục đứng yên. Nếu chưa có lệnh chuyển động mới trong buffer, trục tiếp tục chạy ở EndVelocity (ContinuousMotion)."
+      ],
+      "source": {
+        "doc_id": "adac5d8d5f77",
+        "pages": [
+          50,
+          50
+        ]
+      }
+    }
+  ]
+}

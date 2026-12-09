@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "id": "ce24_motor_restart_inhibit",
+  "title": "ce24_motor_restart_inhibit",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Motor",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Armed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce24_motor_restart_inhibit",
+      "action": {
+        "kind": "coil",
+        "target": "StartEdge",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Armed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevStart",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce24_motor_restart_inhibit",
+      "action": {
+        "kind": "coil",
+        "target": "Armed",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Armed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Thiết kế cho đề ce24_motor_restart_inhibit",
+      "action": {
+        "kind": "coil",
+        "target": "PrevStart",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Thiết kế cho đề ce24_motor_restart_inhibit",
+      "action": {
+        "kind": "coil",
+        "target": "Motor",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Motor",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "StartEdge",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "Motor": "Y000",
+      "Armed": "M0",
+      "PrevStart": "M1",
+      "StartEdge": "M2"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "aa1f01fc1069",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Run latch và nút Stop"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

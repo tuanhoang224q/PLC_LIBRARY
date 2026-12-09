@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "id": "ce26_pick_grip_commands",
+  "title": "ce26_pick_grip_commands",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "ClosePB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OpenPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PartPresent",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CloseValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OpenValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce26_pick_grip_commands",
+      "action": {
+        "kind": "coil",
+        "target": "CloseValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ClosePB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OpenPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PartPresent",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce26_pick_grip_commands",
+      "action": {
+        "kind": "coil",
+        "target": "OpenValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "OpenPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ClosePB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "ClosePB": "X000",
+      "OpenPB": "X001",
+      "PartPresent": "X002",
+      "StopOK": "X003",
+      "CloseValve": "Y000",
+      "OpenValve": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 3,
+      "page_end": 3,
+      "note": "Khái niệm: Cảm biến GripClosed/GripOpen"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -1,0 +1,1 @@
+VAR i,sum:INT; END_VAR FOR i:=5 TO 1 BY -1 DO sum:=sum+i; END_FOR;

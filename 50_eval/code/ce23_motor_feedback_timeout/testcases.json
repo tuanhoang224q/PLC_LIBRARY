@@ -1,0 +1,121 @@
+{
+  "template": "ce23_motor_feedback_timeout",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "boundary_reset",
+      "steps": [
+        {
+          "in": {
+            "Feedback": false,
+            "CmdOn": true
+          },
+          "scans": 6,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "NoFeedback": true
+          }
+        },
+        {
+          "in": {
+            "Feedback": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        },
+        {
+          "in": {
+            "Feedback": false
+          },
+          "scans": 6,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "NoFeedback": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "gate_priority",
+      "steps": [
+        {
+          "in": {
+            "Feedback": false,
+            "CmdOn": true
+          },
+          "scans": 7,
+          "expect": {
+            "NoFeedback": true
+          }
+        },
+        {
+          "in": {
+            "CmdOn": false
+          },
+          "scans": 8,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        },
+        {
+          "in": {
+            "CmdOn": true
+          },
+          "scans": 6,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "NoFeedback": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_signal",
+      "steps": [
+        {
+          "in": {
+            "Feedback": true,
+            "CmdOn": true
+          },
+          "scans": 8,
+          "expect_each": {
+            "NoFeedback": false
+          }
+        }
+      ]
+    }
+  ]
+}

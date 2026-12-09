@@ -1,0 +1,122 @@
+{
+  "template": "ce06_stable_presence",
+  "scan_ms": 100,
+  "invariants": [
+    "NOT (Stable AND NOT Present)",
+    "NOT (Stable AND NOT Permit)"
+  ],
+  "cases": [
+    {
+      "name": "continuous and reset",
+      "steps": [
+        {
+          "in": {
+            "Present": true,
+            "Permit": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Stable": true
+          }
+        },
+        {
+          "in": {
+            "Permit": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {
+            "Permit": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Stable": true
+          }
+        },
+        {
+          "in": {
+            "Present": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {
+            "Present": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Stable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "interrupted before threshold",
+      "steps": [
+        {
+          "in": {
+            "Present": true,
+            "Permit": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {
+            "Present": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {
+            "Present": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Stable": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Stable": true
+          }
+        }
+      ]
+    }
+  ]
+}

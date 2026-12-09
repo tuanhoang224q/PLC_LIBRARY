@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "mutex_good",
+  "title": "mutex_good",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "role": "input",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "MotorFwd",
+      "role": "output",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "MotorRev",
+      "role": "output",
+      "type": "BOOL",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Fixture",
+      "action": {
+        "kind": "coil",
+        "target": "MotorFwd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MotorRev",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Fixture",
+      "action": {
+        "kind": "coil",
+        "target": "MotorRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MotorFwd",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "MotorFwd": "Y0",
+      "MotorRev": "Y1"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: fixture."
+  ]
+}

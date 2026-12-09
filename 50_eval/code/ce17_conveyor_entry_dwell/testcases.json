@@ -1,0 +1,121 @@
+{
+  "template": "ce17_conveyor_entry_dwell",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "EntryReady": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "boundary_reset",
+      "steps": [
+        {
+          "in": {
+            "Entry": true,
+            "Enable": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "EntryReady": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "EntryReady": true
+          }
+        },
+        {
+          "in": {
+            "Entry": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "EntryReady": false
+          }
+        },
+        {
+          "in": {
+            "Entry": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "EntryReady": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "EntryReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "gate_priority",
+      "steps": [
+        {
+          "in": {
+            "Entry": true,
+            "Enable": true
+          },
+          "scans": 6,
+          "expect": {
+            "EntryReady": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "scans": 7,
+          "expect_each": {
+            "EntryReady": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "EntryReady": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "EntryReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_signal",
+      "steps": [
+        {
+          "in": {
+            "Entry": false,
+            "Enable": true
+          },
+          "scans": 7,
+          "expect_each": {
+            "EntryReady": false
+          }
+        }
+      ]
+    }
+  ]
+}

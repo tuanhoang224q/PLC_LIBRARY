@@ -1,0 +1,363 @@
+{
+  "template": "ce27_pick_three_stages",
+  "scan_ms": 100,
+  "inputs": {
+    "StartPB": "BOOL",
+    "StopOK": "BOOL",
+    "HomeOK": "BOOL",
+    "DownReached": "BOOL",
+    "GripReached": "BOOL",
+    "UpReached": "BOOL"
+  },
+  "outputs": {
+    "DownCmd": "BOOL",
+    "GripCmd": "BOOL",
+    "UpCmd": "BOOL"
+  },
+  "invariants": [
+    "not (DownCmd and GripCmd)",
+    "not (DownCmd and UpCmd)",
+    "not (GripCmd and UpCmd)",
+    "StopOK or (not DownCmd and not GripCmd and not UpCmd)"
+  ],
+  "cases": [
+    {
+      "name": "Cold start giữ Start và không bỏ bước",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "HomeOK": true,
+            "StartPB": true,
+            "DownReached": true,
+            "GripReached": true,
+            "UpReached": true
+          },
+          "scans": 3,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở từng bước và phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "HomeOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "DownReached": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "GripReached": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Home và cảm biến chưa đến",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "HomeOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "GripReached": true,
+            "UpReached": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "DownReached": true
+          },
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    }
+  ]
+}

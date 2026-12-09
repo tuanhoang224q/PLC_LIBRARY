@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "ce22_motor_thermal_memory",
+  "title": "ce22_motor_thermal_memory",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Hot",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ThermalTrip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce22_motor_thermal_memory",
+      "action": {
+        "kind": "coil",
+        "target": "ThermalTrip",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Hot",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "ThermalTrip",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetPB",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Hot": "X000",
+      "ResetPB": "X001",
+      "ThermalTrip": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "aa1f01fc1069",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Lỗi nhiệt motor"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -1,0 +1,854 @@
+{
+  "schema_version": "1.0",
+  "id": "conveyor_jam_auto_manual",
+  "title": "Băng tải một vùng Auto/Manual và giám sát kẹt",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "EStopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ModeAuto",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "EntrySensor",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ExitSensor",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "JamOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "MotorCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RunLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AlarmLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AutoLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "MasterEnable",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RunLatch",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AutoRunCmd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ModeChanged",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevModeAuto",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartReleased",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ResetReleased",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ResetPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ResetAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RunRequest",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AutoDemand",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TimeoutFault",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "EntryConsumed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "JamTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "AutoTimeout",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "EStopOK": "X002",
+      "ResetPB": "X003",
+      "ModeAuto": "X004",
+      "EntrySensor": "X005",
+      "ExitSensor": "X006",
+      "JamOK": "X007",
+      "MotorCmd": "Y000",
+      "RunLamp": "Y001",
+      "AlarmLamp": "Y002",
+      "AutoLamp": "Y003",
+      "MasterEnable": "M0",
+      "RunLatch": "M1",
+      "Fault": "M2",
+      "AutoRunCmd": "M3",
+      "ModeChanged": "M4",
+      "PrevModeAuto": "M5",
+      "StartReleased": "M6",
+      "ResetReleased": "M7",
+      "StartPulse": "M8",
+      "ResetPulse": "M9",
+      "ResetAllowed": "M10",
+      "RunRequest": "M11",
+      "AutoDemand": "M12",
+      "TimeoutFault": "M13",
+      "EntryConsumed": "M14",
+      "JamTimer": "T0",
+      "AutoTimeout": "T1"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r01",
+      "comment": "Cho phép điều khiển khi hai mạch dừng khỏe",
+      "action": {
+        "kind": "coil",
+        "target": "MasterEnable",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r02",
+      "comment": "Phát hiện đổi chế độ",
+      "action": {
+        "kind": "coil",
+        "target": "ModeChanged",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "ModeAuto",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "PrevModeAuto",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "ModeAuto",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "PrevModeAuto",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r03",
+      "comment": "Cạnh nhấn Start sau khi đã nhả",
+      "action": {
+        "kind": "coil",
+        "target": "StartPulse",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartReleased",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r04",
+      "comment": "Cạnh nhấn Reset sau khi đã nhả",
+      "action": {
+        "kind": "coil",
+        "target": "ResetPulse",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetReleased",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r05",
+      "comment": "Chỉ xóa lỗi khi nguyên nhân đã hết",
+      "action": {
+        "kind": "coil",
+        "target": "ResetAllowed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "JamOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "TimeoutFault",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "ExitSensor",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r06",
+      "comment": "Mất tín hiệu JamOK liên tục 3 giây",
+      "action": {
+        "kind": "ton",
+        "instance": "JamTimer",
+        "input": {
+          "op": "contact",
+          "ref": "JamOK",
+          "negated": true
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r07",
+      "comment": "Yêu cầu chạy với ưu tiên dừng",
+      "action": {
+        "kind": "coil",
+        "target": "RunRequest",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RunLatch",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "StartPulse",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r08",
+      "comment": "Yêu cầu giao hàng một vùng",
+      "action": {
+        "kind": "coil",
+        "target": "AutoDemand",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeAuto",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ExitSensor",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AutoRunCmd",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "EntrySensor",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "EntryConsumed",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r09",
+      "comment": "Giám sát thời gian giao hàng 15 giây",
+      "action": {
+        "kind": "ton",
+        "instance": "AutoTimeout",
+        "input": {
+          "op": "contact",
+          "ref": "AutoDemand",
+          "negated": false
+        },
+        "preset_ms": 15000
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Tự giữ lỗi giao hàng",
+      "action": {
+        "kind": "coil",
+        "target": "TimeoutFault",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AutoTimeout.Q",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "TimeoutFault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetAllowed",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Tự giữ lỗi tổng, ưu tiên phát sinh lỗi",
+      "action": {
+        "kind": "coil",
+        "target": "Fault",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "JamTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TimeoutFault",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Fault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetAllowed",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Tự giữ cho phép vận hành",
+      "action": {
+        "kind": "coil",
+        "target": "RunLatch",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunRequest",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Chạy tự động khi phiên còn hiệu lực",
+      "action": {
+        "kind": "coil",
+        "target": "AutoRunCmd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AutoDemand",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunLatch",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Ghi nhận hàng vào, chờ cảm biến nhả",
+      "action": {
+        "kind": "coil",
+        "target": "EntryConsumed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "EntrySensor",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunLatch",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "EntryConsumed",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AutoRunCmd",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Điều khiển động cơ ở chế độ đã chọn",
+      "action": {
+        "kind": "coil",
+        "target": "MotorCmd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunLatch",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AutoRunCmd",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "ModeAuto",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "StartPB",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Đèn lệnh chạy",
+      "action": {
+        "kind": "coil",
+        "target": "RunLamp",
+        "condition": {
+          "op": "contact",
+          "ref": "MotorCmd",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Đèn lỗi hoặc dừng khẩn",
+      "action": {
+        "kind": "coil",
+        "target": "AlarmLamp",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Đèn chọn tự động",
+      "action": {
+        "kind": "coil",
+        "target": "AutoLamp",
+        "condition": {
+          "op": "contact",
+          "ref": "ModeAuto",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Lưu chế độ cho vòng quét sau",
+      "action": {
+        "kind": "coil",
+        "target": "PrevModeAuto",
+        "condition": {
+          "op": "contact",
+          "ref": "ModeAuto",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Ghi nhận đã nhả Start",
+      "action": {
+        "kind": "coil",
+        "target": "StartReleased",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": true
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Ghi nhận đã nhả Reset",
+      "action": {
+        "kind": "coil",
+        "target": "ResetReleased",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": true
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "316d537c3afb",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 103
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 203
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 140
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 89
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    }
+  ],
+  "assumptions": [
+    "StopOK, EStopOK và JamOK TRUE khi khỏe. Mạch an toàn và bảo vệ động cơ độc lập.",
+    "Start dùng chung để cho phép phiên và giữ chạy Manual; phải nhả rồi nhấn mới sau dừng, đổi chế độ hoặc Reset.",
+    "Auto một vùng, không xếp hàng; ExitSensor ưu tiên kết thúc giao hàng; EntrySensor phải nhả trước khi nhận hàng tiếp.",
+    "JamTimer giám sát cả khi dừng; lỗi timeout chỉ xóa khi ExitSensor xác nhận và các điều kiện khỏe.",
+    "Cold start không lưu trạng thái; Alarm sáng liên tục; RunLamp phản ánh lệnh, không phải phản hồi động cơ."
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "id": "ce08_delayed_guard_warning",
+  "title": "ce08_delayed_guard_warning",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "GuardOpen",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Warning",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce08_delayed_guard_warning",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "GuardOpen",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 300
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce08_delayed_guard_warning",
+      "action": {
+        "kind": "coil",
+        "target": "Warning",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Delay.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "GuardOpen": "X000",
+      "Enable": "X001",
+      "Warning": "Y000",
+      "Delay": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 20,
+      "page_end": 29,
+      "note": "Khái niệm: Timer và phần tử logic"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

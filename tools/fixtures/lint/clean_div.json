@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.1",
+  "id": "clean_div",
+  "title": "Ca kiểm thử clean_div",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Num",
+      "type": "INT",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Den",
+      "type": "INT",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Result",
+      "type": "INT",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Rung kiểm thử clean_div",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Num",
+        "in2": "Den",
+        "out": "Result",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Den",
+                  "in2": {
+                    "type": "INT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": {
+                    "type": "INT",
+                    "value": 0
+                  },
+                  "in2": "Den"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "Num": "D0",
+      "Den": "D1",
+      "Result": "D2"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Dữ liệu giả lập chỉ dùng kiểm thử lint."
+  ]
+}

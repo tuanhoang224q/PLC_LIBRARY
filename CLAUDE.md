@@ -237,3 +237,40 @@ Giao tiếp với người dùng bằng **tiếng Việt**.
 - 9 mẫu trong `30_templates/G08_system/` (đọc README nhóm): alarm, first-out, Off/Manual/Auto, máy trạng thái rút gọn, recipe nạp/sửa, giờ chạy, đếm khởi động, luân phiên bơm. Profile không retentive: giá trị cần giữ đi qua cổng Restore* + vùng latch/retentive mô tả trong `vendor_system.md`.
 - Kiểm tra: `python tools/evaluate_templates.py --group G08_system`, XSD `-Folder 30_templates\G08_system -Expected 9 -ReportPath tracking\template_xml_validation_g08.json`, và **`python tools/mutate_templates.py --group G08_system --all --targets ".*"`** (`--all` đột biến cả coil set/reset, move, math, bỏ cả compare). Lý do tương đương ở tracking/s41_review_sample.json.
 - Cầu nối ChatGPT hay ngắt luồng ("no activity 600 s", "model at capacity"): sản phẩm trên đĩa vẫn dùng được; yêu cầu luồng ghi notes ngay đầu và sau mỗi lô nhỏ.
+
+## GĐ 8.1 – S42 (MCP có 8 tool)
+- Tool mới: `get_template` (tìm mẫu tiếng Việt/Anh, lấy ST/IR/IL/XML/Siemens/testcases), `validate_code` (schema + ngữ nghĩa có path, lint `tools/plc_lint.py` L001–L012, chạy testcases trên mô hình ST + FX3U IL; MCP mặc định ẩn lint info) và `convert_ladder` (IR → 4 định dạng, kèm format_note/warnings). Module: `tools/plc_io.py` (dùng chung), `plc_templates.py`, `plc_lint.py`, `plc_validate.py`, `plc_convert.py`; mỗi module có `--self-test`.
+- Hồi quy: `python tools/evaluate_mcp_tools.py` (274 kiểm tra, khoảng 2,5 phút) → tracking/mcp_tools_eval.json. Chạy lại sau khi sửa tool, mẫu hay exporter. File mẫu trên đĩa là CRLF (autocrlf), repo lưu LF: so nội dung sau khi chuẩn hoá xuống dòng.
+- Lint trên mẫu hiện có 62 warning, đều có lý do trong tracking/s42_review_sample.json; thêm mẫu mới thì chạy `python tools/plc_lint.py --all-templates`. Chưa kiểm được ST viết tay (GĐ 7.3). washing_machine mất khoảng 36 s mỗi lần validate.
+- `60_index/` bị mất lần nữa: dựng lại ở S42. Nếu search_manual báo thiếu DB thì chạy `python tools/index_library.py --session Sxx --rebuild`.
+- Codex qua cầu nối: gpt-6.2-sol chỉ nhận effort `high`. Không kill luồng giữa chừng: tab trình duyệt vẫn giữ chỗ (tối đa 5). Khởi chạy các luồng đồng thời (người dùng chốt 2026-12-09, không cần giãn cách).
+
+## GĐ 6.9 – S43 dự án mẫu tổng hợp
+- 5 dự án sa bàn trong `30_templates/G09_projects/` (đọc README nhóm), thiết kế lại từ Project_01–05 của `00_raw/21_PROJECTS/`: băng tải, mức bồn, động cơ DOL + HMI, gắp đặt khí nén 14 bước, trạm bơm PI + VFD. Mỗi mẫu có `vendor_project.md` viết tay và mục "Khác bản gốc".
+- Kiểm tra: `python tools/evaluate_templates.py --group G09_projects`, XSD `-Folder 30_templates\G09_projects -Expected 5 -ReportPath tracking\template_xml_validation_g09.json`, `python tools/mutate_templates.py --group G09_projects --all --targets ".*"` (pick_place khoảng 25 phút). Lý do tương đương ở tracking/s43_review_sample.json.
+- Khi thêm mẫu: cập nhật số mẫu trong `tools/plc_templates.py --self-test` và `tools/evaluate_mcp_tools.py` (hiện 71, kèm conformance 77), rồi chạy lại harness (289).
+- Luồng Codex hay bỏ dở bước đột biến với mẫu lớn: Claude phải tự đo. Lần này đo lại đã lộ 2 lỗ hổng test.
+
+## GĐ 6.10 – S44 dự án mẫu từ giáo trình
+- 5 dự án trong `30_templates/G10_textbook_projects/` (đọc README nhóm): motor đảo chiều permissive, phễu siêu âm, làm sạch lưới chắn rác, cascade nhiệt độ-lưu lượng, điều khiển tỷ lệ. Nguồn là khái niệm trong PLC Handbook (6a68d631c972) và Lessons (22256a8f4e25), không có Ladder sẵn: README có mục "Phần thiết kế thêm ngoài sách". **GĐ 6 xong.**
+- Kiểm tra: `python tools/evaluate_templates.py --group G10_textbook_projects`, XSD `-Folder 30_templates\G10_textbook_projects -Expected 5 -ReportPath tracking\template_xml_validation_g10.json`, `python tools/mutate_templates.py --group G10_textbook_projects --all --targets ".*"`. Lý do tương đương ở tracking/s44_review_sample.json.
+- Số mẫu trong `plc_templates.py --self-test` và `evaluate_mcp_tools.py` hiện 76 (82 kèm conformance); harness 304.
+- Codex đôi khi thoát ngay chỉ với "kế hoạch" hoặc "chưa thực thi": chạy lại với dòng đầu "HÃY THỰC HIỆN NGAY bằng công cụ". Giữ bản prompt ngoài `tracking/_parallel` nếu cần dùng lại.
+
+## GĐ 7.1–7.3 – S45 (5 luồng Codex)
+- `40_rules/` (SAFETY, NAMING, PROGRAM_STRUCTURE, CODE_OUTPUT_CHECKLIST, `rules.json` 60 quy tắc): kiểm bằng `python tools/validate_rules.py`. Quy tắc không có nguồn PDF ghi `repo_convention`.
+- Eval: `50_eval/eval_v1.json` (84 câu; baseline mới ở tracking/eval_baseline.json, baseline v0 giữ ở eval_baseline_v0.json; `evaluate_eval.py --eval 50_eval/eval_v1.json`, giới hạn nới tới 150 câu). Đề code: `50_eval/code/ce01–ce30` (task.json + testcases.json + reference.ladder.json), chấm `python tools/evaluate_code_eval.py [--answers <thư mục>] [--mutate-check]` (reference 30/30, đột biến bắt 88/103). Câu B37 (search_manual, Input_PER) là lỗi truy xuất thật, chưa sửa.
+- ST viết tay: `tools/st_parser.py` + `tools/st_interp.py` (tập con CODESYS Standard; `--check-templates` 82/82 mẫu, 941 ca khớp mô hình cũ). `validate_code` (MCP) nhận `st_code` + `interface`. Chưa có định nghĩa FB tự viết, mảng, RETAIN.
+- Lint thêm L013–L024 (97 warning/0 error trên 82 mẫu; L018 32 cảnh báo là output giao diện không dùng, đã xem xét ở tracking/s45_review_sample.json) và `tools/plc_property.py` (vét cạn/fuzz: mutex, stop, dao động, kẹt, xác định). Harness `evaluate_mcp_tools.py` 304/304.
+- Prompt luồng giữ ở `tracking/_prompts_s45/`. Việc còn lại: 7.4 (knowledge_issues.csv + vòng duyệt), GĐ 8.2.
+
+## GĐ 8.2 – S45b (đo end-to-end)
+- Agent (Codex đóng vai, chỉ nhận câu hỏi) trả lời 84 câu eval_v1: điểm TB 0,972 (instruction 0,992; address 0,96; cross 0,943; manual 1,0; code 0,964), trích doc_id 81/84; kết quả ở tracking/eval_e2e_s45.json. Câu điểm thấp (A05, A10, C01, K05) phần lớn do chấm tự động chặt (K05 dùng SM412 thay vì TON, A05/C01 trích manual khác gold). 30 đề code: Ladder 232/232 ca, ST 30/30. Đề còn dễ (biến thể mẫu có sẵn) nên đây chỉ là chỉ báo yếu.
+- Sửa nhờ ghi chú agent: `mcp_server.py call <tool> @file.json|-`; `search_manual` trả `fallback` khi không mở được DB; `validate_code` ST nhận `interface` dạng danh sách {name,type,role}; bộ chấm ST chỉ kiểm tên/kiểu với biến khai báo trong VAR thường; self-test plc_validate cập nhật 76 mẫu.
+- Mẫu chạy Codex: tối đa 5 tab ChatGPT Web, khởi chạy đồng thời; luồng "model at capacity" thoát giữa chừng → chạy lại phần thiếu ở file riêng (T1b…). Còn: 7.4, và bộ đề code khó hơn.
+
+## GĐ 7.4 – S46 (vòng cập nhật tri thức có kiểm soát)
+- Sổ lỗi `tracking/knowledge_issues.csv` (`python tools/knowledge_issues.py ingest-eval|ingest-agent-notes|ingest-findings|list|show|set-status|report|check`; nguyên nhân missing_data/wrong_data/retrieval; 61 lỗi, 57 OPEN). Kiểm toán 170 bản ghi đối chiếu PDF (D 80, E 90): 32 phát hiện (cả trích dẫn nguồn đã đối chiếu), lưu ở `tracking/audit_s46/`. B37 (retrieval) vẫn OPEN.
+- Sửa tri thức: đề xuất JSON theo `20_structured/schemas/knowledge_proposal.schema.json` → `python tools/apply_proposal.py validate|plan|apply|revert` (chỉ áp dụng khi `tracking/approvals.csv` có dòng duyệt của NGƯỜI; validator lỗi thì hoàn tác; log `knowledge_changes.csv`). AI không được ghi approvals.
+- Mức kiểm chứng: `python tools/verification_levels.py check|report|promote`; chỉ lên `target_tested` khi có bằng chứng ở `tracking/evidence/` (schema evidence.schema.json) do người kiểm; hiện 1373 lệnh source_checked, 79 mẫu software_checked, 0 target_tested.
+- 32 phát hiện kiểm toán đã được người dùng duyệt và áp dụng (S46), VERIFIED; B37 WONTFIX (check viết sai). File Lessons chia đôi ở `00_raw/20_TEXTBOOKS/_split_lessons/` (`tools/split_pdf.py join`), trích dẫn vẫn theo doc_id 22256a8f4e25 + trang file gốc. Giới hạn: approvals chưa có hash đề xuất; giao dịch chưa test riêng cho memory map/ladder/error code/rules.

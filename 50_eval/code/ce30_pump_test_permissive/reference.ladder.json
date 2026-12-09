@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "id": "ce30_pump_test_permissive",
+  "title": "ce30_pump_test_permissive",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "TestPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TestMode",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SumpOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DriveOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TestRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce30_pump_test_permissive",
+      "action": {
+        "kind": "coil",
+        "target": "TestRun",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TestPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TestMode",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SumpOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DriveOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "TestPB": "X000",
+      "TestMode": "X001",
+      "SumpOK": "X002",
+      "DriveOK": "X003",
+      "StopOK": "X004",
+      "TestRun": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 1,
+      "page_end": 3,
+      "note": "Khái niệm: Chế độ Test và bảo vệ VFD"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

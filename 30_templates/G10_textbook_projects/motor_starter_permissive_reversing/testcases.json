@@ -1,0 +1,3586 @@
+{
+  "template": "motor_starter_permissive_reversing",
+  "scan_ms": 100,
+  "invariants": [
+    "not (KM_Fwd and KM_Rev)",
+    "not (FwdRequest and RevRequest)",
+    "MasterEnable or (not KM_Fwd and not KM_Rev and not Buzzer)",
+    "Released == (not FwdPB and not RevPB and not HMI_Fwd and not HMI_Rev)",
+    "SelectedFwd == ((not RemoteSelect and FwdPB) or (RemoteSelect and HMI_Fwd))",
+    "SelectedRev == ((not RemoteSelect and RevPB) or (RemoteSelect and HMI_Rev))",
+    "StopRequest == (not StopOK or (RemoteSelect and HMI_Stop) or ModeChanged or ResetPB)",
+    "Healthy == (EStopOK and OverloadOK and CBOK)",
+    "MasterEnable == (Healthy and not Fault and not StopRequest)",
+    "not KM_Fwd or (FwdRequest and not RevFeedback)",
+    "not KM_Rev or (RevRequest and not FwdFeedback)",
+    "not FwdRequest or (MasterEnable and not RevFeedback)",
+    "not RevRequest or (MasterEnable and not FwdFeedback)",
+    "RunLamp == ((KM_Fwd and FwdFeedback) or (KM_Rev and RevFeedback))",
+    "StopLamp == (not KM_Fwd and not KM_Rev and not FwdFeedback and not RevFeedback)",
+    "AlarmLamp == Fault",
+    "Buzzer == ((FwdRequest or RevRequest) and not KM_Fwd and not KM_Rev)",
+    "not CoastActive or (not KM_Fwd and not KM_Rev)",
+    "not Ready or (MasterEnable and StartArmed and Released and not FwdRequest and not RevRequest and not CoastActive)",
+    "PrevFwd == SelectedFwd",
+    "PrevRev == SelectedRev",
+    "PrevReset == ResetPB",
+    "PrevMode == RemoteSelect",
+    "not ResetAllowed or (Healthy and StopOK and Released and ResetPB and not FwdFeedback and not RevFeedback)",
+    "Healthy or Fault",
+    "not (FwdFeedback and RevFeedback) or Fault",
+    "not FwdPulse or StartArmed",
+    "not RevPulse or StartArmed",
+    "not IdleForStart or CoastTimer.Q"
+  ],
+  "cases": [
+    {
+      "name": "Cold start: coast 5 s sát biên",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 50,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "CoastActive": true,
+            "Ready": false,
+            "CoastTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false,
+            "CoastTimer.Q": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thuận tại chỗ, cảnh báo đúng 3 s, tự giữ và phản hồi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "IdleForStart": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false,
+            "Buzzer": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nghịch tại chỗ, cảnh báo và tự giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "IdleForStart": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false,
+            "Buzzer": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ưu tiên và khóa đổi chiều đủ 5 s sau nhả",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "StopRequest": true,
+            "CoastActive": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "FwdFeedback": false,
+            "RevPB": false
+          },
+          "scans": 49,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false,
+            "CoastActive": true
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false,
+            "CoastActive": true,
+            "RevPulse": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false,
+            "CoastActive": false,
+            "RevPulse": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi chiều khi đang chạy bị bỏ qua",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 2,
+          "expect": {
+            "KM_Rev": true,
+            "KM_Fwd": false,
+            "FwdRequest": false,
+            "Buzzer": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hai Start đồng thời và Start trái chiều giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true,
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "FwdPulse": true,
+            "RevPulse": true,
+            "FwdRequest": false,
+            "RevRequest": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 2,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "FwdPulse": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false,
+            "RevPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false,
+            "RevPB": true
+          },
+          "scans": 30,
+          "expect": {
+            "KM_Fwd": true,
+            "KM_Rev": false,
+            "Buzzer": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remote thuận, Local bị bỏ qua và HMI Stop",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true,
+            "RemoteSelect": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "SelectedFwd": false,
+            "FwdPulse": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Fwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Fwd": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Stop": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "StopRequest": true,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Stop": false,
+            "FwdFeedback": false
+          },
+          "scans": 51,
+          "expect": {
+            "Ready": true,
+            "StopLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remote nghịch, đổi quyền đang chạy và xung cùng scan",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true,
+            "RemoteSelect": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "RemoteSelect": false,
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "ModeChanged": true,
+            "StopRequest": true,
+            "Buzzer": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": false
+          },
+          "scans": 52,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local bỏ qua cả ba lệnh HMI",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Fwd": true,
+            "HMI_Rev": true,
+            "HMI_Stop": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "SelectedFwd": false,
+            "SelectedRev": false,
+            "StopRequest": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Fwd": false,
+            "HMI_Rev": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "StopRequest": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remote bỏ qua Start nghịch tại chỗ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true,
+            "RemoteSelect": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "SelectedRev": false,
+            "RevPulse": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng giữa cảnh báo, giữ Start không tự chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "StopRequest": true,
+            "FwdRequest": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 35,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn giữa khi chạy, lỗi tự giữ và Reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "AlarmLamp": true,
+            "Fault": true,
+            "MasterEnable": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "AlarmLamp": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 50,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải giữa khi chạy, lỗi tự giữ và Reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "AlarmLamp": true,
+            "Fault": true,
+            "MasterEnable": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "AlarmLamp": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 50,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cầu dao giữa khi chạy, lỗi tự giữ và Reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "CBOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "AlarmLamp": true,
+            "Fault": true,
+            "MasterEnable": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "CBOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "AlarmLamp": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 50,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "E-stop giữa cảnh báo và Reset với Start còn giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout đóng Fwd đúng 1 s",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "KM_Fwd": true,
+            "Fault": false,
+            "FwdPickup.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "FwdPickup.Q": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "CoastActive": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout nhả Fwd đúng 1 s và cấm Reset khi còn feedback",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "StopLamp": false,
+            "RunLamp": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 10,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": false,
+            "FwdDropout.Q": false,
+            "CoastActive": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "AlarmLamp": true,
+            "FwdDropout.Q": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true,
+            "StopLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi Fwd đến sát biên, mất khi chạy và hồi phục",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "RunLamp": true,
+            "KM_Fwd": true
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false
+          },
+          "scans": 10,
+          "expect": {
+            "Fault": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi Fwd bất thường trước chạy, hủy còi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true,
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "FwdRequest": false,
+            "CoastActive": true,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "StopLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset khi lệnh Fwd đang đóng chưa có feedback",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "ResetAllowed": false,
+            "StopRequest": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout đóng Rev đúng 1 s",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "KM_Rev": true,
+            "Fault": false,
+            "RevPickup.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "RevPickup.Q": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "CoastActive": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout nhả Rev đúng 1 s và cấm Reset khi còn feedback",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "StopLamp": false,
+            "RunLamp": false,
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 10,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": false,
+            "RevDropout.Q": false,
+            "CoastActive": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "AlarmLamp": true,
+            "RevDropout.Q": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true,
+            "StopLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi Rev đến sát biên, mất khi chạy và hồi phục",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "Fault": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "RunLamp": true,
+            "KM_Rev": true
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": false
+          },
+          "scans": 10,
+          "expect": {
+            "Fault": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi Rev bất thường trước chạy, hủy còi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true,
+            "RevPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RevRequest": false,
+            "CoastActive": true,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "Fault": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "StopLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset khi lệnh Rev đang đóng chưa có feedback",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "ResetAllowed": false,
+            "StopRequest": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hai phản hồi ON đồng thời chốt lỗi ngay",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true,
+            "RevFeedback": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "StopLamp": false,
+            "CoastActive": true
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false,
+            "RevFeedback": false,
+            "ResetPB": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ nút thuận, không tự chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true,
+            "FwdPB": true
+          },
+          "scans": 60,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "StartArmed": false,
+            "Ready": false,
+            "SelectedFwd": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true,
+            "StartArmed": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ nút nghịch HMI, không tự chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true,
+            "RemoteSelect": true,
+            "HMI_Rev": true
+          },
+          "scans": 60,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "StartArmed": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true,
+            "StartArmed": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start thiếu bảo vệ, lỗi không tự xóa",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Fault": true,
+            "AlarmLamp": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Fault": false,
+            "ResetAllowed": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhả Start sau coast bị chặn khi giữ lệnh từ trước",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true,
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "StartArmed": true
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 60,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false,
+            "RevPulse": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi quyền trong cảnh báo hủy phiên",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RemoteSelect": true,
+            "HMI_Rev": true,
+            "FwdPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "ModeChanged": true,
+            "StopRequest": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 35,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": false
+          },
+          "scans": 1,
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Rev": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset hợp lệ chỉ cạnh lên và mọi nguồn Start đã nhả",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Fwd": true,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "HMI_Fwd": false
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect": {
+            "ResetAllowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi chiều ngược trong khi chạy thuận",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "FwdRequest": true,
+            "FwdPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Fwd": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true,
+            "FwdFeedback": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "FwdRequest": false,
+            "Fault": false,
+            "CoastActive": true,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": false
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phản hồi chiều ngược trong khi chạy nghịch",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true,
+            "CoastActive": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true,
+            "RevRequest": true,
+            "RevPulse": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevPB": false
+          },
+          "scans": 29,
+          "expect": {
+            "Buzzer": true,
+            "RevRequest": true
+          },
+          "expect_each": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "KM_Rev": true,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": false,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "RevFeedback": true
+          },
+          "scans": 3,
+          "expect": {
+            "KM_Rev": true,
+            "RunLamp": true,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": true,
+            "RevFeedback": false
+          },
+          "scans": 1,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "RevRequest": false,
+            "Fault": false,
+            "CoastActive": true,
+            "StopLamp": false
+          }
+        },
+        {
+          "in": {
+            "FwdFeedback": false
+          },
+          "scans": 51,
+          "expect": {
+            "KM_Fwd": false,
+            "KM_Rev": false,
+            "Buzzer": false,
+            "RunLamp": false,
+            "StopLamp": true,
+            "AlarmLamp": false,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cạnh Start thuận trong thời gian coast bị từ chối",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CBOK": true
+          },
+          "scans": 2,
+          "expect": {
+            "StartArmed": true,
+            "IdleForStart": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "FwdPulse": true,
+            "FwdRequest": false,
+            "KM_Fwd": false,
+            "Buzzer": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 48,
+          "expect": {
+            "CoastTimer.Q": true,
+            "FwdRequest": false,
+            "Buzzer": false
+          }
+        },
+        {
+          "in": {
+            "FwdPB": false
+          },
+          "expect": {
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "FwdPB": true
+          },
+          "expect": {
+            "Buzzer": true,
+            "FwdRequest": true
+          }
+        }
+      ]
+    }
+  ]
+}

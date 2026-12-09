@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "id": "L015_bad",
+  "title": "L015_bad",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "role": "input",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "Heat",
+      "role": "output",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "Cool",
+      "role": "output",
+      "type": "BOOL",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Fixture",
+      "action": {
+        "kind": "coil",
+        "target": "Heat",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Fixture",
+      "action": {
+        "kind": "coil",
+        "target": "Cool",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Heat",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "Heat": "Y0",
+      "Cool": "Y1"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: fixture."
+  ]
+}

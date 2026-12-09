@@ -1,0 +1,141 @@
+{
+  "template": "ce12_distance_alarm_band",
+  "scan_ms": 100,
+  "invariants": [
+    "NOT (NOT Valid AND NOT Alarm)"
+  ],
+  "cases": [
+    {
+      "name": "boundaries and hysteresis",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Distance": 751
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Distance": 799
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Distance": 800
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 799
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 751
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Valid": false,
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true,
+            "Distance": 751
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid cold start",
+      "steps": [
+        {
+          "in": {
+            "Valid": false,
+            "Distance": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true,
+            "Distance": 800
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Distance": 750
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

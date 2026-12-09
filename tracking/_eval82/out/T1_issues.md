@@ -1,0 +1,59 @@
+# T1 - Tool and source issues
+
+- list_sources OK. Initial rg unavailable; PowerShell stripped JSON quotes (JSONDecodeError); switched to Python subprocess argument list.
+- I01: get_instruction {'mnemonic': 'DMOV', 'family': 'FX5'}: 1 result(s); OK
+- I04/I07: get_instruction {'mnemonic': 'TON', 'family': 'IEC'}: 1 result(s); OK
+- I10: get_instruction {'mnemonic': 'MC_Power', 'family': 'PLCopen'}: 1 result(s); OK
+- I13: get_instruction {'mnemonic': 'DADD', 'family': 'FX5'}: 1 result(s); OK
+- A01: map_address {'address': 'X17', 'family': 'FX3U'}: 1 result(s); OK
+- A04: map_address {'address': 'T32', 'family': 'FX1S'}: 1 result(s); OK
+- A07: map_address {'address': 'M500', 'family': 'FX3U'}: 1 result(s); OK
+- A10: map_address {'address': 'Q0.0', 'family': 'FX3U'}: 0 result(s); Địa chỉ không hợp lệ: 'Q0.0'. Dạng hợp lệ: X17, D200, I0.0, IW64, Q0.1:P, DB5.DBX2.1, AIW16, T37.
+- C02: get_instruction {'mnemonic': 'TON', 'family': 'FX5'}: 1 result(s); OK
+- C05: get_instruction {'query': 'timer', 'family': 'FP0R', 'limit': 20}: 6 result(s); OK
+- C08: map_address {'address': 'T63', 'family': 'FX1S'}: 1 result(s); OK
+- C08: map_address {'address': 'T256', 'family': 'FX3U'}: 1 result(s); OK
+- M03: get_instruction {'mnemonic': 'MC_Power', 'family': 'PLCopen'}: 1 result(s); OK
+- A10: map_address {'address': 'Y0', 'family': 'FX3U'}: 1 result(s); OK
+- K03: map_address {'address': 'T0', 'family': 'FX3U'}: 1 result(s); OK
+- K03/K06: map_address {'address': 'X0', 'family': 'FX3U'}: 1 result(s); OK
+- K06: map_address {'address': 'X1', 'family': 'FX3U'}: 1 result(s); OK
+- K03: get_template {'query': 'on delay'}: 10 result(s); Dùng template_id để lấy chi tiết và các tệp của mẫu.
+- K06: get_template {'query': 'pump level'}: 10 result(s); Dùng template_id để lấy chi tiết và các tệp của mẫu.
+- B02: get_instruction {'mnemonic': 'F_TRIG', 'family': 'IEC'}: 1 result(s); OK
+- B05: get_instruction {'mnemonic': 'MC_Reset', 'family': 'PLCopen'}: 1 result(s); OK
+- B08: get_instruction {'mnemonic': 'MOV', 'family': 'FX5'}: 1 result(s); OK
+- B11: get_instruction {'mnemonic': 'PID_Compact', 'family': 'S7-1200'}: 1 result(s); OK
+- B14: get_instruction {'mnemonic': 'KEEP', 'family': 'CP1E'}: 1 result(s); OK
+- B17: map_address {'address': 'M400', 'family': 'FX1N'}: 1 result(s); OK
+- B20: map_address {'address': 'T192', 'family': 'FX2N'}: 1 result(s); OK
+- B23: map_address {'address': 'A500.00', 'family': 'CP1H'}: 1 result(s); OK
+- B26: map_address {'address': 'Q2.3', 'family': 'S7-1200'}: 1 result(s); OK
+- B29: get_instruction {'mnemonic': 'RS', 'family': 'IEC'}: 1 result(s); OK
+- B29: get_instruction {'mnemonic': 'RS', 'family': 'S7-1200'}: 1 result(s); OK
+- B29: get_instruction {'mnemonic': 'KP', 'family': 'FP0R'}: 1 result(s); OK
+- B32: get_instruction {'mnemonic': 'CTU', 'family': 'FX5'}: 1 result(s); OK
+- B32: get_instruction {'mnemonic': 'CTU', 'family': 'Veichi'}: 1 result(s); OK
+- B32: get_instruction {'mnemonic': 'CTU', 'family': 'S7-1200'}: 1 result(s); OK
+- B35: get_instruction {'mnemonic': 'SET_BF', 'family': 'S7-1200'}: 1 result(s); OK
+- B35: get_instruction {'mnemonic': 'SETA', 'family': 'CP1E'}: 1 result(s); OK
+- B38: get_instruction {'mnemonic': 'BCDTOR', 'family': 'DL405'}: 1 result(s); OK
+- B02: get_instruction {'mnemonic': 'F_TRIG', 'family': 'IEC'}: 1 result(s); OK
+- B05: get_instruction {'mnemonic': 'MC_Reset', 'family': 'PLCopen'}: 1 result(s); OK
+- B08: get_instruction {'mnemonic': 'MOV', 'family': 'FX5'}: 1 result(s); OK
+- B11: get_instruction {'mnemonic': 'PID_Compact', 'family': 'S7-1200'}: 1 result(s); OK
+- B14: get_instruction {'mnemonic': 'KEEP', 'family': 'CP1E'}: 1 result(s); OK
+- B17: map_address {'address': 'M400', 'family': 'FX1N'}: 1 result(s); OK
+- B20: map_address {'address': 'T192', 'family': 'FX2N'}: 1 result(s); OK
+- B29: get_instruction {'mnemonic': 'SR', 'family': 'S7-1200'}: 1 result(s); OK
+- C08: map_address {'address': 'T246', 'family': 'FX3U'}: 1 result(s); OK
+- K03: get_template {'group': 'G02_timer_counter', 'limit': 15}: 10 result(s); Dùng template_id để lấy chi tiết và các tệp của mẫu.
+- K06: get_template {'query': 'seal in', 'limit': 5}: 5 result(s); Dùng template_id để lấy chi tiết và các tệp của mẫu.
+- get_template sequential_start: ['template', 'files', 'available_formats', 'note']
+- get_template tank_level_pump_valve: ['template', 'files', 'available_formats', 'note']
+- K03: validate_code {"valid": false, "errors": [{"stage": "schema", "path": "rungs[0].comment", "message": "Thiếu trường bắt buộc."}, {"stage": "schema", "path": "rungs[1].comment", "message": "Thiếu trường bắt buộc."}], "lint": [], "lint_summary": {"error": 0, "warning": 0, "info": 0}, "tests": {"ran": false, "passed": 0, "failed": 0, "cases": []}, "ok": false, "origin": "inline", "scope": "Schema và ngữ nghĩa Ladder-IR; lint nếu khả dụng; kiểm thử mô hình ST-subset và FX3U IL-subset với chu kỳ scan_ms lý tưởng (mặc định 100 ms).", "not_tested": ["Import/compile IDE (GX Works, CODESYS, TIA Portal)", "PLC thật, thời gian scan thực tế, I/O và an toàn máy"], "note": "Chỉ kiểm tra ở mức phần mềm trong phạm vi mô hình. Cần rà soát an toàn, biên dịch trong IDE và thử trên PLC thật trước khi sử dụng."}
+- K06: validate_code {"valid": false, "errors": [{"stage": "schema", "path": "rungs[0].comment", "message": "Thiếu trường bắt buộc."}], "lint": [], "lint_summary": {"error": 0, "warning": 0, "info": 0}, "tests": {"ran": false, "passed": 0, "failed": 0, "cases": []}, "ok": false, "origin": "inline", "scope": "Schema và ngữ nghĩa Ladder-IR; lint nếu khả dụng; kiểm thử mô hình ST-subset và FX3U IL-subset với chu kỳ scan_ms lý tưởng (mặc định 100 ms).", "not_tested": ["Import/compile IDE (GX Works, CODESYS, TIA Portal)", "PLC thật, thời gian scan thực tế, I/O và an toàn máy"], "note": "Chỉ kiểm tra ở mức phần mềm trong phạm vi mô hình. Cần rà soát an toàn, biên dịch trong IDE và thử trên PLC thật trước khi sử dụng."}
+- K03: added required rung comments; validate_code {"valid": true, "errors": [], "lint": [], "lint_summary": {"error": 0, "warning": 0, "info": 0}, "tests": {"ran": true, "passed": 1, "failed": 0, "cases": [{"name": "delay and reset", "status": "pass", "scans": 64, "message": "Đạt."}]}, "ok": true, "origin": "inline", "scope": "Schema và ngữ nghĩa Ladder-IR; lint nếu khả dụng; kiểm thử mô hình ST-subset và FX3U IL-subset với chu kỳ scan_ms lý tưởng (mặc định 100 ms).", "not_tested": ["Import/compile IDE (GX Works, CODESYS, TIA Portal)", "PLC thật, thời gian scan thực tế, I/O và an toàn máy"], "note": "Chỉ kiểm tra ở mức phần mềm trong phạm vi mô hình. Cần rà soát an toàn, biên dịch trong IDE và thử trên PLC thật trước khi sử dụng."}
+- K03: convert_ladder {"id": "K03", "title": "K03", "profile": "core_scan_v1", "origin": "inline", "outputs": {"st": {"filename": "program.st", "text": "(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)\nPROGRAM K03\nVAR\n    Start : BOOL := FALSE;\n    Lamp : BOOL := FALSE;\n    Delay : TON;\nEND_VAR\nDelay(IN := Start, PT := T#5000ms);\nLamp := Delay.Q;\nEND_PROGRAM\n", "lines": 10, "format_note": "Profile CODESYS Standard: TON(IN, PT), CTU(CU, RESET, PV kiểu WORD). Cần map I/O và build trong IDE."}, "fx3u_il": {"filename": "program.fx3u.il", "text": "LD X0\nOUT T0 K50\nLD T0\nOUT Y0\nEND\n", "lines": 5, "format_note": "Mnemonic FX3U, T0-T191 bước 100 ms. Nhập opcode/operand bằng chế độ list/mnemonic của GX Works cho CPU FX3U, convert/rebuild; đuôi .il không bảo đảm import trực tiếp."}}, "bindings_fx3u": {"Start": "X0", "Lamp": "Y0", "Delay": "T0"}, "warnings": [], "note": "Kết quả do emitter của Ladder-IR sinh; các mẫu repo ở mức software_checked (mô hình ST/IL). Lần chuyển này chưa kiểm thử scan, XSD, import/compile IDE hoặc PLC thật. Cần rà soát an toàn và kiểm tra trên thiết bị đích."}
+- K06: added required rung comments; validate_code {"valid": true, "errors": [], "lint": [], "lint_summary": {"error": 0, "warning": 0, "info": 0}, "tests": {"ran": true, "passed": 1, "failed": 0, "cases": [{"name": "hysteresis and stop priority", "status": "pass", "scans": 6, "message": "Đạt."}]}, "ok": true, "origin": "inline", "scope": "Schema và ngữ nghĩa Ladder-IR; lint nếu khả dụng; kiểm thử mô hình ST-subset và FX3U IL-subset với chu kỳ scan_ms lý tưởng (mặc định 100 ms).", "not_tested": ["Import/compile IDE (GX Works, CODESYS, TIA Portal)", "PLC thật, thời gian scan thực tế, I/O và an toàn máy"], "note": "Chỉ kiểm tra ở mức phần mềm trong phạm vi mô hình. Cần rà soát an toàn, biên dịch trong IDE và thử trên PLC thật trước khi sử dụng."}
+- K06: convert_ladder {"id": "K06", "title": "K06", "profile": "core_scan_v1", "origin": "inline", "outputs": {"st": {"filename": "program.st", "text": "(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)\nPROGRAM K06\nVAR\n    Low : BOOL := FALSE;\n    High : BOOL := FALSE;\n    Pump : BOOL := FALSE;\nEND_VAR\nPump := (NOT High AND (Low OR Pump));\nEND_PROGRAM\n", "lines": 9, "format_note": "Profile CODESYS Standard: TON(IN, PT), CTU(CU, RESET, PV kiểu WORD). Cần map I/O và build trong IDE."}, "fx3u_il": {"filename": "program.fx3u.il", "text": "LDI X1\nLD X0\nOR Y0\nANB\nOUT Y0\nEND\n", "lines": 6, "format_note": "Mnemonic FX3U, T0-T191 bước 100 ms. Nhập opcode/operand bằng chế độ list/mnemonic của GX Works cho CPU FX3U, convert/rebuild; đuôi .il không bảo đảm import trực tiếp."}}, "bindings_fx3u": {"Low": "X0", "High": "X1", "Pump": "Y0"}, "warnings": [], "note": "Kết quả do emitter của Ladder-IR sinh; các mẫu repo ở mức software_checked (mô hình ST/IL). Lần chuyển này chưa kiểm thử scan, XSD, import/compile IDE hoặc PLC thật. Cần rà soát an toàn và kiểm tra trên thiết bị đích."}

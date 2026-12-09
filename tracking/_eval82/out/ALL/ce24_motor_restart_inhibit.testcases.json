@@ -1,0 +1,178 @@
+{
+  "template": "ce24_motor_restart_inhibit",
+  "scan_ms": 100,
+  "invariants": [
+    "NOT (Motor AND NOT StopOK)",
+    "NOT (Motor AND NOT OverloadOK)"
+  ],
+  "cases": [
+    {
+      "name": "cold held and restart inhibit",
+      "steps": [
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "edge while protection lost",
+      "steps": [
+        {
+          "in": {
+            "StartPB": false,
+            "StopOK": false,
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        }
+      ]
+    }
+  ]
+}

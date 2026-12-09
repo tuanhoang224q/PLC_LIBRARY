@@ -1,0 +1,479 @@
+[
+ {
+  "id": "ce02_dual_sensor_disagreement",
+  "lang": "vi",
+  "family": "CODESYS",
+  "profile": "core_scan_v1",
+  "question": "Hai cảm biến A và B nhìn cùng sản phẩm. Tôi muốn Mismatch sáng chỉ khi đúng một cảm biến báo có sản phẩm.",
+  "interface": [
+   {
+    "name": "A",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "B",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Mismatch",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": []
+ },
+ {
+  "id": "ce04_direction_selector",
+  "lang": "vi",
+  "family": "FX3U",
+  "profile": "core_scan_v1",
+  "question": "Hai nút FwdPB, RevPB điều khiển Fwd và Rev dạng giữ nút. Nếu cùng nhấn thì cả hai tắt; StopOK mất thì tắt cả hai.",
+  "interface": [
+   {
+    "name": "FwdPB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "RevPB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "StopOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Fwd",
+    "type": "BOOL",
+    "role": "output"
+   },
+   {
+    "name": "Rev",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "interlock",
+   "stop_priority"
+  ]
+ },
+ {
+  "id": "ce06_stable_presence",
+  "lang": "vi",
+  "family": "S7-1200",
+  "profile": "core_scan_v1",
+  "question": "Cảm biến Present phải có vật liên tục 400 ms trong khi Permit TRUE mới bật Stable; mất vật hoặc Permit tắt ngay và phải đếm lại.",
+  "interface": [
+   {
+    "name": "Present",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Permit",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Stable",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "timer",
+   "stop_priority"
+  ]
+ },
+ {
+  "id": "ce08_delayed_guard_warning",
+  "lang": "vi",
+  "family": "CODESYS",
+  "profile": "core_scan_v1",
+  "question": "Khi máy đang được cấp Enable, GuardOpen liên tục 300 ms thì bật Warning. Đóng cửa hoặc mất Enable xóa cảnh báo ngay.",
+  "interface": [
+   {
+    "name": "GuardOpen",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Enable",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Warning",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "timer",
+   "stop_priority"
+  ]
+ },
+ {
+  "id": "ce10_reject_quota",
+  "lang": "vi",
+  "family": "FX3U",
+  "profile": "core_scan_v1",
+  "question": "Tôi cần báo Quota khi có 2 cạnh lên RejectPulse trong phiên Enabled. Clear hoặc mất Enabled xóa ngay; giữ nút/xung không được tính nhiều lần. Xung đang giữ lúc mở lại phiên không được tính là cạnh mới.",
+  "interface": [
+   {
+    "name": "RejectPulse",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Clear",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Enabled",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Quota",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "counter",
+   "reset_priority"
+  ]
+ },
+ {
+  "id": "ce12_distance_alarm_band",
+  "lang": "vi",
+  "family": "S7-1200",
+  "profile": "analog_v1",
+  "question": "Distance kiểu INT (mm giả định). Valid báo tín hiệu hợp lệ. Alarm bật khi Distance >= 800 hoặc Valid mất; chỉ tắt khi Valid TRUE và Distance <= 750; ở giữa giữ trạng thái.",
+  "interface": [
+   {
+    "name": "Distance",
+    "type": "INT",
+    "role": "input"
+   },
+   {
+    "name": "Valid",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Alarm",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "signal_loss",
+   "hysteresis"
+  ]
+ },
+ {
+  "id": "ce14_distance_window",
+  "lang": "en",
+  "family": "CODESYS",
+  "profile": "analog_v1",
+  "question": "Distance is INT in mm. Valid indicates a healthy signal. InWindow is true for a valid inclusive 200..350 mm measurement; SignalFault is true whenever Valid is false. No output may indicate an in-window object on invalid input.",
+  "interface": [
+   {
+    "name": "Distance",
+    "type": "INT",
+    "role": "input"
+   },
+   {
+    "name": "Valid",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "InWindow",
+    "type": "BOOL",
+    "role": "output"
+   },
+   {
+    "name": "SignalFault",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "signal_loss"
+  ]
+ },
+ {
+  "id": "ce16_conveyor_exit_gate",
+  "lang": "vi",
+  "family": "FX3U",
+  "profile": "core_scan_v1",
+  "question": "Conveyor chỉ chạy khi Demand TRUE, ExitBlocked FALSE và StopOK TRUE. Vật chặn đầu ra hoặc dừng thì ngắt trong scan hiện tại.",
+  "interface": [
+   {
+    "name": "Demand",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "ExitBlocked",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "StopOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Conveyor",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "stop_priority"
+  ]
+ },
+ {
+  "id": "ce18_conveyor_dispatch_quota",
+  "lang": "vi",
+  "family": "S7-1200",
+  "profile": "core_scan_v1",
+  "question": "Đếm 5 cạnh lên ExitPulse khi DispatchEnabled TRUE để bật LotDone. Giữ xung không tăng đếm. ResetLot hoặc mất DispatchEnabled xóa; giữ xung từ lúc disable sang enable không tính cạnh mới.",
+  "interface": [
+   {
+    "name": "ExitPulse",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "ResetLot",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "DispatchEnabled",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "LotDone",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "counter",
+   "reset_priority"
+  ]
+ },
+ {
+  "id": "ce20_tank_overflow_memory",
+  "lang": "vi",
+  "family": "CODESYS",
+  "profile": "core_scan_v1",
+  "question": "Nếu HighHigh lên thì OverflowLamp phải giữ sáng cho đến khi người vận hành Ack trong lúc HighHigh đã mất. Nếu Ack và HighHigh cùng bật thì vẫn báo tràn.",
+  "interface": [
+   {
+    "name": "HighHigh",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Ack",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "OverflowLamp",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "fault_priority"
+  ]
+ },
+ {
+  "id": "ce22_motor_thermal_memory",
+  "lang": "en",
+  "family": "FX3U",
+  "profile": "core_scan_v1",
+  "question": "ThermalTrip latches when Hot goes true. ResetPB clears it only when Hot is false. A concurrent Hot and ResetPB must retain the trip.",
+  "interface": [
+   {
+    "name": "Hot",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "ResetPB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "ThermalTrip",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "fault_priority"
+  ]
+ },
+ {
+  "id": "ce24_motor_restart_inhibit",
+  "lang": "vi",
+  "family": "S7-1200",
+  "profile": "core_scan_v1",
+  "question": "Motor phải tự giữ sau một cạnh StartPB khi StopOK và OverloadOK đều TRUE. Mất bất kỳ bảo vệ nào thì ngắt; phục hồi bảo vệ khi StartPB đang giữ không được tự khởi động. Cold start giữ StartPB cũng không được chạy, cần nhả rồi nhấn lại.",
+  "interface": [
+   {
+    "name": "StartPB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "StopOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "OverloadOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "Motor",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "stop_priority",
+   "no_auto_restart"
+  ]
+ },
+ {
+  "id": "ce26_pick_grip_commands",
+  "lang": "vi",
+  "family": "CODESYS",
+  "profile": "core_scan_v1",
+  "question": "Hai nút ClosePB và OpenPB điều khiển CloseValve và OpenValve dạng giữ. Đóng chỉ khi PartPresent, mở không cần vật. Cả hai lệnh đồng thời hoặc StopOK FALSE thì cả hai tắt.",
+  "interface": [
+   {
+    "name": "ClosePB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "OpenPB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "PartPresent",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "StopOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "CloseValve",
+    "type": "BOOL",
+    "role": "output"
+   },
+   {
+    "name": "OpenValve",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "interlock",
+   "stop_priority"
+  ]
+ },
+ {
+  "id": "ce28_pump_pressure_band",
+  "lang": "vi",
+  "family": "FX3U",
+  "profile": "analog_v1",
+  "question": "Pressure INT đơn vị 0,1 bar giả định. HighAlarm bật nếu Pressure >= 120 hoặc Valid FALSE; tắt khi Valid TRUE và Pressure <= 110; trong dải giữa nhớ trạng thái.",
+  "interface": [
+   {
+    "name": "Pressure",
+    "type": "INT",
+    "role": "input"
+   },
+   {
+    "name": "Valid",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "HighAlarm",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "signal_loss",
+   "hysteresis"
+  ]
+ },
+ {
+  "id": "ce30_pump_test_permissive",
+  "lang": "en",
+  "family": "S7-1200",
+  "profile": "core_scan_v1",
+  "question": "TestRun follows TestPB only in TestMode while SumpOK, DriveOK and StopOK are true. Any missing permission turns TestRun off in the current scan.",
+  "interface": [
+   {
+    "name": "TestPB",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "TestMode",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "SumpOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "DriveOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "StopOK",
+    "type": "BOOL",
+    "role": "input"
+   },
+   {
+    "name": "TestRun",
+    "type": "BOOL",
+    "role": "output"
+   }
+  ],
+  "requires": [
+   "stop_priority"
+  ]
+ }
+]

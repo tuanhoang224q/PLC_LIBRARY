@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "id": "ce14_distance_window",
+  "title": "ce14_distance_window",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Distance",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "InWindow",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SignalFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce14_distance_window",
+      "action": {
+        "kind": "coil",
+        "target": "InWindow",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Distance",
+              "in2": {
+                "type": "INT",
+                "value": 200
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Distance",
+              "in2": {
+                "type": "INT",
+                "value": 350
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce14_distance_window",
+      "action": {
+        "kind": "coil",
+        "target": "SignalFault",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Valid",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Distance": "D0",
+      "Valid": "X000",
+      "InWindow": "Y000",
+      "SignalFault": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 40,
+      "page_end": 42,
+      "note": "Khái niệm: So sánh khoảng cách analog"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "session": "S43",
+  "stage": "GĐ 6.9",
+  "date": "2026-12-09",
+  "deliverables": {
+    "30_templates/G09_projects/conveyor_jam_auto_manual": "Luồng A, nguồn 316d537c3afb tr.1; core_scan_v1 21 rung, 15 ca",
+    "30_templates/G09_projects/tank_level_pump_valve": "Luồng B, nguồn f68fdb80e0e9; core_scan_v1 32 rung, 16 ca; thêm SupplyLowOK chống chạy khô",
+    "30_templates/G09_projects/motor_dol_fault_hmi": "Luồng C, nguồn aa1f01fc1069 tr.1-2; analog_v1 29 rung, 18 ca (Claude thêm ca 18)",
+    "30_templates/G09_projects/pneumatic_pick_place_station": "Luồng D, nguồn 6c11a7ce365e; analog_v1 116 rung, 81 ca",
+    "30_templates/G09_projects/pump_station_pid_vfd": "Luồng E, nguồn 9d6386c3bf57; analog_v1 44 rung, 19 ca; một bơm VFD (bỏ P2 DOL, flow, van)",
+    "30_templates/G09_projects/README.md": "Claude",
+    "tools/plc_templates.py": "Claude: số mẫu 66->71 (77 kèm conformance), thêm đồng nghĩa băng tải/áp suất/khí nén/gắp đặt/dự án",
+    "tools/evaluate_mcp_tools.py": "Claude: số mẫu 71/77",
+    "tools/mcp_server.py": "Claude: mô tả get_template 71 mẫu, nhóm G01..G09"
+  },
+  "claude_checks": {
+    "evaluate_templates": "G09_projects 273/273 (5 mẫu, ST + IL)",
+    "xsd": "5/5 PASS (tracking/template_xml_validation_g09.json)",
+    "lint_all_templates": "0 error; warning giữ nguyên 62 như S42 (G09 không có warning)",
+    "export_identity": "xuất lại 5 mẫu x 4 file: giống nội dung sau chuẩn hoá xuống dòng",
+    "encoding": "không BOM, không '?' thay '–', README không trỏ _parallel",
+    "mcp_tools_eval": "289/289 (tracking/mcp_tools_eval.json)",
+    "plc_templates_self_test": "PASS 71 mẫu",
+    "search": "'trạm bơm áp suất biến tần' -> pump_station_pid_vfd top 1; 'gắp đặt khí nén' -> pneumatic_pick_place_station top 1; 'băng tải kẹt' -> top 2 sau jam_watchdog",
+    "source_spot_check": "42ccf0ec3a21 tr.251 MOV/DMOV, 2858fe1bb0a9 tr.219 ADD, 31932c6bc71b tr.230 DADD, 9d6386c3bf57 dải 27648: khớp"
+  },
+  "mutation_claude_measured": {
+    "conveyor_jam_auto_manual": "14/14",
+    "tank_level_pump_valve": {
+      "score": "38/40",
+      "equivalent": {
+        "r21 -/DrainValve": "r9 đã chặn, không rung nào ghi DrainValve giữa r9 và r21",
+        "r23 -/PumpCmd": "yêu cầu nạp/xả loại trừ ở r7-r10; giữ khoá chéo cứng tại coil tải"
+      }
+    },
+    "motor_dol_fault_hmi": {
+      "score": "28/34 (luồng báo chưa đo; lần đầu 26/34)",
+      "test_gap_fixed": "Ca 18: r15 bỏ FaultTemp (AlarmLamp không sáng khi quá nhiệt) và r07 bỏ EStopOK (Reset xoá FaultEStop 1 scan)",
+      "equivalent": {
+        "r11 -/FaultEStop,-/FaultOverload,-/FaultTemp,-/FaultFeedback": "KM_Cmd vẫn bị MasterEnable chặn ở r18 cùng scan; RunRequest dư tối đa 1 scan, không lộ ra output",
+        "r17 -MasterEnable": "RunRequest đã chặn mọi bit lỗi",
+        "r07 -/KM_Cmd": "KM_Cmd TRUE nghĩa là không lỗi chốt; ResetPB hạ RunRequest"
+      }
+    },
+    "pump_station_pid_vfd": {
+      "score": "29/30",
+      "equivalent": {
+        "r42 move FreqRef -DrvRun": "r43 bị khoá, r44 ghi 0 khi dừng trước cuối scan"
+      }
+    },
+    "pneumatic_pick_place_station": {
+      "score": "154/172",
+      "equivalent": {
+        "r046 -GripClosed, r050 -GripOpen, r055 -RejectHome": "TON dwell r018-r020 có cùng cảm biến ở đầu vào, chạy trước",
+        "r044 -Home, r059 -Home": "WaitPart/WaitClear & /Home -> SensorFault r007 -> Alarm -> r028 xoá bước trước rung chuyển",
+        "r105-r111 -MasterEnable, -khoá chéo van": "Alarm xoá mọi bước; bước one-hot loại trừ nhau; giữ theo quy ước khoá chéo tại coil"
+      }
+    }
+  },
+  "for_human_review": [
+    "pump_station_pid_vfd chỉ một bơm VFD; nguồn có P2 DOL dự phòng, flow, van, Test Mode bypass (bỏ có chủ ý).",
+    "motor_dol_fault_hmi chọn DOL; dự án nguồn lẫn sao-tam giác. HMI là input proxy (X010/X011).",
+    "tank_level_pump_valve thay giám sát chạy khô bằng LowLow bồn nhận bằng cảm biến SupplyLowOK riêng.",
+    "Các luồng A/B/D/E ghi file xuất LF bằng cách gọi exporter với newline LF; git lưu LF nên không khác biệt nội dung.",
+    "siemens_lad.md còn ký tự en dash do exporter sinh (đúng UTF-8, không phải lỗi '?')."
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0",
+  "id": "ce30_pump_test_permissive",
+  "title": "TestRun follows TestPB only in TestMode while SumpOK, DriveOK and StopOK are true. Any missing permission turns TestRun off in the current scan.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "TestPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TestMode",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SumpOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DriveOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TestRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Điều kiện TestRun",
+      "action": {
+        "kind": "coil",
+        "target": "TestRun",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TestPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TestMode",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SumpOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DriveOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "TestPB": "X000",
+      "TestMode": "X001",
+      "SumpOK": "X002",
+      "DriveOK": "X003",
+      "StopOK": "X004",
+      "TestRun": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 93
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 44,
+      "page_end": 46
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 95,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 119,
+      "page_end": 121
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 141,
+      "page_end": 141
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 62,
+      "page_end": 68
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 298,
+      "page_end": 299
+    }
+  ],
+  "assumptions": [
+    "Một task tuần hoàn; cold start không lưu, BOOL FALSE. I/O ký hiệu, ánh xạ FX3U chỉ minh họa; cần xác nhận CPU, module, đấu dây, thời gian scan và phản ứng mất điện trên máy thật.",
+    "StopOK/OverloadOK TRUE khi mạch khỏe; bảo vệ NC phần cứng và mạch an toàn độc lập theo đánh giá rủi ro. Logic chỉ cấp lệnh; chưa xác nhận trạng thái cơ khí an toàn.",
+    "TestRun là lệnh giữ mức theo đề; kiểm tra đánh giá rủi ro chế độ Test và mạch bảo vệ trước chạy thật."
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "id": "ce24_motor_restart_inhibit",
+  "title": "Motor phải tự giữ sau một cạnh StartPB khi StopOK và OverloadOK đều TRUE. Mất bất kỳ bảo vệ nào thì ngắt; phục hồi bảo vệ khi StartPB đang giữ không được tự khởi động. Cold start giữ StartPB cũng không được chạy, cần nhả rồi nhấn lại.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Motor",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartReleased",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Điều kiện Motor",
+      "action": {
+        "kind": "coil",
+        "target": "Motor",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Motor",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "StartPB",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "StartReleased",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Điều kiện StartReleased",
+      "action": {
+        "kind": "coil",
+        "target": "StartReleased",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "Motor": "Y000",
+      "StartReleased": "M0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 105,
+      "page_end": 108
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1378,
+      "page_end": 1378
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1382,
+      "page_end": 1383
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 210,
+      "page_end": 211
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 93
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 44,
+      "page_end": 46
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 95,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 119,
+      "page_end": 121
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 141,
+      "page_end": 141
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 62,
+      "page_end": 68
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 298,
+      "page_end": 299
+    }
+  ],
+  "assumptions": [
+    "Một task tuần hoàn; cold start không lưu, BOOL FALSE. I/O ký hiệu, ánh xạ FX3U chỉ minh họa; cần xác nhận CPU, module, đấu dây, thời gian scan và phản ứng mất điện trên máy thật.",
+    "StopOK/OverloadOK TRUE khi mạch khỏe; bảo vệ NC phần cứng và mạch an toàn độc lập theo đánh giá rủi ro. Logic chỉ cấp lệnh; chưa xác nhận trạng thái cơ khí an toàn.",
+    "StartReleased lưu trạng thái đã nhả ở scan trước, mặc định FALSE khi cold start. Cạnh Start lúc bảo vệ mất bị bỏ qua; yêu cầu cạnh mới sau khi bảo vệ khỏe."
+  ]
+}

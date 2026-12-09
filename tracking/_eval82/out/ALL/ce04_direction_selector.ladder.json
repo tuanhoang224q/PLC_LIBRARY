@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.0",
+  "id": "ce04_direction_selector",
+  "title": "Hai nút FwdPB, RevPB điều khiển Fwd và Rev dạng giữ nút. Nếu cùng nhấn thì cả hai tắt; StopOK mất thì tắt cả hai.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "FwdPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RevPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Rev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Điều kiện Fwd",
+      "action": {
+        "kind": "coil",
+        "target": "Fwd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Điều kiện Rev",
+      "action": {
+        "kind": "coil",
+        "target": "Rev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "FwdPB": "X000",
+      "RevPB": "X001",
+      "StopOK": "X002",
+      "Fwd": "Y000",
+      "Rev": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 96,
+      "page_end": 101
+    },
+    {
+      "doc_id": "16bc81d5945a",
+      "page_start": 187,
+      "page_end": 187
+    },
+    {
+      "doc_id": "9a2f5b0ba897",
+      "page_start": 217,
+      "page_end": 217
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 770,
+      "page_end": 771
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 93
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 44,
+      "page_end": 46
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 95,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 119,
+      "page_end": 121
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 141,
+      "page_end": 141
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 62,
+      "page_end": 68
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 298,
+      "page_end": 299
+    }
+  ],
+  "assumptions": [
+    "Một task tuần hoàn; cold start không lưu, BOOL FALSE. I/O ký hiệu, ánh xạ FX3U chỉ minh họa; cần xác nhận CPU, module, đấu dây, thời gian scan và phản ứng mất điện trên máy thật.",
+    "StopOK/OverloadOK TRUE khi mạch khỏe; bảo vệ NC phần cứng và mạch an toàn độc lập theo đánh giá rủi ro. Logic chỉ cấp lệnh; chưa xác nhận trạng thái cơ khí an toàn.",
+    "Hai lệnh giữ nút loại trừ nhau theo yêu cầu; cho phép đổi lệnh ở scan kế tiếp. Cần khóa chéo cứng và xác nhận thời gian nhả contactor/van, năng lượng tích trữ; không tự suy ra thời gian đảo chiều an toàn."
+  ]
+}

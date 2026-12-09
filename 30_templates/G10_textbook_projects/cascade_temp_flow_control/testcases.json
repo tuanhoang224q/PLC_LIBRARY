@@ -1,0 +1,1959 @@
+{
+  "template": "cascade_temp_flow_control",
+  "scan_ms": 100,
+  "invariants": [
+    "TempFault == (TempRaw < 4000 or TempRaw > 20000)",
+    "FlowFault == (FlowRaw < 4000 or FlowRaw > 20000)",
+    "SensorFault == (TempFault or FlowFault)",
+    "FaultCause == (SensorFault or Mode < 0 or Mode > 2)",
+    "HighCause == (not TempFault and TempPV >= 120)",
+    "HighReset == (ResetAllowed and not TempFault and TempPV <= 110)",
+    "not HighCause or HighTrip",
+    "not FaultCause or FaultTrip",
+    "Alarm == (FaultTrip or HighTrip)",
+    "MasterEnable == (EStopOK and StopOK and not HighTrip)",
+    "not Run or (MasterEnable and not Reset)",
+    "Run or Valve == 0",
+    "Armed == (MasterEnable and not FaultTrip and not Start and not Reset)",
+    "ControlEnable == (Run and not FaultTrip)",
+    "CascadeActive == (ControlEnable and Mode == 2)",
+    "AutoActive == (ControlEnable and Mode >= 1)",
+    "not MasterSample or (CascadeActive and not ModeChanged)",
+    "not SlaveSample or (AutoActive and not ModeChanged)",
+    "0 <= TempPV and TempPV <= 200",
+    "0 <= FlowPV and FlowPV <= 100",
+    "0 <= SlaveSP and SlaveSP <= 100",
+    "0 <= MasterSP and MasterSP <= 100",
+    "0 <= Valve and Valve <= 100",
+    "not (Run and FaultTrip) or Valve == SafeBound",
+    "not CascadeActive or SlaveSP == MasterSP",
+    "not (AutoActive and not CascadeActive) or SlaveSP == LocalBound",
+    "AutoActive or SlaveSP == FlowPV",
+    "not FlowWarning or (AutoActive and Valve >= 90 and SlaveSP >= 30 and FlowPV < 10)",
+    "PrevReset == Reset",
+    "PrevApply == ManualApply",
+    "PrevControl == ControlEnable",
+    "PrevMode == Mode",
+    "not ResetAllowed or (Reset and not Start and EStopOK and StopOK)"
+  ],
+  "cases": [
+    {
+      "name": "Cold start thiếu tín hiệu",
+      "steps": [
+        {
+          "in": {},
+          "expect": {
+            "Run": false,
+            "Valve": 0,
+            "TempFault": true,
+            "FlowFault": true,
+            "SensorFault": true,
+            "FaultTrip": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5,
+            "Start": true
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5,
+            "Start": true
+          },
+          "expect": {
+            "Run": false,
+            "Armed": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scale hai đầu và lượng tử",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 4000,
+            "FlowRaw": 4000,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "TempPV": 0,
+            "FlowPV": 0
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 20000,
+            "FlowRaw": 20000
+          },
+          "expect": {
+            "TempPV": 200,
+            "FlowPV": 100,
+            "HighTrip": true,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 4079,
+            "FlowRaw": 4159
+          },
+          "expect": {
+            "TempPV": 0,
+            "FlowPV": 0
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 4080,
+            "FlowRaw": 4160
+          },
+          "expect": {
+            "TempPV": 1,
+            "FlowPV": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local PI nhịp và tích phân",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "SlaveSP": 40,
+            "SlaveP": 40,
+            "SlaveI": -40,
+            "SlaveSample": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "SlaveSample": true,
+            "SlaveI": -20,
+            "Valve": 20
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect": {
+            "SlaveSample": false,
+            "Valve": 20
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "SlaveSample": true,
+            "Valve": 40,
+            "SlaveI": 0
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 10400
+          },
+          "scans": 3,
+          "expect": {
+            "FlowPV": 40,
+            "Valve": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cascade nhịp master 1200 ms",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 2,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect": {
+            "SlaveSP": 20,
+            "MasterSP": 20,
+            "MasterI": 0,
+            "MasterP": 20,
+            "MasterSample": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MasterSample": true,
+            "MasterSP": 30,
+            "MasterI": 10,
+            "SlaveSP": 30
+          }
+        },
+        {
+          "in": {},
+          "scans": 11,
+          "expect": {
+            "MasterSample": false,
+            "MasterSP": 30
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "MasterSample": true,
+            "MasterSP": 40,
+            "MasterI": 20,
+            "SlaveSP": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local sang Cascade và ngược lại",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect": {
+            "Valve": 40
+          }
+        },
+        {
+          "in": {
+            "Mode": 2
+          },
+          "expect": {
+            "Valve": 40,
+            "MasterSP": 40,
+            "SlaveSP": 40,
+            "MasterI": 20,
+            "SlaveI": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 11,
+          "expect": {
+            "MasterSP": 40
+          }
+        },
+        {
+          "in": {
+            "Mode": 1,
+            "LocalSet": 30
+          },
+          "expect": {
+            "MasterSP": 40,
+            "MasterI": 20,
+            "SlaveSP": 30,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "TempSet": 100
+          },
+          "scans": 15,
+          "expect": {
+            "MasterSP": 40,
+            "MasterI": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual Apply và bumpless Auto",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "ManualValve": 90
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "ManualApply": false
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "Mode": 1
+          },
+          "expect": {
+            "Valve": 35,
+            "SlaveI": -5,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Valve": 55
+          }
+        },
+        {
+          "in": {
+            "Mode": 0,
+            "ManualValve": 10,
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 55
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Valve": 55
+          }
+        },
+        {
+          "in": {
+            "ManualApply": false
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual sang Cascade bám PV",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "Mode": 2
+          },
+          "expect": {
+            "Valve": 35,
+            "SlaveSP": 20,
+            "MasterSP": 20,
+            "SlaveI": 35,
+            "MasterI": 0
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect": {
+            "Valve": 35
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual giới hạn và dừng thường",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 200,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 100
+          }
+        },
+        {
+          "in": {
+            "ManualApply": false,
+            "ManualValve": -50
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "ManualApply": false,
+            "ManualValve": 60
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 60
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Run": false,
+            "Valve": 0,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "EStop trong Cascade",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 2,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 16,
+          "expect": {
+            "Run": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "expect": {
+            "Run": false,
+            "Valve": 0,
+            "MasterEnable": false,
+            "MasterSample": false,
+            "SlaveSample": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "expect": {
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi TempRaw 3999, giữ và reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 3999
+          },
+          "expect": {
+            "Valve": 5,
+            "Run": true,
+            "FaultTrip": true,
+            "Alarm": true,
+            "SensorFault": true,
+            "ControlEnable": false,
+            "TempFault": true,
+            "FlowFault": false
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 8000
+          },
+          "expect": {
+            "Valve": 5,
+            "FaultTrip": true,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi TempRaw 20001, giữ và reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 20001
+          },
+          "expect": {
+            "Valve": 5,
+            "Run": true,
+            "FaultTrip": true,
+            "Alarm": true,
+            "SensorFault": true,
+            "ControlEnable": false,
+            "TempFault": true,
+            "FlowFault": false
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 8000
+          },
+          "expect": {
+            "Valve": 5,
+            "FaultTrip": true,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi FlowRaw 3999, giữ và reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 3999
+          },
+          "expect": {
+            "Valve": 5,
+            "Run": true,
+            "FaultTrip": true,
+            "Alarm": true,
+            "SensorFault": true,
+            "ControlEnable": false,
+            "FlowFault": true,
+            "TempFault": false
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 7200
+          },
+          "expect": {
+            "Valve": 5,
+            "FaultTrip": true,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi FlowRaw 20001, giữ và reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 20001
+          },
+          "expect": {
+            "Valve": 5,
+            "Run": true,
+            "FaultTrip": true,
+            "Alarm": true,
+            "SensorFault": true,
+            "ControlEnable": false,
+            "FlowFault": true,
+            "TempFault": false
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 7200
+          },
+          "expect": {
+            "Valve": 5,
+            "FaultTrip": true,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cao-cao ưu tiên lỗi và hysteresis",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 13599
+          },
+          "expect": {
+            "TempPV": 119,
+            "HighTrip": false,
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 13600,
+            "FlowRaw": 3999
+          },
+          "expect": {
+            "TempPV": 120,
+            "HighTrip": true,
+            "Alarm": true,
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true,
+            "TempRaw": 12880,
+            "FlowRaw": 7200
+          },
+          "expect": {
+            "TempPV": 111,
+            "HighTrip": true,
+            "FaultTrip": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "TempRaw": 12800
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "TempPV": 110,
+            "HighTrip": false,
+            "Alarm": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset khi còn nguyên nhân",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "TempRaw": 3999,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "TempRaw": 13600
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "TempRaw": 8000,
+            "StopOK": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "StopOK": true,
+            "EStopOK": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "EStopOK": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": false,
+            "FaultTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mã chế độ ngoài dải",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "Mode": -1,
+            "SafeValve": -20
+          },
+          "expect": {
+            "FaultTrip": true,
+            "SensorFault": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Mode": 3,
+            "SafeValve": 120
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Valve": 100
+          }
+        },
+        {
+          "in": {
+            "Mode": 1
+          },
+          "expect": {
+            "Valve": 100,
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm": false,
+            "Run": false,
+            "Valve": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Slave bão hòa và thoát bão hòa",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 4000,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 150,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect": {
+            "Valve": 100,
+            "SlaveSP": 100,
+            "SlaveI": -100
+          }
+        },
+        {
+          "in": {},
+          "scans": 12,
+          "expect": {
+            "Valve": 100,
+            "SlaveI": -100
+          }
+        },
+        {
+          "in": {
+            "LocalSet": 0,
+            "FlowRaw": 12000
+          },
+          "scans": 3,
+          "expect": {
+            "Valve": 0,
+            "SlaveI": 100
+          }
+        },
+        {
+          "in": {},
+          "scans": 6,
+          "expect": {
+            "Valve": 0,
+            "SlaveI": 100
+          }
+        },
+        {
+          "in": {
+            "LocalSet": 60
+          },
+          "scans": 3,
+          "expect": {
+            "Valve": 100,
+            "SlaveI": 80
+          }
+        }
+      ]
+    },
+    {
+      "name": "Master kẹp SP cao và thấp",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 4000,
+            "FlowRaw": 12000,
+            "Mode": 2,
+            "TempSet": 200,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 11,
+          "expect": {
+            "MasterSP": 100,
+            "MasterI": -120,
+            "MasterSample": true
+          }
+        },
+        {
+          "in": {
+            "TempSet": -10,
+            "TempRaw": 12000
+          },
+          "scans": 12,
+          "expect": {
+            "MasterSP": 0,
+            "MasterI": 200,
+            "MasterSample": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo thiếu lưu lượng sát biên",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 4000,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 100,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect": {
+            "Valve": 100,
+            "FlowWarning": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 9,
+          "expect": {
+            "FlowWarning": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FlowWarning": true
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 5600
+          },
+          "expect": {
+            "FlowPV": 10,
+            "FlowWarning": false
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 4000
+          },
+          "expect": {
+            "FlowWarning": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "FlowWarning": false,
+            "Valve": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo không xuất khi SP thấp hoặc manual",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 4000,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 29,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect": {
+            "Valve": 100,
+            "FlowWarning": false
+          }
+        },
+        {
+          "in": {
+            "Mode": 0
+          },
+          "scans": 15,
+          "expect": {
+            "Valve": 100,
+            "FlowWarning": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng trong lỗi dự phòng",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 0,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Run": false,
+            "Alarm": false,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 35
+          }
+        },
+        {
+          "in": {
+            "FlowRaw": 0
+          },
+          "expect": {
+            "Valve": 5
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "expect": {
+            "Valve": 0,
+            "Run": false,
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "expect": {
+            "Valve": 0,
+            "Run": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đứng yên khi chưa có Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "scans": 4,
+          "expect_each": {
+            "Run": false,
+            "Valve": 0,
+            "Armed": true,
+            "ResetAllowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi phát sinh cùng scan Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          },
+          "expect": {
+            "Armed": true,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "Start": true,
+            "TempRaw": 3999
+          },
+          "expect": {
+            "FaultTrip": true,
+            "Run": false,
+            "Valve": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Apply bị bỏ qua trong Local và Cascade",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "TempRaw": 8000,
+            "FlowRaw": 7200,
+            "Mode": 1,
+            "TempSet": 60,
+            "LocalSet": 40,
+            "ManualValve": 35,
+            "SafeValve": 5
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Run": true,
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "ManualApply": false,
+            "Mode": 2
+          },
+          "expect": {
+            "Valve": 0
+          }
+        },
+        {
+          "in": {
+            "ManualApply": true
+          },
+          "expect": {
+            "Valve": 0
+          }
+        }
+      ]
+    }
+  ]
+}

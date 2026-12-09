@@ -1,0 +1,121 @@
+{
+  "template": "ce07_missing_flow",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "boundary_reset",
+      "steps": [
+        {
+          "in": {
+            "FlowOK": false,
+            "Running": true
+          },
+          "scans": 7,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "MissingFlow": true
+          }
+        },
+        {
+          "in": {
+            "FlowOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {
+            "FlowOK": false
+          },
+          "scans": 7,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "MissingFlow": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "gate_priority",
+      "steps": [
+        {
+          "in": {
+            "FlowOK": false,
+            "Running": true
+          },
+          "scans": 8,
+          "expect": {
+            "MissingFlow": true
+          }
+        },
+        {
+          "in": {
+            "Running": false
+          },
+          "scans": 9,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {
+            "Running": true
+          },
+          "scans": 7,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "MissingFlow": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_signal",
+      "steps": [
+        {
+          "in": {
+            "FlowOK": true,
+            "Running": true
+          },
+          "scans": 9,
+          "expect_each": {
+            "MissingFlow": false
+          }
+        }
+      ]
+    }
+  ]
+}

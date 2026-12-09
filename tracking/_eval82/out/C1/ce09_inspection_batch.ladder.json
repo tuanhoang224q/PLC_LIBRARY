@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "id": "ce09_inspection_batch",
+  "title": "Đếm 4 cạnh lên InspectPulse trong chế độ Active, đủ 4 bật BatchReady; giữ xung không đếm thêm, Clear hoặc Active mất xóa bộ đếm. Nếu giữ xung qua lúc Active bật lại thì không tính thêm cạnh.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "InspectPulse",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Clear",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Active",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BatchReady",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BatchCount",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "BatchCount",
+      "action": {
+        "kind": "ctu",
+        "instance": "BatchCount",
+        "count": {
+          "op": "contact",
+          "ref": "InspectPulse",
+          "negated": false
+        },
+        "reset": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Clear",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": true
+            }
+          ]
+        },
+        "preset": 4
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "BatchReady",
+      "action": {
+        "kind": "coil",
+        "target": "BatchReady",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "BatchCount.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "InspectPulse": "X000",
+      "Clear": "X001",
+      "Active": "X002",
+      "BatchReady": "Y000",
+      "BatchCount": "C0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 194,
+      "page_end": 195
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 39,
+      "page_end": 39
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 209,
+      "page_end": 211
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 105,
+      "page_end": 108
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1378,
+      "page_end": 1378
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1382,
+      "page_end": 1383
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 210,
+      "page_end": 211
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng.",
+    "CTU nhận InspectPulse trực tiếp cả khi reset để giữ lịch sử cạnh; mất Active/Clear reset ưu tiên."
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "id": "ce19_tank_manual_valves",
+  "title": "FillValve and DrainValve are momentary commands. FillPB and DrainPB request fill and drain. Simultaneous requests close both. StopOK and SupplyOK must both be true for filling; draining requires StopOK and NotEmpty.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "FillPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SupplyOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "NotEmpty",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "FillValve",
+      "action": {
+        "kind": "coil",
+        "target": "FillValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FillPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrainPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SupplyOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "DrainValve",
+      "action": {
+        "kind": "coil",
+        "target": "DrainValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrainPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FillPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "NotEmpty",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "FillPB": "X000",
+      "DrainPB": "X001",
+      "StopOK": "X002",
+      "SupplyOK": "X003",
+      "NotEmpty": "X004",
+      "FillValve": "Y000",
+      "DrainValve": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 96,
+      "page_end": 101
+    },
+    {
+      "doc_id": "16bc81d5945a",
+      "page_start": 187,
+      "page_end": 187
+    },
+    {
+      "doc_id": "9a2f5b0ba897",
+      "page_start": 217,
+      "page_end": 217
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 770,
+      "page_end": 771
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng.",
+    "Giả định van đóng khi lệnh FALSE; yêu cầu giữ nút theo đề, cần xác nhận an toàn cơ cấu và bảo vệ độc lập."
+  ]
+}

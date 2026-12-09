@@ -1,0 +1,160 @@
+{
+  "template": "ce24_motor_restart_inhibit",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold_held",
+      "steps": [
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop_priority",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "blocked_start",
+      "steps": [
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Motor": false
+          }
+        }
+      ]
+    }
+  ]
+}

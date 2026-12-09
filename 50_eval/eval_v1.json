@@ -1,0 +1,4626 @@
+{
+  "version": "v1",
+  "created": "2026-12-09",
+  "session": "S45",
+  "description": "v0 (44 câu) + luồng B (40 câu tra cứu). Đề code có test case nằm ở 50_eval/code/ (30 đề, chấm bằng tools/evaluate_code_eval.py).",
+  "items": [
+    {
+      "id": "I01",
+      "group": "instruction",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What are the operands and data types of the FX5 DMOV instruction?",
+      "answer": "DMOV s d: copies a 32-bit value from s to d; s and d are ANY32 (ST form also has EN/ENO).",
+      "facts": [
+        [
+          "ANY32",
+          "32 bit",
+          "32-bit"
+        ],
+        [
+          "s"
+        ],
+        [
+          "d"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            405,
+            406
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "DMOV",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_dmov"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Lệnh ZCP trên FX5 có những toán hạng nào và bit kết quả bật theo điều kiện gì?",
+      "answer": "ZCP s1 s2 s3 d: d bật khi s3 < s1; d+1 khi s1 ≤ s3 ≤ s2; d+2 khi s3 > s2 (16 bit có dấu).",
+      "facts": [
+        [
+          "s1"
+        ],
+        [
+          "s2"
+        ],
+        [
+          "s3"
+        ],
+        [
+          "d+1"
+        ],
+        [
+          "d+2"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            204,
+            205
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "ZCP",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_zcp"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I03",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trên FX5, lệnh nào so sánh một giá trị với vùng giới hạn trên và dưới?",
+      "answer": "ZCP (16 bit; DZCP cho 32 bit; hậu tố _U không dấu, P theo cạnh lên).",
+      "facts": [
+        [
+          "ZCP"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            204,
+            207
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "so sánh vùng giới hạn trên dưới",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_zcp",
+              "fx5_zcp_u",
+              "fx5_zcpp",
+              "fx5_zcpp_u",
+              "fx5_dzcp",
+              "fx5_dzcp_u",
+              "fx5_dzcpp",
+              "fx5_dzcpp_u"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "query": "zone compare",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_zcp",
+              "fx5_zcp_u",
+              "fx5_zcpp",
+              "fx5_zcpp_u",
+              "fx5_dzcp",
+              "fx5_dzcp_u",
+              "fx5_dzcpp",
+              "fx5_dzcpp_u"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "I04",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Khối IEC nào dùng để tạo trễ khi bật?",
+      "answer": "TON (timer trễ bật): IN, PT → Q, ET.",
+      "facts": [
+        [
+          "TON"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            40,
+            41
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "trễ bật",
+            "family": "iec"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_ton"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I05",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Làm sao bắt cạnh lên của một tín hiệu theo chuẩn IEC?",
+      "answer": "Dùng R_TRIG: Q = CLK AND NOT M; sau đó M := CLK.",
+      "facts": [
+        [
+          "R_TRIG"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            38,
+            39
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "cạnh lên",
+            "family": "iec"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_r_trig"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I06",
+      "group": "instruction",
+      "lang": "en",
+      "style": "paraphrase",
+      "question": "Which IEC function clamps a value between a minimum and a maximum?",
+      "answer": "LIMIT: OUT = MIN(MAX(IN, MN), MX).",
+      "facts": [
+        [
+          "LIMIT"
+        ],
+        [
+          "MN"
+        ],
+        [
+          "MX"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            28,
+            28
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "clamp value between minimum maximum",
+            "family": "iec"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_limit"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I07",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Khối TON theo IEC có các đầu vào và đầu ra nào, kiểu gì?",
+      "answer": "IN: BOOL, PT: TIME → Q: BOOL, ET: TIME.",
+      "facts": [
+        [
+          "IN"
+        ],
+        [
+          "PT"
+        ],
+        [
+          "ET"
+        ],
+        [
+          "TIME"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            40,
+            41
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "TON",
+            "family": "iec"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_ton"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I08",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "FX5 có lệnh nào đảo trạng thái một bit mỗi lần nhấn nút (nhấn lần 1 bật, lần 2 tắt)?",
+      "answer": "ALTP (đảo tại cạnh lên) hoặc FF; ALT đảo mỗi chu kỳ khi điều kiện ON nên cần dạng xung.",
+      "facts": [
+        [
+          "ALTP",
+          "FF"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            162,
+            164
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "đảo trạng thái bit",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_altp",
+              "fx5_alt",
+              "fx5_ff"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "I09",
+      "group": "instruction",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What are the main inputs of PLCopen MC_MoveAbsolute?",
+      "answer": "Axis, Execute, Position, Velocity, Acceleration, Deceleration, Jerk, Direction, BufferMode; outputs Done, Busy, Active, CommandAborted, Error, ErrorID.",
+      "facts": [
+        [
+          "Execute"
+        ],
+        [
+          "Position"
+        ],
+        [
+          "Velocity"
+        ],
+        [
+          "Done"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            35,
+            35
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "MC_MoveAbsolute"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_moveabsolute"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I10",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Khối PLCopen nào dùng để bật nguồn cho trục servo trước khi chạy?",
+      "answer": "MC_Power (Enable → Status).",
+      "facts": [
+        [
+          "MC_Power"
+        ],
+        [
+          "Enable"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            29,
+            29
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "bật nguồn trục servo"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_power"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "query": "power axis enable"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_power"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "I11",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Lệnh BMOV của FX5 làm gì?",
+      "answer": "Sao chép n word liên tiếp từ vùng bắt đầu tại s sang vùng bắt đầu tại d.",
+      "facts": [
+        [
+          "n"
+        ],
+        [
+          "sao chép",
+          "copy",
+          "chuyển"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            413,
+            414
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "BMOV",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_bmov"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I12",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Muốn xóa về 0 toàn bộ D100 đến D199 trên FX5 thì dùng lệnh gì?",
+      "answer": "ZRST D100 D199 (hoặc FMOV K0 D100 K100).",
+      "facts": [
+        [
+          "ZRST",
+          "FMOV"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            321,
+            323
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "xóa về 0 toàn bộ",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_zrst",
+              "fx5_zrstp",
+              "fx5_fmov",
+              "fx5_fmovp"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "query": "reset dải",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_zrst",
+              "fx5_zrstp"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "I13",
+      "group": "instruction",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What does DADD do on FX5?",
+      "answer": "32-bit signed binary addition: s1 + s2 → d (DADD_U unsigned, DADDP on rising edge).",
+      "facts": [
+        [
+          "32"
+        ],
+        [
+          "s1"
+        ],
+        [
+          "s2"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            230,
+            231
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "DADD",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_dadd"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "I14",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Muốn đổi số nhị phân sang BCD để hiển thị LED 7 đoạn trên FX5 thì dùng lệnh gì?",
+      "answer": "BCD (16 bit, 4 chữ số) hoặc DBCD (32 bit, 8 chữ số).",
+      "facts": [
+        [
+          "BCD"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            324,
+            327
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "đổi nhị phân BCD",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_bcd",
+              "fx5_bcdp",
+              "fx5_dbcd",
+              "fx5_dbcdp"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "I15",
+      "group": "instruction",
+      "lang": "en",
+      "style": "paraphrase",
+      "question": "Which IEC function selects one of two inputs based on a BOOL?",
+      "answer": "SEL: OUT = IN0 when G = FALSE, IN1 when G = TRUE.",
+      "facts": [
+        [
+          "SEL"
+        ],
+        [
+          "G"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            28,
+            28
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "select one of two inputs boolean",
+            "family": "iec"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_sel"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "X17 trên FX3U thuộc vùng nào, giá trị thập phân là bao nhiêu?",
+      "answer": "Ngõ vào số X; hậu tố hệ bát phân nên X17 = điểm thứ 15 (thập phân).",
+      "facts": [
+        [
+          "bát phân",
+          "octal"
+        ],
+        [
+          "15"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "X17",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Ngõ vào số"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trên FX3U có địa chỉ X18 không?",
+      "answer": "Không. X dùng hệ bát phân (X0–X7, X10–X17, …) nên không có X18/X19.",
+      "facts": [
+        [
+          "không",
+          "khong",
+          "no",
+          "invalid"
+        ],
+        [
+          "bát phân",
+          "octal"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "X18",
+            "family": "FX3U"
+          },
+          "expect": {
+            "error": true
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "group": "address",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Is T250 on FX3U a retentive timer, and what is its time base?",
+      "answer": "Yes. T250–T255 are 100 ms accumulating (retentive) timers; the current value is kept when the coil turns OFF.",
+      "facts": [
+        [
+          "100 ms",
+          "100ms"
+        ],
+        [
+          "retentive",
+          "accumulat",
+          "tích lũy",
+          "tich luy"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T250",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Timer 100 ms (250–255)"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Timer T32 trên FX1S có bước thời gian bao nhiêu?",
+      "answer": "T32–T62: 100 ms khi M8028 OFF, 10 ms khi M8028 ON.",
+      "facts": [
+        [
+          "M8028"
+        ],
+        [
+          "10 ms",
+          "10ms"
+        ],
+        [
+          "100 ms",
+          "100ms"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "34144d82e28b",
+          "pages": [
+            87,
+            92
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T32",
+            "family": "FX1S"
+          },
+          "expect": {
+            "region": "Timer T32–T62"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "D7999 trên FX2N có giữ dữ liệu khi mất điện không?",
+      "answer": "Có. D512–D7999 là vùng latch cố định.",
+      "facts": [
+        [
+          "latch",
+          "giữ",
+          "retentive"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "34144d82e28b",
+          "pages": [
+            87,
+            92
+          ]
+        },
+        {
+          "doc_id": "1931a0067a94",
+          "pages": [
+            135,
+            136
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "D7999",
+            "family": "FX2N"
+          },
+          "expect": {
+            "region": "Thanh ghi D512–D7999"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "C235 trên FX3U là loại bộ đếm gì?",
+      "answer": "Bộ đếm tốc độ cao hai chiều 32 bit, một pha một ngõ đếm (C235–C245).",
+      "facts": [
+        [
+          "tốc độ cao",
+          "toc do cao",
+          "high-speed",
+          "high speed"
+        ],
+        [
+          "32"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "C235",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Bộ đếm tốc độ cao (235–245)"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "group": "address",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Is M500 on FX3U latched?",
+      "answer": "M500–M1023 are latched by default, but the latch range can be changed by parameter.",
+      "facts": [
+        [
+          "latch"
+        ],
+        [
+          "parameter",
+          "tham số",
+          "configurable",
+          "có thể đổi"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "M500",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Relay phụ latch có thể đổi"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Timer T200 trên FX1N đếm theo đơn vị thời gian nào?",
+      "answer": "10 ms (T200–T245).",
+      "facts": [
+        [
+          "10 ms",
+          "10ms"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "34144d82e28b",
+          "pages": [
+            87,
+            92
+          ]
+        },
+        {
+          "doc_id": "64c59126006b",
+          "pages": [
+            119,
+            121
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T200",
+            "family": "FX1N"
+          },
+          "expect": {
+            "region": "Timer T200–T245"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "group": "address",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trên FX3U, những timer nào vẫn giữ giá trị khi cuộn dây tắt hoặc mất điện?",
+      "answer": "Timer tích lũy T246–T249 (1 ms) và T250–T255 (100 ms).",
+      "facts": [
+        [
+          "T246"
+        ],
+        [
+          "T250"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "timer giữ giá trị mất điện",
+            "vendor": "mitsubishi"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "42ccf0ec3a21",
+              "b227f70c645d",
+              "e01f17403fe8"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "search_manual",
+          "as": "translated",
+          "args": {
+            "query": "accumulating timer",
+            "vendor": "mitsubishi",
+            "family": "FX3"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "42ccf0ec3a21",
+              "b227f70c645d",
+              "e01f17403fe8"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "group": "address",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Where is Q0.0 on an FX3U?",
+      "answer": "FX3U has no Q area (Q0.0 is Siemens notation); outputs are Y0, Y1, … in octal.",
+      "facts": [
+        [
+          "Y0",
+          "Y"
+        ],
+        [
+          "Siemens",
+          "no Q",
+          "không có"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "Q0",
+            "family": "FX3U"
+          },
+          "expect": {
+            "none": true
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "D8000 trên FX3U là vùng gì?",
+      "answer": "Thanh ghi dữ liệu đặc biệt (D8000–D8511), dùng cho chức năng hệ thống.",
+      "facts": [
+        [
+          "đặc biệt",
+          "dac biet",
+          "special"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "D8000",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Thanh ghi dữ liệu đặc biệt"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "group": "cross",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Timer tích lũy T250 của FX3U khi chuyển sang FX5U thì dùng gì?",
+      "answer": "Dùng timer tích lũy ST với OUT ST (100 ms); kiểm tra lại preset và đơn vị.",
+      "facts": [
+        [
+          "ST"
+        ],
+        [
+          "OUT ST",
+          "OUT  ST"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            138,
+            140
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T250",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Timer 100 ms (250–255)"
+          },
+          "k": 1
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "OUT ST",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_out_st"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "group": "cross",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "TON của IEC và TON (FB chuẩn) của FX5 khác nhau thế nào?",
+      "answer": "Cùng ý nghĩa trễ bật; nêu chữ ký từng bên theo bản ghi và nguồn (IEC 63b123cc9026 tr.40–41; FX5 31932c6bc71b tr.1393–1394).",
+      "facts": [
+        [
+          "TON"
+        ],
+        [
+          "PT"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            40,
+            41
+          ]
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            1393,
+            1394
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "TON"
+          },
+          "expect": {
+            "ids_all": [
+              "iec1996_ton",
+              "fx5_ton"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "group": "cross",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Timer TON trên S7-1200 được mô tả ở đâu trong manual?",
+      "answer": "S7-1200 System Manual, mục 8.2 Timer operations.",
+      "facts": [
+        [
+          "TON"
+        ],
+        [
+          "2858fe1bb0a9",
+          "8.2"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            201,
+            206
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "Timer TON",
+            "family": "S7-1200"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "2858fe1bb0a9"
+            ],
+            "pages": [
+              201,
+              206
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "group": "cross",
+      "lang": "en",
+      "style": "keyword",
+      "question": "How does the Omron CP1E TIM instruction work?",
+      "answer": "TIM/TIMX: decrementing timer with 0.1 s units; PV resets to SV when the input turns OFF.",
+      "facts": [
+        [
+          "0.1"
+        ],
+        [
+          "decrement",
+          "giảm",
+          "SV"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "a06e9257be1d",
+          "pages": [
+            102,
+            104
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "TIM timer",
+            "vendor": "omron",
+            "family": "CP1E"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "a06e9257be1d"
+            ],
+            "pages": [
+              102,
+              104
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "group": "cross",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What timer instructions does Panasonic FP0R have and what are their time bases?",
+      "answer": "TML 0.001 s, TMR 0.01 s, TMX 0.1 s, TMY 1 s (on-delay timers).",
+      "facts": [
+        [
+          "TMX"
+        ],
+        [
+          "TMR"
+        ],
+        [
+          "0.1"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "cf83f16babc5",
+          "pages": [
+            72,
+            78
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "TMX timer",
+            "vendor": "panasonic"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "cf83f16babc5"
+            ],
+            "pages": [
+              72,
+              78
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "group": "cross",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trên Siemens S7-1200, khối nào tương đương bộ đếm lên?",
+      "answer": "CTU (IEC counter, mục 8.3 Counter operations).",
+      "facts": [
+        [
+          "CTU"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            209,
+            211
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "bộ đếm lên",
+            "vendor": "siemens"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "2858fe1bb0a9"
+            ],
+            "pages": [
+              209,
+              211
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "search_manual",
+          "as": "translated",
+          "args": {
+            "query": "CTU count up",
+            "vendor": "siemens",
+            "family": "S7-1200"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "2858fe1bb0a9"
+            ],
+            "pages": [
+              209,
+              211
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "group": "cross",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Where are timer instructions described for VEICHI VC series PLCs?",
+      "answer": "VC Series Programming Manual, chapter 5 Basic instructions (5.4 timers); VC5 custom FB manual chapter 7.",
+      "facts": [
+        [
+          "8d9225e42bea",
+          "815ecda65f83"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            86,
+            90
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "timer instruction",
+            "vendor": "veichi"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "8d9225e42bea",
+              "815ecda65f83"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "group": "cross",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Timer 1 ms trên FX1S và FX3U khác nhau thế nào?",
+      "answer": "FX1S chỉ có T63 (1 ms, thường); FX3U có T256–T511 (1 ms thường) và T246–T249 (1 ms tích lũy).",
+      "facts": [
+        [
+          "T63"
+        ],
+        [
+          "T256"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T63",
+            "family": "FX1S"
+          },
+          "expect": {
+            "region": "Timer T63–T63"
+          },
+          "k": 1
+        },
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T256",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Timer 1 ms (256–511)"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "group": "manual",
+      "lang": "en",
+      "style": "keyword",
+      "question": "How is the CRC calculated in Modbus RTU?",
+      "answer": "CRC-16 over the frame; see MODBUS over Serial Line V1.02 (CRC generation), LSB first.",
+      "facts": [
+        [
+          "CRC"
+        ],
+        [
+          "85a91e278b26"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "85a91e278b26",
+          "pages": [
+            13,
+            15
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "Modbus RTU CRC"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "85a91e278b26"
+            ],
+            "pages": [
+              13,
+              15
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "group": "manual",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Đọc thanh ghi holding qua Modbus dùng mã hàm nào?",
+      "answer": "Mã hàm 03 (0x03) Read Holding Registers.",
+      "facts": [
+        [
+          "03",
+          "0x03"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "f80d0d7132fd",
+          "pages": [
+            15,
+            15
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "đọc thanh ghi holding Modbus"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "f80d0d7132fd"
+            ],
+            "pages": [
+              15,
+              16
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "search_manual",
+          "as": "translated",
+          "args": {
+            "query": "Read Holding Registers 0x03",
+            "vendor": "modbus"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "f80d0d7132fd"
+            ],
+            "pages": [
+              15,
+              16
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "group": "manual",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Where is MC_Power specified in PLCopen Motion Part 1?",
+      "answer": "Section 3.1 MC_Power.",
+      "facts": [
+        [
+          "MC_Power"
+        ],
+        [
+          "3.1",
+          "adac5d8d5f77"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            29,
+            29
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "MC_Power",
+            "vendor": "plcopen"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "adac5d8d5f77"
+            ],
+            "pages": [
+              29,
+              29
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "K01",
+      "group": "code",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Viết chương trình start-stop tự giữ cho FX3U: X0 nút start (NO), X1 nút stop (NC), Y0 động cơ.",
+      "answer": "Rung: (X0 OR Y0) AND X1 → Y0. Stop dùng tiếp điểm NC phần cứng nên trong chương trình dùng tiếp điểm thường mở X1.",
+      "facts": [
+        [
+          "X0"
+        ],
+        [
+          "X1"
+        ],
+        [
+          "Y0"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": true
+      },
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "X1",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Ngõ vào số"
+          },
+          "k": 1
+        },
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "Y0",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Ngõ ra số"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "group": "code",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Đảo chiều động cơ trên FX3U: X0 chạy thuận, X1 chạy nghịch, X2 dừng (NC); Y0 thuận, Y1 nghịch; có khóa chéo.",
+      "answer": "Hai rung tự giữ; rung thuận có tiếp điểm NC Y1, rung nghịch có tiếp điểm NC Y0; X2 nối tiếp cả hai.",
+      "facts": [
+        [
+          "Y0"
+        ],
+        [
+          "Y1"
+        ],
+        [
+          "X2"
+        ],
+        [
+          "khóa chéo",
+          "khoa cheo",
+          "interlock"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": true
+      },
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "X2",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Ngõ vào số"
+          },
+          "k": 1
+        },
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "Y1",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Ngõ ra số"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "K03",
+      "group": "code",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trên FX3U, khi X0 bật thì sau 5 giây bật Y0, dùng timer T0.",
+      "answer": "T0 là timer 100 ms nên preset K50: LD X0, OUT T0 K50; LD T0, OUT Y0.",
+      "facts": [
+        [
+          "K50"
+        ],
+        [
+          "T0"
+        ],
+        [
+          "100 ms",
+          "100ms"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": true
+      },
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T0",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Timer 100 ms (0–191)"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "K04",
+      "group": "code",
+      "lang": "en",
+      "style": "keyword",
+      "question": "IEC ST: count 10 products on a sensor with CTU, then turn on a done output; reset with a button.",
+      "answer": "CTU instance with CU := sensor, R := reset, PV := 10; Done := Q.",
+      "facts": [
+        [
+          "CTU"
+        ],
+        [
+          "PV"
+        ],
+        [
+          "10"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": true
+      },
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            39,
+            39
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "CTU",
+            "family": "iec"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_ctu"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "K05",
+      "group": "code",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Viết chương trình đèn nhấp nháy 1 Hz (sáng 0,5 s, tắt 0,5 s) trên FX5U.",
+      "answer": "Hai timer 100 ms nối vòng (OUT T, K5) hoặc FB TON; đầu ra theo một trong hai timer.",
+      "facts": [
+        [
+          "T",
+          "TON"
+        ],
+        [
+          "K5",
+          "0.5",
+          "0,5",
+          "500"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": true
+      },
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            138,
+            140
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "query": "timer",
+            "family": "FX5"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_out_t",
+              "fx5_ton"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "K06",
+      "group": "code",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Máy bơm FX3U: bơm chạy khi nước xuống mức thấp (X0), dừng khi lên mức cao (X1); Y0 là bơm.",
+      "answer": "SET Y0 khi X0 (mức thấp) và RST Y0 khi X1 (mức cao), hoặc rung tự giữ có X1 làm điều kiện dừng.",
+      "facts": [
+        [
+          "Y0"
+        ],
+        [
+          "X0"
+        ],
+        [
+          "X1"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": true
+      },
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            93
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "Y0",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Ngõ ra số"
+          },
+          "k": 1
+        }
+      ]
+    },
+    {
+      "id": "K07",
+      "group": "code",
+      "lang": "en",
+      "style": "keyword",
+      "question": "PLCopen ST: power on an axis and then move it to absolute position 100.",
+      "answer": "MC_Power (Enable := TRUE) then, once Status is TRUE, MC_MoveAbsolute (Execute rising edge, Position := 100).",
+      "facts": [
+        [
+          "MC_Power"
+        ],
+        [
+          "MC_MoveAbsolute"
+        ],
+        [
+          "Execute"
+        ],
+        [
+          "100"
+        ]
+      ],
+      "code": {
+        "require_st": true,
+        "require_ladder": false
+      },
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            29,
+            35
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "MC_Power"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_power"
+            ]
+          },
+          "k": 3
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "mnemonic": "MC_MoveAbsolute"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_moveabsolute"
+            ]
+          },
+          "k": 3
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trong ST theo IEC, hàm nào lấy độ lớn của số mà bỏ dấu âm?",
+      "answer": "ABS trả về trị tuyệt đối của đầu vào kiểu số.",
+      "facts": [
+        [
+          "ABS"
+        ],
+        [
+          "trị tuyệt đối",
+          "absolute value"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            26,
+            26
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "query": "lấy độ lớn của số"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_abs"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "mnemonic": "ABS"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_abs"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trong IEC 61131-3, khối nào tạo xung khi tín hiệu chuyển từ bật sang tắt?",
+      "answer": "F_TRIG phát hiện cạnh xuống của CLK; Q bằng TRUE từ lần gọi phát hiện cạnh đến lần gọi tiếp theo.",
+      "facts": [
+        [
+          "F_TRIG"
+        ],
+        [
+          "cạnh xuống",
+          "falling edge"
+        ],
+        [
+          "CLK"
+        ],
+        [
+          "Q"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            38,
+            39
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "query": "tín hiệu chuyển từ bật sang tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_f_trig"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "mnemonic": "F_TRIG"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_f_trig"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "PLCopen Motion có khối nào dừng trục có điều khiển trong vận hành nhưng cho phép lệnh chuyển động khác thay thế?",
+      "answer": "MC_Halt dừng có điều khiển, qua DiscreteMotion tới Standstill; lệnh chuyển động phù hợp có thể thay thế.",
+      "facts": [
+        [
+          "MC_Halt"
+        ],
+        [
+          "Standstill"
+        ],
+        [
+          "thay thế",
+          "override",
+          "abort"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            33,
+            33
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "PLCopen Motion Control Part 1 v2.0",
+            "query": "dừng trục có điều khiển"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_halt"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "PLCopen Motion Control Part 1 v2.0",
+            "mnemonic": "MC_Halt"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_halt"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Với MC_Stop, điều kiện nào cho phép thoát trạng thái Stopping?",
+      "answer": "Done phải TRUE và Execute phải FALSE; MC_Stop giữ trục ở Stopping cho tới khi thỏa cả hai.",
+      "facts": [
+        [
+          "Done"
+        ],
+        [
+          "Execute"
+        ],
+        [
+          "FALSE"
+        ],
+        [
+          "Stopping"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            31,
+            31
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "PLCopen Motion Control Part 1 v2.0",
+            "mnemonic": "MC_Stop"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_stop"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "group": "instruction",
+      "lang": "en",
+      "style": "paraphrase",
+      "question": "Which PLCopen motion block acknowledges axis errors to leave ErrorStop?",
+      "answer": "MC_Reset clears axis-related errors when permitted; the resulting state is Standstill or Disabled.",
+      "facts": [
+        [
+          "MC_Reset"
+        ],
+        [
+          "Standstill"
+        ],
+        [
+          "Disabled"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            80,
+            80
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "PLCopen Motion Control Part 1 v2.0",
+            "query": "acknowledges axis errors"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_reset"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "PLCopen Motion Control Part 1 v2.0",
+            "mnemonic": "MC_Reset"
+          },
+          "expect": {
+            "ids_any": [
+              "plcopen_mc1v2_mc_reset"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "FX5 cần nạp cùng một giá trị 16 bit vào nhiều thanh ghi liên tiếp, dùng lệnh nào?",
+      "answer": "FMOV sao chép cùng giá trị 16 bit từ s vào n word liên tiếp bắt đầu tại d.",
+      "facts": [
+        [
+          "FMOV"
+        ],
+        [
+          "16 bit",
+          "16-bit"
+        ],
+        [
+          "liên tiếp",
+          "consecutive"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            415,
+            416
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "query": "nạp cùng một giá trị vào nhiều thanh ghi liên tiếp"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_fmov"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "FMOV"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_fmov"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trên FX5, làm thế nào đổi chỗ byte cao và byte thấp trong một word?",
+      "answer": "SWAP hoán đổi byte cao và byte thấp của thiết bị đích 16 bit.",
+      "facts": [
+        [
+          "SWAP"
+        ],
+        [
+          "byte cao",
+          "upper byte",
+          "high byte"
+        ],
+        [
+          "byte thấp",
+          "lower byte",
+          "low byte"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            423,
+            423
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "query": "đổi chỗ byte cao và byte thấp"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_swap"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "SWAP"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_swap"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "group": "instruction",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What is the width of a normal FX5 MOV transfer and when is it executed?",
+      "answer": "MOV copies one 16-bit value from s to d on every scan while the condition is ON.",
+      "facts": [
+        [
+          "16-bit",
+          "16 bit"
+        ],
+        [
+          "every scan",
+          "each scan"
+        ],
+        [
+          "s"
+        ],
+        [
+          "d"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            403,
+            404
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "MOV"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_mov"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "S7-1200 có hàm nào đưa giá trị đo từ miền MIN đến MAX về khoảng 0 đến 1?",
+      "answer": "NORM_X: OUT = (VALUE - MIN) / (MAX - MIN); nếu VALUE nằm trong miền thì OUT từ 0.0 đến 1.0.",
+      "facts": [
+        [
+          "NORM_X"
+        ],
+        [
+          "VALUE - MIN",
+          "VALUE−MIN"
+        ],
+        [
+          "MAX - MIN",
+          "MAX−MIN"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            268,
+            269
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "query": "đưa giá trị đo về khoảng 0 đến 1"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_norm_x"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "NORM_X"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_norm_x"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "group": "instruction",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What formula does SCALE_X use on S7-1200?",
+      "answer": "OUT = VALUE × (MAX - MIN) + MIN.",
+      "facts": [
+        [
+          "VALUE"
+        ],
+        [
+          "MAX - MIN",
+          "MAX−MIN"
+        ],
+        [
+          "+ MIN"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            268,
+            269
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "SCALE_X"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_scale_x"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trong PID_Compact, làm sao yêu cầu chuyển sang chế độ tự động bằng giao diện Mode khi ManualEnable và Reset đều FALSE?",
+      "answer": "Đặt Mode = 3 rồi tạo cạnh lên ModeActivate; State = 3 biểu thị Automatic mode khi đã chuyển.",
+      "facts": [
+        [
+          "Mode = 3",
+          "Mode=3"
+        ],
+        [
+          "ModeActivate"
+        ],
+        [
+          "cạnh lên",
+          "rising edge"
+        ],
+        [
+          "State = 3",
+          "State=3"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "8a53125452ab",
+          "pages": [
+            261,
+            263
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200/S7-1500",
+            "mnemonic": "PID_Compact"
+          },
+          "expect": {
+            "ids_any": [
+              "s7pid_pid_compact"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Với Veichi VC, lệnh phát xung chạy tới vị trí đích tuyệt đối có hai tham số vị trí và tần số nào?",
+      "answer": "DRVA: S1 là vị trí tuyệt đối đích, S2 là tần số Hz.",
+      "facts": [
+        [
+          "DRVA"
+        ],
+        [
+          "S1"
+        ],
+        [
+          "tuyệt đối",
+          "absolute"
+        ],
+        [
+          "S2"
+        ],
+        [
+          "Hz"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            243,
+            243
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "query": "phát xung chạy tới vị trí đích tuyệt đối"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_drva"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "mnemonic": "DRVA"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_drva"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Veichi VC: nếu cần chạy một số xung tương đối so với vị trí hiện tại, dùng lệnh nào và đặt tham số vị trí ở đâu?",
+      "answer": "DRVI; S1 là số xung tương đối, S2 là tần số Hz.",
+      "facts": [
+        [
+          "DRVI"
+        ],
+        [
+          "S1"
+        ],
+        [
+          "tương đối",
+          "relative"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            242,
+            242
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "query": "chạy một số xung tương đối"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_drvi"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "mnemonic": "DRVI"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_drvi"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Trên CP1E, khối nào giữ bit với hai điều kiện đặt và xóa riêng; khi cả hai cùng bật thì xóa thắng?",
+      "answer": "KEEP(011) giữ trạng thái bit, reset ưu tiên khi cả hai điều kiện ON.",
+      "facts": [
+        [
+          "KEEP"
+        ],
+        [
+          "reset ưu tiên",
+          "ưu tiên reset",
+          "reset takes precedence"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "a06e9257be1d",
+          "pages": [
+            57,
+            60
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "CP1E",
+            "query": "giữ bit với hai điều kiện đặt và xóa riêng"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_keep"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "CP1E",
+            "mnemonic": "KEEP"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_keep"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "group": "instruction",
+      "lang": "en",
+      "style": "paraphrase",
+      "question": "Which FP0R instruction latches an output with separate set and reset conditions?",
+      "answer": "KP (Keep) latches the output; reset has priority when both conditions are ON.",
+      "facts": [
+        [
+          "KP"
+        ],
+        [
+          "reset has priority",
+          "reset priority"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "cf83f16babc5",
+          "pages": [
+            67,
+            68
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "FP0R",
+            "query": "latches an output with separate set and reset conditions"
+          },
+          "expect": {
+            "ids_any": [
+              "panasonic_fp0r_kp"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "FP0R",
+            "mnemonic": "KP"
+          },
+          "expect": {
+            "ids_any": [
+              "panasonic_fp0r_kp"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B16",
+      "group": "instruction",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "DL405: IBox nào lấy trị tuyệt đối của giá trị binary 16 bit đồng thời báo số đầu vào âm?",
+      "answer": "ABSBIN trả kết quả trị tuyệt đối binary 32 bit và bật Is Negative nếu đầu vào âm.",
+      "facts": [
+        [
+          "ABSBIN"
+        ],
+        [
+          "32 bit",
+          "32-bit"
+        ],
+        [
+          "Is Negative"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "a2e86730511d",
+          "pages": [
+            172,
+            173
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "DL405",
+            "query": "lấy trị tuyệt đối đồng thời báo số đầu vào âm"
+          },
+          "expect": {
+            "ids_any": [
+              "ad_dl405_absbin"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "DL405",
+            "mnemonic": "ABSBIN"
+          },
+          "expect": {
+            "ids_any": [
+              "ad_dl405_absbin"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B17",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "FX1N: M400 nằm trong dải relay nào và cơ chế lưu gì?",
+      "answer": "M400 nằm trong M384–M511, relay latch lưu EEPROM.",
+      "facts": [
+        [
+          "M384"
+        ],
+        [
+          "M511"
+        ],
+        [
+          "EEPROM"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "64c59126006b",
+          "pages": [
+            50,
+            50
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "M400",
+            "family": "FX1N"
+          },
+          "expect": {
+            "region": "Relay M384–M511"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B18",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "T246 trên FX1N có độ phân giải bao nhiêu và có tích lũy không?",
+      "answer": "T246 thuộc T246–T249, timer tích lũy 1 ms.",
+      "facts": [
+        [
+          "T246"
+        ],
+        [
+          "T249"
+        ],
+        [
+          "1 ms",
+          "1ms"
+        ],
+        [
+          "tích lũy",
+          "retentive"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "34144d82e28b",
+          "pages": [
+            87,
+            87
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T246",
+            "family": "FX1N"
+          },
+          "expect": {
+            "region": "Timer T246–T249"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B19",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "M600 của FX2N thuộc vùng M nào?",
+      "answer": "M600 thuộc M500–M1023, vùng relay latch mặc định.",
+      "facts": [
+        [
+          "M500"
+        ],
+        [
+          "M1023"
+        ],
+        [
+          "latch",
+          "battery backup"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "1931a0067a94",
+          "pages": [
+            135,
+            135
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "M600",
+            "family": "FX2N"
+          },
+          "expect": {
+            "region": "Relay M500–M1023"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B20",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trên FX2N, T192 thuộc nhóm timer nào khi lập trình chương trình con hoặc ngắt?",
+      "answer": "T192 thuộc T192–T199, timer 100 ms dùng trong routine chương trình con hoặc ngắt.",
+      "facts": [
+        [
+          "T192"
+        ],
+        [
+          "T199"
+        ],
+        [
+          "100 ms",
+          "100ms"
+        ],
+        [
+          "chương trình con",
+          "subroutine",
+          "CALL"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "34144d82e28b",
+          "pages": [
+            87,
+            90
+          ]
+        },
+        {
+          "doc_id": "1931a0067a94",
+          "pages": [
+            135,
+            135
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T192",
+            "family": "FX2N"
+          },
+          "expect": {
+            "region": "Timer T192–T199"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B21",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "M1024 trên FX3U là relay latch cố định hay vùng thường?",
+      "answer": "M1024 là đầu vùng latch cố định M1024–M7679, lưu bằng pin.",
+      "facts": [
+        [
+          "latch cố định",
+          "fixed"
+        ],
+        [
+          "M7679"
+        ],
+        [
+          "pin",
+          "battery"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "pages": [
+            90,
+            90
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "M1024",
+            "family": "FX3U"
+          },
+          "expect": {
+            "region": "Relay phụ latch cố định"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B22",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "CP1H: H10.00 là bit thuộc vùng gì và ở word số mấy?",
+      "answer": "Holding Bit Area; bit 00 của word H10, vùng H0–H511.",
+      "facts": [
+        [
+          "Holding Bit Area",
+          "holding"
+        ],
+        [
+          "H10"
+        ],
+        [
+          "00"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "54e35e85ab3a",
+          "pages": [
+            120,
+            122
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "H10.00",
+            "family": "CP1H"
+          },
+          "expect": {
+            "region": "Holding Bit Area"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B23",
+      "group": "address",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Is A500.00 in the CP1H auxiliary destination operand range?",
+      "answer": "Yes; A500.00 lies in A448–A959, the auxiliary destination operand range. Individual bits may have specific restrictions.",
+      "facts": [
+        [
+          "A448"
+        ],
+        [
+          "A959"
+        ],
+        [
+          "auxiliary"
+        ],
+        [
+          "destination"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "54e35e85ab3a",
+          "pages": [
+            120,
+            120
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "A500.00",
+            "family": "CP1H"
+          },
+          "expect": {
+            "region": "Auxiliary Area (destination operand range)"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B24",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "FP0R C32: DT100 có thuộc vùng tự động sao lưu khi mất nguồn không?",
+      "answer": "Không. DT100 là data register 16 bit vùng không giữ; vùng DT tự sao lưu của C32 là DT32450–DT32764.",
+      "facts": [
+        [
+          "16 bit",
+          "16-bit"
+        ],
+        [
+          "không giữ",
+          "non-hold",
+          "nonretentive"
+        ],
+        [
+          "DT32450"
+        ],
+        [
+          "DT32764"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "ca75ee5fff0d",
+          "pages": [
+            247,
+            247
+          ]
+        },
+        {
+          "doc_id": "ca75ee5fff0d",
+          "pages": [
+            252,
+            252
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "DT100",
+            "family": "FP0R C32"
+          },
+          "expect": {
+            "region": "Data register non-hold (C32)"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B25",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "S7-1200: IW20 đọc kiểu vùng nhớ nào và bắt đầu ở byte nào?",
+      "answer": "IW20 là word 16 bit thuộc process image input, bắt đầu tại byte 20.",
+      "facts": [
+        [
+          "16 bit",
+          "16-bit",
+          "word"
+        ],
+        [
+          "process image input",
+          "ảnh tiến trình ngõ vào"
+        ],
+        [
+          "20"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            88,
+            89
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "IW20",
+            "family": "S7-1200"
+          },
+          "expect": {
+            "region": "Process image input"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B26",
+      "group": "address",
+      "lang": "en",
+      "style": "keyword",
+      "question": "What does Q2.3 address on S7-1200?",
+      "answer": "Process image output, byte 2, bit 3.",
+      "facts": [
+        [
+          "process image output"
+        ],
+        [
+          "byte 2"
+        ],
+        [
+          "bit 3"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            88,
+            90
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "Q2.3",
+            "family": "S7-1200"
+          },
+          "expect": {
+            "region": "Process image output"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B27",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trên S7-200 SMART SR/ST, AIW4 là ngõ vào hay ngõ ra, có ghi được không?",
+      "answer": "AIW4 là analog input word tại byte chẵn 4, chỉ đọc.",
+      "facts": [
+        [
+          "analog input",
+          "ngõ vào analog"
+        ],
+        [
+          "word"
+        ],
+        [
+          "chỉ đọc",
+          "read-only"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "e01b21f7169d",
+          "pages": [
+            73,
+            73
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "AIW4",
+            "family": "S7-200 SMART"
+          },
+          "expect": {
+            "region": "Analog input (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B28",
+      "group": "address",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Timer T210 trên Veichi VC1 có bước thời gian bao nhiêu?",
+      "answer": "T210 thuộc nhóm T210–T251, độ phân giải 10 ms.",
+      "facts": [
+        [
+          "T210"
+        ],
+        [
+          "T251"
+        ],
+        [
+          "10 ms",
+          "10ms"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            49,
+            51
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "map_address",
+          "as": "literal",
+          "args": {
+            "address": "T210",
+            "family": "VC1"
+          },
+          "expect": {
+            "region": "Timer 10 ms"
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B29",
+      "group": "cross",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "So sánh tên khối chốt ưu tiên xóa trên IEC, S7-1200, CP1E và FP0R khi cả hai đầu vào cùng bật.",
+      "answer": "IEC RS, S7-1200 SR, CP1E KEEP và FP0R KP đều ưu tiên reset, đầu ra về 0 khi cả hai đầu vào bật.",
+      "facts": [
+        [
+          "RS"
+        ],
+        [
+          "SR"
+        ],
+        [
+          "KEEP"
+        ],
+        [
+          "KP"
+        ],
+        [
+          "reset"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            38,
+            38
+          ]
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            197,
+            197
+          ]
+        },
+        {
+          "doc_id": "a06e9257be1d",
+          "pages": [
+            57,
+            60
+          ]
+        },
+        {
+          "doc_id": "cf83f16babc5",
+          "pages": [
+            67,
+            68
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "query": "chốt ưu tiên xóa"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_rs"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "query": "chốt ưu tiên xóa"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_sr"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "CP1E",
+            "query": "chốt ưu tiên xóa"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_keep"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "FP0R",
+            "query": "chốt ưu tiên xóa"
+          },
+          "expect": {
+            "ids_any": [
+              "panasonic_fp0r_kp"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "mnemonic": "RS"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_rs"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "SR"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_sr"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "CP1E",
+            "mnemonic": "KEEP"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_keep"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "FP0R",
+            "mnemonic": "KP"
+          },
+          "expect": {
+            "ids_any": [
+              "panasonic_fp0r_kp"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B30",
+      "group": "cross",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "RST trên FX5 và Veichi VC khác RSET trên CP1E thế nào về đích timer/counter?",
+      "answer": "FX5 RST và VC RST hỗ trợ xóa giá trị timer/counter; CP1E RSET chỉ xóa bit thường, không dùng cho timer/counter.",
+      "facts": [
+        [
+          "RST"
+        ],
+        [
+          "RSET"
+        ],
+        [
+          "timer"
+        ],
+        [
+          "counter"
+        ],
+        [
+          "bit"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            149,
+            150
+          ]
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            82,
+            83
+          ]
+        },
+        {
+          "doc_id": "a06e9257be1d",
+          "pages": [
+            65,
+            66
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "RST"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_rst"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "mnemonic": "RST"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_rst"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "CP1E",
+            "mnemonic": "RSET"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_rset"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B31",
+      "group": "cross",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Khi chuyển logic trễ tắt giữa FX5, S7-1200 và Veichi VC, tham số thời gian khác nhau thế nào?",
+      "answer": "FX5 TOF và S7-1200 TOF dùng PT theo giao diện FB; VC TOF dùng preset S theo bước thời gian của thiết bị T.",
+      "facts": [
+        [
+          "TOF"
+        ],
+        [
+          "PT"
+        ],
+        [
+          "S"
+        ],
+        [
+          "bước",
+          "time base"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            1395,
+            1396
+          ]
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            201,
+            206
+          ]
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            87,
+            88
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "query": "trễ tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_tof"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "query": "trễ tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_tof"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "query": "trễ tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_tof"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "TOF"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_tof"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "TOF"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_tof"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "mnemonic": "TOF"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_tof"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B32",
+      "group": "cross",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Compare FX5 CTU and Veichi VC CTU after the preset is reached, and the S7-1200 output condition.",
+      "answer": "FX5 CTU stops incrementing at PV; VC CTU continues to count up to 32767; S7-1200 CTU asserts Q when CV >= PV.",
+      "facts": [
+        [
+          "PV"
+        ],
+        [
+          "32767",
+          "32.767",
+          "32,767"
+        ],
+        [
+          "CV >= PV",
+          "CV ≥ PV"
+        ],
+        [
+          "Q"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            1382,
+            1383
+          ]
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            89,
+            89
+          ]
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            209,
+            211
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "CTU"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_ctu"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "mnemonic": "CTU"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_ctu"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "CTU"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_ctu"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B33",
+      "group": "cross",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Để mở đầu rung bằng xung cạnh xuống, FX5, Veichi VC và CP1E dùng tên lệnh nào?",
+      "answer": "FX5 LDF, Veichi VC LDF, CP1E %LD; chúng phát hiện chuyển ON sang OFF của bit.",
+      "facts": [
+        [
+          "LDF"
+        ],
+        [
+          "%LD"
+        ],
+        [
+          "ON"
+        ],
+        [
+          "OFF"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            123,
+            126
+          ]
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "pages": [
+            78,
+            79
+          ]
+        },
+        {
+          "doc_id": "a06e9257be1d",
+          "pages": [
+            43,
+            44
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "query": "mở đầu rung bằng xung cạnh xuống"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_ldf"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "query": "mở đầu rung bằng xung cạnh xuống"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_ldf"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "CP1E",
+            "query": "mở đầu rung bằng xung cạnh xuống"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_ld_down"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "LDF"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_ldf"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+            "mnemonic": "LDF"
+          },
+          "expect": {
+            "ids_any": [
+              "veichi_vc_ldf"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "CP1E",
+            "mnemonic": "%LD"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_ld_down"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B34",
+      "group": "cross",
+      "lang": "vi",
+      "style": "paraphrase",
+      "question": "Tên lệnh đặt và giữ bit sau khi điều kiện tắt trên FX5, S7-1200 và FP0R là gì?",
+      "answer": "FX5 SET, S7-1200 S và FP0R SET; khi điều kiện kích hoạt OFF, bit giữ giá trị đã đặt.",
+      "facts": [
+        [
+          "SET"
+        ],
+        [
+          "S"
+        ],
+        [
+          "giữ",
+          "retain"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "31932c6bc71b",
+          "pages": [
+            147,
+            148
+          ]
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            196,
+            196
+          ]
+        },
+        {
+          "doc_id": "cf83f16babc5",
+          "pages": [
+            64,
+            66
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "iQ-F/FX5",
+            "query": "đặt và giữ bit sau khi điều kiện tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_set"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "query": "đặt và giữ bit sau khi điều kiện tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_s"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "FP0R",
+            "query": "đặt và giữ bit sau khi điều kiện tắt"
+          },
+          "expect": {
+            "ids_any": [
+              "panasonic_fp0r_set"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "iQ-F/FX5",
+            "mnemonic": "SET"
+          },
+          "expect": {
+            "ids_any": [
+              "fx5_set"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "S"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_s"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "translated",
+          "args": {
+            "family": "FP0R",
+            "mnemonic": "SET"
+          },
+          "expect": {
+            "ids_any": [
+              "panasonic_fp0r_set"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B35",
+      "group": "cross",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "S7-1200 SET_BF và CP1E SETA khác nhau thế nào khi chỉ định dải bit cần đặt?",
+      "answer": "SET_BF đặt n bit liên tiếp bắt đầu tại OUT; SETA đặt N2 bit từ bit N1 của word D, có thể sang word kế tiếp.",
+      "facts": [
+        [
+          "OUT"
+        ],
+        [
+          "N2"
+        ],
+        [
+          "N1"
+        ],
+        [
+          "D"
+        ],
+        [
+          "liên tiếp",
+          "consecutive"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            196,
+            196
+          ]
+        },
+        {
+          "doc_id": "a06e9257be1d",
+          "pages": [
+            67,
+            68
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "SET_BF"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_set_bf"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "CP1E",
+            "mnemonic": "SETA"
+          },
+          "expect": {
+            "ids_any": [
+              "omron_cp1e_seta"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B36",
+      "group": "cross",
+      "lang": "en",
+      "style": "keyword",
+      "question": "For IEC and S7-1200 multi-input XOR, when is the result TRUE?",
+      "answer": "In both, the result is TRUE when an odd number of input bits are TRUE.",
+      "facts": [
+        [
+          "odd"
+        ],
+        [
+          "TRUE"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "63b123cc9026",
+          "pages": [
+            27,
+            27
+          ]
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            194,
+            194
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "IEC 61131-3 (1996 excerpt)",
+            "mnemonic": "XOR"
+          },
+          "expect": {
+            "ids_any": [
+              "iec1996_xor"
+            ]
+          },
+          "k": 5
+        },
+        {
+          "tool": "get_instruction",
+          "as": "literal",
+          "args": {
+            "family": "S7-1200",
+            "mnemonic": "XOR"
+          },
+          "expect": {
+            "ids_any": [
+              "s71200_xor"
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B37",
+      "group": "manual",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trong manual PID_Compact, ErrorBits 16#0000_0002 biểu thị lỗi gì?",
+      "answer": "Giá trị Input_PER không hợp lệ; xem bảng ErrorBits, PDF trang 277.",
+      "facts": [
+        [
+          "Input_PER"
+        ],
+        [
+          "không hợp lệ",
+          "invalid"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "8a53125452ab",
+          "pages": [
+            277,
+            277
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "ErrorBits 0002 Input_PER",
+            "vendor": "siemens"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "8a53125452ab"
+            ],
+            "pages": [
+              277,
+              277
+            ]
+          },
+          "k": 10
+        }
+      ]
+    },
+    {
+      "id": "B38",
+      "group": "manual",
+      "lang": "en",
+      "style": "keyword",
+      "question": "Where is the BCDTOR IBox described in the DL405 instruction manual, and what does K1234 with K1 yield?",
+      "answer": "BCD to Real with Implied Decimal Point (IB-560), PDF pages 34–35; K1234 with K1 yields 123.4.",
+      "facts": [
+        [
+          "IB-560"
+        ],
+        [
+          "123.4"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "a2e86730511d",
+          "pages": [
+            34,
+            35
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "BCDTOR Implied Decimal Point",
+            "family": "DL405"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "a2e86730511d"
+            ],
+            "pages": [
+              34,
+              35
+            ]
+          },
+          "k": 5
+        }
+      ]
+    },
+    {
+      "id": "B39",
+      "group": "manual",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Tài liệu PLCopen Motion Part 1 v2.0 mô tả MC_ReadActualPosition ở mục nào và khi nào đầu ra vị trí hợp lệ?",
+      "answer": "Mục 3.24, PDF trang 73; đọc vị trí tuyệt đối thực tế khi Enable bật và Valid xác nhận dữ liệu hợp lệ.",
+      "facts": [
+        [
+          "3.24"
+        ],
+        [
+          "Enable"
+        ],
+        [
+          "Valid"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "adac5d8d5f77",
+          "pages": [
+            73,
+            73
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "MC_ReadActualPosition",
+            "vendor": "plcopen"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "adac5d8d5f77"
+            ],
+            "pages": [
+              73,
+              73
+            ]
+          },
+          "k": 10
+        }
+      ]
+    },
+    {
+      "id": "B40",
+      "group": "manual",
+      "lang": "vi",
+      "style": "keyword",
+      "question": "Trong System Manual S7-1200, RESET_TIMER tác động lên trường nào của IEC_Timer?",
+      "answer": "RESET_TIMER đưa ELAPSED của cấu trúc IEC_Timer được chỉ định về 0.",
+      "facts": [
+        [
+          "ELAPSED"
+        ],
+        [
+          "IEC_Timer"
+        ],
+        [
+          "0"
+        ]
+      ],
+      "sources": [
+        {
+          "doc_id": "2858fe1bb0a9",
+          "pages": [
+            201,
+            203
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "tool": "search_manual",
+          "as": "literal",
+          "args": {
+            "query": "RESET_TIMER IEC_Timer",
+            "family": "S7-1200"
+          },
+          "expect": {
+            "doc_ids_any": [
+              "2858fe1bb0a9"
+            ],
+            "pages": [
+              201,
+              203
+            ]
+          },
+          "k": 5
+        }
+      ]
+    }
+  ]
+}

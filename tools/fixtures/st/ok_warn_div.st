@@ -1,0 +1,1 @@
+VAR a,b:INT; END_VAR a:=a/b;

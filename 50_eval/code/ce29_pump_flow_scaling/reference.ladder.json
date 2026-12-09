@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.1",
+  "id": "ce29_pump_flow_scaling",
+  "title": "ce29_pump_flow_scaling",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Flow",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "BadSignal",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RawReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce29_pump_flow_scaling",
+      "action": {
+        "kind": "coil",
+        "target": "BadSignal",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 10000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce29_pump_flow_scaling",
+      "action": {
+        "kind": "move",
+        "dst": "Flow",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Thiết kế cho đề ce29_pump_flow_scaling",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "Raw",
+        "dst": "RawReal",
+        "condition": {
+          "op": "contact",
+          "ref": "BadSignal",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Thiết kế cho đề ce29_pump_flow_scaling",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "RawReal",
+        "in2": {
+          "type": "REAL",
+          "value": 0.005
+        },
+        "out": "Flow",
+        "condition": {
+          "op": "contact",
+          "ref": "BadSignal",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Raw": "D0",
+      "Valid": "X000",
+      "Flow": "D1",
+      "BadSignal": "Y000",
+      "RawReal": "D3"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Scale lưu lượng analog"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

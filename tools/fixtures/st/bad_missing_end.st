@@ -1,0 +1,1 @@
+PROGRAM p VAR x:INT; END_VAR x:=1;

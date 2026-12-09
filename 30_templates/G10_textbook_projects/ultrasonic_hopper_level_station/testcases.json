@@ -1,0 +1,2052 @@
+{
+  "template": "ultrasonic_hopper_level_station",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not FeedCmd or MasterEnable",
+    "not FeedCmd or RunEnabled",
+    "not FeedCmd or (EStopOK and StopOK and OverloadOK and SignalOK and HighSwitchOK)",
+    "not FeedCmd or (not SensorFault and not HighTrip and not TimeoutFault)",
+    "RunLamp == FeedCmd",
+    "AlarmLamp == (SensorFault or HighTrip or TimeoutFault or not EStopOK or not OverloadOK)",
+    "Level >= 0.0",
+    "Level <= 100.0",
+    "not FeedCmd or Level <= 75.0"
+  ],
+  "cases": [
+    {
+      "name": "Scale biên rỗng, lọc, trip đầy và giữ khi lỗi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false,
+            "DistanceIn": 12,
+            "InstantLevel": 0,
+            "Level": 0,
+            "Initialized": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 1,
+          "expect": {
+            "DistanceIn": 7.5,
+            "InstantLevel": 50,
+            "Level": 25
+          }
+        },
+        {
+          "in": {
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect": {
+            "DistanceIn": 3,
+            "InstantLevel": 100,
+            "Level": 62.5,
+            "HighTrip": true,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "scans": 3,
+          "expect_each": {
+            "SensorFault": true,
+            "DistanceIn": 3,
+            "InstantLevel": 100,
+            "Level": 62.5,
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start raw lỗi rồi mẫu hợp lệ đầu tiên",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": -1
+          },
+          "scans": 1,
+          "expect": {
+            "SensorFault": true,
+            "Initialized": false,
+            "Level": 0,
+            "DistanceIn": 0,
+            "AlarmLamp": true,
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 6912
+          },
+          "scans": 1,
+          "expect": {
+            "SensorFault": false,
+            "Initialized": true,
+            "Level": 75,
+            "DistanceIn": 5.25,
+            "AlarmLamp": false,
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto hai ngưỡng và tự giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 20736
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false,
+            "Level": 25
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "RunEnabled": true,
+            "AutoDemand": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true,
+            "Level": 12.5
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true,
+            "Level": 31.25
+          }
+        },
+        {
+          "in": {
+            "Raw": 3457
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 4,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 27648
+          },
+          "scans": 2,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên High bằng 75 giữ lệnh",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 6912
+          },
+          "scans": 1,
+          "expect": {
+            "Level": 37.5,
+            "FeedCmd": true,
+            "RunLamp": true,
+            "HighTrip": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 10368
+          },
+          "scans": 1,
+          "expect": {
+            "Level": 50,
+            "FeedCmd": true,
+            "RunLamp": true,
+            "HighTrip": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 6912
+          },
+          "scans": 1,
+          "expect": {
+            "Level": 62.5,
+            "FeedCmd": true,
+            "RunLamp": true,
+            "HighTrip": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 5184
+          },
+          "scans": 1,
+          "expect": {
+            "Level": 71.875,
+            "FeedCmd": true,
+            "RunLamp": true,
+            "HighTrip": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 6048
+          },
+          "scans": 1,
+          "expect": {
+            "Level": 75,
+            "FeedCmd": true,
+            "RunLamp": true,
+            "HighTrip": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 6048
+          },
+          "scans": 1,
+          "expect": {
+            "Level": 76.5625,
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto lạnh Start giữ, nhả rồi nhấn",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": true,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false,
+            "RunEnabled": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ưu tiên và chống tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "MasterEnable": false,
+            "RunEnabled": false,
+            "AutoDemand": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn giữa chừng",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "AlarmLamp": true,
+            "MasterEnable": false,
+            "RunEnabled": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải riêng",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "AlarmLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đứt dây raw âm trong khi chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": true,
+            "AlarmLamp": true,
+            "Level": 0,
+            "DistanceIn": 12,
+            "MasterEnable": false,
+            "Initialized": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Raw trên dải trong khi chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 27649
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": true,
+            "AlarmLamp": true,
+            "Level": 0,
+            "DistanceIn": 12,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module chẩn đoán lỗi dù raw hợp lệ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "SignalOK": false,
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": true,
+            "AlarmLamp": true,
+            "Level": 0,
+            "DistanceIn": 12,
+            "HighTrip": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "SignalOK": true,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến hiện diện trip và reset hợp lệ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighSwitchOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true,
+            "AlarmLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "HighSwitchOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": false,
+            "AlarmLamp": false,
+            "ResetAllowed": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trip tức thời 87,5 và reset sai mức",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 3456
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true,
+            "InstantLevel": 87.5,
+            "Level": 43.75,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 6912
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset chặn khi Start hoặc ManualFeed giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "HighSwitchOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "HighSwitchOK": true,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": false,
+            "ManualFeed": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "ManualFeed": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "HighTrip": false,
+            "ResetAllowed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chuyển Auto Manual và giữ nhấn",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Auto": false,
+            "ManualFeed": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "ModeChanged": true,
+            "RunEnabled": false,
+            "AutoDemand": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "ManualFeed": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "RunEnabled": true
+          }
+        },
+        {
+          "in": {
+            "ManualFeed": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "ManualFeed": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Auto": true,
+            "ManualFeed": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "ModeChanged": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "ManualFeed": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual giới hạn mức cao và không cần mức thấp",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 13824
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false,
+            "Level": 50
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "RunEnabled": true
+          }
+        },
+        {
+          "in": {
+            "ManualFeed": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 4000
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 2,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 2 s sát biên và reset",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "FeedCmd": true,
+            "RunLamp": true,
+            "TimeoutFault": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "TimeoutFault": true,
+            "AlarmLamp": true,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tiến triển làm mới timeout",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 18,
+          "expect_each": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 25920
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true,
+            "Progress": true,
+            "ProgressBase": 6.25
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "TimeoutFault": true,
+            "AlarmLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo thấp trễ và hysteresis",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "LowAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "LowAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 1,
+          "expect": {
+            "LowAlarm": true,
+            "Level": 25
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "LowAlarm": false,
+            "Level": 37.5
+          }
+        },
+        {
+          "in": {
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "LowAlarm": false,
+            "Level": 18.75
+          }
+        },
+        {
+          "in": {
+            "SignalOK": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "LowAlarm": false,
+            "SensorFault": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo cao trễ và hysteresis",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 3457
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 6912
+          },
+          "scans": 1,
+          "expect": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 1,
+          "expect": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "HighAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ cảnh báo thấp khi mất tín hiệu",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "LowAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 0,
+            "SignalOK": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "LowAlarm": true,
+            "HighAlarm": false,
+            "Level": 0,
+            "SensorFault": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không khởi động khi Reset giữ",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": true,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "MasterEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên Low bằng 25 không tự bật",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 20736
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false,
+            "Level": 25
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "AutoDemand": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Manual",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 27648
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "Start": true,
+            "ManualFeed": true
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "FeedCmd": true,
+            "RunLamp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "TimeoutFault": true,
+            "AlarmLamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo không nhả khi mất tín hiệu",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 3457
+          },
+          "scans": 1,
+          "expect": {
+            "FeedCmd": false,
+            "RunLamp": false,
+            "SensorFault": false,
+            "HighTrip": false,
+            "TimeoutFault": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "SignalOK": false,
+            "Raw": 27648
+          },
+          "scans": 4,
+          "expect_each": {
+            "HighAlarm": true,
+            "LowAlarm": false,
+            "SensorFault": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto: chặn ManualFeed và ResetAllowed khi Reset tắt",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SignalOK": true,
+            "HighSwitchOK": true,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualFeed": false,
+            "Raw": 13824
+          },
+          "scans": 1,
+          "expect": {
+            "ResetAllowed": false,
+            "FeedCmd": false,
+            "Level": 50
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 1,
+          "expect": {
+            "RunEnabled": true,
+            "AutoDemand": false,
+            "FeedCmd": false
+          }
+        },
+        {
+          "in": {
+            "ManualFeed": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "RunEnabled": true,
+            "AutoDemand": false,
+            "FeedCmd": false,
+            "RunLamp": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+VAR f:INT; END_VAR f(IN:=TRUE);

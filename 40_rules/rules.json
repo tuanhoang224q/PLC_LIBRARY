@@ -1,0 +1,899 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "S-01",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Mạch dừng khẩn độc lập",
+      "text": "Thiết kế E-stop, bảo vệ cửa và ngắt năng lượng theo đánh giá rủi ro bằng mạch an toàn độc lập; PLC thường chỉ giám sát trạng thái.",
+      "rationale": "Lỗi PLC không được vô hiệu hóa chức năng an toàn.",
+      "source": {
+        "doc_id": "2858fe1bb0a9",
+        "pages": [
+          53
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Sơ đồ an toàn và nghiệm thu của người có năng lực"
+      }
+    },
+    {
+      "id": "S-02",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Stop ưu tiên",
+      "text": "Dùng nút Stop vật lý NC, chuẩn hóa StopOK TRUE khi mạch khỏe; mất StopOK phải chặn tải và lệnh chạy kể cả khi Start đang giữ.",
+      "rationale": "Đứt dây hoặc dừng đồng thời Start phải dẫn đến dừng.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Stop và Start đồng thời; mất StopOK"
+      },
+      "example": "30_templates/G10_textbook_projects/motor_starter_permissive_reversing"
+    },
+    {
+      "id": "S-03",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Khóa chéo phần cứng",
+      "text": "Với contactor đảo chiều, yêu cầu khóa chéo điện/cơ khí phù hợp và khóa chéo phần mềm; tải loại trừ khác cần biện pháp tương ứng theo rủi ro.",
+      "rationale": "Hai contactor đảo chiều cùng đóng có thể gây ngắn mạch.",
+      "source": {
+        "doc_id": "22256a8f4e25",
+        "pages": [
+          771
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Sơ đồ khóa chéo và thiết bị thực"
+      }
+    },
+    {
+      "id": "S-04",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Khóa chéo tại tải",
+      "text": "Đặt điều kiện khóa chéo và permissive tại rung cấp lệnh tải; chứng minh hai tải loại trừ không cùng bật.",
+      "rationale": "Một lỗi chuyển bước không được cấp hai lệnh xung đột.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L012"
+      },
+      "example": "30_templates/G01_basic/forward_reverse"
+    },
+    {
+      "id": "S-05",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Reset theo cạnh",
+      "text": "Reset lỗi theo cạnh lên khi nguyên nhân đã hết và điều kiện phục hồi hợp lệ; Reset không phải Start.",
+      "rationale": "Nút giữ không được tự xóa lỗi mới.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Giữ Reset; lỗi tái xuất hiện; Reset và Start đồng thời"
+      },
+      "example": "30_templates/G08_system/alarm_latch_ack"
+    },
+    {
+      "id": "S-06",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Không tự chạy lại",
+      "text": "Sau Stop, lỗi, mất liên lạc hoặc đổi chế độ có nguy cơ chuyển động, yêu cầu lệnh Start mới sau khi đã nhả nút và khôi phục điều kiện.",
+      "rationale": "Ngăn chuyển động bất ngờ.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Mất và phục hồi liên lạc khi Start giữ"
+      },
+      "example": "30_templates/G06_drive/vfd_comm_loss_fallback"
+    },
+    {
+      "id": "S-07",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Khởi động nguồn an toàn",
+      "text": "Khi cấp điện hoặc CPU trở về RUN, xác lập trạng thái an toàn, không khôi phục lệnh chạy hay bước nguy hiểm từ bộ nhớ; kiểm tra cả cấu hình phản ứng output khi STOP.",
+      "rationale": "CPU có thể khởi tạo hoặc giữ ảnh output theo cấu hình.",
+      "source": {
+        "doc_id": "2858fe1bb0a9",
+        "pages": [
+          64
+        ]
+      },
+      "check": {
+        "type": "testcase",
+        "ref": "Cold start; Start giữ; warm restart cần kiểm target"
+      }
+    },
+    {
+      "id": "S-08",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Mất tín hiệu analog",
+      "text": "Kiểm tra dải raw và chất lượng tín hiệu trước scale; tín hiệu không hợp lệ phải báo lỗi và đưa cơ cấu về trạng thái an toàn đã xác định.",
+      "rationale": "Giá trị đo hỏng có thể tạo lệnh sai.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Đứt dây; quá dải; phục hồi tín hiệu"
+      },
+      "example": "30_templates/G10_textbook_projects/ultrasonic_hopper_level_station"
+    },
+    {
+      "id": "S-09",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Timeout bước",
+      "text": "Mỗi bước chờ phản hồi có giới hạn thời gian theo thiết bị; hết hạn chốt lỗi, dừng hoặc chuyển trạng thái phục hồi đã đánh giá.",
+      "rationale": "Tránh chờ vô hạn khi sensor hoặc cơ cấu hỏng.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Phản hồi không đến; phản hồi sát hạn"
+      },
+      "example": "30_templates/G03_sequence/step_sequence"
+    },
+    {
+      "id": "S-10",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Watchdog CPU",
+      "text": "Xác minh cấu hình watchdog và phản ứng lỗi scan của CPU đích; phối hợp bảo vệ độc lập khi CPU dừng.",
+      "rationale": "VC dừng chương trình khi thời gian thực thi vượt watchdog.",
+      "source": {
+        "doc_id": "8d9225e42bea",
+        "pages": [
+          28
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Thời gian scan tối đa và phản ứng STOP"
+      }
+    },
+    {
+      "id": "S-11",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Một nơi ghi output",
+      "text": "Mỗi output BOOL vật lý có một coil normal cuối cùng, gom yêu cầu trước khi ghi; tránh nhiều task cùng ghi.",
+      "rationale": "Thứ tự ghi có thể che lệnh dừng.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L001"
+      },
+      "example": "30_templates/G01_basic/motor_start_stop"
+    },
+    {
+      "id": "S-12",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Auto và Manual loại trừ",
+      "text": "Tách yêu cầu Auto/Manual và bảo đảm không đồng thời cấp lệnh; cả hai chịu giới hạn và permissive chung.",
+      "rationale": "Manual không được bỏ qua bảo vệ.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Đổi mode khi đang chạy; hai yêu cầu đồng thời"
+      },
+      "example": "30_templates/G08_system/auto_manual_mode"
+    },
+    {
+      "id": "S-13",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Giới hạn analog",
+      "text": "Giới hạn setpoint và output theo dải thiết bị, đơn vị và trạng thái lỗi; giới hạn giá trị trước chuyển kiểu.",
+      "rationale": "Tránh tràn số và lệnh vượt giới hạn vật lý.",
+      "source": "repo_convention",
+      "check": {
+        "type": "property",
+        "ref": "Output luôn trong dải cấu hình"
+      },
+      "example": "30_templates/G04_analog/pi_controller"
+    },
+    {
+      "id": "S-14",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Chặn chia không",
+      "text": "Mọi DIV có mẫu số có thể bằng 0 phải có điều kiện bảo vệ phù hợp kiểu; REAL dùng dải epsilon có đơn vị, xử lý nhánh lỗi rõ.",
+      "rationale": "Lỗi chia có thể dừng hoặc làm sai chương trình.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L009"
+      },
+      "example": "30_templates/00_conformance/analog_real_math"
+    },
+    {
+      "id": "S-15",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "So sánh REAL theo dải",
+      "text": "Không dùng EQ/NE chính xác cho REAL trong analog_v1; chọn dung sai hoặc hysteresis theo yêu cầu kỹ thuật.",
+      "rationale": "Sai số biểu diễn và nhiễu có thể làm so sánh không ổn định.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L010"
+      },
+      "example": "30_templates/00_conformance/analog_compare_alarm"
+    },
+    {
+      "id": "S-16",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Thiếu dữ kiện an toàn",
+      "text": "Hỏi người dùng về cơ cấu, trạng thái mất điện, năng lượng tích trữ, interlock, cảm biến, vị trí an toàn và yêu cầu dừng nếu chưa rõ; chưa đủ thì chỉ đưa thiết kế điều kiện, không đưa thông số vận hành giả định là an toàn.",
+      "rationale": "Trạng thái an toàn phụ thuộc máy.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Thiết kế thêm, không có nguồn; người dùng xác nhận đánh giá rủi ro"
+      },
+      "example": "30_templates/G09_projects/pneumatic_pick_place_station"
+    },
+    {
+      "id": "S-17",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Ứng dụng bảo vệ tính mạng",
+      "text": "Không cung cấp PLC thường như giải pháp bảo vệ tính mạng hoàn chỉnh; cảnh báo cần thiết kế safety-rated, đánh giá PL/SIL theo chuẩn áp dụng, chuyên gia thẩm định và xác nhận độc lập.",
+      "rationale": "Điều khiển thường cần bảo vệ độc lập khi có nguy cơ gây thương tích.",
+      "source": {
+        "doc_id": "2858fe1bb0a9",
+        "pages": [
+          53
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Hồ sơ đánh giá rủi ro; PL/SIL cụ thể cần nguồn tiêu chuẩn riêng"
+      }
+    },
+    {
+      "id": "S-18",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Quá tải và permissive",
+      "text": "Với động cơ, xác định phản hồi quá tải, cầu dao và điều kiện cho phép; không chạy khi permissive mất.",
+      "rationale": "Bảo vệ thiết bị khi quá tải hoặc không có điều kiện chạy.",
+      "source": {
+        "doc_id": "6a68d631c972",
+        "pages": [
+          43,
+          44
+        ]
+      },
+      "check": {
+        "type": "testcase",
+        "ref": "Quá tải; cầu dao mất; yêu cầu chiều đối nghịch"
+      }
+    },
+    {
+      "id": "S-19",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Giám sát phản hồi tải",
+      "text": "So sánh lệnh và phản hồi contactor/drive nếu có; quá thời gian cho phép phải báo lỗi và chặn chạy.",
+      "rationale": "Phát hiện cơ cấu không đáp ứng hoặc kẹt.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Có lệnh nhưng không feedback; feedback còn khi ngắt"
+      },
+      "example": "30_templates/G10_textbook_projects/motor_starter_permissive_reversing"
+    },
+    {
+      "id": "S-20",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Mất truyền thông",
+      "text": "Kiểm độ tươi dữ liệu, Busy/Done/Error, timeout; mất liên lạc đưa lệnh về trạng thái an toàn; không dùng dữ liệu cũ như hợp lệ.",
+      "rationale": "Giá trị cuối có thể không còn phản ánh thiết bị.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Timeout; dữ liệu cũ; phục hồi"
+      },
+      "example": "30_templates/G05_comm/rtu_timeout_retry"
+    },
+    {
+      "id": "S-21",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Giới hạn trục",
+      "text": "Chặn chuyển động hướng limit tác động; tuyệt đối chỉ chạy khi homed và giới hạn tọa độ hợp lệ; kiểm tra cơ chế dừng vật lý phù hợp.",
+      "rationale": "Ngăn chuyển động vượt hành trình.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Limit từng chiều; chưa home; tọa độ ngoài dải"
+      },
+      "example": "30_templates/G07_motion/axis_soft_limits_guard"
+    },
+    {
+      "id": "S-22",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Trạng thái an toàn theo cơ cấu",
+      "text": "Xác định trạng thái mất điện/khí, van lò xo hay giữ vị trí, tải treo và năng lượng tích trữ; không mặc định mọi output FALSE là an toàn.",
+      "rationale": "Một số cơ cấu cần giữ hoặc kiểm soát năng lượng để tránh rơi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Thiết kế thêm, không có nguồn; sơ đồ năng lượng và đánh giá rủi ro"
+      },
+      "example": "30_templates/G09_projects/pneumatic_pick_place_station"
+    },
+    {
+      "id": "S-23",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Không ghi input",
+      "text": "Không ghi ảnh input từ logic máy; tín hiệu mô phỏng và HMI phải có giao diện riêng.",
+      "rationale": "Tránh giả mạo phản hồi thực và sai quyền ghi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L004"
+      },
+      "example": "30_templates/00_conformance/start_stop"
+    },
+    {
+      "id": "S-24",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Trip độc lập",
+      "text": "Bảo vệ quá nhiệt, chống tràn và chạy khô khi cần chức năng an toàn phải có biện pháp độc lập theo đánh giá rủi ro; trip phần mềm chỉ bổ sung.",
+      "rationale": "Logic thường có thể mất trạng thái khi cold start.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Rà soát sơ đồ bảo vệ và thử lỗi thực"
+      },
+      "example": "30_templates/G04_analog/high_high_trip"
+    },
+    {
+      "id": "S-25",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Dừng bước và phục hồi riêng",
+      "text": "Khi Stop hoặc trip, hủy lệnh bước; đưa máy về trạng thái logic đã xác định. Chỉ homing hoặc phục hồi theo quy trình riêng có permissive và lệnh mới.",
+      "rationale": "Idle logic không chứng minh cơ cấu đã về Home.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Stop ở từng bước; xác nhận lại Home trước Start"
+      },
+      "example": "30_templates/G03_sequence/pneumatic_sequence"
+    },
+    {
+      "id": "S-26",
+      "file": "SAFETY.md",
+      "level": "MUST",
+      "title": "Không tự reset drive mặc định",
+      "text": "Giới hạn và giám sát reset drive; chỉ reset khi đứng yên và điều kiện hãng cho phép. AutoRestart mặc định FALSE; ngoại lệ cần người duyệt đánh giá rủi ro riêng.",
+      "rationale": "Reset lặp có thể che lỗi hoặc gây chuyển động.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Hết số lần reset; fault còn; AutoRestart FALSE"
+      },
+      "example": "30_templates/G06_drive/vfd_fault_auto_reset"
+    },
+    {
+      "id": "N-01",
+      "file": "NAMING.md",
+      "level": "MUST",
+      "title": "Identifier hợp lệ",
+      "text": "Dùng chữ ASCII, chữ số và underscore; bắt đầu bằng chữ hoặc underscore, không phân biệt hoa thường khi kiểm trùng; tránh từ khóa target.",
+      "rationale": "IEC quy định identifier và tính không phân biệt hoa thường.",
+      "source": {
+        "doc_id": "63b123cc9026",
+        "pages": [
+          6
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Đối chiếu khai báo và từ khóa hãng"
+      }
+    },
+    {
+      "id": "N-02",
+      "file": "NAMING.md",
+      "level": "SHOULD",
+      "title": "Tên theo vai trò",
+      "text": "Dùng PascalCase mô tả chức năng; input như StartPB, StopOK, output như RunLamp, internal như MasterEnable. Không bắt buộc tiền tố I_/Q_ vì role và bindings phân biệt I/O.",
+      "rationale": "Giữ tương thích cách đặt tên đã dùng.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Tên và role phù hợp"
+      },
+      "example": "30_templates/G01_basic/motor_start_stop"
+    },
+    {
+      "id": "N-03",
+      "file": "NAMING.md",
+      "level": "MUST",
+      "title": "Hậu tố trạng thái",
+      "text": "OK nghĩa là điều kiện khỏe/hợp lệ TRUE; Fault/Alarm nghĩa là lỗi TRUE. Req/Cmd là yêu cầu/lệnh, không phải phản hồi; nêu rõ mức hoặc xung.",
+      "rationale": "Ngăn đảo cực tính và nhầm lệnh với phản hồi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Bảng I/O và hợp đồng handshake"
+      },
+      "example": "30_templates/G05_comm/slave_command_handshake"
+    },
+    {
+      "id": "N-04",
+      "file": "NAMING.md",
+      "level": "SHOULD",
+      "title": "Timer và counter có tên nghiệp vụ",
+      "text": "Tên instance theo chức năng: FillTimer, Watchdog, Count, Attempts; ưu tiên tên rõ hơn T0/C0 trong logic symbolic.",
+      "rationale": "Instance có trạng thái riêng và dễ truy vết.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Tên instance và chức năng"
+      },
+      "example": "30_templates/G02_timer_counter/jam_watchdog"
+    },
+    {
+      "id": "N-05",
+      "file": "NAMING.md",
+      "level": "SHOULD",
+      "title": "Tên bộ nhớ cạnh thống nhất",
+      "text": "Chọn một kiểu PrevStart hoặc StartPrev trong dự án; xung StartPulse/StartEdge; không dùng hai kiểu lẫn lộn cho cùng tín hiệu.",
+      "rationale": "Dễ phân biệt trạng thái trước và xung hiện tại.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Rà soát tên cặp edge"
+      },
+      "example": "30_templates/G02_timer_counter/one_shot_toggle"
+    },
+    {
+      "id": "N-06",
+      "file": "NAMING.md",
+      "level": "MUST",
+      "title": "Tên POU duy nhất",
+      "text": "Đặt tên program/function/FB theo trách nhiệm, khai báo kiểu và instance rõ; với IR giữ id mẫu snake_case, tên symbol theo quy ước trên.",
+      "rationale": "POU có phần khai báo và kiểu riêng.",
+      "source": {
+        "doc_id": "63b123cc9026",
+        "pages": [
+          16
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Kiểm tên POU và instance"
+      }
+    },
+    {
+      "id": "N-07",
+      "file": "NAMING.md",
+      "level": "MUST",
+      "title": "Ánh xạ symbol và địa chỉ",
+      "text": "Tách tên logic khỏi địa chỉ vật lý, lập bảng symbol, role, kiểu, địa chỉ, cực tính, đơn vị; kiểm trùng và word chiếm dụng.",
+      "rationale": "IEC hỗ trợ biến symbolic và biểu diễn trực tiếp.",
+      "source": {
+        "doc_id": "63b123cc9026",
+        "pages": [
+          14
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Bảng I/O và cấu hình module"
+      }
+    },
+    {
+      "id": "N-08",
+      "file": "NAMING.md",
+      "level": "MUST",
+      "title": "Địa chỉ đúng target",
+      "text": "FX3U/FX5 dùng quy tắc device theo CPU; S7-1200 dùng I/Q/M/DB theo byte.bit hoặc tag; CODESYS gắn thiết bị qua cấu hình. Không suy ra địa chỉ thật từ mẫu.",
+      "rationale": "Mỗi target có cách gắn I/O và vùng lưu khác nhau.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Đối chiếu vendor_project.md và map_address"
+      },
+      "example": "30_templates/G10_textbook_projects/motor_starter_permissive_reversing"
+    },
+    {
+      "id": "P-01",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Thứ tự scan",
+      "text": "Xác định ảnh input và thứ tự thực thi theo runtime; tổ chức mạng input chuẩn hóa, trạng thái/lỗi, điều kiện, lệnh, output cuối. Ghi rõ khác biệt do task/ngắt.",
+      "rationale": "Ảnh I/O và thời điểm cập nhật phụ thuộc CPU.",
+      "source": {
+        "doc_id": "8d9225e42bea",
+        "pages": [
+          27,
+          28
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Rà thứ tự rung và task"
+      }
+    },
+    {
+      "id": "P-02",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Không trộn kiểu ghi coil",
+      "text": "Không trộn normal với SET/RESET trên cùng BOOL; SET/RESET trạng thái nội bộ có thứ tự reset ưu tiên đã nêu.",
+      "rationale": "Kết quả phụ thuộc thứ tự ghi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L002"
+      },
+      "example": "30_templates/G01_basic/latch_set_reset"
+    },
+    {
+      "id": "P-03",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "SHOULD",
+      "title": "Cặp SET RESET rõ",
+      "text": "Mỗi bit latch phải có đường SET và RESET, hoặc giải thích ngoại lệ khởi tạo một lần.",
+      "rationale": "Tránh trạng thái giữ ngoài ý muốn.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L003"
+      },
+      "example": "30_templates/G01_basic/latch_set_reset"
+    },
+    {
+      "id": "P-04",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Khởi tạo nguội rõ ràng",
+      "text": "Khai initial, cold-start và trạng thái bước Idle; cấu hình vùng không lưu và output startup/STOP phù hợp target.",
+      "rationale": "S7-1200 khởi tạo vùng non-retentive và ảnh output khi STARTUP.",
+      "source": {
+        "doc_id": "2858fe1bb0a9",
+        "pages": [
+          64
+        ]
+      },
+      "check": {
+        "type": "testcase",
+        "ref": "Scan đầu và reset trạng thái"
+      }
+    },
+    {
+      "id": "P-05",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Retentive có chủ đích",
+      "text": "Chỉ lưu recipe, bộ đếm hoặc dữ liệu được duyệt; khai cơ chế restore/validation riêng. IR hiện dùng retentive=false; không lưu lệnh chạy.",
+      "rationale": "IEC cho phép RETAIN nếu runtime hỗ trợ.",
+      "source": {
+        "doc_id": "63b123cc9026",
+        "pages": [
+          15
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Danh sách vùng lưu, cold/warm restart"
+      }
+    },
+    {
+      "id": "P-06",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Dựng cạnh bằng bit nhớ",
+      "text": "Tạo xung từ input và trạng thái scan trước; cập nhật bit nhớ sau khi dùng; chặn Start giữ từ lúc cấp điện theo S-07.",
+      "rationale": "Xung chỉ tồn tại một scan.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Giữ input nhiều scan; nhả và nhấn lại"
+      },
+      "example": "30_templates/G02_timer_counter/one_shot_toggle"
+    },
+    {
+      "id": "P-07",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Timer phi retentive",
+      "text": "TON gọi mỗi scan, kể cả IN FALSE; FALSE reset ET/Q theo profile; khai time base và sai số scan.",
+      "rationale": "Không giữ thời gian cũ sau khi điều kiện mất.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "IN FALSE giữa chừng; đạt preset"
+      },
+      "example": "30_templates/00_conformance/on_delay"
+    },
+    {
+      "id": "P-08",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Một lần gọi FB",
+      "text": "Mỗi instance TON/CTU gọi một lần mỗi scan; dùng instance khác cho chức năng khác.",
+      "rationale": "FB có trạng thái riêng, gọi lặp làm thay đổi kết quả.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L007"
+      },
+      "example": "30_templates/00_conformance/count_three"
+    },
+    {
+      "id": "P-09",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Đọc kết quả FB sau lời gọi",
+      "text": "Đọc Q sau rung gọi instance trong scan, trừ hợp đồng dùng kết quả scan trước đã được chứng minh và profile hỗ trợ.",
+      "rationale": "Tránh lệch scan không chủ ý.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L008"
+      },
+      "example": "30_templates/00_conformance/on_delay"
+    },
+    {
+      "id": "P-10",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Máy tuần tự one-hot",
+      "text": "Dùng Idle và bit bước one-hot cuối scan; khóa chuyển tiếp chồng nhau, kiểm timeout, không đọc trạng thái giữa cặp SET/RST từ task khác.",
+      "rationale": "Hai bước đồng thời có thể phát lệnh mâu thuẫn.",
+      "source": "repo_convention",
+      "check": {
+        "type": "property",
+        "ref": "Đúng một bước cuối scan"
+      },
+      "example": "30_templates/G03_sequence/step_sequence"
+    },
+    {
+      "id": "P-11",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Pipeline analog",
+      "text": "Kiểm raw/validity, scale, lọc, so sánh và hysteresis nếu cần; nêu sample time hiệu dụng; trip khẩn không bị trì hoãn ngoài yêu cầu.",
+      "rationale": "Tránh dùng dữ liệu lỗi và rung dao động.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Biên raw, nhiễu, hysteresis, mất tín hiệu"
+      },
+      "example": "30_templates/G10_textbook_projects/ultrasonic_hopper_level_station"
+    },
+    {
+      "id": "P-12",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Driver trừu tượng",
+      "text": "Tách logic máy khỏi driver truyền thông/drive/motion; định nghĩa Req/Busy/Done/Error, đơn vị và timeout, rồi ánh xạ lệnh hãng riêng.",
+      "rationale": "IR không triển khai giao thức hay FB motion thật.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Handshake, Busy, Error, timeout"
+      },
+      "example": "30_templates/G05_comm/rtu_master_poll_cycle"
+    },
+    {
+      "id": "P-13",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "SHOULD",
+      "title": "Tách khối lỗi",
+      "text": "Tập trung điều kiện phát hiện, chốt, mã lỗi, Ack và Reset; ưu tiên trip trước điều khiển tải.",
+      "rationale": "Dễ kiểm tra nguyên nhân dừng và tránh xóa lỗi sớm.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Nhiều lỗi đồng thời; Ack; Reset"
+      },
+      "example": "30_templates/G08_system/alarm_first_out"
+    },
+    {
+      "id": "P-14",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Đích numeric và kiểu",
+      "text": "Kiểm INT/DINT/REAL, dải chuyển đổi, wrap, vùng word chồng lấn; nhiều ghi numeric chỉ khi thứ tự có chủ đích và test được. EN FALSE giữ đích theo analog_v1.",
+      "rationale": "Khác biệt số học và địa chỉ có thể gây lỗi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "validate IR, biên số, bảng word"
+      },
+      "example": "30_templates/00_conformance/analog_real_math"
+    },
+    {
+      "id": "P-15",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "SHOULD",
+      "title": "Output khai báo phải có điều khiển",
+      "text": "Mọi output khai báo cần nơi ghi rõ; loại bỏ output thừa hoặc ghi lý do.",
+      "rationale": "Tránh lệnh không được thực thi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L005"
+      },
+      "example": "30_templates/G01_basic/motor_start_stop"
+    },
+    {
+      "id": "P-16",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "SHOULD",
+      "title": "Bỏ biến dư",
+      "text": "Bỏ biến không dùng hoặc giải thích nếu là giao diện dành trước.",
+      "rationale": "Giảm nhiễu khi kiểm tra chương trình.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L006"
+      },
+      "example": "30_templates/G01_basic/motor_start_stop"
+    },
+    {
+      "id": "P-17",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "MUST",
+      "title": "Thứ tự ghi đọc xác định",
+      "text": "Biến đọc trước lần ghi đầu tiên phải có initial rõ hoặc hợp đồng dùng giá trị scan trước.",
+      "rationale": "Tránh đọc trạng thái cũ ngoài chủ ý.",
+      "source": "repo_convention",
+      "check": {
+        "type": "lint",
+        "ref": "L011"
+      },
+      "example": "30_templates/G02_timer_counter/one_shot_toggle"
+    },
+    {
+      "id": "P-18",
+      "file": "PROGRAM_STRUCTURE.md",
+      "level": "SHOULD",
+      "title": "Dừng SFC đúng phương thức",
+      "text": "Khi target FX5 dùng SFC, phân biệt end step kết thúc chu kỳ và lệnh kết thúc block để dừng không phụ thuộc trạng thái; đối chiếu phương án an toàn riêng.",
+      "rationale": "Manual phân biệt hai phương thức kết thúc SFC.",
+      "source": {
+        "doc_id": "51d7829ad405",
+        "pages": [
+          115
+        ]
+      },
+      "check": {
+        "type": "manual",
+        "ref": "Rà logic kết thúc block theo target"
+      }
+    },
+    {
+      "id": "C-01",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Xác nhận yêu cầu",
+      "text": "Hỏi đủ CPU, IDE, I/O, điện áp, logic NC/NO, trình tự, chu kỳ, đơn vị, trạng thái lỗi và an toàn; áp dụng S-16 trước khi chốt code.",
+      "rationale": "Thiếu dữ liệu làm sai ánh xạ và phản ứng lỗi.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Checklist yêu cầu và giả định đã xác nhận"
+      },
+      "example": "30_templates/G09_projects/pneumatic_pick_place_station"
+    },
+    {
+      "id": "C-02",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Tra nguồn đúng profile",
+      "text": "Tra manual và mẫu gần nhất; ghi doc_id + trang PDF 1-based cho tri thức lấy từ nguồn; ghi thiết kế thêm, không có nguồn khi chưa xác minh.",
+      "rationale": "Ngăn dùng nhầm lệnh hoặc trang.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Đối chiếu trang trích"
+      },
+      "example": "30_templates/G10_textbook_projects/motor_starter_permissive_reversing"
+    },
+    {
+      "id": "C-03",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Đầu ra ST và Ladder",
+      "text": "Cung cấp ST và Ladder cùng ngữ nghĩa, bảng I/O và chú thích target; nếu ngoài phạm vi IR thì nêu rõ phần chưa hỗ trợ, không xuất logic gần đúng.",
+      "rationale": "Đảm bảo đối chiếu hai biểu diễn.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Đối chiếu ST, IR và bản Ladder"
+      },
+      "example": "30_templates/00_conformance/start_stop"
+    },
+    {
+      "id": "C-04",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Validate trước bàn giao",
+      "text": "Dùng validate_code cho IR với lint và testcase, hoặc ladder_ir.py validate và plc_lint.py; chạy mô phỏng ST/IL qua evaluate_templates khi phù hợp. Sửa lỗi và rà warning/info.",
+      "rationale": "Schema không chứng minh logic vận hành.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Kết quả thực của các lệnh kiểm tra"
+      },
+      "example": "30_templates/00_conformance/start_stop"
+    },
+    {
+      "id": "C-05",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Test tình huống lỗi",
+      "text": "Thêm testcase scan đầu, Stop, lỗi sensor/drive, timeout, reset, Start giữ, interlock và biên analog theo phạm vi. Chứng minh invariant tải quan trọng.",
+      "rationale": "Happy path không đủ để kiểm chứng bảo vệ.",
+      "source": "repo_convention",
+      "check": {
+        "type": "testcase",
+        "ref": "Ca lỗi và thuộc tính theo từng máy"
+      },
+      "example": "30_templates/G03_sequence/step_sequence"
+    },
+    {
+      "id": "C-06",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Công bố giả định và cold start",
+      "text": "Ghi địa chỉ đề xuất, cực tính, đơn vị, retentive, time base, giá trị safe, quy trình khởi động và phần phải xác nhận trên target.",
+      "rationale": "Giảm rủi ro triển khai sai.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "README hoặc phần bàn giao"
+      },
+      "example": "30_templates/G08_system/runtime_hour_meter"
+    },
+    {
+      "id": "C-07",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Mức kiểm chứng trung thực",
+      "text": "Chỉ ghi software_checked nếu đã chạy kiểm phần mềm thành công; ghi rõ chưa import/build IDE, chưa chạy PLC thật; nếu chưa chạy thì nêu chưa kiểm.",
+      "rationale": "Không đánh đồng mô hình với thiết bị thực.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Log thực thi và phạm vi kiểm"
+      },
+      "example": "30_templates/G10_textbook_projects/ratio_blending_control"
+    },
+    {
+      "id": "C-08",
+      "file": "CODE_OUTPUT_CHECKLIST.md",
+      "level": "MUST",
+      "title": "Nguồn và điểm cần duyệt",
+      "text": "Trích nguồn từng quyết định kỹ thuật, liệt kê phần thiết kế thêm, warning chưa xử lý và điều kiện người dùng cần xác nhận.",
+      "rationale": "Giúp người duyệt kiểm tra nguồn và giới hạn.",
+      "source": "repo_convention",
+      "check": {
+        "type": "manual",
+        "ref": "Bảng nguồn và kết quả kiểm"
+      },
+      "example": "30_templates/G10_textbook_projects/cascade_temp_flow_control"
+    }
+  ]
+}

@@ -1,0 +1,1795 @@
+{
+  "schema_version": "1.1",
+  "profile": "analog_v1",
+  "id": "pump_station_pid_vfd",
+  "title": "Trạm bơm áp suất PI và biến tần",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "EStopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Auto",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SumpOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Start",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighSwitchOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrvRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SensorFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighTrip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LowTrip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultTrip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HealthyBase",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighCause",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultCause",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterEnable",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Armed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Sample",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Integrate",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FeedbackTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "LowTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "TickTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ManualRef",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TargetRef",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RampDelta",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RawReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RawSpan",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 27648.0
+    },
+    {
+      "name": "Normalized",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Pressure",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Error",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "P",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "I",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Sum",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DeltaI",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TargetHz",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ManualReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Scaled",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "EStopOK": "X000",
+      "Reset": "X001",
+      "Auto": "X002",
+      "OverloadOK": "X003",
+      "DrvRunning": "X004",
+      "DrvFault": "X005",
+      "SumpOK": "X006",
+      "Start": "X007",
+      "StopOK": "X010",
+      "HighSwitchOK": "X011",
+      "CommOK": "X012",
+      "DrvRun": "Y000",
+      "Alarm": "Y001",
+      "SensorFault": "Y002",
+      "HighTrip": "Y003",
+      "LowTrip": "Y004",
+      "FaultTrip": "Y005",
+      "HealthyBase": "M0",
+      "ResetAllowed": "M1",
+      "PrevReset": "M2",
+      "HighCause": "M3",
+      "HighReset": "M4",
+      "FaultCause": "M5",
+      "MasterEnable": "M6",
+      "Armed": "M7",
+      "Sample": "M8",
+      "Integrate": "M9",
+      "FeedbackTimer": "T0",
+      "LowTimer": "T1",
+      "TickTimer": "T2",
+      "Raw": "D0",
+      "ManualRef": "D1",
+      "FreqRef": "D2",
+      "TargetRef": "D3",
+      "RampDelta": "D4",
+      "RawReal": "D6",
+      "RawSpan": "D8",
+      "Normalized": "D10",
+      "Pressure": "D12",
+      "Error": "D14",
+      "P": "D16",
+      "I": "D18",
+      "Sum": "D20",
+      "DeltaI": "D22",
+      "TargetHz": "D24",
+      "ManualReal": "D26",
+      "Scaled": "D28"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Raw nằm ngoài dải danh định.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "SensorFault",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 27648
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Đổi raw hợp lệ sang REAL.",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "Raw",
+        "dst": "RawReal",
+        "condition": {
+          "op": "contact",
+          "ref": "SensorFault",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Chuẩn hóa với EN chặn mẫu số bằng 0.",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "RawReal",
+        "in2": "RawSpan",
+        "out": "Normalized",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "RawSpan",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Áp suất 0..16 bar; giữ giá trị cuối khi raw lỗi.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Normalized",
+        "in2": {
+          "type": "REAL",
+          "value": 16.0
+        },
+        "out": "Pressure",
+        "condition": {
+          "op": "contact",
+          "ref": "SensorFault",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Điều kiện khỏe, cả Auto và Manual.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HealthyBase",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SumpOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HighSwitchOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Giám sát mất phản hồi chạy, dùng lệnh scan trước.",
+      "action": {
+        "kind": "ton",
+        "instance": "FeedbackTimer",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Áp thấp liên tục khi bơm chạy; trễ 10 s.",
+      "action": {
+        "kind": "ton",
+        "instance": "LowTimer",
+        "preset_ms": 10000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Pressure",
+              "in2": {
+                "type": "REAL",
+                "value": 4.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Reset cạnh lên khi đã dừng, Start nhả và khỏe.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ResetAllowed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Start",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "HealthyBase",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Áp cao hoặc công tắc high-high mở.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighCause",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighSwitchOK",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "SensorFault",
+                  "negated": true
+                },
+                {
+                  "op": "compare",
+                  "operator": "GE",
+                  "in1": "Pressure",
+                  "in2": {
+                    "type": "REAL",
+                    "value": 12.0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Xác nhận áp cao đã hạ dưới ngưỡng hồi.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighReset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Pressure",
+              "in2": {
+                "type": "REAL",
+                "value": 11.5
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Trip áp cao tự giữ, nguyên nhân lỗi ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighTrip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighCause",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "HighTrip",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "HighReset",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Trip áp thấp tự giữ; cho reset lúc dừng, sump khỏe.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "LowTrip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LowTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LowTrip",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetAllowed",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Lỗi drive, sensor, truyền thông, quá tải, cạn nguồn hoặc feedback.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FaultCause",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SumpOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FeedbackTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Chốt lỗi tổng, nguyên nhân lỗi ưu tiên reset.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FaultTrip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultCause",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultTrip",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetAllowed",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Báo lỗi tổng tự giữ.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Alarm",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighTrip",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LowTrip",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultTrip",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "MCR logic: mất điều kiện khỏe hoặc có trip thì ngắt.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "MasterEnable",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HealthyBase",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Lệnh chạy tự giữ; dừng và reset ưu tiên.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvRun",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "DrvRun",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Start",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Armed",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Chỉ arm sau scan Start nhả và khỏe.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Armed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Start",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Nhớ Reset cho scan kế.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevReset",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "TON tự reset lấy mẫu PI.",
+      "action": {
+        "kind": "ton",
+        "instance": "TickTimer",
+        "preset_ms": 100,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Xung lấy mẫu một scan.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Sample",
+        "condition": {
+          "op": "contact",
+          "ref": "TickTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Sai số áp suất đặt 6 bar.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": {
+          "type": "REAL",
+          "value": 6.0
+        },
+        "in2": "Pressure",
+        "out": "Error",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "P = 8 Hz/bar nhân sai số.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Error",
+        "in2": {
+          "type": "REAL",
+          "value": 8.0
+        },
+        "out": "P",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Xóa tích phân khi dừng.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "I",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Xóa đích khi dừng.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "TargetHz",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": true
+        }
+      }
+    },
+    {
+      "comment": "Kẹp trực tiếp lệnh tay nguyên để giữ chính xác 0,01 Hz.",
+      "action": {
+        "kind": "limit",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": true
+            }
+          ]
+        },
+        "mn": {
+          "type": "INT",
+          "value": 1000
+        },
+        "in": "ManualRef",
+        "mx": {
+          "type": "INT",
+          "value": 5000
+        },
+        "out": "TargetRef"
+      },
+      "id": "r26"
+    },
+    {
+      "id": "r27",
+      "comment": "Tần số đặt tay theo 0,01 Hz.",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "TargetRef",
+        "dst": "ManualReal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Đổi lệnh tay sang Hz.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "ManualReal",
+        "in2": {
+          "type": "REAL",
+          "value": 0.01
+        },
+        "out": "TargetHz",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Tổng PI trước bước tích phân.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "P",
+        "in2": "I",
+        "out": "Sum",
+        "condition": {
+          "op": "contact",
+          "ref": "Sample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Tích phân có điều kiện để tránh windup.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Integrate",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "Error",
+                      "in2": {
+                        "type": "REAL",
+                        "value": 0.0
+                      }
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "Sum",
+                      "in2": {
+                        "type": "REAL",
+                        "value": 50.0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "Error",
+                      "in2": {
+                        "type": "REAL",
+                        "value": 0.0
+                      }
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "Sum",
+                      "in2": {
+                        "type": "REAL",
+                        "value": 10.0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "KiTs = 1 Hz/bar mỗi mẫu.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Error",
+        "in2": {
+          "type": "REAL",
+          "value": 1.0
+        },
+        "out": "DeltaI",
+        "condition": {
+          "op": "contact",
+          "ref": "Integrate",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Cập nhật tích phân khi chưa bão hòa theo chiều sai số.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "I",
+        "in2": "DeltaI",
+        "out": "I",
+        "condition": {
+          "op": "contact",
+          "ref": "Integrate",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Đích PI tại nhịp mẫu.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "P",
+        "in2": "I",
+        "out": "TargetHz",
+        "condition": {
+          "op": "contact",
+          "ref": "Sample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Kẹp tần số tối thiểu 10 Hz.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 10.0
+        },
+        "dst": "TargetHz",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TargetHz",
+              "in2": {
+                "type": "REAL",
+                "value": 10.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Kẹp tần số tối đa 50 Hz.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 50.0
+        },
+        "dst": "TargetHz",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "TargetHz",
+              "in2": {
+                "type": "REAL",
+                "value": 50.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Tracking lệnh tay đã kẹp trước khi chuyển Auto.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "TargetHz",
+        "in2": "P",
+        "out": "I",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Đổi Hz sang đơn vị 0,01 Hz.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "TargetHz",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "Scaled",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "Cắt phần lẻ; đích luôn trong 1000..5000.",
+      "action": {
+        "kind": "convert",
+        "operator": "REAL_TO_INT",
+        "src": "Scaled",
+        "dst": "TargetRef",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Auto",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "Tính sai lệch đích với lệnh scan trước.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "TargetRef",
+        "in2": "FreqRef",
+        "out": "RampDelta",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r40",
+      "comment": "Tăng không quá 2 Hz/scan.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "FreqRef",
+        "in2": {
+          "type": "INT",
+          "value": 200
+        },
+        "out": "FreqRef",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "RampDelta",
+              "in2": {
+                "type": "INT",
+                "value": 200
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r41",
+      "comment": "Giảm không quá 2 Hz/scan.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "FreqRef",
+        "in2": {
+          "type": "INT",
+          "value": 200
+        },
+        "out": "FreqRef",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "RampDelta",
+              "in2": {
+                "type": "INT",
+                "value": -200
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r42",
+      "comment": "Trong bước dốc thì bám đúng đích.",
+      "action": {
+        "kind": "move",
+        "src": "TargetRef",
+        "dst": "FreqRef",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "RampDelta",
+              "in2": {
+                "type": "INT",
+                "value": -200
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "RampDelta",
+              "in2": {
+                "type": "INT",
+                "value": 200
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r43",
+      "comment": "Khởi động tại tần số tối thiểu 10 Hz.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1000
+        },
+        "dst": "FreqRef",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "FreqRef",
+              "in2": {
+                "type": "INT",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r44",
+      "comment": "Mất MCR hoặc dừng: xóa tần số ngay.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "doc_id": "9d6386c3bf57",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 201,
+      "page_end": 204
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 338,
+      "page_end": 339
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 478,
+      "page_end": 481
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 492
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 519,
+      "page_end": 520
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 657
+    },
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 245,
+      "page_end": 261
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 81,
+      "page_end": 95
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 663,
+      "page_end": 665
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 55,
+      "page_end": 56
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 140
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    }
+  ],
+  "assumptions": [
+    "Sa bàn một bơm VFD; dải 4-20 mA đã chuẩn hóa 0..27648, 0..16 bar.",
+    "Scan lý tưởng 100 ms; PI lấy mẫu bằng TON tự reset, Kp=8, KiTs=1; SP=6 bar.",
+    "Lệnh 10..50 Hz khi chạy, bước 2 Hz/scan sau bước khởi động tối thiểu; dừng xóa lệnh ngay.",
+    "StopOK và EStopOK, OverloadOK, SumpOK, HighSwitchOK, CommOK TRUE khi khỏe; DrvFault TRUE khi lỗi.",
+    "MCR logic chỉ cho sa bàn; mạch an toàn phần cứng độc lập; không lưu trạng thái."
+  ]
+}

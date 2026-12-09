@@ -1,0 +1,54 @@
+{
+  "session": "S44",
+  "stage": "GĐ 6.10",
+  "date": "2026-12-09",
+  "deliverables": {
+    "30_templates/G10_textbook_projects/motor_starter_permissive_reversing": "Luồng A; Handbook 6a68d631c972 tr.43-45 + Lessons tr.747; core_scan_v1 33 rung, 35 ca",
+    "30_templates/G10_textbook_projects/ultrasonic_hopper_level_station": "Luồng B; Handbook tr.36-42; analog_v1 38 rung, 26 ca",
+    "30_templates/G10_textbook_projects/trash_rack_screen_cleaner": "Luồng C (chạy lại lần 2 vì lần đầu dừng ngay); Lessons 12.1/12.4; core_scan_v1 37 rung, 21 ca",
+    "30_templates/G10_textbook_projects/cascade_temp_flow_control": "Luồng D; Lessons 31.2 tr.2533-2541; analog_v1 56 rung, 25 ca",
+    "30_templates/G10_textbook_projects/ratio_blending_control": "Luồng E (chạy lại lần 2 vì lần đầu chỉ ghi kế hoạch); Lessons 31.3-31.4; analog_v1 33 rung, 20 ca",
+    "30_templates/G10_textbook_projects/README.md": "Claude",
+    "tools/plc_templates.py, tools/evaluate_mcp_tools.py, tools/mcp_server.py": "Claude: số mẫu 71->76 (82 kèm conformance), thêm đồng nghĩa tỷ lệ/cascade/lưới chắn rác/siêu âm/đảo chiều"
+  },
+  "claude_checks": {
+    "evaluate_templates": "G10 244/244",
+    "xsd": "5/5 PASS (tracking/template_xml_validation_g10.json)",
+    "lint_all_templates": "0 error; thêm 1 warning L003 (ultrasonic r12 Initialized, cờ khởi tạo cold start có chủ ý); tổng 63 warning",
+    "export_identity": "xuất lại 5 mẫu x 4 file giống nội dung sau chuẩn hoá xuống dòng",
+    "encoding": "không BOM, không '?' thay '-', README không trỏ _parallel",
+    "mcp_tools_eval": "304/304",
+    "plc_templates_self_test": "PASS 76 mẫu",
+    "search": "5 truy vấn tiếng Việt (pha trộn tỷ lệ, cascade nhiệt độ lưu lượng, lưới chắn rác, phễu siêu âm, motor đảo chiều coast) -> đúng mẫu top 1",
+    "source_spot_check": "22256a8f4e25 tr.747 (10.4), tr.851 (12.4.2 Counters), tr.2540 (31.2 cascade); 31932c6bc71b tr.1382 (Up Counter); 0c230f03bb59 tr.98 (FX3U-4AD): khớp"
+  },
+  "mutation_claude_measured": {
+    "motor_starter_permissive_reversing": {
+      "score": "63/70",
+      "equivalent": "r17 Healthy, r18 /RevRequest, r19 /FwdRequest, r21 /KM_Rev, r22 RevRequest và /KM_Fwd, r28 StartArmed: các tiếp điểm khoá chéo/permissive đặt lặp, đã loại trừ bởi rung trước trong cùng scan (bảng lý do trong README mẫu)"
+    },
+    "ultrasonic_hopper_level_station": {
+      "score": "30/31",
+      "equivalent": "r33 FeedCmd bỏ MasterEnable: RunEnabled ở r31 đã gồm MasterEnable"
+    },
+    "trash_rack_screen_cleaner": {
+      "score": "35/40",
+      "equivalent": "r18 PostPhase, r24 AutoPermit, r25 PrePhase và BeltFB, r32 MasterEnable: các timer/coil phía trước đã chặn trong cùng scan"
+    },
+    "cascade_temp_flow_control": {
+      "score": "27/28",
+      "equivalent": "r48 LIMIT Manual bỏ ControlEnable: r49/r50 ghi đè Valve trước khi ai đọc"
+    },
+    "ratio_blending_control": {
+      "score": "25/26",
+      "equivalent": "r06 MasterEnable bỏ EStopOK: r05 SET Trip cùng scan nên /Trip đã chặn"
+    }
+  },
+  "for_human_review": [
+    "Giáo trình không có chương trình mẫu: mọi ngưỡng, thời gian, mã lỗi là thiết kế thêm, ghi trong mục 'Phần thiết kế thêm ngoài sách' của từng README.",
+    "trash_rack: chu kỳ hẹn giờ 30 phút là mô phỏng rút ngắn (ghi hệ số trong README).",
+    "ratio_blending dùng on/off có trễ cho pigment (không PI) theo lựa chọn của luồng E.",
+    "Luồng C và E lần đầu thoát sớm chỉ với kế hoạch; đã chạy lại với chỉ thị thực thi ngay. Log lần 1 xoá cùng _parallel.",
+    "Mutation chỉ xét tiếp điểm điều kiện action; không phủ đột biến preset timer hay cấu trúc."
+  ]
+}

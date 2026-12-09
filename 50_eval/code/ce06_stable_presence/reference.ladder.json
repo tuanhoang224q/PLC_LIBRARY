@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "id": "ce06_stable_presence",
+  "title": "ce06_stable_presence",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Present",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Permit",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Stable",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce06_stable_presence",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Present",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 400
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce06_stable_presence",
+      "action": {
+        "kind": "coil",
+        "target": "Stable",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Delay.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Present": "X000",
+      "Permit": "X001",
+      "Stable": "Y000",
+      "Delay": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 856,
+      "page_end": 857,
+      "note": "Khái niệm: TON on-delay"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "id": "ce07_missing_flow",
+  "title": "ce07_missing_flow",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "FlowOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MissingFlow",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce07_missing_flow",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FlowOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Running",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 700
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce07_missing_flow",
+      "action": {
+        "kind": "coil",
+        "target": "MissingFlow",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Delay.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Running",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "FlowOK": "X000",
+      "Running": "X001",
+      "MissingFlow": "Y000",
+      "Delay": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 856,
+      "page_end": 857,
+      "note": "Khái niệm: TON on-delay"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

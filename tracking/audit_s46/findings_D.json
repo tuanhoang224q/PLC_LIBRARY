@@ -1,0 +1,354 @@
+[
+  {
+    "area": "instructions",
+    "record": "iec1996_for",
+    "doc_id": "746a3f0dfafc",
+    "pages": [
+      5
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Constraints chỉ cấm sửa biến điều khiển; thiếu yêu cầu cùng kiểu số nguyên SINT/INT/DINT và không thay đổi giá trị đầu/cuối.",
+    "evidence": "746a3f0dfafc p.5: \"The control\nvariable, initial value, and final value shall be expressions of the same integer type (SINT, INT, or DINT)\nand shall not be altered by any of the repeated statements.\" Lưu: \"Không sửa biến điều khiển trong thân vòng lặp.\" Nguồn yêu cầu cả kiểu và giá trị đầu/cuối.",
+    "suggested_fix": "Bổ sung constraints theo phạm vi IEC 1996: control variable, initial value, final value cùng kiểu SINT/INT/DINT; không thay đổi các giá trị này trong thân lặp."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_setoverride",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      64
+    ],
+    "cause": "missing_data",
+    "severity": "high",
+    "summary": "Thiếu dải hợp lệ và nguy cơ overshoot của hệ số override.",
+    "evidence": "adac5d8d5f77 p.64: \"The value of the overrides can be between 0.0 and 1.0. The behavior of values > 1.0 is vendor specific. Values<br>< 0.0 are not allowed. The value 0.0 is not allowed for ‘AccFactor’ and ‘JerkFactor’.\"\nVelFactor/AccFactor/JerkFactor chỉ mô tả hệ số, không có giới hạn.",
+    "suggested_fix": "Bổ sung dải, default 1.0, cấm âm, cấm 0 với AccFactor/JerkFactor; nêu VelFactor=0 không đưa trục về Standstill và cảnh báo giảm Acc/Jerk khi DiscreteMotion."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_home",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      30
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu trạng thái hoàn tất khi homing bắt đầu ở Standstill.",
+    "evidence": "adac5d8d5f77 p.30: \"This Function Block completes at ‘Standstill’ if it was started in ‘Standstill’.\"\nSemantics chỉ nói tìm gốc, đặt mốc và phương pháp phụ thuộc cấu hình.",
+    "suggested_fix": "Bổ sung điều kiện hoàn tất ở Standstill đúng theo nguồn."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_velocityprofile",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      58
+    ],
+    "cause": "missing_data",
+    "severity": "high",
+    "summary": "Thiếu hành vi vận tốc cuối tiếp tục được giữ.",
+    "evidence": "adac5d8d5f77 p.58: \"The velocity in the final element in the profile<br>should be maintained. The state remains ‘ContinuousMotion’.\"\nSemantics chỉ ghi ProfileCompleted đánh dấu cuối profile.",
+    "suggested_fix": "Bổ sung vận tốc cuối được giữ và trục vẫn ContinuousMotion."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_combineaxes",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      105
+    ],
+    "cause": "missing_data",
+    "severity": "high",
+    "summary": "Thiếu cách kết thúc lệnh kết hợp trục.",
+    "evidence": "adac5d8d5f77 p.105: \"To stop the motion, the FB has to be interrupted by another FB issuing a new command\"\nReset behavior chỉ nói nhả Execute không mặc định hủy lệnh.",
+    "suggested_fix": "Bổ sung quy tắc phải có FB khác phát lệnh mới để ngắt chuyển động."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_touchprobe",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      85
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu ràng buộc một instance cho một probing command và ID duy nhất khi nhiều instance.",
+    "evidence": "adac5d8d5f77 p.85: \"One Function Block instance should represent exactly one probing command\"\nConstraints chỉ có cửa sổ, đọc RecordedPosition khi Done và quy tắc chung.",
+    "suggested_fix": "Bổ sung một instance/command; khi nhiều instance trên cùng probe/trục, mô tả TouchProbeID và liên hệ MC_AbortTrigger."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_power",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      29
+    ],
+    "cause": "missing_data",
+    "severity": "high",
+    "summary": "Thiếu quy tắc một MC_Power cho mỗi trục.",
+    "evidence": "adac5d8d5f77 p.29: \"Only 1 FB MC_Power should be issued per axis.\"\nConstraints chỉ nhắc chân E và mapping SoftMotion.",
+    "suggested_fix": "Bổ sung quy tắc một FB/trục; nêu Enable tác động tầng công suất và lỗi công suất chuyển ErrorStop."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_movecontinuousrelative",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      50
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Ví dụ thiếu đọc đầu ra cơ bản InEndVelocity.",
+    "evidence": "adac5d8d5f77 p.50: \"Commanded distance reached and running at requested<br>end velocity\"\nST và LD chỉ đọc Busy/Error/CommandAborted/Active/ErrorID, bỏ InEndVelocity.",
+    "suggested_fix": "Bổ sung đọc InEndVelocity trong cả hai ví dụ và lưu ý không dùng nó làm cờ đứng yên."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc1v2_mc_readactualvelocity",
+    "doc_id": "adac5d8d5f77",
+    "pages": [
+      74
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu reset tất cả đầu ra khi Enable hạ theo đặc tả.",
+    "evidence": "adac5d8d5f77 p.74: \"If ‘Enable’ is Reset, the data loses its validity, and all outputs are reset, no matter if new<br>data is available.\"\nreset_behavior chỉ yêu cầu ngừng dùng và kiểm tra thời điểm Valid hạ theo runtime.",
+    "suggested_fix": "Ghi reset tất cả đầu ra theo PLCopen v2; giữ cảnh báo cần đối chiếu runtime."
+  },
+  {
+    "area": "instructions",
+    "record": "plcopen_mc4v2_mc_groupdisable",
+    "doc_id": "a0b1e688e7c6",
+    "pages": [
+      49
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu lưu ý lệnh không thay đổi công suất từng trục.",
+    "evidence": "a0b1e688e7c6 p.49: \"Note: The command does not influence the power state of any of the single axes in the group\"\nSemantics ghi đổi trạng thái nhóm và không tự dừng; constraints giới hạn ví dụ khi đứng yên.",
+    "suggested_fix": "Bổ sung không đổi power state và trách nhiệm ứng dụng nếu phát lệnh khi trục chưa đứng yên."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_rst",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      150
+    ],
+    "cause": "missing_data",
+    "severity": "high",
+    "summary": "Thiếu cảnh báo giữ reset timer/counter khi dùng jump/subroutine/interrupt.",
+    "evidence": "31932c6bc71b p.150: \"the timer or counter is held in a reset state, and the timer or counter may not work normally.\"\nBổ sung cảnh báo trên vào constraints; hiện chỉ có lưu ý kiểm tra thiết bị.",
+    "suggested_fix": "Bổ sung cảnh báo trên vào constraints; hiện chỉ có lưu ý kiểm tra thiết bị."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_sftp",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      165
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu giới hạn thiết bị T, ST, C.",
+    "evidence": "31932c6bc71b p.165: \"*1 T, ST, and C cannot be used.\"\nBổ sung giới hạn thiết bị cụ thể vào constraints; hiện chỉ có lưu ý chung.",
+    "suggested_fix": "Bổ sung giới hạn thiết bị cụ thể vào constraints; hiện chỉ có lưu ý chung."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_mcr",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      188
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu thứ tự nesting MC/MCR.",
+    "evidence": "31932c6bc71b p.188: \"- Nesting up to 15 levels (N0 to N14) is possible. When nesting instructions, the MC instruction is used starting from the\n\nsmallest (N) number and the MCR instruction is started starting from the biggest number.\"\nBổ sung thứ tự MC từ N nhỏ nhất, MCR từ N lớn nhất; hiện chỉ có giới hạn 0..14 và ghép N.",
+    "suggested_fix": "Bổ sung thứ tự MC từ N nhỏ nhất, MCR từ N lớn nhất; hiện chỉ có giới hạn 0..14 và ghép N."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_dtest",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      319
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu hành vi modulo 32 khi s2 vượt dải.",
+    "evidence": "31932c6bc71b p.319: \"For (s2) specify the bit position (0 to 31) of double word data. If 32 or more is specified for (s2), the value of the remainder\n\nof (s2)32 is the bit position.\"\n31932c6bc71b p.319: \"For (s2) = 34, the remainder for 3432 is \"2\", so it becomes data of b2.\"\nMô tả hiện chỉ ghi bit 0..31; bổ sung s2 >=32 lấy phần dư chia 32, ví dụ 34 chọn b2.",
+    "suggested_fix": "Mô tả hiện chỉ ghi bit 0..31; bổ sung s2 >=32 lấy phần dư chia 32, ví dụ 34 chọn b2."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_wxorp_2op",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      300
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu quy tắc zero-fill khi digit specification.",
+    "evidence": "31932c6bc71b p.300: \"Bit devices subsequent to number of points by digit specification are calculated as 0.\"\nBổ sung quy tắc bit ngoài số điểm digit specification tính bằng 0; hiện chỉ ghi XOR tại chỗ.",
+    "suggested_fix": "Bổ sung quy tắc bit ngoài số điểm digit specification tính bằng 0; hiện chỉ ghi XOR tại chỗ."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_out_lc",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      144
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu hành vi preset 0 tương đương 1.",
+    "evidence": "31932c6bc71b p.144: \"When the set value is 0, the same processing as for set value 1 is performed.\"\nBổ sung preset 0 được xử lý như 1; bản ghi hiện chỉ ghi dải 0..4294967295 và đạt preset.",
+    "suggested_fix": "Bổ sung preset 0 được xử lý như 1; bản ghi hiện chỉ ghi dải 0..4294967295 và đạt preset."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_pls",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      159
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu hành vi sau write during RUN.",
+    "evidence": "31932c6bc71b p.159: \"The instruction is executed when the target device and the device in the\n\noperation conditions is set from OFF to ON again.\"\nBổ sung sau write during RUN phải có cạnh OFF→ON mới; hiện chỉ nhắc STOP/RUN và nhảy lệnh.",
+    "suggested_fix": "Bổ sung sau write during RUN phải có cạnh OFF→ON mới; hiện chỉ nhắc STOP/RUN và nhảy lệnh."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_bmov",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      414
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu yêu cầu cùng số nibble và giới hạn module access.",
+    "evidence": "31932c6bc71b p.414: \"To perform digit specification of bit device for both (s) and (d), be sure to set the same number of nibbles for (s) and (d).\"\n31932c6bc71b p.414: \"To use a module access device for (s) and (d), specify either (s) or (d).\"\n31932c6bc71b p.414: \"|3405H|The number of nibbles of the digit specification of bit device of (s) and (d) is different.|\n|3420H|A module access device is specified for both (s) and (d).|\"\nBổ sung cùng số nibble khi cả hai dùng digit specification (3405H), và chỉ một bên module access (3420H); hiện chỉ có lưu ý chung.",
+    "suggested_fix": "Bổ sung cùng số nibble khi cả hai dùng digit specification (3405H), và chỉ một bên module access (3420H); hiện chỉ có lưu ý chung."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_sftlp",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      180
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu khả năng điền toàn 0 hoặc 1 bằng K0/K1.",
+    "evidence": "31932c6bc71b p.180: \"When K0 is specified for (s), set 0s for (n2) points of bits from (d) after the shift.\"\n31932c6bc71b p.180: \"When K1 is specified for (s), set 1s for (n2) points of bits from (d) after the shift.\"\nBổ sung s có thể là K0 hoặc K1 để điền hằng; hiện chỉ ghi địa chỉ đầu dãy.",
+    "suggested_fix": "Bổ sung s có thể là K0 hoặc K1 để điền hằng; hiện chỉ ghi địa chỉ đầu dãy."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_or",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      122
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu quy tắc địa chỉ bit word dùng hệ thập lục phân.",
+    "evidence": "31932c6bc71b p.122: \"When bits of word devices are specified, devices turn ON/OFF by the 1/0 status of the specified bit.\n- These instructions are connected in parallel from the step with this instruction to the previous step with the LD and LDI\n\ninstruction.\n\n- There is no limitation in the number of parallel connections.\n\n           - When bits of word devices are specified, bits are specified in hexadecimal. (For example, b11 of D0 is\n\nspecified by \"D0.B\".)\"\nBổ sung quy tắc bit index hex và ví dụ D0.B cho bit 11; hiện chỉ nói bit word dạng được hỗ trợ.",
+    "suggested_fix": "Bổ sung quy tắc bit index hex và ví dụ D0.B cho bit 11; hiện chỉ nói bit word dạng được hỗ trợ."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_mulp",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      241
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu khả năng chỉ nhận các bit thấp khi đích digit specification.",
+    "evidence": "31932c6bc71b p.241: \"Nibble can be specified ranging from K1 to K8 for (d).\"\n31932c6bc71b p.241: \"For example, when K2 is specified, only the lower-order 8 bits can be obtained out of the product (32 bits).\"\nBổ sung d digit specification K1..K8 và khả năng cắt tích xuống số bit thấp; hiện chỉ ghi tích 32 bit.",
+    "suggested_fix": "Bổ sung d digit specification K1..K8 và khả năng cắt tích xuống số bit thấp; hiện chỉ ghi tích 32 bit."
+  },
+  {
+    "area": "instructions",
+    "record": "fx5_end",
+    "doc_id": "31932c6bc71b",
+    "pages": [
+      193
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu trường hợp lỗi khi END nằm trong cấu trúc chương trình.",
+    "evidence": "31932c6bc71b p.193: \"The END instruction is programmed between FOR-NEXT.\n33E4H\nThe END instruction is programmed between MC-MCR.\n33E5H\nThe END instruction is programmed between STL-RETSTL.\n33E7H\nThe END instruction is programmed between I-IRET.\"\nBổ sung trường hợp END trong FOR-NEXT, MC-MCR, STL-RETSTL, I-IRET theo bảng lỗi; hiện chỉ cấm giữa main sequence.",
+    "suggested_fix": "Bổ sung trường hợp END trong FOR-NEXT, MC-MCR, STL-RETSTL, I-IRET theo bảng lỗi; hiện chỉ cấm giữa main sequence."
+  },
+  {
+    "area": "instructions",
+    "record": "panasonic_fp0r_kp",
+    "doc_id": "cf83f16babc5",
+    "pages": [
+      68
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu hành vi giữ đích khi MC hoạt động; reset ưu tiên, bước 1 và hold relay khớp.",
+    "evidence": "cf83f16babc5 p.68: \"The state of the output destination is held even during operation of the **MC** instruction.\"\nBổ sung giữ trạng thái đích trong MC; hiện chỉ ghi reset khi RUN→PROG hoặc mất điện.",
+    "suggested_fix": "Bổ sung giữ trạng thái đích trong MC; hiện chỉ ghi reset khi RUN→PROG hoặc mất điện."
+  },
+  {
+    "area": "instructions",
+    "record": "panasonic_fp0r_dfi",
+    "doc_id": "cf83f16babc5",
+    "pages": [
+      63
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu cảnh báo kết hợp với lệnh thay đổi thứ tự thực thi.",
+    "evidence": "cf83f16babc5 p.63: \"Caution is required when using differential instructions in combination with instructions that\nchange the order of execution of instructions (1 to 6 below), such as the **MC** / **MCE**\ninstructions or the **JP** / **LBL** instructions.\n1. MC to MCE instructions\n2. JP to LBL instructions\n3. LOOP to LBL instructions\n4. CNDE instruction\n5. Step ladder instructions\n6. Subroutine instructions\"\nBổ sung cảnh báo MC/MCE, JP/LBL, LOOP/LBL, CNDE, step ladder, subroutine; hiện chỉ ghi lỗi diễn đạt manual.",
+    "suggested_fix": "Bổ sung cảnh báo MC/MCE, JP/LBL, LOOP/LBL, CNDE, step ladder, subroutine; hiện chỉ ghi lỗi diễn đạt manual."
+  },
+  {
+    "area": "instructions",
+    "record": "panasonic_fp0r_sr",
+    "doc_id": "cf83f16babc5",
+    "pages": [
+      98
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu hành vi không dịch ở scan đầu khi shift input đã ON.",
+    "evidence": "cf83f16babc5 p.98: \"In cases where the shift input is initially ON, such as when the mode is switched to RUN or\nwhen the power is turned on when in\"RUN mode\", a shift will not take place at the first scan.\"\nBổ sung điều kiện shift input đã ON khi RUN hoặc bật nguồn trong RUN; hiện chỉ ghi cạnh lên và reset.",
+    "suggested_fix": "Bổ sung điều kiện shift input đã ON khi RUN hoặc bật nguồn trong RUN; hiện chỉ ghi cạnh lên và reset."
+  },
+  {
+    "area": "instructions",
+    "record": "panasonic_fp0r_int",
+    "doc_id": "cf83f16babc5",
+    "pages": [
+      147
+    ],
+    "cause": "missing_data",
+    "severity": "high",
+    "summary": "Thiếu mặc định disable và yêu cầu enable lại sau rewrite RUN.",
+    "evidence": "cf83f16babc5 p.147: \"All interrupt programs are set to \"execution disabled\" as default. \"Enable\" interrupt\nprograms to be executed using the **ICTL** instruction.\"\ncf83f16babc5 p.147: \"If the program is rewritten in \"RUN mode\", all interrupt programs will be set to \"execution\ndisabled\", making it necessary to \"enable\" them after rewriting in RUN.\"\nBổ sung mặc định disabled, ICTL enable và enable lại sau rewrite RUN (R9034); hiện chỉ ghi pending/priority.",
+    "suggested_fix": "Bổ sung mặc định disabled, ICTL enable và enable lại sau rewrite RUN (R9034); hiện chỉ ghi pending/priority."
+  },
+  {
+    "area": "instructions",
+    "record": "panasonic_fp0r_f118_udc",
+    "doc_id": "cf83f16babc5",
+    "pages": [
+      94,
+      95
+    ],
+    "cause": "missing_data",
+    "severity": "medium",
+    "summary": "Thiếu hành vi vùng nhớ hold và cảnh báo khi thay đổi thứ tự thực thi.",
+    "suggested_fix": "Bổ sung hành vi giữ giá trị vùng nhớ hold và cảnh báo MC/MCE, JP/LBL, LOOP/LBL, CNDE, step ladder, subroutine.",
+    "evidence": "cf83f16babc5 p.94: \"If a hold type memory area is specified for the elapsed value area, the elapsed value acts in\naccordance with the content being held.\"\ncf83f16babc5 p.95: \"Be aware that, if used with instructions that change the order of execution such as the MC to\nMCE instructions or the JP to LBL instructions (see 1 to 6 below), the operation of\ninstructions may change depending on the timing of instruction execution and count input.\n1. MC to MCE instructions\n2. JP to LBL instructions\n3. LOOP to LBL instructions\n4. CNDE instruction\n5. Step ladder instructions\n6. Subroutine instructions\"\nStored: reset behavior and rising edge only; no hold-memory or execution-order warning."
+  }
+]

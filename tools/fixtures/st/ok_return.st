@@ -1,0 +1,1 @@
+VAR x:INT; END_VAR IF x>1 THEN RETURN; END_IF; x:=x**2 MOD 3;

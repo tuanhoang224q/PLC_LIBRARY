@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.1",
+  "id": "ce13_ratio_dose_limit",
+  "title": "BaseFlow INT (0..1000, đơn vị giả định); khi Enable và Valid, Dose INT bằng 2 lần BaseFlow nếu nằm 0..1000, ngoài dải hoặc mất Valid/Enable thì Dose=0 và BadSignal báo lỗi khi Enable TRUE. Cold start Dose=0.",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BaseFlow",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Dose",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "BadSignal",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RangeOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "RangeOK",
+      "action": {
+        "kind": "coil",
+        "target": "RangeOK",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "BaseFlow",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "BaseFlow",
+              "in2": {
+                "type": "INT",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "BadSignal",
+      "action": {
+        "kind": "coil",
+        "target": "BadSignal",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RangeOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Dose",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "out": "Dose",
+        "in1": "BaseFlow",
+        "in2": {
+          "type": "INT",
+          "value": 2
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RangeOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Dose",
+      "action": {
+        "kind": "move",
+        "dst": "Dose",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RangeOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Valid": "X001",
+      "BaseFlow": "D0",
+      "Dose": "D1",
+      "BadSignal": "Y000",
+      "RangeOK": "M0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 277,
+      "page_end": 277
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 657
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 26,
+      "page_end": 26
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 28,
+      "page_end": 28
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 2541,
+      "page_end": 2549
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 2549,
+      "page_end": 2551
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 2551,
+      "page_end": 2570
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 204
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 492
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 867,
+      "page_end": 867
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 81,
+      "page_end": 95
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 220
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 55,
+      "page_end": 56
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 140
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 196,
+      "page_end": 200
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 227,
+      "page_end": 229
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng.",
+    "Hiểu dải 0..1000 là dải đầu vào BaseFlow như khai báo trong đề; Dose tối đa 2000, vẫn trong INT. Hai nhánh ghi Dose loại trừ nhau."
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "template": "ce27_pick_three_stages",
+  "scan_ms": 100,
+  "invariants": [
+    "not (DownCmd and GripCmd)",
+    "not (DownCmd and UpCmd)",
+    "not (GripCmd and UpCmd)"
+  ],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": true,
+            "HomeOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "sequence",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "HomeOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "GripReached": true,
+            "UpReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "DownReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop_restart",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "HomeOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "DownReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_home",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop_up",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "HomeOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": true,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "DownReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": true,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "GripReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "DownCmd": false,
+            "GripCmd": false,
+            "UpCmd": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+"""Hàm dùng chung cho các tool GĐ 8.1 (get_template, validate_code, convert_ladder).
+
+Chỉ đọc. Không ghi vào 20_structured/ hay 30_templates/.
+
+    template_dirs(include_conformance=False) -> dict[id, Path]
+    resolve_template(template_id) -> Path | None     # nhận 'motor_start_stop' hoặc 'g01_motor_start_stop'
+    load_ir(ladder_ir=None, template_id=None) -> (data: dict, tests: dict | None, origin: str)
+        ladder_ir: dict hoặc chuỗi JSON (tối đa MAX_INPUT_BYTES). Lỗi đầu vào -> InputError.
+"""
+from __future__ import annotations
+import json
+import re
+from pathlib import Path
+
+from plclib import ROOT
+
+TEMPLATE_ROOT = ROOT / '30_templates'
+MAX_INPUT_BYTES = 512 * 1024
+_ID_RE = re.compile(r'^[A-Za-z0-9_]{1,80}$')
+
+
+class InputError(ValueError):
+    """Đầu vào sai (JSON hỏng, quá lớn, id không có). Thông báo tiếng Việt, trả thẳng cho model."""
+
+
+def template_dirs(include_conformance: bool = False) -> dict[str, Path]:
+    out: dict[str, Path] = {}
+    patterns = ['G*/*/program.ladder.json'] + (['00_conformance/*/program.ladder.json'] if include_conformance else [])
+    for pat in patterns:
+        for f in sorted(TEMPLATE_ROOT.glob(pat)):
+            out[f.parent.name] = f.parent
+    return out
+
+
+def resolve_template(template_id: str, include_conformance: bool = True) -> Path | None:
+    tid = (template_id or '').strip()
+    if not _ID_RE.match(tid):
+        return None
+    dirs = template_dirs(include_conformance)
+    if tid in dirs:
+        return dirs[tid]
+    m = re.match(r'^(?:g\d\d|conformance)_(.+)$', tid)  # id kiểu templates_done.csv
+    if m and m.group(1) in dirs:
+        return dirs[m.group(1)]
+    return None
+
+
+def load_ir(ladder_ir=None, template_id: str | None = None) -> tuple[dict, dict | None, str]:
+    if ladder_ir is not None and template_id:
+        raise InputError('Chỉ truyền một trong hai: ladder_ir hoặc template_id.')
+    if template_id:
+        d = resolve_template(template_id)
+        if d is None:
+            raise InputError(f'Không có mẫu "{template_id}". Dùng get_template để liệt kê id.')
+        data = json.loads((d / 'program.ladder.json').read_text(encoding='utf-8'))
+        tc = d / 'testcases.json'
+        tests = json.loads(tc.read_text(encoding='utf-8')) if tc.exists() else None
+        return data, tests, d.relative_to(ROOT).as_posix()
+    if ladder_ir is None:
+        raise InputError('Thiếu ladder_ir (JSON Ladder-IR) hoặc template_id.')
+    if isinstance(ladder_ir, str):
+        if len(ladder_ir.encode('utf-8')) > MAX_INPUT_BYTES:
+            raise InputError(f'ladder_ir quá lớn (> {MAX_INPUT_BYTES} byte).')
+        try:
+            ladder_ir = json.loads(ladder_ir)
+        except json.JSONDecodeError as e:
+            raise InputError(f'ladder_ir không phải JSON hợp lệ: dòng {e.lineno} cột {e.colno}: {e.msg}') from None
+    if not isinstance(ladder_ir, dict):
+        raise InputError('ladder_ir phải là object JSON.')
+    if len(json.dumps(ladder_ir).encode('utf-8')) > MAX_INPUT_BYTES:
+        raise InputError(f'ladder_ir quá lớn (> {MAX_INPUT_BYTES} byte).')
+    return ladder_ir, None, 'inline'
+
+
+def load_testcases(testcases) -> dict | None:
+    if testcases is None:
+        return None
+    if isinstance(testcases, str):
+        if len(testcases.encode('utf-8')) > MAX_INPUT_BYTES:
+            raise InputError('testcases quá lớn.')
+        try:
+            testcases = json.loads(testcases)
+        except json.JSONDecodeError as e:
+            raise InputError(f'testcases không phải JSON hợp lệ: {e.msg}') from None
+    if not isinstance(testcases, dict) or not isinstance(testcases.get('cases'), list):
+        raise InputError('testcases phải là object có mảng "cases" (định dạng testcases.json của 30_templates).')
+    return testcases

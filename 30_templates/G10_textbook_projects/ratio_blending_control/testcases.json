@@ -1,0 +1,1419 @@
+{
+  "template": "ratio_blending_control",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "BaseFault == (not BaseSensorOK or BaseFlow < 0 or BaseFlow > 100)",
+    "PigmentFault == (not PigmentSensorOK or PigmentFlow < 0 or PigmentFlow > 60)",
+    "MasterEnable == (EStopOK and StopOK and not Trip)",
+    "not PigmentValve or (MasterEnable and RunRequest and BaseReady and BaseFlowOK and not BaseFault and not PigmentFault and not Reset)",
+    "not RunRequest or (MasterEnable and not Reset)",
+    "Armed == (not Start and MasterEnable and not Reset)",
+    "PrevReset == Reset",
+    "BaseFlowOK == (not BaseFault and BaseFlow > 5)",
+    "PigmentPermit == (RunRequest and BaseReady)",
+    "RatioValid == (BaseFlowOK and not PigmentFault)",
+    "RatioSet >= 0.125 and RatioSet <= 0.5",
+    "PigmentSP >= 0 and PigmentSP <= 30",
+    "RatioValid or (ActualRatio == 0 and PigmentSP == 0)",
+    "not AutoValve or (PigmentPermit and Auto and PigmentFlow < HighFlow)",
+    "PigmentValve == (PigmentPermit and ((Auto and AutoValve) or (not Auto and ManualOpen)))",
+    "Deviation == (PigmentPermit and (ActualRatio < LowRatio or ActualRatio > HighRatio))",
+    "Alarm == (Trip or RatioAlarm)",
+    "not RatioAlarm or Deviation",
+    "not (BaseFault or PigmentFault or not EStopOK) or Trip",
+    "not ResetAllowed or (Reset and EStopOK and StopOK and not BaseFault and not PigmentFault and not Start)"
+  ],
+  "cases": [
+    {
+      "name": "Auto và biên 3 giây",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 30,
+          "expect": {
+            "BaseReady": false
+          },
+          "expect_each": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "BaseReady": true,
+            "PigmentValve": true,
+            "PigmentSP": 10,
+            "ActualRatio": 0
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 10
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": true,
+            "ActualRatio": 0.25
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 10.5
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 10
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 9.5
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 9.25
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Base thay đổi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true,
+            "PigmentSP": 10,
+            "PigmentValve": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 80,
+            "PigmentFlow": 20
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentSP": 20,
+            "ActualRatio": 0.25
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 20,
+            "PigmentFlow": 5,
+            "RatioRequest": 0.5
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentSP": 10,
+            "ActualRatio": 0.25,
+            "PigmentValve": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng thường",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "BaseReady": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 32,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true,
+            "Alarm": true,
+            "PigmentValve": false,
+            "RunRequest": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": false,
+            "Alarm": false,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi Base diagnostic",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "BaseSensorOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "BaseFault": true,
+            "Trip": true,
+            "Alarm": true,
+            "RatioValid": false,
+            "PigmentValve": false,
+            "ActualRatio": 0,
+            "PigmentSP": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "BaseSensorOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true,
+            "BaseFault": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi Pigment diagnostic trong Manual",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": false,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25,
+            "ManualOpen": true
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true,
+            "PigmentValve": true
+          }
+        },
+        {
+          "in": {
+            "PigmentSensorOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentFault": true,
+            "Trip": true,
+            "Alarm": true,
+            "PigmentValve": false,
+            "RatioValid": false
+          }
+        },
+        {
+          "in": {
+            "PigmentSensorOK": true,
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": false,
+            "PigmentValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Base âm",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": -1
+          },
+          "scans": 1,
+          "expect": {
+            "BaseFault": true,
+            "Trip": true,
+            "Alarm": true,
+            "PigmentValve": false,
+            "RatioValid": false,
+            "ActualRatio": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Base quá dải",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 101
+          },
+          "scans": 1,
+          "expect": {
+            "BaseFault": true,
+            "Trip": true,
+            "Alarm": true,
+            "PigmentValve": false,
+            "RatioValid": false,
+            "ActualRatio": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pigment âm",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": -1
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentFault": true,
+            "Trip": true,
+            "Alarm": true,
+            "PigmentValve": false,
+            "RatioValid": false,
+            "ActualRatio": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pigment quá dải",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 61
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentFault": true,
+            "Trip": true,
+            "Alarm": true,
+            "PigmentValve": false,
+            "RatioValid": false,
+            "ActualRatio": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual và chuyển Auto",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": false,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25,
+            "ManualOpen": false
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "ManualOpen": true
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": true,
+            "AutoValve": false
+          }
+        },
+        {
+          "in": {
+            "Auto": true,
+            "PigmentFlow": 11
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 8
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": true
+          }
+        },
+        {
+          "in": {
+            "Auto": false,
+            "ManualOpen": false
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "ManualOpen": true
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 0
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false,
+            "BaseReady": false,
+            "RatioValid": false,
+            "ActualRatio": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Base mất rồi xác nhận lại",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 5
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false,
+            "BaseReady": false,
+            "RatioValid": false,
+            "RunRequest": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 5.25
+          },
+          "scans": 30,
+          "expect": {
+            "BaseReady": false
+          },
+          "expect_each": {
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "PigmentValve": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "BaseFlow": 0
+          },
+          "scans": 1,
+          "expect": {
+            "PigmentValve": false,
+            "RatioValid": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹp tỷ lệ và SP",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 100,
+            "PigmentFlow": 0,
+            "RatioRequest": -1
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "RatioSet": 0.125,
+            "PigmentSP": 12.5
+          }
+        },
+        {
+          "in": {
+            "RatioRequest": 0.75
+          },
+          "scans": 1,
+          "expect": {
+            "RatioSet": 0.5,
+            "PigmentSP": 30
+          }
+        },
+        {
+          "in": {
+            "RatioRequest": 0.125
+          },
+          "scans": 1,
+          "expect": {
+            "RatioSet": 0.125,
+            "PigmentSP": 12.5
+          }
+        },
+        {
+          "in": {
+            "RatioRequest": 0.5
+          },
+          "scans": 1,
+          "expect": {
+            "RatioSet": 0.5,
+            "PigmentSP": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo lệch thấp sát 10 giây",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true,
+            "RatioAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 99,
+          "expect": {
+            "RatioAlarm": false
+          },
+          "expect_each": {
+            "RatioAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "RatioAlarm": true,
+            "Alarm": true,
+            "Trip": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 7.5
+          },
+          "scans": 1,
+          "expect": {
+            "ActualRatio": 0.1875,
+            "RatioAlarm": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 0
+          },
+          "scans": 100,
+          "expect": {
+            "RatioAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "RatioAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảnh báo lệch cao và ngắt thời gian",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 20,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true,
+            "RatioAlarm": false,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 60,
+          "expect": {
+            "RatioAlarm": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 12.5
+          },
+          "scans": 1,
+          "expect": {
+            "ActualRatio": 0.3125,
+            "Deviation": false,
+            "RatioAlarm": false
+          }
+        },
+        {
+          "in": {
+            "PigmentFlow": 20
+          },
+          "scans": 100,
+          "expect": {
+            "RatioAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "RatioAlarm": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "RatioAlarm": false,
+            "Alarm": false,
+            "PigmentValve": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25,
+            "Start": true
+          },
+          "scans": 40,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start mất chất lượng",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Trip": true,
+            "Alarm": true,
+            "BaseFault": true,
+            "PigmentFault": true,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset bị chặn",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "Reset": false,
+            "StopOK": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": false,
+            "Start": true
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "Trip": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 1,
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset đang chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": true,
+            "Auto": true,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "scans": 1,
+          "expect": {
+            "RunRequest": false,
+            "PigmentValve": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "scans": 32,
+          "expect": {
+            "RunRequest": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "scans": 1,
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "scans": 31,
+          "expect": {
+            "RunRequest": true,
+            "BaseReady": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset khi Pigment còn lỗi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "BaseSensorOK": true,
+            "PigmentSensorOK": false,
+            "BaseFlow": 40,
+            "PigmentFlow": 0,
+            "RatioRequest": 0.25
+          },
+          "expect": {
+            "Trip": true,
+            "PigmentFault": true,
+            "BaseFault": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "ResetAllowed": false,
+            "Trip": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "PigmentSensorOK": true
+          },
+          "expect": {
+            "ResetAllowed": false,
+            "Trip": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "ResetAllowed": true,
+            "Trip": false,
+            "Alarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

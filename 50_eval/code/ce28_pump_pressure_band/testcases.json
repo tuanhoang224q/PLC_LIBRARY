@@ -1,0 +1,137 @@
+{
+  "template": "ce28_pump_pressure_band",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "band",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Pressure": 119
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Pressure": 120
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 111
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Valid": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": 111
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Pressure": 110
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "extremes",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Pressure": -32768
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Pressure": 32767
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": true
+          }
+        }
+      ]
+    }
+  ]
+}

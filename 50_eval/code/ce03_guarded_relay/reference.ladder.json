@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "ce03_guarded_relay",
+  "title": "ce03_guarded_relay",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Request",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GuardOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RelayCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce03_guarded_relay",
+      "action": {
+        "kind": "coil",
+        "target": "RelayCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Request",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GuardOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Request": "X000",
+      "GuardOK": "X001",
+      "StopOK": "X002",
+      "RelayCmd": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 795,
+      "page_end": 796,
+      "note": "Khái niệm: I/O relay và solenoid"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

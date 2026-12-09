@@ -1,0 +1,1 @@
+VAR a,b:INT:=1; c:DINT:=DINT#-2; END_VAR a:=b+c;

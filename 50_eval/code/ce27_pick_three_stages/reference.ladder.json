@@ -1,0 +1,458 @@
+{
+  "schema_version": "1.1",
+  "id": "ce27_pick_three_stages",
+  "title": "ce27_pick_three_stages",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HomeOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DownReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "UpReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DownCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "UpCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Stage",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "IdleBefore",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Armed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "IdleBefore",
+        "mode": "normal",
+        "condition": {
+          "op": "compare",
+          "operator": "EQ",
+          "in1": "Stage",
+          "in2": {
+            "type": "INT",
+            "value": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "StartEdge",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Armed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevStart",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "Armed",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Armed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "PrevStart",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "UpReached",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 3
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "GripReached",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "DownReached",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IdleBefore",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HomeOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "move",
+        "dst": "Stage",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "StopOK",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "DownCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "GripCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Thiết kế cho đề ce27_pick_three_stages",
+      "action": {
+        "kind": "coil",
+        "target": "UpCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Stage",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "HomeOK": "X002",
+      "DownReached": "X003",
+      "GripReached": "X004",
+      "UpReached": "X005",
+      "DownCmd": "Y000",
+      "GripCmd": "Y001",
+      "UpCmd": "Y002",
+      "Stage": "D0",
+      "IdleBefore": "M0",
+      "Armed": "M1",
+      "PrevStart": "M2",
+      "StartEdge": "M3"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 3,
+      "page_end": 3,
+      "note": "Khái niệm: Trình tự Z xuống, kẹp, Z lên"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

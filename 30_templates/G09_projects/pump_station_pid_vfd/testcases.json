@@ -1,0 +1,1729 @@
+{
+  "template": "pump_station_pid_vfd",
+  "scan_ms": 100,
+  "invariants": [
+    "SensorFault == (Raw < 0 or Raw > 27648)",
+    "HealthyBase == (EStopOK and StopOK and OverloadOK and SumpOK and HighSwitchOK and CommOK and not DrvFault and not SensorFault)",
+    "HighCause == (not HighSwitchOK or (not SensorFault and Pressure >= 12))",
+    "HighReset == (ResetAllowed and Pressure <= 11.5)",
+    "Alarm == (HighTrip or LowTrip or FaultTrip)",
+    "MasterEnable == (HealthyBase and not Alarm)",
+    "not DrvRun or (MasterEnable and not Reset)",
+    "not HighCause or HighTrip",
+    "not FaultCause or FaultTrip",
+    "not ResetAllowed or (Reset and not Start and HealthyBase and not DrvRun)",
+    "Armed == (not Start and MasterEnable and not Reset)",
+    "PrevReset == Reset",
+    "not Sample or (DrvRun and Auto)",
+    "Integrate == (Sample and ((Error > 0 and Sum < 50) or (Error < 0 and Sum > 10)))",
+    "0 <= Pressure and Pressure <= 16",
+    "not DrvRun or (FreqRef >= 1000 and FreqRef <= 5000 and TargetRef >= 1000 and TargetRef <= 5000)",
+    "DrvRun or (FreqRef == 0 and I == 0 and TargetHz == 0)",
+    "not (DrvRun and not Auto and ManualRef >= 1000 and ManualRef <= 5000) or TargetRef == ManualRef",
+    "not (DrvRun and not Auto and ManualRef < 1000) or TargetRef == 1000",
+    "not (DrvRun and not Auto and ManualRef > 5000) or TargetRef == 5000"
+  ],
+  "cases": [
+    {
+      "name": "Cold start mất tín hiệu khỏe",
+      "steps": [
+        {
+          "in": {},
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "HighTrip": true,
+            "FaultTrip": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": true,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm": false,
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khởi động lạnh, giữ Start",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": true,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "I": 1,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "I": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "PI tăng giảm theo nhịp",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 7776,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "I": 1.5,
+            "TargetRef": 1350,
+            "FreqRef": 1200
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 1350
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 1350
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "I": 3,
+            "FreqRef": 1500
+          }
+        },
+        {
+          "in": {
+            "Raw": 11232
+          },
+          "scans": 2,
+          "expect": {
+            "FreqRef": 1500
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "I": 3,
+            "FreqRef": 1300
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 1100
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual kẹp và dốc hai chiều",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 1234
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 1200
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 1234,
+            "TargetRef": 1234
+          }
+        },
+        {
+          "in": {
+            "ManualRef": 32767
+          },
+          "expect": {
+            "FreqRef": 1434,
+            "TargetRef": 5000
+          }
+        },
+        {
+          "in": {},
+          "scans": 18,
+          "expect": {
+            "FreqRef": 5000
+          }
+        },
+        {
+          "in": {
+            "ManualRef": -32768
+          },
+          "expect": {
+            "FreqRef": 4800,
+            "TargetRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "scans": 19,
+          "expect": {
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "ManualRef": 1200
+          },
+          "expect": {
+            "FreqRef": 1200
+          }
+        },
+        {
+          "in": {
+            "ManualRef": 1000
+          },
+          "expect": {
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi chế độ và tracking",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 4000
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "scans": 15,
+          "expect": {
+            "FreqRef": 4000,
+            "I": 32
+          }
+        },
+        {
+          "in": {
+            "Auto": true
+          },
+          "expect": {
+            "Sample": false,
+            "FreqRef": 4000
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "I": 33,
+            "FreqRef": 4100
+          }
+        },
+        {
+          "in": {
+            "Auto": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "FreqRef": 3900,
+            "I": 17
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FreqRef": 3700
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ưu tiên và reset khi chạy",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "ResetAllowed": false,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "ResetAllowed": false,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn Auto",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng khẩn Manual",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "EStopOK": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "EStopOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Áp cao tự giữ và hysteresis",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "Raw": 20736
+          },
+          "expect": {
+            "HighTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Raw": 20304,
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 19872
+          },
+          "expect": {
+            "HighTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "HighSwitchOK": false
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "HighSwitchOK": true
+          },
+          "expect": {
+            "HighTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "HighTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên raw và giữ PV khi lỗi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 0,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Pressure": 0,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 27648
+          },
+          "expect": {
+            "Pressure": 16,
+            "HighTrip": true,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 27649
+          },
+          "expect": {
+            "Pressure": 16,
+            "SensorFault": true,
+            "FaultTrip": true,
+            "HighCause": false
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "expect": {
+            "Pressure": 16,
+            "SensorFault": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 8640,
+            "Start": true,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "HighTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm": false,
+            "Pressure": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi cảm biến giữa chu kỳ Manual",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "Alarm": false,
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "expect": {
+            "SensorFault": true,
+            "FaultTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "Pressure": 5
+          }
+        },
+        {
+          "in": {
+            "Raw": 8640,
+            "Start": false
+          },
+          "expect": {
+            "SensorFault": false,
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi OverloadOK và reset cạnh",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "expect": {
+            "FaultTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi SumpOK và reset cạnh",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "SumpOK": false
+          },
+          "expect": {
+            "FaultTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "SumpOK": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi CommOK và reset cạnh",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "CommOK": false
+          },
+          "expect": {
+            "FaultTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "CommOK": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi DrvFault và reset cạnh",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {
+            "DrvFault": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "DrvFault": false
+          },
+          "expect": {
+            "FaultTrip": true,
+            "ResetAllowed": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "FaultTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Armed": true
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout phản hồi",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": false,
+            "DrvFault": false,
+            "Raw": 8640,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "DrvRun": true,
+            "FaultTrip": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "FaultTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "DrvRunning": true,
+            "Reset": true
+          },
+          "expect": {
+            "FaultTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Áp thấp thoáng qua và dừng",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 5184,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "scans": 50,
+          "expect_each": {
+            "LowTrip": false,
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 6912
+          },
+          "expect": {
+            "LowTrip": false,
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 5184
+          },
+          "scans": 70,
+          "expect_each": {
+            "LowTrip": false,
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "LowTrip": false,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chống bão hòa PI hai đầu",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 6912,
+            "Auto": false,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 5000
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect": {
+            "FreqRef": 5000,
+            "I": 34
+          }
+        },
+        {
+          "in": {
+            "Auto": true
+          },
+          "expect": {
+            "Sample": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "Integrate": false,
+            "I": 34
+          }
+        },
+        {
+          "in": {
+            "Raw": 13824
+          },
+          "scans": 3,
+          "expect": {
+            "Sample": true,
+            "Integrate": true,
+            "I": 32,
+            "TargetRef": 1600
+          }
+        },
+        {
+          "in": {
+            "Auto": false,
+            "ManualRef": 1000
+          },
+          "expect": {
+            "I": 26
+          }
+        },
+        {
+          "in": {
+            "Auto": true
+          },
+          "expect": {
+            "Sample": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Sample": true,
+            "Integrate": false,
+            "I": 26,
+            "TargetRef": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout chạy khô",
+      "steps": [
+        {
+          "in": {
+            "EStopOK": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "SumpOK": true,
+            "HighSwitchOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "DrvFault": false,
+            "Raw": 5184,
+            "Auto": true,
+            "Start": false,
+            "Reset": false,
+            "ManualRef": 2500
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "DrvRun": true,
+            "LowTrip": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "LowTrip": true,
+            "DrvRun": false,
+            "FreqRef": 0,
+            "I": 0,
+            "TargetHz": 0
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true
+          },
+          "expect": {
+            "LowTrip": false,
+            "Alarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

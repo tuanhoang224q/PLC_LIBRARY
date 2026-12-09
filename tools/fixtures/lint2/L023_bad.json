@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.1",
+  "id": "L023_bad",
+  "title": "L023_bad",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "role": "input",
+      "type": "BOOL",
+      "retentive": false
+    },
+    {
+      "name": "Raw",
+      "role": "input",
+      "type": "REAL",
+      "retentive": false
+    },
+    {
+      "name": "Result",
+      "role": "internal",
+      "type": "INT",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Fixture",
+      "action": {
+        "kind": "convert",
+        "operator": "REAL_TO_INT",
+        "src": "Raw",
+        "dst": "Result",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "Raw": "D0",
+      "Result": "D2"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: fixture."
+  ]
+}

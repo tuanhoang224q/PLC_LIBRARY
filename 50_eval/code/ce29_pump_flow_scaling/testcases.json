@@ -1,0 +1,112 @@
+{
+  "template": "ce29_pump_flow_scaling",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Flow": 0.0,
+            "BadSignal": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "boundaries",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 0.0,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 5000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 25.0,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 10000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 50.0,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 10001
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 0.0,
+            "BadSignal": true
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 0.0,
+            "BadSignal": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "loss",
+      "steps": [
+        {
+          "in": {
+            "Valid": true,
+            "Raw": 8000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 40.0,
+            "BadSignal": false
+          }
+        },
+        {
+          "in": {
+            "Valid": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 0.0,
+            "BadSignal": true
+          }
+        },
+        {
+          "in": {
+            "Valid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Flow": 40.0,
+            "BadSignal": false
+          }
+        }
+      ]
+    }
+  ]
+}

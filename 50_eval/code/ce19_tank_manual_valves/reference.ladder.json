@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "id": "ce19_tank_manual_valves",
+  "title": "ce19_tank_manual_valves",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "FillPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SupplyOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "NotEmpty",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrainValve",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce19_tank_manual_valves",
+      "action": {
+        "kind": "coil",
+        "target": "FillValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FillPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrainPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SupplyOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce19_tank_manual_valves",
+      "action": {
+        "kind": "coil",
+        "target": "DrainValve",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrainPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FillPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "NotEmpty",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "FillPB": "X000",
+      "DrainPB": "X001",
+      "StopOK": "X002",
+      "SupplyOK": "X003",
+      "NotEmpty": "X004",
+      "FillValve": "Y000",
+      "DrainValve": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "f68fdb80e0e9",
+      "page_start": 2,
+      "page_end": 2,
+      "note": "Khái niệm: Khoá chéo van nạp/xả"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

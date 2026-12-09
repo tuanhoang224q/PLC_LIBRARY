@@ -1,0 +1,1 @@
+VAR a,b:INT; END_VAR CASE a OF 1,2: b:=1; 3..5: b:=2; ELSE b:=0; END_CASE;

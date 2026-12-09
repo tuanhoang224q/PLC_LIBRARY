@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "id": "ce25_pick_home_ready",
+  "title": "ce25_pick_home_ready",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "XHome",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ZUp",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripOpen",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TrayFull",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Ready",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce25_pick_home_ready",
+      "action": {
+        "kind": "coil",
+        "target": "Ready",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "XHome",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ZUp",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GripOpen",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TrayFull",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "XHome": "X000",
+      "ZUp": "X001",
+      "GripOpen": "X002",
+      "TrayFull": "X003",
+      "StopOK": "X004",
+      "Ready": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6c11a7ce365e",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Cảm biến home và tray full"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

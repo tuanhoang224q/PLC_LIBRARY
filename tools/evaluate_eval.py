@@ -70,8 +70,8 @@ def validate_gold(items: list[dict]) -> list[str]:
     n = len(items)
     vi = sum(it['lang'] == 'vi' for it in items) / n
     para = sum(it['style'] == 'paraphrase' for it in items) / n
-    if not 30 <= n <= 50:
-        errs.append(f'số câu {n} ngoài 30–50')
+    if not 30 <= n <= 150:  # GĐ 7.2: bộ đề mở rộng tới 150 câu
+        errs.append(f'số câu {n} ngoài 30–150')
     if vi < 0.30:
         errs.append(f'tiếng Việt {vi:.0%} < 30%')
     if para < 0.20:

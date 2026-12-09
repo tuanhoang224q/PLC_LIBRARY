@@ -1,0 +1,1990 @@
+{
+  "schema_version": "1.1",
+  "profile": "analog_v1",
+  "id": "cascade_temp_flow_control",
+  "title": "Cascade nhiệt độ và lưu lượng",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "EStopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Start",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ManualApply",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TempRaw",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FlowRaw",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Mode",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TempSet",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LocalSet",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ManualValve",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SafeValve",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TempFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FlowFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SensorFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultTrip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighTrip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Run",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FlowWarning",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FaultCause",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighCause",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterEnable",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Armed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ControlEnable",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CascadeActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AutoActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ModeChanged",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevControl",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PrevApply",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterSample",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SlaveSample",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterIntegrate",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "MasterTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "SlaveTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "FlowTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "TempPV",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FlowPV",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SlaveSP",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Valve",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TempOffset",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FlowOffset",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TempSetBound",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LocalBound",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SafeBound",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MasterE",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MasterP",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MasterI",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MasterSP",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SlaveE",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SlaveP",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SlaveI",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "PrevMode",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": -1
+    },
+    {
+      "name": "TempDiv",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 80
+    },
+    {
+      "name": "FlowDiv",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 160
+    },
+    {
+      "name": "FlowMax",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 100
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "EStopOK": "X000",
+      "StopOK": "X001",
+      "Start": "X002",
+      "Reset": "X003",
+      "ManualApply": "X004",
+      "TempRaw": "D0",
+      "FlowRaw": "D2",
+      "Mode": "D4",
+      "TempSet": "D6",
+      "LocalSet": "D8",
+      "ManualValve": "D10",
+      "SafeValve": "D12",
+      "TempFault": "Y000",
+      "FlowFault": "Y001",
+      "SensorFault": "Y002",
+      "FaultTrip": "Y003",
+      "HighTrip": "Y004",
+      "Alarm": "Y005",
+      "Run": "Y006",
+      "FlowWarning": "Y007",
+      "FaultCause": "M0",
+      "HighCause": "M1",
+      "ResetAllowed": "M2",
+      "HighReset": "M3",
+      "MasterEnable": "M4",
+      "Armed": "M5",
+      "PrevReset": "M6",
+      "ControlEnable": "M7",
+      "CascadeActive": "M8",
+      "AutoActive": "M9",
+      "ModeChanged": "M10",
+      "PrevControl": "M11",
+      "PrevApply": "M12",
+      "MasterSample": "M13",
+      "SlaveSample": "M14",
+      "MasterIntegrate": "M15",
+      "MasterTimer": "T0",
+      "SlaveTimer": "T1",
+      "FlowTimer": "T2",
+      "TempPV": "D14",
+      "FlowPV": "D16",
+      "SlaveSP": "D18",
+      "Valve": "D20",
+      "TempOffset": "D22",
+      "FlowOffset": "D24",
+      "TempSetBound": "D26",
+      "LocalBound": "D28",
+      "SafeBound": "D30",
+      "MasterE": "D32",
+      "MasterP": "D34",
+      "MasterI": "D36",
+      "MasterSP": "D38",
+      "SlaveE": "D40",
+      "SlaveP": "D42",
+      "SlaveI": "D44",
+      "PrevMode": "D46",
+      "TempDiv": "D48",
+      "FlowDiv": "D50",
+      "FlowMax": "D52"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Nhiệt độ ngoài dải dòng.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "TempFault",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TempRaw",
+              "in2": {
+                "type": "DINT",
+                "value": 4000
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "TempRaw",
+              "in2": {
+                "type": "DINT",
+                "value": 20000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Lưu lượng ngoài dải dòng.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FlowFault",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "FlowRaw",
+              "in2": {
+                "type": "DINT",
+                "value": 4000
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "FlowRaw",
+              "in2": {
+                "type": "DINT",
+                "value": 20000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Tổng lỗi cảm biến.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "SensorFault",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TempFault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FlowFault",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Trừ offset 4 mA nhiệt độ.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "TempRaw",
+        "in2": {
+          "type": "DINT",
+          "value": 4000
+        },
+        "out": "TempOffset",
+        "condition": {
+          "op": "contact",
+          "ref": "TempFault",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Scale nhiệt độ, EN mẫu số dương.",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "TempOffset",
+        "in2": "TempDiv",
+        "out": "TempPV",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TempFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "TempDiv",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Trừ offset 4 mA lưu lượng.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "FlowRaw",
+        "in2": {
+          "type": "DINT",
+          "value": 4000
+        },
+        "out": "FlowOffset",
+        "condition": {
+          "op": "contact",
+          "ref": "FlowFault",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Scale lưu lượng, EN mẫu số dương.",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "FlowOffset",
+        "in2": "FlowDiv",
+        "out": "FlowPV",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FlowFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "FlowDiv",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Lỗi cảm biến hoặc mã chế độ.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FaultCause",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Mode",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Mode",
+              "in2": {
+                "type": "DINT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Nhiệt độ cao-cao.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighCause",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TempFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "TempPV",
+              "in2": {
+                "type": "DINT",
+                "value": 120
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Cạnh Reset khi nhả Start và dừng khỏe.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ResetAllowed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Start",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Cho xóa trip khi nhiệt độ xuống ngưỡng.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighReset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetAllowed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TempFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "TempPV",
+              "in2": {
+                "type": "DINT",
+                "value": 110
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Trip cao-cao tự giữ, nguyên nhân thắng reset.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighTrip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighCause",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "HighTrip",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "HighReset",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Lỗi tự giữ, nguyên nhân thắng reset.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FaultTrip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultCause",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "FaultTrip",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetAllowed",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Báo lỗi chung.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Alarm",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultTrip",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HighTrip",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "MCR logic; trip cao-cao đóng van.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "MasterEnable",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "EStopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HighTrip",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Phiên chạy tự giữ; lỗi cảm biến chuyển dự phòng.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Run",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Run",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Armed",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Start",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "FaultTrip",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Chỉ cho Start sau khi nhả nút.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Armed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultTrip",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Start",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Cho phép điều khiển thường.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ControlEnable",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultTrip",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Master hoạt động trong Cascade.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "CascadeActive",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ControlEnable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Mode",
+              "in2": {
+                "type": "DINT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Slave tự động trong Local hoặc Cascade.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "AutoActive",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ControlEnable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Mode",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Bắt chuyển chế độ hoặc vào phiên chạy.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ModeChanged",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ControlEnable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "PrevControl",
+                  "negated": true
+                },
+                {
+                  "op": "compare",
+                  "operator": "NE",
+                  "in1": "Mode",
+                  "in2": "PrevMode"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Kẹp SP nhiệt độ.",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "mx": {
+          "type": "DINT",
+          "value": 110
+        },
+        "out": "TempSetBound",
+        "condition": {
+          "op": "compare",
+          "operator": "GT",
+          "in1": "FlowMax",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        },
+        "in": "TempSet"
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Kẹp SP Local.",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "mx": "FlowMax",
+        "out": "LocalBound",
+        "condition": {
+          "op": "compare",
+          "operator": "GT",
+          "in1": "FlowMax",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        },
+        "in": "LocalSet"
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Kẹp lệnh van dự phòng.",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "mx": {
+          "type": "DINT",
+          "value": 100
+        },
+        "out": "SafeBound",
+        "condition": {
+          "op": "compare",
+          "operator": "GT",
+          "in1": "FlowMax",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        },
+        "in": "SafeValve"
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "TON master tự reset.",
+      "action": {
+        "kind": "ton",
+        "instance": "MasterTimer",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CascadeActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "MasterSample",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Xung mẫu master.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "MasterSample",
+        "condition": {
+          "op": "contact",
+          "ref": "MasterTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "TON slave tự reset.",
+      "action": {
+        "kind": "ton",
+        "instance": "SlaveTimer",
+        "preset_ms": 100,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AutoActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SlaveSample",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Xung mẫu slave.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "SlaveSample",
+        "condition": {
+          "op": "contact",
+          "ref": "SlaveTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Sai số nhiệt độ.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "TempSetBound",
+        "in2": "TempPV",
+        "out": "MasterE",
+        "condition": {
+          "op": "contact",
+          "ref": "CascadeActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Thành phần P master.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "MasterE",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "MasterP",
+        "condition": {
+          "op": "contact",
+          "ref": "CascadeActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Bám SP slave trước khi vào Cascade.",
+      "action": {
+        "kind": "move",
+        "src": "SlaveSP",
+        "dst": "MasterSP",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CascadeActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Khởi tạo I master để không giật SP.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "MasterSP",
+        "in2": "MasterP",
+        "out": "MasterI",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CascadeActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Chặn tích phân master theo bão hòa van.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "MasterIntegrate",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterSample",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "MasterE",
+                      "in2": {
+                        "type": "DINT",
+                        "value": 0
+                      }
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "Valve",
+                      "in2": {
+                        "type": "DINT",
+                        "value": 100
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "MasterE",
+                      "in2": {
+                        "type": "DINT",
+                        "value": 0
+                      }
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "Valve",
+                      "in2": {
+                        "type": "DINT",
+                        "value": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Tích phân master, KiTs = 1.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "MasterI",
+        "in2": "MasterE",
+        "out": "MasterI",
+        "condition": {
+          "op": "contact",
+          "ref": "MasterIntegrate",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Ứng viên SP master.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "MasterP",
+        "in2": "MasterI",
+        "out": "MasterSP",
+        "condition": {
+          "op": "contact",
+          "ref": "MasterSample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Kẹp SP master.",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "mx": "FlowMax",
+        "out": "MasterSP",
+        "condition": {
+          "op": "contact",
+          "ref": "MasterSample",
+          "negated": false
+        },
+        "in": "MasterSP"
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Tracking giới hạn SP, chống windup master.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "MasterSP",
+        "in2": "MasterP",
+        "out": "MasterI",
+        "condition": {
+          "op": "contact",
+          "ref": "MasterSample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "SP Cascade từ master.",
+      "action": {
+        "kind": "move",
+        "src": "MasterSP",
+        "dst": "SlaveSP",
+        "condition": {
+          "op": "contact",
+          "ref": "CascadeActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "SP Local từ người vận hành.",
+      "action": {
+        "kind": "move",
+        "src": "LocalBound",
+        "dst": "SlaveSP",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AutoActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CascadeActive",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r40",
+      "comment": "Bám PV ngoài Auto để chuyển Cascade từ Manual.",
+      "action": {
+        "kind": "move",
+        "src": "FlowPV",
+        "dst": "SlaveSP",
+        "condition": {
+          "op": "contact",
+          "ref": "AutoActive",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r41",
+      "comment": "Sai số lưu lượng.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "SlaveSP",
+        "in2": "FlowPV",
+        "out": "SlaveE",
+        "condition": {
+          "op": "contact",
+          "ref": "AutoActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r42",
+      "comment": "Thành phần P slave.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "SlaveE",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "SlaveP",
+        "condition": {
+          "op": "contact",
+          "ref": "AutoActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r43",
+      "comment": "Bám lệnh van cũ khi chuyển Auto.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Valve",
+        "in2": "SlaveP",
+        "out": "SlaveI",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AutoActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r44",
+      "comment": "Tích phân slave, KiTs = 1.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "SlaveI",
+        "in2": "SlaveE",
+        "out": "SlaveI",
+        "condition": {
+          "op": "contact",
+          "ref": "SlaveSample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r45",
+      "comment": "Ứng viên lệnh van.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "SlaveP",
+        "in2": "SlaveI",
+        "out": "Valve",
+        "condition": {
+          "op": "contact",
+          "ref": "SlaveSample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r46",
+      "comment": "Kẹp van Auto.",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "mx": {
+          "type": "DINT",
+          "value": 100
+        },
+        "out": "Valve",
+        "condition": {
+          "op": "contact",
+          "ref": "SlaveSample",
+          "negated": false
+        },
+        "in": "Valve"
+      }
+    },
+    {
+      "id": "r47",
+      "comment": "Tracking giới hạn van, chống windup slave.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Valve",
+        "in2": "SlaveP",
+        "out": "SlaveI",
+        "condition": {
+          "op": "contact",
+          "ref": "SlaveSample",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r48",
+      "comment": "Manual nhận lệnh ở cạnh Apply sau chuyển chế độ.",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "mx": {
+          "type": "DINT",
+          "value": 100
+        },
+        "out": "Valve",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ControlEnable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Mode",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "ModeChanged",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ManualApply",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevApply",
+              "negated": true
+            }
+          ]
+        },
+        "in": "ManualValve"
+      }
+    },
+    {
+      "id": "r49",
+      "comment": "Phiên chạy có lỗi: van về giá trị dự phòng.",
+      "action": {
+        "kind": "move",
+        "src": "SafeBound",
+        "dst": "Valve",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Run",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultTrip",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r50",
+      "comment": "Dừng hoặc trip cao-cao: đóng van ưu tiên.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "DINT",
+          "value": 0
+        },
+        "dst": "Valve",
+        "condition": {
+          "op": "contact",
+          "ref": "Run",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r51",
+      "comment": "Giám sát thiếu lưu lượng khi van mở lớn.",
+      "action": {
+        "kind": "ton",
+        "instance": "FlowTimer",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AutoActive",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Valve",
+              "in2": {
+                "type": "DINT",
+                "value": 90
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "SlaveSP",
+              "in2": {
+                "type": "DINT",
+                "value": 30
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "FlowPV",
+              "in2": {
+                "type": "DINT",
+                "value": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r52",
+      "comment": "Cảnh báo thiếu lưu lượng có trễ.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FlowWarning",
+        "condition": {
+          "op": "contact",
+          "ref": "FlowTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r53",
+      "comment": "Nhớ Reset.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevReset",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r54",
+      "comment": "Nhớ Apply.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevApply",
+        "condition": {
+          "op": "contact",
+          "ref": "ManualApply",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r55",
+      "comment": "Nhớ điều kiện điều khiển.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevControl",
+        "condition": {
+          "op": "contact",
+          "ref": "ControlEnable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r56",
+      "comment": "Nhớ chế độ.",
+      "action": {
+        "kind": "move",
+        "src": "Mode",
+        "dst": "PrevMode",
+        "condition": {
+          "op": "compare",
+          "operator": "GT",
+          "in1": "FlowMax",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 2533,
+      "page_end": 2540
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 204
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 665
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 867,
+      "page_end": 867
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 81,
+      "page_end": 95
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 206
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 55,
+      "page_end": 56
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 140
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    }
+  ],
+  "assumptions": [
+    "Sa bàn nước nóng, adapter chuẩn hóa dòng 4-20 mA thành 4000..20000 microampere, giữ thông tin ngoài dải.",
+    "DINT đơn vị nguyên; scan 100 ms, Ts master 1200 ms, slave 300 ms; Kp=2, KiTs=1 mỗi vòng.",
+    "Van dự phòng cấu hình 0..100%; Stop, EStop và trip cao-cao luôn đóng van. Mạch bảo vệ cứng độc lập.",
+    "Manual chỉ nhận cạnh Apply mới sau chuyển chế độ; toàn bộ trạng thái không lưu."
+  ]
+}

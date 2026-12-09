@@ -1,0 +1,212 @@
+{
+  "task": "T2",
+  "prompt": "Retrieve a complete PLC program sample for alternating duty/standby control of two pumps. Identify its canonical template ID and relevant files. Explain the native Mitsubishi FX3U behavior and bindings, including automatic duty alternation, preference inputs, high-demand operation, feedback timeouts, fault lockout and failover, edge-qualified reset, stop behavior, and start staggering. Extract the X/Y/M/T address ranges and timer usage. Identify the standard IEC TON interface (IN, PT, Q, ET), and distinguish ET as an available output from outputs actually consumed by the sample. Add concise source-backed implementation notes for FX5, Siemens S7-1200, and CODESYS/IEC, clearly identifying address mapping or IDE/runtime details that require target-specific verification. Cite each hardware or instruction claim with doc_id and PDF page. Do not claim that FX3U addresses transfer unchanged to another PLC family.",
+  "family": "Mitsubishi FX3U native pump duty/standby template with documented cross-vendor porting notes",
+  "expect": {
+    "template_ids": [
+      "pump_duty_standby"
+    ],
+    "template_files": [
+      "30_templates/G08_system/pump_duty_standby/program.ladder.json",
+      "30_templates/G08_system/pump_duty_standby/README.md",
+      "30_templates/G08_system/pump_duty_standby/vendor_system.md",
+      "30_templates/G08_system/pump_duty_standby/program.fx3u.il",
+      "30_templates/G08_system/pump_duty_standby/program.st",
+      "30_templates/G08_system/pump_duty_standby/program.plcopen.xml",
+      "30_templates/G08_system/pump_duty_standby/siemens_lad.md",
+      "30_templates/G08_system/pump_duty_standby/testcases.json"
+    ],
+    "mnemonics": [
+      "LD",
+      "LDI",
+      "ANB",
+      "ORB",
+      "OUT",
+      "SET",
+      "RST",
+      "TON"
+    ],
+    "operand_names": [
+      "IN",
+      "PT",
+      "Q",
+      "ET"
+    ],
+    "constraint_keywords": [
+      [
+        "duty/standby",
+        "alternating duty",
+        "lead/standby"
+      ],
+      [
+        "DemandRun",
+        "DemandRise",
+        "rising edge",
+        "new cycle"
+      ],
+      [
+        "HighDemand",
+        "both pumps",
+        "second pump"
+      ],
+      [
+        "FeedbackTimeout",
+        "3 seconds",
+        "3000 ms",
+        "Running1",
+        "Running2"
+      ],
+      [
+        "StartStagger",
+        "5 seconds",
+        "5000 ms",
+        "StaggerHold",
+        "StaggerGap"
+      ],
+      [
+        "Fault1",
+        "Fault2",
+        "Lock1",
+        "Lock2",
+        "failover"
+      ],
+      [
+        "ResetRise",
+        "rising edge Reset",
+        "Fault1 FALSE",
+        "Fault2 FALSE"
+      ],
+      [
+        "StopOK",
+        "Pump1Cmd",
+        "Pump2Cmd",
+        "both outputs OFF"
+      ],
+      [
+        "cold_nonretentive",
+        "M0-M19",
+        "T0-T2"
+      ],
+      [
+        "X/Y octal",
+        "M/T decimal",
+        "FX3U device ranges"
+      ],
+      [
+        "FX5 address mapping requires verification",
+        "do not reuse FX3U addresses unchanged"
+      ],
+      [
+        "S7-1200 retentive memory",
+        "CODESYS TON instance",
+        "IEC 61131-3 TON"
+      ],
+      [
+        "ALT",
+        "ALTP",
+        "continuous operation",
+        "pulse operation"
+      ]
+    ],
+    "addresses": [
+      {
+        "text": "X000-X011",
+        "area": "X"
+      },
+      {
+        "text": "Y000-Y005",
+        "area": "Y"
+      },
+      {
+        "text": "M0-M19",
+        "area": "M"
+      },
+      {
+        "text": "T0-T2",
+        "area": "T"
+      }
+    ],
+    "sources": [
+      {
+        "doc_id": "42ccf0ec3a21",
+        "pages": [
+          90,
+          91,
+          96,
+          100,
+          101,
+          187,
+          188,
+          413,
+          414
+        ]
+      },
+      {
+        "doc_id": "31932c6bc71b",
+        "pages": [
+          55
+        ]
+      },
+      {
+        "doc_id": "2858fe1bb0a9",
+        "pages": [
+          82
+        ]
+      },
+      {
+        "doc_id": "63b123cc9026",
+        "pages": [
+          40,
+          41
+        ]
+      }
+    ],
+    "vendor_terms": [
+      "Mitsubishi",
+      "FX3U",
+      "FX5",
+      "Siemens",
+      "S7-1200",
+      "CODESYS",
+      "IEC 61131-3"
+    ],
+    "forbidden_terms": [
+      "Omron CP1E",
+      "Panasonic FP0R"
+    ],
+    "operand_details": [
+      {
+        "name": "IN",
+        "direction": "in",
+        "data_types": [
+          "BOOL"
+        ],
+        "usage_in_sample": "used"
+      },
+      {
+        "name": "PT",
+        "direction": "in",
+        "data_types": [
+          "TIME"
+        ],
+        "usage_in_sample": "used"
+      },
+      {
+        "name": "Q",
+        "direction": "out",
+        "data_types": [
+          "BOOL"
+        ],
+        "usage_in_sample": "used"
+      },
+      {
+        "name": "ET",
+        "direction": "out",
+        "data_types": [
+          "TIME"
+        ],
+        "usage_in_sample": "not_used"
+      }
+    ]
+  }
+}

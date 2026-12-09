@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "id": "ce05_permissive_status",
+  "title": "Build ReadyLamp and BlockLamp. ReadyLamp is true when PowerOK, GuardOK and OverloadOK are true. BlockLamp indicates that power is present but either protection is unhealthy.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "PowerOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GuardOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ReadyLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "BlockLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "ReadyLamp",
+      "action": {
+        "kind": "coil",
+        "target": "ReadyLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PowerOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GuardOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "BlockLamp",
+      "action": {
+        "kind": "coil",
+        "target": "BlockLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "PowerOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "GuardOK",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "OverloadOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "PowerOK": "X000",
+      "GuardOK": "X001",
+      "OverloadOK": "X002",
+      "ReadyLamp": "Y000",
+      "BlockLamp": "Y001"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng."
+  ]
+}

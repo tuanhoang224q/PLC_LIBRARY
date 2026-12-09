@@ -1,0 +1,128 @@
+{
+  "session": "S42",
+  "stage": "GĐ 8.1",
+  "date": "2026-12-09",
+  "deliverables": {
+    "tools/plc_io.py": "Claude: nạp IR/testcases/template dùng chung, giới hạn 512 KB, chặn id lạ/path traversal",
+    "tools/plc_templates.py": "Luồng A: get_template, tìm Việt-Anh có bảng đồng nghĩa, --self-test",
+    "tools/plc_lint.py": "Luồng B: 12 luật L001-L012, fixtures tools/fixtures/lint/, --self-test, --all-templates. Claude sửa L011: bỏ tự giữ cùng rung, gộp một phát hiện mỗi biến (565 -> 253 info); cập nhật fixture L011.json",
+    "tools/plc_validate.py": "Luồng C: validate_code, liệt kê tối đa 20 lỗi schema có path, dịch lỗi ngữ nghĩa, chạy testcases từng ca, giới hạn 20000 scan",
+    "tools/plc_convert.py": "Luồng D: convert_ladder, alias target, format_note + warnings theo IR, --out chặn 20_structured/30_templates",
+    "tools/evaluate_mcp_tools.py": "Luồng E: harness 274 kiểm tra -> tracking/mcp_tools_eval.json. Claude sửa so sánh đĩa theo chuẩn hoá CRLF (checkout autocrlf), giống evaluate_templates",
+    "tools/mcp_server.py": "Claude: thêm 3 tool (8 tool), validate_code mặc định lint_level=warning, list_sources có mục templates; version 0.2.0",
+    ".claude/skills/plc-programming/SKILL.md": "Claude: quy trình get_template -> validate_code -> convert_ladder"
+  },
+  "claude_checks": {
+    "self_tests": "plc_templates/plc_lint/plc_validate/plc_convert --self-test PASS",
+    "harness": "evaluate_mcp_tools.py 274/274 pass, 136 s",
+    "extra_queries": "10/10 truy vấn Claude tự đặt (máy trộn bồn, PID nhiệt độ, servo về gốc, mất liên lạc biến tần...) đúng top 1",
+    "mutations": "8 đột biến trong harness đều làm fail ca test có tên (không phải crash harness)",
+    "validate_time": "validate_code 66 mẫu đều ok; chậm nhất washing_machine 36 s, car_wash 13 s",
+    "encoding": "không BOM, không \"?\" thay en dash, không trỏ _parallel"
+  },
+  "lint_warnings_on_templates": {
+    "counts": {
+      "L003": 7,
+      "L005": 40,
+      "L009": 3,
+      "L012": 12
+    },
+    "per_template": {
+      "low_pass_filter": [
+        "L003 r10 Initialized"
+      ],
+      "meter_dint_word_order": [
+        "L003 r22 Valid"
+      ],
+      "axis_home_sequence": [
+        "L003 r8 RejectFault",
+        "L005 - AxMoveAbsExec",
+        "L005 - AxTargetPos",
+        "L012 r15 AxJogFwd",
+        "L012 r16 AxJogRev"
+      ],
+      "axis_jog_manual": [
+        "L005 - AxDistance",
+        "L005 - AxTargetPos",
+        "L012 r10 AxJogFwd",
+        "L012 r11 AxJogRev"
+      ],
+      "axis_move_absolute_handshake": [
+        "L005 - AxHomeExec",
+        "L012 r15 AxJogFwd",
+        "L012 r16 AxJogRev"
+      ],
+      "axis_power_reset": [
+        "L005 - AxDistance",
+        "L005 - AxTargetPos",
+        "L005 - AxVelocity",
+        "L012 r30 AxJogFwd",
+        "L012 r31 AxJogRev"
+      ],
+      "axis_soft_limits_guard": [
+        "L005 - AxDistance",
+        "L005 - AxHaltExec",
+        "L005 - AxHomeExec",
+        "L005 - AxMoveRelExec",
+        "L005 - AxResetExec",
+        "L005 - AxVelExec",
+        "L012 r3 MoveAllowedFwd",
+        "L012 r4 MoveAllowedRev",
+        "L012 r22 AxJogFwd",
+        "L012 r23 AxJogRev"
+      ],
+      "axis_stop_halt": [
+        "L005 - AxDistance",
+        "L005 - AxHomeExec",
+        "L005 - AxJogFwd",
+        "L005 - AxJogRev",
+        "L005 - AxMoveAbsExec",
+        "L005 - AxMoveRelExec",
+        "L005 - AxResetExec",
+        "L005 - AxTargetPos"
+      ],
+      "pulse_axis_scaling": [
+        "L009 r05 LeadMm",
+        "L009 r07 LeadMm",
+        "L009 r09 PulsesPerRev"
+      ],
+      "two_axis_pick_place": [
+        "L005 - AxXDistance",
+        "L005 - AxXHaltExec",
+        "L005 - AxXHomeExec",
+        "L005 - AxXJogFwd",
+        "L005 - AxXJogRev",
+        "L005 - AxXMoveRelExec",
+        "L005 - AxXResetExec",
+        "L005 - AxXVelExec",
+        "L005 - AxXVelocity",
+        "L005 - AxZDistance",
+        "L005 - AxZHaltExec",
+        "L005 - AxZHomeExec",
+        "L005 - AxZJogFwd",
+        "L005 - AxZJogRev",
+        "L005 - AxZMoveRelExec",
+        "L005 - AxZResetExec",
+        "L005 - AxZVelExec",
+        "L005 - AxZVelocity"
+      ],
+      "runtime_hour_meter": [
+        "L003 r2 RestoreFault",
+        "L003 r19 Initialized"
+      ],
+      "start_count_maintenance": [
+        "L003 r2 RestoreFault",
+        "L003 r29 Initialized"
+      ]
+    },
+    "justification": "Theo notes luồng B, Claude rà rung: L005 là chân adapter motion khai báo đủ nhưng mẫu không dùng; L012 jog Fwd/Rev khoá bằng NC nút đối diện hoặc EN luôn FALSE, MoveAllowedFwd/Rev là cờ quyền không loại trừ; L009 pulse_axis_scaling chặn gián tiếp qua ConfigOK (LeadMm>=1, PulsesPerRev>=1); L003 là cờ chốt một lần mỗi cold start (Initialized, RestoreFault, Valid) và RejectFault của axis_home_sequence không có SET (cần người duyệt: thiếu logic hay output dự phòng)."
+  },
+  "for_reviewer": [
+    "axis_home_sequence RejectFault chỉ có RESET, không có SET: thiếu logic báo từ chối hay cờ dự phòng?",
+    "L012 suy cặp theo tên (Fwd/Rev, Up/Down, Open/Close, In/Out) và đòi NC của output đối diện; khoá chéo qua nút/cờ trung gian vẫn bị cảnh báo.",
+    "L009 chỉ xét biểu thức EN của rung DIV, chưa truy vết bit trung gian.",
+    "validate_code chưa kiểm ST viết tay (chờ GĐ 7.3); mô phỏng là mô hình ST-subset + FX3U IL-subset, scan lý tưởng.",
+    "washing_machine mất 36 s mỗi lần validate_code (mô phỏng Python); nếu client MCP timeout thì cần tối ưu STTemplateModel."
+  ],
+  "bridge_incidents": "Lần 1: gpt-6.2-sol không nhận effort xhigh (dùng high). Dừng 4 luồng giữa chừng để lại tab treo -> giới hạn 5 lượt trình duyệt; người dùng đóng tab, chạy lại 5 luồng cách 30 s thì ổn."
+}

@@ -1,0 +1,98 @@
+{
+  "template": "ce22_motor_thermal_memory",
+  "scan_ms": 100,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "cold",
+      "steps": [
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "ThermalTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "memory",
+      "steps": [
+        {
+          "in": {
+            "Hot": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ThermalTrip": true
+          }
+        },
+        {
+          "in": {
+            "Hot": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "ThermalTrip": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ThermalTrip": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ThermalTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "fault_priority",
+      "steps": [
+        {
+          "in": {
+            "Hot": true,
+            "ResetPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "ThermalTrip": true
+          }
+        },
+        {
+          "in": {
+            "Hot": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "ThermalTrip": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset_idle",
+      "steps": [
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "ThermalTrip": false
+          }
+        }
+      ]
+    }
+  ]
+}

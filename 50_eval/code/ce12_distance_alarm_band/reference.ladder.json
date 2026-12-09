@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "id": "ce12_distance_alarm_band",
+  "title": "ce12_distance_alarm_band",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Distance",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce12_distance_alarm_band",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Distance",
+              "in2": {
+                "type": "INT",
+                "value": 800
+              }
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Alarm",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Distance",
+                  "in2": {
+                    "type": "INT",
+                    "value": 750
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Distance": "D0",
+      "Valid": "X000",
+      "Alarm": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "6a68d631c972",
+      "page_start": 40,
+      "page_end": 42,
+      "note": "Khái niệm: Đo khoảng cách và so sánh analog"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

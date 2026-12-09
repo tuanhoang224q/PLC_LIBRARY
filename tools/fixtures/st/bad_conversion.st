@@ -1,0 +1,1 @@
+VAR x:INT; END_VAR x:=DINT_TO_INT(TRUE);

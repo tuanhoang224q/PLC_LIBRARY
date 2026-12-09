@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "L012_bypass",
+  "title": "Ca kiểm thử L012_bypass",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "MotorFwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "MotorRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Rung kiểm thử L012_bypass",
+      "action": {
+        "kind": "coil",
+        "target": "MotorFwd",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MotorRev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Rung kiểm thử L012_bypass",
+      "action": {
+        "kind": "coil",
+        "target": "MotorRev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MotorFwd",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X0",
+      "MotorFwd": "Y0",
+      "MotorRev": "Y1"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "Dữ liệu giả lập chỉ dùng kiểm thử lint."
+  ]
+}

@@ -1,0 +1,1 @@
+VAR f:TON; q:BOOL; END_VAR q:=f.Q; f(IN:=TRUE,PT:=T#1s);

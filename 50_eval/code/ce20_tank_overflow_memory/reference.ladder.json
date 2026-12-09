@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "ce20_tank_overflow_memory",
+  "title": "ce20_tank_overflow_memory",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "HighHigh",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Ack",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverflowLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce20_tank_overflow_memory",
+      "action": {
+        "kind": "coil",
+        "target": "OverflowLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighHigh",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "OverflowLamp",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Ack",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "HighHigh": "X000",
+      "Ack": "X001",
+      "OverflowLamp": "Y000"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "f68fdb80e0e9",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: Chốt lỗi tràn"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

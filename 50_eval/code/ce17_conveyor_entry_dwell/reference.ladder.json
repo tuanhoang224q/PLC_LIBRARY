@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "id": "ce17_conveyor_entry_dwell",
+  "title": "ce17_conveyor_entry_dwell",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Entry",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "EntryReady",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Thiết kế cho đề ce17_conveyor_entry_dwell",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Entry",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 500
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Thiết kế cho đề ce17_conveyor_entry_dwell",
+      "action": {
+        "kind": "coil",
+        "target": "EntryReady",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Delay.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Entry": "X000",
+      "Enable": "X001",
+      "EntryReady": "Y000",
+      "Delay": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "316d537c3afb",
+      "page_start": 1,
+      "page_end": 1,
+      "note": "Khái niệm: SEN_Entry và timer"
+    }
+  ],
+  "assumptions": [
+    "Thiết kế thêm, không có nguồn: toàn bộ I/O, tham số và logic biến thể.",
+    "Cold start không lưu; mô phỏng scan 100 ms; bảo vệ phần cứng độc lập với PLC."
+  ]
+}

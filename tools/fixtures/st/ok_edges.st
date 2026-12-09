@@ -1,0 +1,1 @@
+VAR r:R_TRIG; f:F_TRIG; x,y:BOOL; END_VAR r(CLK:=x); f(CLK:=x,Q=>y); y:=r.Q XOR f.Q;

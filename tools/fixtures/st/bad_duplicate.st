@@ -1,0 +1,1 @@
+VAR x:BOOL; X:BOOL; END_VAR

@@ -1,0 +1,1 @@
+VAR t:TIME:=T#12z; END_VAR

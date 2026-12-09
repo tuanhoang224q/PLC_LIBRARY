@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "id": "ce23_motor_feedback_timeout",
+  "title": "CmdOn đã bật mà Feedback còn FALSE liên tục 600 ms thì bật NoFeedback. Khi Feedback về hoặc CmdOn mất thì xóa ngay và reset timer.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Feedback",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CmdOn",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "NoFeedback",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Delay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Delay",
+      "action": {
+        "kind": "ton",
+        "instance": "Delay",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CmdOn",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Feedback",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 600
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "NoFeedback",
+      "action": {
+        "kind": "coil",
+        "target": "NoFeedback",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Delay.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Feedback": "X000",
+      "CmdOn": "X001",
+      "NoFeedback": "Y000",
+      "Delay": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 100
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 102,
+      "page_end": 102
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 202,
+      "page_end": 203
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 201,
+      "page_end": 201
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1378,
+      "page_end": 1380
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 200,
+      "page_end": 200
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1393,
+      "page_end": 1394
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 201,
+      "page_end": 204
+    }
+  ],
+  "assumptions": [
+    "I/O ký hiệu theo đề; địa chỉ FX3U chỉ phục vụ bộ xuất, chưa xác nhận module/địa chỉ thực tế.",
+    "Cold start không lưu; một task tuần hoàn, điều kiện OK TRUE khi tín hiệu khỏe. Stop vật lý NC nếu áp dụng; bảo vệ an toàn độc lập theo đánh giá rủi ro.",
+    "Đề không cho mã lỗi thiết bị nên get_error_code không áp dụng."
+  ]
+}

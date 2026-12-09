@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0",
+  "id": "ce18_conveyor_dispatch_quota",
+  "title": "Đếm 5 cạnh lên ExitPulse khi DispatchEnabled TRUE để bật LotDone. Giữ xung không tăng đếm. ResetLot hoặc mất DispatchEnabled xóa; giữ xung từ lúc disable sang enable không tính cạnh mới.",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "ExitPulse",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetLot",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DispatchEnabled",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LotDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "PulsePrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "QuotaCount",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Điều kiện QuotaCount",
+      "action": {
+        "kind": "ctu",
+        "instance": "QuotaCount",
+        "count": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ExitPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PulsePrev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DispatchEnabled",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetLot",
+              "negated": true
+            }
+          ]
+        },
+        "reset": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetLot",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DispatchEnabled",
+              "negated": true
+            }
+          ]
+        },
+        "preset": 5
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Điều kiện PulsePrev",
+      "action": {
+        "kind": "coil",
+        "target": "PulsePrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ExitPulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Điều kiện LotDone",
+      "action": {
+        "kind": "coil",
+        "target": "LotDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "QuotaCount.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "ExitPulse": "X000",
+      "ResetLot": "X001",
+      "DispatchEnabled": "X002",
+      "LotDone": "Y000",
+      "PulsePrev": "M0",
+      "QuotaCount": "C0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 27,
+      "page_end": 27
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 39,
+      "page_end": 39
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 105,
+      "page_end": 108
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1378,
+      "page_end": 1378
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1382,
+      "page_end": 1383
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 210,
+      "page_end": 211
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 93
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 44,
+      "page_end": 46
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 95,
+      "page_end": 105
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 119,
+      "page_end": 121
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 134
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 141,
+      "page_end": 141
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 62,
+      "page_end": 68
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 298,
+      "page_end": 299
+    }
+  ],
+  "assumptions": [
+    "Một task tuần hoàn; cold start không lưu, BOOL FALSE. I/O ký hiệu, ánh xạ FX3U chỉ minh họa; cần xác nhận CPU, module, đấu dây, thời gian scan và phản ứng mất điện trên máy thật.",
+    "StopOK/OverloadOK TRUE khi mạch khỏe; bảo vệ NC phần cứng và mạch an toàn độc lập theo đánh giá rủi ro. Logic chỉ cấp lệnh; chưa xác nhận trạng thái cơ khí an toàn.",
+    "Bộ nhớ PulsePrev cập nhật ngay cả khi disable hoặc reset. Cold start nếu phiên đã bật và pulse TRUE thì mô hình quan sát cạnh từ FALSE mặc định; không tính xung giữ qua disable/reset."
+  ]
+}
