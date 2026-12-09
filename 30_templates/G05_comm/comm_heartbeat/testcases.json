@@ -1,0 +1,162 @@
+{
+  "template": "comm_heartbeat",
+  "scan_ms": 100,
+  "invariants": [
+    "TxHeartbeat >= 0",
+    "TxHeartbeat <= 1000",
+    "not SafeStateReq or LinkLost",
+    "not DrvReq or Enable"
+  ],
+  "cases": [
+    {
+      "name": "nhận nhịp đối tác, mất và phục hồi",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "PeerHb": 1
+          },
+          "expect": {
+            "LinkLost": false,
+            "LastPeer": 1
+          }
+        },
+        {
+          "scans": 29,
+          "in": {
+            "DrvDone": false
+          },
+          "expect": {
+            "LinkLost": false
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "LinkLost": true,
+            "SafeStateReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true,
+            "PeerHb": 2
+          },
+          "expect": {
+            "LinkLost": false,
+            "SafeStateReq": false,
+            "LastPeer": 2
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false,
+            "DrvDone": false
+          },
+          "expect": {
+            "LinkLost": false,
+            "SafeStateReq": false,
+            "DrvReq": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "heartbeat tăng, wrap, Busy khóa request",
+      "steps": [
+        {
+          "scans": 13,
+          "in": {
+            "Enable": true,
+            "DrvBusy": true
+          },
+          "expect_each": {
+            "DrvReq": false
+          }
+        },
+        {
+          "scans": 12,
+          "in": {
+            "DrvBusy": false
+          },
+          "expect": {
+            "TxHeartbeat": 2
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "DrvReq": false,
+            "LinkLost": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "giá trị không đổi dù Done và lỗi đọc",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "PeerHb": 0
+          },
+          "expect": {
+            "PeerValid": true
+          }
+        },
+        {
+          "scans": 10,
+          "in": {
+            "DrvDone": false,
+            "PeerHb": 8,
+            "DrvError": true
+          },
+          "expect": {
+            "LastPeer": 0,
+            "LinkLost": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": false,
+            "DrvDone": true,
+            "PeerHb": 0
+          },
+          "expect": {
+            "LastPeer": 0
+          }
+        },
+        {
+          "scans": 24,
+          "in": {
+            "DrvDone": false
+          },
+          "expect": {
+            "LinkLost": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true,
+            "PeerHb": 9
+          },
+          "expect": {
+            "LinkLost": false,
+            "LastPeer": 9
+          }
+        }
+      ]
+    }
+  ]
+}

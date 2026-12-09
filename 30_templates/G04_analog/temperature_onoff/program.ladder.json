@@ -1,0 +1,576 @@
+{
+  "schema_version": "1.1",
+  "id": "temperature_onoff",
+  "title": "Gia nhiệt hai ngưỡng có khóa quá nhiệt",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Temp",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SP",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Band",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "OverTempLimit",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SensorFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SPUsed",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "HalfBand",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LowThreshold",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "HighThreshold",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "BandOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TempOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RawOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "HeatDemand",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "OverTempTrip",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Heater",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Raw": "D0",
+      "Temp": "D2",
+      "SP": "D4",
+      "Band": "D6",
+      "OverTempLimit": "D8",
+      "SensorFault": "X001",
+      "Reset": "X002",
+      "SPUsed": "D10",
+      "HalfBand": "D12",
+      "LowThreshold": "D14",
+      "HighThreshold": "D16",
+      "BandOK": "M0",
+      "TempOK": "M1",
+      "RawOK": "M2",
+      "HeatDemand": "M3",
+      "OverTempTrip": "M4",
+      "Heater": "Y000"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Copy requested SP when enabled",
+      "action": {
+        "kind": "move",
+        "src": "SP",
+        "dst": "SPUsed",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Clamp SP lower edge",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "SPUsed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "SPUsed",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Clamp SP upper edge",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 150.0
+        },
+        "dst": "SPUsed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "SPUsed",
+              "in2": {
+                "type": "REAL",
+                "value": 150.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Require positive bounded band",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "BandOK",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Band",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Band",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Validate sensor engineering temperature",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "TempOK",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Temp",
+              "in2": {
+                "type": "REAL",
+                "value": -50.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Temp",
+              "in2": {
+                "type": "REAL",
+                "value": 200.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Validate mode-4 raw value",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "RawOK",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 4000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Calculate band half",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Band",
+        "in2": {
+          "type": "REAL",
+          "value": 2.0
+        },
+        "out": "HalfBand",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Calculate low threshold",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "SPUsed",
+        "in2": "HalfBand",
+        "out": "LowThreshold",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Calculate high threshold",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "SPUsed",
+        "in2": "HalfBand",
+        "out": "HighThreshold",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Reset trip if cool and sensor healthy",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "OverTempTrip",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Temp",
+              "in2": "OverTempLimit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Latch overtemp at limit",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "OverTempTrip",
+        "condition": {
+          "op": "compare",
+          "operator": "GE",
+          "in1": "Temp",
+          "in2": "OverTempLimit"
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Heat-demand hysteresis",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HeatDemand",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "OverTempTrip",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "BandOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TempOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RawOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "OverTempLimit",
+              "in2": "SPUsed"
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Temp",
+                  "in2": "LowThreshold"
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "HeatDemand",
+                      "negated": false
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "LE",
+                      "in1": "Temp",
+                      "in2": "HighThreshold"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Heater must satisfy all interlocks",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Heater",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HeatDemand",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "OverTempTrip",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "BandOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TempOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RawOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "0c230f03bb59",
+      "page_start": 98,
+      "page_end": 98
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 489
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "Input Temp and SP are engineering-unit Celsius from external scaling of a configured module, e.g. FX3U-4AD mode 4 4..20 mA raw 0..4000.",
+    "OverTempTrip retains within a running session and requires Reset while Temp is below threshold and sensor healthy.",
+    "SP is clamped 0..150 Celsius; Band is valid above 0 through 100 Celsius; Temp valid -50..200 Celsius.",
+    "Enable FALSE holds SPUsed and thresholds; heating turns off. Band divide uses constant REAL 2, never zero.",
+    "Training-only logic. Use a separate hardwired overtemperature limiter and contactor."
+  ]
+}

@@ -1,0 +1,1408 @@
+{
+  "template": "two_axis_pick_place",
+  "scan_ms": 100,
+  "invariants": [
+    "not AxXMoveAbsExec or (AxXHomed and AxZHomed and AxXPowered and AxZPowered and XSafe and AxZStandstill and XDirectionOK)",
+    "not AxZMoveAbsExec or (AxXHomed and AxZHomed and AxXPowered and AxZPowered and AxXStandstill and ZDirectionOK)",
+    "not (AxXMoveAbsExec and AxZMoveAbsExec)",
+    "not (AxXMoveAbsExec or AxZMoveAbsExec) or (Enable and StopOK and not Alarm and not AxXError and not AxZError)",
+    "not Alarm or (not AxXMoveAbsExec and not AxZMoveAbsExec)",
+    "AxXTargetPos >= SoftXMin",
+    "AxXTargetPos <= SoftXMax",
+    "AxZTargetPos >= SoftZMin",
+    "AxZTargetPos <= SoftZMax",
+    "not (AxXStopExec and AxXMoveAbsExec)",
+    "not (AxZStopExec and AxZMoveAbsExec)",
+    "not AxXMoveAbsExec or (LimitXPosOK or AxXTargetPos <= AxXActPos)",
+    "not AxZMoveAbsExec or (LimitZPosOK or AxZTargetPos <= AxZActPos)",
+    "not AxXEnable or (Enable and StopOK and not AxXError)",
+    "not AxZEnable or (Enable and StopOK and not AxZError)",
+    "not AxXMoveAbsExec or (FinalPermit and not Gap and not Transition and (S2 or S6 or S10))",
+    "not AxZMoveAbsExec or (FinalPermit and not Gap and not Transition and (S1 or S3 or S5 or S7 or S9))"
+  ],
+  "cases": [
+    {
+      "name": "Chu kỳ 10 bước X/Z và cảm biến kẹp nhả",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "S1": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": true,
+            "AxZTargetPos": 1000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": true
+          },
+          "expect": {
+            "S3": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S3": true,
+            "AxZMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S4": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S4": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "GripOpen": false
+          },
+          "expect": {
+            "GripCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "GripClosed": true
+          },
+          "expect": {
+            "S5": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "GripClosed": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S5": true,
+            "AxZMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S6": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S6": true,
+            "AxXMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": true
+          },
+          "expect": {
+            "S7": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S7": true,
+            "AxZMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S8": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S8": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "GripClosed": false,
+            "GripOpen": false
+          },
+          "expect": {
+            "GripCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "GripOpen": true
+          },
+          "expect": {
+            "S9": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "GripOpen": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S9": true,
+            "AxZMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S10": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S10": true,
+            "AxXMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": true
+          },
+          "expect": {
+            "Idle": true,
+            "CycleDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop giữa Z nâng và không tự chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false,
+            "S1": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Alarm": false,
+            "Idle": true,
+            "S1": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "ResetPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi trục và CommandAborted chốt alarm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZAborted": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZAborted": false
+          },
+          "expect": {
+            "Alarm": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Alarm": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog bước Z timeout",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 105,
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false,
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chưa homed không cho Start và tuyệt đối",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": false,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "Idle": true,
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hành trình Z chặn chiều dương",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": false,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 0,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": false,
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹp biên soft limit X và Z",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 200000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": -300,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 0,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxZTargetPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true,
+            "AxXTargetPos": 100000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất Enable giữa lệnh và phục hồi không chạy",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khóa X khi Z chưa ở vùng an toàn",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false,
+            "AxZActPos": 5000
+          },
+          "expect": {
+            "Alarm": true,
+            "AxXMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cấm X khi Z còn chạy",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false,
+            "AxZStandstill": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi X giữa chu trình chặn cả hai",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXError": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZMoveAbsExec": false,
+            "AxXMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXError": false
+          },
+          "expect": {
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK drops during X MoveAbsolute in S2",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "S1": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": true,
+            "AxZTargetPos": 1000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Alarm": true,
+            "S2": true,
+            "AxXMoveAbsExec": false,
+            "AxXEnable": false,
+            "AxZEnable": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxXMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "X positive travel limit drops before S2 command",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "S1": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": true,
+            "AxZTargetPos": 1000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false,
+            "LimitXPosOK": false
+          },
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S2": true,
+            "XDirectionOK": false,
+            "AxXMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "X not standstill before Z MoveAbsolute in S3",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "S1": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": true,
+            "AxZTargetPos": 1000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": true
+          },
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZDone": false
+          },
+          "expect": {
+            "AxXMoveAbsExec": false,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S2": true,
+            "AxXMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": true
+          },
+          "expect": {
+            "S3": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxXDone": false,
+            "AxXStandstill": false
+          },
+          "expect": {
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "S3": true,
+            "AxZMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z axis error cuts Enable and Execute in S1",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxXPowered": true,
+            "AxZPowered": true,
+            "AxXHomed": true,
+            "AxZHomed": true,
+            "AxXStandstill": true,
+            "AxZStandstill": true,
+            "LimitXPosOK": true,
+            "LimitXNegOK": true,
+            "LimitZPosOK": true,
+            "LimitZNegOK": true,
+            "GripOpen": true,
+            "SoftXMin": 0,
+            "SoftXMax": 100000,
+            "SoftZMin": 0,
+            "SoftZMax": 40000,
+            "XPick": 20000,
+            "XPlace": 80000,
+            "XHome": 0,
+            "ZSafe": 1000,
+            "ZPick": 18000,
+            "ZPlace": 20000,
+            "ZTolerance": 200,
+            "AxZActPos": 1000,
+            "AxXActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "S1": true,
+            "AxZMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AxZMoveAbsExec": true,
+            "AxZTargetPos": 1000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxZError": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxZEnable": false,
+            "AxZMoveAbsExec": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+{
+  "template": "axis_power_reset",
+  "scan_ms": 100,
+  "invariants": [
+    "not AxEnable or (Enable and StopOK and not AxError and not Alarm)",
+    "not AxResetExec or (Enable and StopOK and AxStandstill)",
+    "not (AxMoveAbsExec or AxMoveRelExec or AxVelExec or AxHomeExec or AxJogFwd or AxJogRev)",
+    "ResetFailCount >= 0",
+    "ResetFailCount <= 32767",
+    "not Ready or (AxPowered and not AxError)",
+    "not AxEnable or PowerReq",
+    "not AxResetExec or (ResetActive and not ResetComplete)"
+  ],
+  "cases": [
+    {
+      "name": "Cấp power và chờ status",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "PowerReq": true,
+            "AxStandstill": true
+          },
+          "scans": 1,
+          "expect": {
+            "AxEnable": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "AxPowered": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "AxEnable": true,
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": true
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog power và ack",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "PowerReq": true,
+            "AxStandstill": true
+          },
+          "scans": 35,
+          "expect": {
+            "Alarm": true,
+            "PowerTimeout": true,
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm": false,
+            "PowerTimeout": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "PowerReq": true
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset handshake và gap",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxStandstill": true,
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": true
+          }
+        },
+        {
+          "in": {
+            "AxDone": true
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "AxDone": false,
+            "ResetReq": false
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset cấm khi busy hoặc di chuyển",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxStandstill": true,
+            "AxBusy": true,
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "ResetReq": false,
+            "AxBusy": false,
+            "AxMoveAbsExecIn": true
+          }
+        },
+        {
+          "in": {
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset cấm khi chưa đứng yên",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxStandstill": false,
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "ResetReq": false,
+            "AxStandstill": true
+          }
+        },
+        {
+          "in": {
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset aborted và timeout",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxStandstill": true,
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": true
+          }
+        },
+        {
+          "in": {
+            "AxAborted": true
+          },
+          "expect": {
+            "AxResetExec": false,
+            "ResetFailCount": 1,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "AxAborted": false,
+            "ResetReq": false
+          }
+        },
+        {
+          "in": {
+            "ResetReq": true
+          },
+          "scans": 25,
+          "expect": {
+            "AxResetExec": false,
+            "ResetFailCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi axis và power không tự phục hồi",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "PowerReq": true,
+            "AxStandstill": true,
+            "AxPowered": true
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        },
+        {
+          "in": {
+            "AxError": true
+          },
+          "expect": {
+            "AxEnable": false,
+            "Alarm": true,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "AxError": false,
+            "Ack": true
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": false
+          },
+          "expect": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": true,
+            "Ack": false
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "PowerReq và Enable mất giữa khi cấp nguồn",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "PowerReq": true,
+            "AxPowered": true
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        },
+        {
+          "in": {
+            "PowerReq": false
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": true
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": false
+          },
+          "expect": {
+            "AxEnable": false
+          }
+        },
+        {
+          "in": {
+            "PowerReq": true
+          },
+          "expect": {
+            "AxEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK mất giữa reset và yêu cầu giữ mức",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxStandstill": true,
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "ResetReq": false
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        },
+        {
+          "in": {
+            "ResetReq": true
+          },
+          "expect": {
+            "AxResetExec": true
+          }
+        },
+        {
+          "in": {
+            "AxDone": true
+          },
+          "expect": {
+            "AxResetExec": false
+          }
+        }
+      ]
+    }
+  ]
+}

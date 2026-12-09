@@ -1,0 +1,412 @@
+{
+  "schema_version": "1.1",
+  "id": "analog_real_math",
+  "title": "analog_real_math",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "R",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "I",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "D",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RI",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RD",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "TI",
+      "type": "INT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "TD",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Add",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Sub",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Mul",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Div",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DSum",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DDiff",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DLimit",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DProd",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DQuot",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "R": "D0",
+      "I": "D2",
+      "D": "D4",
+      "RI": "D10",
+      "RD": "D12",
+      "TI": "D14",
+      "TD": "D16",
+      "Add": "D18",
+      "Sub": "D20",
+      "Mul": "D22",
+      "Div": "D24",
+      "DSum": "D26",
+      "DDiff": "D28",
+      "DLimit": "D30",
+      "DProd": "D32",
+      "DQuot": "D34"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Conformance 1",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "I",
+        "dst": "RI",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Conformance 2",
+      "action": {
+        "kind": "convert",
+        "operator": "DINT_TO_REAL",
+        "src": "D",
+        "dst": "RD",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Conformance 3",
+      "action": {
+        "kind": "convert",
+        "operator": "REAL_TO_INT",
+        "src": "R",
+        "dst": "TI",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Conformance 4",
+      "action": {
+        "kind": "convert",
+        "operator": "REAL_TO_DINT",
+        "src": "R",
+        "dst": "TD",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Conformance 5",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "R",
+        "in2": {
+          "type": "REAL",
+          "value": 2.5
+        },
+        "out": "Add",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Conformance 6",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "R",
+        "in2": {
+          "type": "REAL",
+          "value": 2.5
+        },
+        "out": "Sub",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Conformance 7",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "R",
+        "in2": {
+          "type": "REAL",
+          "value": 2.5
+        },
+        "out": "Mul",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Conformance 8",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "R",
+        "in2": {
+          "type": "REAL",
+          "value": 2.5
+        },
+        "out": "Div",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Conformance 9",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "D",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "DSum",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Conformance 10",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "D",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "DDiff",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Conformance 11",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "D",
+        "in2": {
+          "type": "DINT",
+          "value": 100
+        },
+        "out": "DProd",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Conformance 12",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "D",
+        "in2": {
+          "type": "DINT",
+          "value": -3
+        },
+        "out": "DQuot",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Conformance 13",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": -100
+        },
+        "in": "D",
+        "mx": {
+          "type": "DINT",
+          "value": 100
+        },
+        "out": "DLimit",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 338,
+      "page_end": 339
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 520
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 665
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 867,
+      "page_end": 867
+    }
+  ],
+  "assumptions": [
+    "Software checked only; no IDE or PLC test.",
+    "Raw INT inputs are synthetic module readings, example scale 0..4000, not a universal module range.",
+    "Division EN requires nonzero divisor. REAL conversion inputs must fit the target range.",
+    "Reserve D7000..7999 as ordinary data registers (no file-register allocation) and M7000..7679; cold start initialises writable tags on M8002."
+  ]
+}

@@ -1,0 +1,460 @@
+{
+  "template": "axis_stop_halt",
+  "scan_ms": 100,
+  "invariants": [
+    "not (AxStopExec and AxHaltExec)",
+    "not (AxStopExec and AxVelExec)",
+    "not (AxHaltExec and AxVelExec)",
+    "not AxVelExec or (AxHomed and AxPowered and AxEnable and LimitPosOK)",
+    "not AxVelExec or not StopLocked",
+    "not AxVelExec or StopOK",
+    "not AxVelExec or Enable",
+    "not AxVelExec or not AxError",
+    "not StopTimeout or not AxEnable",
+    "not AxHaltExec or not StopLocked",
+    "not AxEnable or (Enable and StopOK and not AxError and not StopTimeout and not Alarm)",
+    "not AxVelExec or (not HaltPending and not StopLocked and not StopPending)",
+    "not AxHaltExec or (HaltPending and not StopLocked and not StopPending and AxEnable and not AxDone and not AxAborted)",
+    "not AxStopExec or (StopPending and not StopTimeout and not AxDone and not AxAborted and not AxError)"
+  ],
+  "cases": [
+    {
+      "name": "Start mới và Halt thông thường",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": true,
+            "AxVelocity": 500
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxStandstill": false,
+            "HaltPB": true
+          },
+          "expect": {
+            "AxVelExec": false,
+            "AxHaltExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": true,
+            "AxStandstill": true
+          },
+          "expect": {
+            "AxHaltExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": false,
+            "HaltPB": false,
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop giữa chạy và khóa tới Done và nhả nút",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxStandstill": false,
+            "StopPB": true
+          },
+          "expect": {
+            "AxVelExec": false,
+            "AxStopExec": true,
+            "StopLocked": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopPB": false,
+            "AxStandstill": true,
+            "AxDone": true
+          },
+          "expect": {
+            "AxStopExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": false
+          },
+          "expect": {
+            "AxVelExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK mất cần Start mới",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false,
+            "AxStandstill": false
+          },
+          "expect": {
+            "AxVelExec": false,
+            "AxStopExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true,
+            "AxStandstill": true,
+            "AxDone": true
+          },
+          "expect": {
+            "AxVelExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": false
+          },
+          "expect": {
+            "AxVelExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi trục và Aborted chốt Alarm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxAborted": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxVelExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxAborted": false,
+            "AxError": true
+          },
+          "expect": {
+            "AxEnable": false,
+            "AxVelExec": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog Stop không về Standstill",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          }
+        },
+        {
+          "scans": 36,
+          "in": {
+            "StopPB": true,
+            "AxStandstill": false
+          },
+          "expect": {
+            "Alarm": true,
+            "AxEnable": false,
+            "AxVelExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chưa homed và giới hạn chặn Start",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": false,
+            "RunPending": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": false,
+            "AxHomed": true,
+            "LimitPosOK": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": false,
+            "RunPending": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable tắt và phục hồi không tự chạy",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StartPB": true
+          },
+          "expect": {
+            "AxVelExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "AxVelExec": false,
+            "AxEnable": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "AxVelExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất home, power hoặc limit khi chạy không được tự chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {"Enable": true, "StopOK": true, "AxPowered": true, "AxHomed": true, "AxStandstill": true, "LimitPosOK": true}
+        },
+        {
+          "scans": 1,
+          "in": {"StartPB": true},
+          "expect": {"AxVelExec": true}
+        },
+        {
+          "scans": 1,
+          "in": {"AxHomed": false},
+          "expect": {"RunPending": false, "AxVelExec": false}
+        },
+        {
+          "scans": 1,
+          "in": {"AxHomed": true},
+          "expect": {"AxVelExec": false}
+        },
+        {
+          "scans": 1,
+          "in": {"StartPB": false, "AxStandstill": true}
+        },
+        {
+          "scans": 1,
+          "in": {"StartPB": true},
+          "expect": {"AxVelExec": true}
+        },
+        {
+          "scans": 1,
+          "in": {"AxPowered": false},
+          "expect": {"RunPending": false, "AxVelExec": false}
+        },
+        {
+          "scans": 1,
+          "in": {"AxPowered": true},
+          "expect": {"AxVelExec": false}
+        },
+        {
+          "scans": 1,
+          "in": {"StartPB": false}
+        },
+        {
+          "scans": 1,
+          "in": {"StartPB": true},
+          "expect": {"AxVelExec": true}
+        },
+        {
+          "scans": 1,
+          "in": {"LimitPosOK": false},
+          "expect": {"RunPending": false, "AxVelExec": false}
+        },
+        {
+          "scans": 1,
+          "in": {"LimitPosOK": true},
+          "expect": {"AxVelExec": false}
+        }
+      ]
+    },
+    {
+      "name": "Done và Aborted ngắt lệnh Stop",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {"Enable": true, "StopOK": true, "AxPowered": true, "AxHomed": true, "AxStandstill": true, "LimitPosOK": true}
+        },
+        {
+          "scans": 1,
+          "in": {"StartPB": true},
+          "expect": {"AxVelExec": true}
+        },
+        {
+          "scans": 1,
+          "in": {"StopPB": true, "AxStandstill": false},
+          "expect": {"AxStopExec": true}
+        },
+        {
+          "scans": 1,
+          "in": {"AxAborted": true},
+          "expect": {"AxStopExec": false}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1194 @@
+{
+  "template": "alarm_latch_ack",
+  "scan_ms": 100,
+  "invariants": [
+    "not Horn or AnyUnacked",
+    "not Horn or not HornMuted",
+    "not AnyAlarm or Alarm1 or Alarm2 or Alarm3 or Alarm4",
+    "not AnyUnacked or Unacked1 or Unacked2 or Unacked3 or Unacked4",
+    "not TripOK or (not Alarm1 and not Alarm2)",
+    "not MachineRun or (StopOK and TripOK)",
+    "not AlarmLamp or AnyAlarm",
+    "not (AnyAlarm and not AnyUnacked) or AlarmLamp",
+    "not (AnyUnacked and not BlinkPhase) or not AlarmLamp",
+    "not (AnyUnacked and BlinkPhase) or AlarmLamp",
+    "not Unacked1 or Alarm1",
+    "not Unacked2 or Alarm2",
+    "not Unacked3 or Alarm3",
+    "not Unacked4 or Alarm4",
+    "not New1 or Alarm1",
+    "not New2 or Alarm2",
+    "not New3 or Alarm3",
+    "not New4 or Alarm4",
+    "not New1 or NewAlarm",
+    "not New2 or NewAlarm",
+    "not New3 or NewAlarm",
+    "not New4 or NewAlarm",
+    "not Alarm1 or AnyAlarm",
+    "not Alarm2 or AnyAlarm",
+    "not Alarm3 or AnyAlarm",
+    "not Alarm4 or AnyAlarm",
+    "not Unacked1 or AnyUnacked",
+    "not Unacked2 or AnyUnacked",
+    "not Unacked3 or AnyUnacked",
+    "not Unacked4 or AnyUnacked"
+  ],
+  "cases": [
+    {
+      "name": "Cold start và StopOK ưu tiên",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "StartBtn": false
+          },
+          "expect": {
+            "MachineRun": false,
+            "TripOK": true,
+            "Horn": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "MachineRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhiễu 200 ms và biên TON 300 ms",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Alarm1": false,
+            "TripOK": true
+          }
+        },
+        {
+          "in": {
+            "Src1": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Alarm1": false,
+            "Horn": false
+          }
+        },
+        {
+          "in": {
+            "Src1": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm1": false
+          }
+        },
+        {
+          "expect": {
+            "Alarm1": true,
+            "Unacked1": true,
+            "Horn": true,
+            "TripOK": false
+          }
+        },
+        {
+          "in": {
+            "Src1": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Alarm1": true,
+            "TripOK": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ack chung và Reset bị chặn khi còn nguồn",
+      "steps": [
+        {
+          "in": {
+            "Src1": true,
+            "Src3": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm1": true,
+            "Alarm3": true,
+            "Horn": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": true,
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Ack": true
+          },
+          "expect": {
+            "Unacked1": false,
+            "Unacked3": false,
+            "Horn": false,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": true,
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src1": false,
+            "Src3": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false,
+            "Alarm3": false,
+            "TripOK": true,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ack cùng scan với alarm mới, alarm mới ưu tiên",
+      "steps": [
+        {
+          "in": {
+            "Src2": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm2": false
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect": {
+            "Alarm2": true,
+            "Unacked2": true,
+            "Horn": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect": {
+            "Unacked2": false,
+            "Horn": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Silence và nguồn mới khôi phục còi",
+      "steps": [
+        {
+          "in": {
+            "Src3": true
+          },
+          "scans": 4,
+          "expect": {
+            "Horn": true
+          }
+        },
+        {
+          "in": {
+            "Silence": true
+          },
+          "expect": {
+            "Horn": false,
+            "HornMuted": true,
+            "Unacked3": true
+          }
+        },
+        {
+          "in": {
+            "Silence": false,
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm4": true,
+            "Horn": true,
+            "HornMuted": false
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect": {
+            "Horn": false,
+            "Unacked3": false,
+            "Unacked4": false,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Src3": false,
+            "Src4": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "AnyAlarm": false,
+            "AlarmLamp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trip không tự khởi động lại sau reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": true
+          }
+        },
+        {
+          "in": {
+            "StartBtn": false,
+            "Src2": true
+          },
+          "scans": 4,
+          "expect": {
+            "TripOK": false,
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "Src2": false,
+            "Ack": true
+          },
+          "expect": {
+            "TripOK": false,
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Reset": true
+          },
+          "expect": {
+            "TripOK": true,
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bốn alarm độc lập và nháy hai pha",
+      "steps": [
+        {
+          "in": {
+            "Src1": true,
+            "Src2": true,
+            "Src3": true,
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm1": true,
+            "Alarm2": true,
+            "Alarm3": true,
+            "Alarm4": true,
+            "AnyUnacked": true
+          }
+        },
+        {
+          "scans": 4,
+          "expect": {
+            "AlarmLamp": false
+          }
+        },
+        {
+          "expect": {
+            "AlarmLamp": true,
+            "BlinkPhase": true
+          }
+        },
+        {
+          "scans": 5,
+          "expect": {
+            "AlarmLamp": true
+          }
+        },
+        {
+          "expect": {
+            "AlarmLamp": false,
+            "BlinkPhase": false
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect": {
+            "AlarmLamp": true,
+            "Horn": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Src1": false,
+            "Src2": false,
+            "Src3": false,
+            "Src4": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "AlarmLamp": false,
+            "AnyAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset giữ nút chỉ tạo một cạnh và nguồn tái phát",
+      "steps": [
+        {
+          "in": {
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true,
+            "Src4": false
+          },
+          "expect": {
+            "Unacked4": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": false
+          }
+        },
+        {
+          "in": {
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm4": true,
+            "Unacked4": true
+          }
+        },
+        {
+          "in": {
+            "Src4": false
+          },
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect": {
+            "Alarm4": true,
+            "Unacked4": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 1 unacked blocks reset",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm1": true,
+            "Unacked1": true
+          }
+        },
+        {
+          "in": {
+            "Src1": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": true,
+            "Unacked1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm1": true,
+            "Unacked1": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "expect": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 1 returns before filter",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true,
+            "Src1": false
+          },
+          "expect": {
+            "Unacked1": false,
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Src1": true,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src1": false
+          },
+          "expect": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 1 requires reset pulse",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Src1": false,
+            "Ack": true
+          },
+          "expect": {
+            "Unacked1": false,
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 2 unacked blocks reset",
+      "steps": [
+        {
+          "in": {
+            "Src2": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm2": true,
+            "Unacked2": true
+          }
+        },
+        {
+          "in": {
+            "Src2": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm2": true,
+            "Unacked2": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm2": true,
+            "Unacked2": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "expect": {
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 2 returns before filter",
+      "steps": [
+        {
+          "in": {
+            "Src2": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true,
+            "Src2": false
+          },
+          "expect": {
+            "Unacked2": false,
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Src2": true,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src2": false
+          },
+          "expect": {
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 2 requires reset pulse",
+      "steps": [
+        {
+          "in": {
+            "Src2": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Src2": false,
+            "Ack": true
+          },
+          "expect": {
+            "Unacked2": false,
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 3 unacked blocks reset",
+      "steps": [
+        {
+          "in": {
+            "Src3": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm3": true,
+            "Unacked3": true
+          }
+        },
+        {
+          "in": {
+            "Src3": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm3": true,
+            "Unacked3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm3": true,
+            "Unacked3": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "expect": {
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm3": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 3 returns before filter",
+      "steps": [
+        {
+          "in": {
+            "Src3": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true,
+            "Src3": false
+          },
+          "expect": {
+            "Unacked3": false,
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Src3": true,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src3": false
+          },
+          "expect": {
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm3": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 3 requires reset pulse",
+      "steps": [
+        {
+          "in": {
+            "Src3": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Src3": false,
+            "Ack": true
+          },
+          "expect": {
+            "Unacked3": false,
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm3": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm3": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 4 unacked blocks reset",
+      "steps": [
+        {
+          "in": {
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm4": true,
+            "Unacked4": true
+          }
+        },
+        {
+          "in": {
+            "Src4": false,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": true,
+            "Unacked4": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm4": true,
+            "Unacked4": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 4 returns before filter",
+      "steps": [
+        {
+          "in": {
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true,
+            "Src4": false
+          },
+          "expect": {
+            "Unacked4": false,
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "Src4": true,
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src4": false
+          },
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 source 4 requires reset pulse",
+      "steps": [
+        {
+          "in": {
+            "Src4": true
+          },
+          "scans": 4,
+          "expect": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Src4": false,
+            "Ack": true
+          },
+          "expect": {
+            "Unacked4": false,
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm4": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm4": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 Silence absent keeps horn",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "scans": 4,
+          "expect": {
+            "Horn": true,
+            "HornMuted": false
+          }
+        },
+        {
+          "scans": 3,
+          "expect_each": {
+            "Horn": true,
+            "HornMuted": false
+          }
+        },
+        {
+          "in": {
+            "Silence": true
+          },
+          "expect": {
+            "Horn": false,
+            "HornMuted": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 Silence without unacked does not latch",
+      "steps": [
+        {
+          "in": {
+            "Silence": true
+          },
+          "expect": {
+            "HornMuted": false,
+            "Horn": false
+          }
+        },
+        {
+          "in": {
+            "Silence": false,
+            "Src2": true
+          },
+          "scans": 4,
+          "expect": {
+            "Horn": true,
+            "HornMuted": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 Silence concurrent new alarm rings",
+      "steps": [
+        {
+          "in": {
+            "Src3": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Horn": false
+          }
+        },
+        {
+          "in": {
+            "Silence": true
+          },
+          "expect": {
+            "NewAlarm": true,
+            "Horn": true,
+            "HornMuted": false
+          }
+        },
+        {
+          "in": {
+            "Silence": false
+          },
+          "expect": {
+            "Horn": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,534 @@
+{
+  "template": "runtime_hour_meter",
+  "scan_ms": 100,
+  "invariants": [
+    "Hours >= 0",
+    "HoursSinceService >= 0",
+    "Seconds >= 0",
+    "Seconds <= 3599",
+    "Minutes >= 0",
+    "Minutes <= 59",
+    "not Tick or MotorRunning",
+    "not Rollover or Tick",
+    "not AckPulse or (ServiceAck and AckAuthorized)",
+    "not ConfigFault or ServiceDue",
+    "not ServiceDue or HoursSinceService >= ServiceInterval"
+  ],
+  "cases": [
+    {
+      "name": "Khởi động lạnh và bỏ qua yêu cầu khôi phục muộn",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10
+          },
+          "expect": {
+            "Hours": 0,
+            "Seconds": 0,
+            "Minutes": 0,
+            "HoursSinceService": 0,
+            "ServiceDue": false,
+            "RestoreFault": false,
+            "ConfigFault": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": true,
+            "RestoreHours": 900,
+            "RestoreSinceService": 30,
+            "RestoreSeconds": 3500
+          },
+          "expect": {
+            "Hours": 0,
+            "HoursSinceService": 0,
+            "Seconds": 0,
+            "ServiceDue": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false
+          },
+          "expect": {
+            "Hours": 0,
+            "Seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chạy đủ giây và tạm dừng reset TON",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10,
+            "MotorRunning": true
+          },
+          "expect": {
+            "Seconds": 0,
+            "Tick": false
+          }
+        },
+        {
+          "scans": 11,
+          "expect": {
+            "Seconds": 1,
+            "Minutes": 0,
+            "Tick": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "Seconds": 1,
+            "Tick": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "scans": 11,
+          "expect": {
+            "Seconds": 2,
+            "Minutes": 0,
+            "Tick": true
+          }
+        },
+        {
+          "expect": {
+            "Seconds": 2,
+            "Tick": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khôi phục biên giờ và cảnh báo bảo trì",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 4,
+            "RestoreReq": true,
+            "RestoreHours": 12,
+            "RestoreSinceService": 3,
+            "RestoreSeconds": 3599
+          },
+          "expect": {
+            "Hours": 12,
+            "Minutes": 59,
+            "Seconds": 3599,
+            "HoursSinceService": 3,
+            "ServiceDue": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "MotorRunning": true
+          },
+          "scans": 11,
+          "expect": {
+            "Hours": 13,
+            "HoursSinceService": 4,
+            "Seconds": 0,
+            "Minutes": 0,
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true
+          },
+          "expect": {
+            "ServiceDue": true,
+            "HoursSinceService": 4
+          }
+        },
+        {
+          "in": {
+            "AckAuthorized": true
+          },
+          "expect": {
+            "ServiceDue": true,
+            "HoursSinceService": 4
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": false
+          },
+          "expect": {
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true
+          },
+          "expect": {
+            "HoursSinceService": 0,
+            "ServiceDue": false
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "HoursSinceService": 0,
+            "ServiceDue": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ack cùng scan chuyển giờ ưu tiên xóa bộ đếm bảo trì",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 5,
+            "RestoreReq": true,
+            "RestoreHours": 12,
+            "RestoreSinceService": 4,
+            "RestoreSeconds": 3599,
+            "MotorRunning": true
+          },
+          "expect": {
+            "Hours": 12,
+            "Seconds": 3599
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false
+          },
+          "scans": 10,
+          "expect": {
+            "Hours": 12,
+            "HoursSinceService": 4,
+            "Seconds": 3599
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true,
+            "AckAuthorized": true
+          },
+          "expect": {
+            "Hours": 13,
+            "HoursSinceService": 0,
+            "Seconds": 0,
+            "ServiceDue": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bão hòa tại DINT max, không bị quấn số âm",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 1,
+            "RestoreReq": true,
+            "RestoreHours": 2147483647,
+            "RestoreSinceService": 2147483647,
+            "RestoreSeconds": 3599
+          },
+          "expect": {
+            "Hours": 2147483647,
+            "HoursSinceService": 2147483647,
+            "Minutes": 59,
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "MotorRunning": true
+          },
+          "scans": 11,
+          "expect": {
+            "Hours": 2147483647,
+            "HoursSinceService": 2147483647,
+            "Seconds": 0,
+            "Minutes": 0,
+            "ServiceDue": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dữ liệu khôi phục sai và cấu hình ngưỡng 0",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 0,
+            "RestoreReq": true,
+            "RestoreHours": -20,
+            "RestoreSinceService": -10,
+            "RestoreSeconds": 3600
+          },
+          "expect": {
+            "Hours": 0,
+            "HoursSinceService": 0,
+            "Seconds": 3599,
+            "Minutes": 59,
+            "RestoreFault": true,
+            "ConfigFault": true,
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "ServiceInterval": 1
+          },
+          "expect": {
+            "Hours": 0,
+            "ServiceDue": false,
+            "ConfigFault": false,
+            "RestoreFault": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ngưỡng bằng đúng số giờ và cấp quyền Ack",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 100,
+            "RestoreReq": true,
+            "RestoreHours": 50,
+            "RestoreSinceService": 100,
+            "RestoreSeconds": 60
+          },
+          "expect": {
+            "Hours": 50,
+            "Seconds": 60,
+            "Minutes": 1,
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "ServiceAck": true,
+            "AckAuthorized": false
+          },
+          "expect": {
+            "ServiceDue": true,
+            "HoursSinceService": 100
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": false,
+            "AckAuthorized": true
+          },
+          "expect": {
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true
+          },
+          "expect": {
+            "ServiceDue": false,
+            "HoursSinceService": 0,
+            "AckPulse": true
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "HoursSinceService": 0,
+            "AckPulse": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng trước hạn rồi chạy lại tính từ 0",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 7,
+            "MotorRunning": true
+          }
+        },
+        {
+          "scans": 10,
+          "expect": {
+            "Seconds": 0
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "Tick": false,
+            "Seconds": 0
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "scans": 10,
+          "expect": {
+            "Seconds": 0
+          }
+        },
+        {
+          "expect": {
+            "Seconds": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giây khôi phục âm được kẹp về 0",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 2,
+            "RestoreReq": true,
+            "RestoreSeconds": -1,
+            "RestoreHours": 1,
+            "RestoreSinceService": 1
+          },
+          "expect": {
+            "Seconds": 0,
+            "Minutes": 0,
+            "RestoreFault": true,
+            "ServiceDue": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true,
+            "RestoreReq": false
+          },
+          "scans": 11,
+          "expect": {
+            "Seconds": 1,
+            "Hours": 1,
+            "HoursSinceService": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không nhận Ack trong scan khởi tạo dù nút đã giữ",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10,
+            "RestoreReq": true,
+            "RestoreSinceService": 5,
+            "ServiceAck": true,
+            "AckAuthorized": true
+          },
+          "expect": {
+            "HoursSinceService": 5,
+            "AckPulse": false
+          }
+        },
+        {
+          "in": {"RestoreReq": false},
+          "expect": {"HoursSinceService": 5, "AckPulse": false}
+        }
+      ]
+    },
+    {
+      "name": "Có quyền nhưng chưa nhấn Ack thì không xóa giờ bảo trì",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10,
+            "RestoreReq": true,
+            "RestoreSinceService": 5
+          },
+          "expect": {"HoursSinceService": 5}
+        },
+        {
+          "in": {"RestoreReq": false, "AckAuthorized": true},
+          "expect": {"HoursSinceService": 5, "AckPulse": false}
+        },
+        {
+          "in": {"ServiceAck": true},
+          "expect": {"HoursSinceService": 0, "AckPulse": true}
+        }
+      ]
+    },
+    {
+      "name": "Chỉ RestoreHours âm phải báo lỗi khôi phục",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10,
+            "RestoreReq": true,
+            "RestoreHours": -1,
+            "RestoreSinceService": 0,
+            "RestoreSeconds": 0
+          },
+          "expect": {
+            "RestoreFault": true,
+            "Hours": 0,
+            "HoursSinceService": 0,
+            "Seconds": 0,
+            "ServiceDue": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chỉ RestoreSinceService âm phải báo lỗi khôi phục",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10,
+            "RestoreReq": true,
+            "RestoreHours": 5,
+            "RestoreSinceService": -1,
+            "RestoreSeconds": 0
+          },
+          "expect": {
+            "RestoreFault": true,
+            "Hours": 5,
+            "HoursSinceService": 0,
+            "Seconds": 0,
+            "ServiceDue": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chỉ RestoreSeconds vượt 3599 phải báo lỗi khôi phục",
+      "steps": [
+        {
+          "in": {
+            "ServiceInterval": 10,
+            "RestoreReq": true,
+            "RestoreHours": 5,
+            "RestoreSinceService": 2,
+            "RestoreSeconds": 3600
+          },
+          "expect": {
+            "RestoreFault": true,
+            "Hours": 5,
+            "HoursSinceService": 2,
+            "Seconds": 3599,
+            "Minutes": 59,
+            "ServiceDue": false
+          }
+        }
+      ]
+    }
+  ]
+}

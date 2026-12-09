@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.1",
+  "id": "scale_4_20ma",
+  "title": "scale_4_20ma",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SensorFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RawReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Normalized",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "SpanEU",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 10.0
+    },
+    {
+      "name": "LoEU",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "HiEU",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 10.0
+    },
+    {
+      "name": "Scaled",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "ValueEU",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0.0
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Raw": "D0",
+      "SensorFault": "Y000",
+      "RawReal": "D2",
+      "Normalized": "D4",
+      "SpanEU": "D6",
+      "LoEU": "D8",
+      "HiEU": "D10",
+      "Scaled": "D12",
+      "ValueEU": "D14"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Báo raw ngoài dải",
+      "action": {
+        "kind": "coil",
+        "target": "SensorFault",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Raw",
+                  "in2": {
+                    "type": "INT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Raw",
+                  "in2": {
+                    "type": "INT",
+                    "value": 3200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Xóa lỗi khi raw hợp lệ và được phép",
+      "action": {
+        "kind": "coil",
+        "target": "SensorFault",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 3200
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "INT sang REAL",
+      "action": {
+        "kind": "convert",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        },
+        "operator": "INT_TO_REAL",
+        "src": "Raw",
+        "dst": "RawReal"
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Chuẩn hóa 0..1",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        },
+        "operator": "DIV",
+        "in1": "RawReal",
+        "in2": {
+          "type": "REAL",
+          "value": 3200.0
+        },
+        "out": "Normalized"
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Độ rộng đơn vị kỹ thuật",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        },
+        "operator": "SUB",
+        "in1": "HiEU",
+        "in2": "LoEU",
+        "out": "SpanEU"
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Đổi sang đơn vị kỹ thuật",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        },
+        "operator": "MUL",
+        "in1": "Normalized",
+        "in2": "SpanEU",
+        "out": "Scaled"
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Cộng offset kỹ thuật",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        },
+        "operator": "ADD",
+        "in1": "Scaled",
+        "in2": "LoEU",
+        "out": "Scaled"
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Nạp kết quả hợp lệ",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        },
+        "src": "Scaled",
+        "dst": "ValueEU"
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Kẹp biên thấp REAL",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "SensorFault",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ValueEU",
+              "in2": "LoEU"
+            }
+          ]
+        },
+        "src": "LoEU",
+        "dst": "ValueEU"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Kẹp biên cao REAL",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "SensorFault",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "ValueEU",
+              "in2": "HiEU"
+            }
+          ]
+        },
+        "src": "HiEU",
+        "dst": "ValueEU"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 787,
+      "page_end": 787
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 520
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "FX5 analog board 4-20 mA: danh định 0..3200; FX3U D0 là ảnh raw truyền từ module, không tự đọc module.",
+    "Giá trị ngoài 0..3200 báo SensorFault và giữ ValueEU cuối; module có thể kẹp nên đứt dây không luôn phát hiện.",
+    "LoEU=0.0, HiEU=10.0 bar là initial internal; giả định LoEU <= HiEU và không đổi online.",
+    "Enable FALSE giữ SensorFault, ValueEU và các kết quả trung gian. Scan lý tưởng 100 ms."
+  ]
+}

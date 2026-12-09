@@ -1,0 +1,715 @@
+{
+  "schema_version": "1.1",
+  "id": "recipe_select_load",
+  "title": "Chọn và nạp 4 công thức khi máy dừng",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "LoadReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "MachineRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RecipeNo",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LoadDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RecipeFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ActTemp",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ActMixTime",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ActSpeed",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LoadedNo",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "PrevLoadReq",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LoadPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LoadAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "R1_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 300
+    },
+    {
+      "name": "R1_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 60
+    },
+    {
+      "name": "R1_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 800
+    },
+    {
+      "name": "R2_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 650
+    },
+    {
+      "name": "R2_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 180
+    },
+    {
+      "name": "R2_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 1200
+    },
+    {
+      "name": "R3_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 950
+    },
+    {
+      "name": "R3_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 600
+    },
+    {
+      "name": "R3_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 2500
+    },
+    {
+      "name": "R4_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 1200
+    },
+    {
+      "name": "R4_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 1200
+    },
+    {
+      "name": "R4_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 4200
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "LoadReq": "X000",
+      "MachineRunning": "X001",
+      "RecipeNo": "D0",
+      "LoadDone": "Y000",
+      "RecipeFault": "Y001",
+      "ActTemp": "D2",
+      "ActMixTime": "D4",
+      "ActSpeed": "D6",
+      "LoadedNo": "D8",
+      "PrevLoadReq": "M0",
+      "LoadPulse": "M1",
+      "LoadAllowed": "M2",
+      "R1_Temp": "D512",
+      "R1_MixTime": "D514",
+      "R1_Speed": "D516",
+      "R2_Temp": "D518",
+      "R2_MixTime": "D520",
+      "R2_Speed": "D522",
+      "R3_Temp": "D524",
+      "R3_MixTime": "D526",
+      "R3_Speed": "D528",
+      "R4_Temp": "D530",
+      "R4_MixTime": "D532",
+      "R4_Speed": "D534"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Báo lỗi số công thức ngoài dải 1 đến 4",
+      "action": {
+        "kind": "coil",
+        "target": "RecipeFault",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Phát hiện cạnh lên yêu cầu nạp",
+      "action": {
+        "kind": "coil",
+        "target": "LoadPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevLoadReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Chỉ cho nạp khi đang dừng và chỉ số hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "LoadAllowed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MachineRunning",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RecipeFault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Nạp công thức 1 - nhiệt độ",
+      "action": {
+        "kind": "move",
+        "src": "R1_Temp",
+        "dst": "ActTemp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Nạp công thức 1 - thời gian trộn",
+      "action": {
+        "kind": "move",
+        "src": "R1_MixTime",
+        "dst": "ActMixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Nạp công thức 1 - tốc độ",
+      "action": {
+        "kind": "move",
+        "src": "R1_Speed",
+        "dst": "ActSpeed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Nạp công thức 2 - nhiệt độ",
+      "action": {
+        "kind": "move",
+        "src": "R2_Temp",
+        "dst": "ActTemp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Nạp công thức 2 - thời gian trộn",
+      "action": {
+        "kind": "move",
+        "src": "R2_MixTime",
+        "dst": "ActMixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Nạp công thức 2 - tốc độ",
+      "action": {
+        "kind": "move",
+        "src": "R2_Speed",
+        "dst": "ActSpeed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Nạp công thức 3 - nhiệt độ",
+      "action": {
+        "kind": "move",
+        "src": "R3_Temp",
+        "dst": "ActTemp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Nạp công thức 3 - thời gian trộn",
+      "action": {
+        "kind": "move",
+        "src": "R3_MixTime",
+        "dst": "ActMixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Nạp công thức 3 - tốc độ",
+      "action": {
+        "kind": "move",
+        "src": "R3_Speed",
+        "dst": "ActSpeed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Nạp công thức 4 - nhiệt độ",
+      "action": {
+        "kind": "move",
+        "src": "R4_Temp",
+        "dst": "ActTemp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Nạp công thức 4 - thời gian trộn",
+      "action": {
+        "kind": "move",
+        "src": "R4_MixTime",
+        "dst": "ActMixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Nạp công thức 4 - tốc độ",
+      "action": {
+        "kind": "move",
+        "src": "R4_Speed",
+        "dst": "ActSpeed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "LoadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Cập nhật số công thức đã nạp sau ba tham số",
+      "action": {
+        "kind": "move",
+        "src": "RecipeNo",
+        "dst": "LoadedNo",
+        "condition": {
+          "op": "contact",
+          "ref": "LoadAllowed",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Xung hoàn tất duy nhất trong scan nạp hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "LoadDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "LoadAllowed",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Nhớ yêu cầu cuối scan để không lặp khi giữ nút",
+      "action": {
+        "kind": "coil",
+        "target": "PrevLoadReq",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "LoadReq",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 91,
+      "page_end": 91
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 135
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 257,
+      "page_end": 259
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 413,
+      "page_end": 413
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 82
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 444,
+      "page_end": 444
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 12,
+      "page_end": 12
+    }
+  ],
+  "assumptions": [
+    "Chu kỳ quét mô phỏng 100 ms, HMI phát LoadReq từ mức thấp lên mức cao.",
+    "Bốn bộ tham số gốc lưu dưới dạng internal initial và được khởi tạo lại tại cold start.",
+    "Nhiệt độ đơn vị 0,1 độ C, thời gian trộn đơn vị giây, tốc độ đơn vị 0,01 Hz.",
+    "MachineRunning TRUE khóa nạp, kể cả khi đổi RecipeNo; không chốt lệnh LoadReq bị từ chối.",
+    "RecipeFault chỉ báo trạng thái RecipeNo ngoài 1..4, LoadDone kéo đúng một scan ở cạnh nạp hợp lệ."
+  ]
+}

@@ -1,0 +1,713 @@
+{
+  "schema_version": "1.1",
+  "profile": "analog_v1",
+  "id": "pi_controller",
+  "title": "PI roi rac REAL, manual tracking va anti-windup",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Manual",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SP",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "PV",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Kp",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "KiTs",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "ManualOut",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "E",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "P",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "DeltaI",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "I",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Candidate",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Out",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "TickTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Sample",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Manual": "X001",
+      "SP": "D0",
+      "PV": "D2",
+      "Kp": "D4",
+      "KiTs": "D6",
+      "ManualOut": "D8",
+      "E": "D10",
+      "P": "D12",
+      "DeltaI": "D14",
+      "I": "D16",
+      "Candidate": "D18",
+      "Out": "D20",
+      "TickTimer": "T0",
+      "Sample": "M0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "TON tu reset, ngat quang theo tung chu ky 2 scan 100 ms.",
+      "action": {
+        "kind": "ton",
+        "instance": "TickTimer",
+        "preset_ms": 100,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Manual",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Chot Q sau rung TON; xung 1 scan.",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Sample",
+        "condition": {
+          "op": "contact",
+          "ref": "TickTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Sai so SP - PV.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "SP",
+        "in2": "PV",
+        "out": "E",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Thanh phan ty le.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Kp",
+        "in2": "E",
+        "out": "P",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Manual tracking cho chuyen Manual sang Auto.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "ManualOut",
+        "in2": "P",
+        "out": "I",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Manual",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Manual dieu khien truc tiep.",
+      "action": {
+        "kind": "move",
+        "src": "ManualOut",
+        "dst": "Out",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Manual",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Gioi han manual duoi 0%.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "Out",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Manual",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Out",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Gioi han manual tren 100%.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "dst": "Out",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Manual",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Out",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Gia so tich phan moi chu ky lay mau.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "KiTs",
+        "in2": "E",
+        "out": "DeltaI",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Manual",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Cap nhat tich phan.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "I",
+        "in2": "DeltaI",
+        "out": "I",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Manual",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Anti-windup chan duoi.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "I",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Enable",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Manual",
+                      "negated": true
+                    }
+                  ]
+                },
+                {
+                  "op": "contact",
+                  "ref": "Sample",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "I",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Anti-windup chan tren.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "dst": "I",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Enable",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Manual",
+                      "negated": true
+                    }
+                  ]
+                },
+                {
+                  "op": "contact",
+                  "ref": "Sample",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "I",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Tinh dau ra PI.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "P",
+        "in2": "I",
+        "out": "Candidate",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Manual",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Ghi dau ra Auto moi mau.",
+      "action": {
+        "kind": "move",
+        "src": "Candidate",
+        "dst": "Out",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Manual",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "Sample",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Kep duoi 0%.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "Out",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Enable",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Manual",
+                      "negated": true
+                    }
+                  ]
+                },
+                {
+                  "op": "contact",
+                  "ref": "Sample",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Out",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Kep tren 100%.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "dst": "Out",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Enable",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Manual",
+                      "negated": true
+                    }
+                  ]
+                },
+                {
+                  "op": "contact",
+                  "ref": "Sample",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Out",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 478,
+      "page_end": 481
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "8a53125452ab",
+      "page_start": 245,
+      "page_end": 260
+    }
+  ],
+  "assumptions": [
+    "Educational PI algorithm is internal design, not a vendor PID implementation.",
+    "Ideal 100 ms scan; TON self reset produces 200 ms effective Ts; KiTs already includes Ts.",
+    "Output limits fixed to 0..100 percent; all REAL inputs finite; ManualOut clipped.",
+    "Enable FALSE holds Out; a cold start resets state; all input REAL tags represent engineering units."
+  ]
+}

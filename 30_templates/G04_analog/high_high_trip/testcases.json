@@ -1,0 +1,227 @@
+{
+  "template": "high_high_trip",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not Trip or not PumpRun",
+    "not SensorFault or not PumpRun"
+  ],
+  "cases": [
+    {
+      "name": "ngưỡng và latch trip",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "RunCmd": true,
+            "PV": 90,
+            "HighHigh": 90,
+            "Hyst": 5
+          },
+          "expect_each": {
+            "Trip": false,
+            "PumpRun": true,
+            "ResetBelow": {
+              "value": 85.0,
+              "tol": 0.0001
+            }
+          }
+        },
+        {
+          "in": {
+            "PV": 91
+          },
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "PV": 89
+          },
+          "scans": 3,
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "PV": 85
+          },
+          "expect_each": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "PV": 84
+          },
+          "expect_each": {
+            "Trip": false,
+            "PumpRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "trip thắng reset đồng thời",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "RunCmd": true,
+            "Reset": true,
+            "PV": 100
+          },
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "PV": 0,
+            "SensorFault": true
+          },
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "SensorFault": false,
+            "PV": 80
+          },
+          "expect_each": {
+            "Trip": false,
+            "PumpRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "đứt dây, EN false và phục hồi",
+      "steps": [
+        {
+          "in": {
+            "Enable": false,
+            "RunCmd": true,
+            "PV": -100
+          },
+          "scans": 3,
+          "expect_each": {
+            "Trip": false,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "SensorFault": true
+          },
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "SensorFault": false,
+            "Reset": true
+          },
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "expect_each": {
+            "Trip": false,
+            "PumpRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset cần thao tác và vùng hysteresis",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "RunCmd": true,
+            "PV": 100
+          },
+          "expect_each": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "PV": 0
+          },
+          "scans": 4,
+          "expect_each": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect_each": {
+            "Trip": false,
+            "PumpRun": true
+          }
+        },
+        {
+          "in": {
+            "RunCmd": false
+          },
+          "expect_each": {
+            "PumpRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "vượt raw giả lập và Reset bị khoá",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "PV": 10000,
+            "RunCmd": true,
+            "Reset": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Trip": true,
+            "PumpRun": false
+          }
+        },
+        {
+          "in": {
+            "PV": 90
+          },
+          "expect_each": {
+            "Trip": true
+          }
+        },
+        {
+          "in": {
+            "PV": 84
+          },
+          "expect_each": {
+            "Trip": false
+          }
+        }
+      ]
+    }
+  ]
+}

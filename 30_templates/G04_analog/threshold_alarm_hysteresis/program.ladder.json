@@ -1,0 +1,623 @@
+{
+  "schema_version": "1.1",
+  "id": "threshold_alarm_hysteresis",
+  "title": "Cảnh báo ngưỡng cao/thấp có trễ và hysteresis",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Ack",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "PV",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "High",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 80
+    },
+    {
+      "name": "Low",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 20
+    },
+    {
+      "name": "Hyst",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 5
+    },
+    {
+      "name": "HighRelease",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LowRelease",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "HighDelay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "LowDelay",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "BlinkTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "AlarmHigh",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AlarmLow",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AlarmUnacked",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AlarmLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "PreviousAlarm",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "NewAlarm",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "BlinkPhase",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "BlinkRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "BlinkFall",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "BlinkReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Ack": "X001",
+      "PV": "D0",
+      "High": "D2",
+      "Low": "D4",
+      "Hyst": "D6",
+      "HighRelease": "D8",
+      "LowRelease": "D10",
+      "HighDelay": "T0",
+      "LowDelay": "T1",
+      "BlinkTimer": "T2",
+      "AlarmHigh": "Y000",
+      "AlarmLow": "Y001",
+      "AlarmUnacked": "Y002",
+      "AlarmLamp": "Y003",
+      "PreviousAlarm": "M0",
+      "NewAlarm": "M1",
+      "BlinkPhase": "M2",
+      "BlinkRise": "M3",
+      "BlinkFall": "M4",
+      "BlinkReset": "M5"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Ngưỡng nhả cao",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "High",
+        "in2": "Hyst",
+        "out": "HighRelease",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Ngưỡng nhả thấp",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "Low",
+        "in2": "Hyst",
+        "out": "LowRelease",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Xác nhận vượt cao 2 s liên tục",
+      "action": {
+        "kind": "ton",
+        "instance": "HighDelay",
+        "preset_ms": 2000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "PV",
+              "in2": "High"
+            },
+            {
+              "op": "contact",
+              "ref": "AlarmHigh",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Xác nhận thấp 2 s liên tục",
+      "action": {
+        "kind": "ton",
+        "instance": "LowDelay",
+        "preset_ms": 2000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "PV",
+              "in2": "Low"
+            },
+            {
+              "op": "contact",
+              "ref": "AlarmLow",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Bật cao sau trễ",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "AlarmHigh",
+        "condition": {
+          "op": "contact",
+          "ref": "HighDelay.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Chỉ nhả cao khi thấp hơn High-Hyst",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "AlarmHigh",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "PV",
+              "in2": "HighRelease"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Bật thấp sau trễ",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "AlarmLow",
+        "condition": {
+          "op": "contact",
+          "ref": "LowDelay.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Chỉ nhả thấp khi cao hơn Low+Hyst",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "AlarmLow",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "PV",
+              "in2": "LowRelease"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Phát hiện lần xuất hiện alarm",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "NewAlarm",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AlarmHigh",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AlarmLow",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "PreviousAlarm",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Lưu trạng thái alarm scan trước",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PreviousAlarm",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AlarmHigh",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AlarmLow",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Giữ cảnh báo chưa xác nhận",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "AlarmUnacked",
+        "condition": {
+          "op": "contact",
+          "ref": "NewAlarm",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Ack ưu tiên xóa unacked",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "AlarmUnacked",
+        "condition": {
+          "op": "contact",
+          "ref": "Ack",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Nhịp chớp 500 ms, tự reset một scan",
+      "action": {
+        "kind": "ton",
+        "instance": "BlinkTimer",
+        "preset_ms": 500,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BlinkReset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Lưu Q để reset timer scan sau",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "BlinkReset",
+        "condition": {
+          "op": "contact",
+          "ref": "BlinkTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Chụp cạnh đảo pha lên",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "BlinkRise",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "BlinkTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BlinkPhase",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Chụp cạnh đảo pha xuống",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "BlinkFall",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "BlinkTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "BlinkPhase",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Pha sáng",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "BlinkPhase",
+        "condition": {
+          "op": "contact",
+          "ref": "BlinkRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Pha tối",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "BlinkPhase",
+        "condition": {
+          "op": "contact",
+          "ref": "BlinkFall",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Chớp chưa Ack, sáng liên tục sau Ack",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "AlarmLamp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AlarmHigh",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AlarmLow",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AlarmUnacked",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "BlinkPhase",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 102
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 489
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "0c230f03bb59",
+      "page_start": 98,
+      "page_end": 98
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "Ví dụ nội bộ học tập/sa bàn, software_checked; chưa kiểm chứng IDE hoặc PLC.",
+    "PV là giá trị REAL đã scale từ module analog theo cấu hình thiết bị thực.",
+    "High/Low/Hyst cần cấu hình nhất quán bởi ứng dụng; không kiểm tra tham số cấu hình trong profile.",
+    "Cold start không lưu, scan kiểm thử 100 ms."
+  ]
+}

@@ -1,21 +1,105 @@
-"""Core conformance checks. Software models only; no IDE or PLC execution."""
-import argparse, ast, copy, csv, itertools, json, pathlib, re, xml.etree.ElementTree as ET
+"""Core conformance checks and core/analog text interpreters.
+
+Analog scan fixtures run via evaluate_templates.py --group 00_conformance --only
+analog_scale_int analog_compare_alarm analog_real_math. No IDE or PLC execution.
+"""
+from fractions import Fraction
+import argparse, ast, copy, csv, itertools, json, pathlib, re, math, struct, xml.etree.ElementTree as ET
 from jsonschema import Draft202012Validator, ValidationError
 from ladder_ir import ROOT, validate, emit_il, emit_st, emit_xml
 
 def boolean(expr, values):
-    text=re.sub(r'\bAND\b','and',expr);text=re.sub(r'\bOR\b','or',text);text=re.sub(r'\bNOT\b','not',text)
-    text=re.sub(r'\b[A-Za-z_][A-Za-z0-9_.]*\b',lambda m:m[0] if m[0] in {'and','or','not'} else str(values[m[0]]),text)
+    return bool(safe_expression(expr,values))
+
+def f32(x):
+    try: result=struct.unpack('<f',struct.pack('<f',x))[0]
+    except (OverflowError,struct.error): raise ValueError('REAL float32 overflow')
+    if not math.isfinite(result): raise ValueError('Non-finite REAL result')
+    if x!=0 and abs(result)<2**-126: raise ValueError('FX3U REAL subnormal/underflow outside supported range')
+    return result
+
+def wrap(x,bits): return (int(x)+2**(bits-1))%2**bits-2**(bits-1)
+
+def quotient(x,y):
+    if y==0: raise ValueError('Division by zero in enabled instruction')
+    return (abs(x)//abs(y))*(-1 if (x<0)!=(y<0) else 1)
+
+def safe_expression(expr,values,numeric=False):
+    """AST interpreter, never Python eval. Calls only in the emitted ST subset."""
+    text=re.sub(r'\b(AND|OR|NOT|TRUE|FALSE)\b',lambda m:{'AND':'and','OR':'or','NOT':'not','TRUE':'True','FALSE':'False'}[m[0]],expr)
+    text=text.replace('<>','!=');text=re.sub(r'(?<![<>=!:])=(?!=)','==',text)
+    literals={}
+    def literal(m):
+        key='__literal_'+str(len(literals))
+        while key in values or key in literals: key+='_'  # never shadow a declared symbol
+        val=float(m[2]) if m[1]=='REAL' else int(m[2]); literals[key]=f32(val) if m[1]=='REAL' else val;return key
+    text=re.sub(r'\b(REAL|DINT|INT)#([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)',literal,text)
     tree=ast.parse(text,mode='eval')
-    if any(not isinstance(n,(ast.Expression,ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not,ast.Constant)) for n in ast.walk(tree)):raise ValueError('Unsupported test expression')
-    return bool(eval(compile(tree,'<boolean-model>','eval'),{'__builtins__':{}},{}))
+    def visit(n):
+        if isinstance(n,ast.Constant) and type(n.value) in {int,float,bool}:return n.value
+        if isinstance(n,ast.Name):
+            if n.id in literals:return literals[n.id]
+            if n.id not in values:raise ValueError('Unknown symbol '+n.id)
+            return values[n.id]
+        if isinstance(n,ast.Attribute) and isinstance(n.value,ast.Name) and n.attr=='Q':return values[n.value.id+'.Q']
+        if isinstance(n,ast.UnaryOp):
+            x=visit(n.operand)
+            if isinstance(n.op,ast.Not):return not x
+            if isinstance(n.op,ast.USub):return -x
+            if isinstance(n.op,ast.UAdd):return x
+        if isinstance(n,ast.BoolOp):
+            vs=[bool(visit(x)) for x in n.values]
+            return all(vs) if isinstance(n.op,ast.And) else any(vs)
+        if isinstance(n,ast.Compare):
+            left=visit(n.left); result=True
+            for op,right in zip(n.ops,n.comparators):
+                right=visit(right)
+                fn={ast.Gt:lambda a,b:a>b,ast.GtE:lambda a,b:a>=b,ast.Lt:lambda a,b:a<b,ast.LtE:lambda a,b:a<=b,ast.Eq:lambda a,b:a==b,ast.NotEq:lambda a,b:a!=b}.get(type(op))
+                if fn is None:raise ValueError('Unsupported comparison')
+                result=result and fn(left,right);left=right
+            return result
+        if numeric and isinstance(n,ast.BinOp):
+            x,y=visit(n.left),visit(n.right)
+            if isinstance(n.op,ast.Add):z=x+y
+            elif isinstance(n.op,ast.Sub):z=x-y
+            elif isinstance(n.op,ast.Mult):z=x*y
+            elif isinstance(n.op,ast.Div):
+                if y==0:raise ValueError('Division by zero in enabled ST instruction')
+                z=x/y if isinstance(x,float) or isinstance(y,float) else quotient(x,y)
+            else:raise ValueError('Unsupported numeric operator')
+            return f32(z) if isinstance(z,float) else z
+        if numeric and isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and not n.keywords:
+            name=n.func.id;args=[visit(x) for x in n.args]
+            if name=='LIMIT' and len(args)==3:
+                lo,x,hi=args
+                if lo>hi:raise ValueError('LIMIT lower bound exceeds upper bound')
+                return min(hi,max(lo,x))
+            if len(args)==1:
+                x=args[0]
+                if name=='TRUNC':
+                    if not -2147483583<=x<=2147483583:raise ValueError('FX3U REAL conversion out of range')
+                    return math.trunc(x)
+                if name in {'INT_TO_LINT','DINT_TO_LINT','INT_TO_DINT'}:return int(x)
+                if name in {'LINT_TO_INT','DINT_TO_INT'}:return wrap(x,16)
+                if name=='LINT_TO_DINT':return wrap(x,32)
+                if name in {'INT_TO_REAL','DINT_TO_REAL'}:return f32(x)
+            raise ValueError('Unsupported ST function '+name)
+        raise ValueError('Unsupported test/ST expression')
+    return visit(tree.body)
 
 class STModel:
     def __init__(self,text):
         self.lines=text.split('END_VAR',1)[1].replace('END_PROGRAM','').strip().splitlines();self.values={};self.fbs={}
+        self.types={}
+        for name,typ,initial in re.findall(r'^\s+(\w+) : (BOOL|INT|DINT|REAL)(?: := ([^;]+))?;',text,re.M):
+            self.types[name]=typ;self.values[name]=safe_expression(initial,{},True) if initial else (False if typ=='BOOL' else 0)
     def scan(self,inputs,dt=100):
-        self.values.update(inputs)
+        self.values.update({k:f32(v) if self.types.get(k)=='REAL' else v for k,v in inputs.items()})
         for line in self.lines:
+            enabled=re.fullmatch(r'IF (.+) THEN (\w+) := (.+); END_IF;',line)
+            if enabled:
+                if not boolean(enabled[1],self.values):continue
+                line=enabled[2]+' := '+enabled[3]+';'
             call=re.fullmatch(r'(\w+)\(IN := (.+), PT := T#(\d+)ms\);',line)
             counter=re.fullmatch(r'(\w+)\(CU := (.+), RESET := (.+), PV := WORD#(\d+)\);',line)
             if call:
@@ -30,17 +114,87 @@ class STModel:
             else:
                 m=re.fullmatch(r'(\w+) := (.+);',line)
                 if not m:raise ValueError('Unsupported ST in test model: '+line)
-                self.values[m[1]]=boolean(m[2],self.values)
+                typ=self.types.get(m[1],'BOOL')
+                if typ=='INT' and 'TRUNC(' in m[2]:
+                    src=re.search(r'TRUNC\((.+)\)',m[2])[1].removesuffix(')')
+                    if not -32768<=safe_expression(src,self.values,True)<=32767:raise ValueError('FX3U REAL_TO_INT out of range')
+                value=safe_expression(m[2],self.values,typ!='BOOL')
+                self.values[m[1]]=bool(value) if typ=='BOOL' else f32(value) if typ=='REAL' else wrap(value,16 if typ=='INT' else 32)
         return self.values
 
 class ILModel:
-    def __init__(self,text):self.lines=text.splitlines();self.values={};self.timers={};self.counters={}
+    def __init__(self,text,data=None):
+        self.lines=text.splitlines();self.values={};self.timers={};self.counters={};self.words={};self.first=True
+        self.address_types={} if data is None else {data['bindings']['mitsubishi_fx3u'][v['name']]:v['type'] for v in data['variables']}
+
+    def read_word(self,operand,bits=16,real=False):
+        if operand.startswith('K'):return f32(int(operand[1:])) if real else int(operand[1:])
+        if operand.startswith('E'):
+            if not real:raise ValueError('E literal on integer instruction')
+            return f32(float(operand[1:]))
+        n=int(operand[1:]); raw=sum(self.words.get(n+i,0)<<(16*i) for i in range(bits//16))
+        return struct.unpack('<f',struct.pack('<I',raw))[0] if real else wrap(raw,bits)
+
+    def write_word(self,addr,value,bits=16,real=False):
+        n=int(addr[1:]);raw=struct.unpack('<I',struct.pack('<f',f32(value)))[0] if real else int(value)%(2**bits)
+        for i in range(bits//16):self.words[n+i]=(raw>>(16*i))&65535
+
+    def numeric(self,op,args):
+        """Execute emitted FX instructions against physical 16-bit words."""
+        if op=='DECMP':
+            x,y=[self.read_word(a,32,True) for a in args[:2]];n=int(args[2][1:])
+            for i,v in enumerate([x>y,x==y,x<y]):self.values['M'+str(n+i)]=v
+            return
+        if op in {'MOV','DMOV','DEMOV'}:
+            bits=16 if op=='MOV' else 32; real=op=='DEMOV'
+            self.write_word(args[1],self.read_word(args[0],bits,real),bits,real);return
+        if op in {'FLT','DFLT','INT','DINT'}:
+            if op in {'FLT','DFLT'}:self.write_word(args[1],f32(self.read_word(args[0],16 if op=='FLT' else 32)),32,True)
+            else:
+                x=self.read_word(args[0],32,True);bits=16 if op=='INT' else 32
+                low,high=(-32768,32767) if bits==16 else (-2147483583,2147483583)
+                if not math.isfinite(x) or not low<=x<=high:raise ValueError('FX3U REAL conversion out of range')
+                self.write_word(args[1],math.trunc(x),bits)
+            return
+        real=op.startswith('DE');bits=32 if op in {'DADD','DSUB','DMUL','DDIV','DLIMIT','DEADD','DESUB','DEMUL','DEDIV'} else 16
+        base=op[2:] if real else op[1:] if bits==32 else op
+        if base=='LIMIT':
+            lo,hi,x=[self.read_word(a,bits) for a in args[:3]]
+            if lo>hi:raise ValueError('LIMIT lower bound exceeds upper bound')
+            self.write_word(args[3],min(hi,max(lo,x)),bits);return
+        x,y=[self.read_word(a,bits,real) for a in args[:2]];dst=args[2]
+        if base=='ADD':result=x+y
+        elif base=='SUB':result=x-y
+        elif base=='MUL':result=x*y
+        elif base=='DIV':
+            if y==0:raise ValueError('Division by zero in enabled IL instruction')
+            result=x/y if real else quotient(x,y)
+            if not real:
+                if not -(2**(bits-1))<=result<2**(bits-1):raise ValueError('Native FX3U quotient overflow')
+                self.write_word('D'+str(int(dst[1:])+bits//16),x-result*y,bits)
+        else:raise ValueError('Unsupported numeric IL '+op)
+        self.write_word(dst,result,bits*2 if base=='MUL' and not real else bits,real)
+
     def scan(self,inputs,dt=100):
-        self.values.update(inputs);stack=[];acc=None
+        for addr,value in inputs.items():
+            if addr.startswith('D'):
+                typ=self.address_types[addr];self.write_word(addr,value,16 if typ=='INT' else 32,typ=='REAL')
+            else:self.values[addr]=value
+        self.values['M8000']=True;self.values['M8002']=self.first;self.first=False
+        stack=[];acc=None
         for line in self.lines:
             op,*args=line.split()
             if op=='END':break
-            if op in {'LD','LDI'}:
+            compare=re.fullmatch(r'(LDD|LD)(>=|<=|<>|=|>|<)',op)
+            numeric_ops={'MOV','DMOV','DEMOV','FLT','DFLT','INT','DINT','DECMP','LIMIT','DLIMIT'}|{p+o for p in ['','D','DE'] for o in ['ADD','SUB','MUL','DIV']}
+            if compare:
+                if acc is not None:stack.append(acc)
+                x,y=[self.read_word(a,32 if compare[1]=='LDD' else 16) for a in args]
+                acc={'=':x==y,'<>':x!=y,'>':x>y,'<':x<y,'>=':x>=y,'<=':x<=y}[compare[2]]
+            elif op in numeric_ops:
+                if acc:self.numeric(op,args)
+                acc=None
+            elif op in {'LD','LDI'}:
                 if acc is not None:stack.append(acc)
                 acc=self.values.get(args[0],False);acc=not acc if op=='LDI' else acc
             elif op in {'AND','ANI','OR','ORI'}:
@@ -70,7 +224,7 @@ class ILModel:
         assert not stack
         return self.values
 
-def run(root, library):
+def run(root, library, write=True):
     checks=[]
     def check(name,condition):
         if not condition:raise AssertionError(name)
@@ -121,6 +275,25 @@ def run(root, library):
     d=copy.deepcopy(examples['start_stop']);d['rungs'][0]['action']['condition']['children'][0]['ref']='Unknown';rejected('unknown_symbol',d)
     d=copy.deepcopy(examples['start_stop']);d['variables'][0]['retentive']=True;rejected('retention',d)
     d=copy.deepcopy(examples['start_stop']);d['sources'][0]['page_end']=1;rejected('source_range',d)
+    # S36 regressions found by audit lane C.
+    check('literal_placeholder_no_shadow',safe_expression('(__literal_0 > INT#0)',{'__literal_0':7}) is True
+          and safe_expression('(__literal_0 > INT#5) AND (__literal_0_ < INT#1)',{'__literal_0':7,'__literal_0_':0}) is True)
+    for x,y in [(2147483647,-3),(-2147483647,3),(-2147483648,3),(36,-5),(-36,5),(7,2),(-7,2),(2**24+1,-7)]:
+        # Independent oracle: ST/IL models share quotient(), so cross-model agreement cannot catch it.
+        check(f'quotient_oracle_{x}_{y}',quotient(x,y)==int(Fraction(x,y)))
+    if 'analog_compare_alarm' in examples:
+        base=copy.deepcopy(examples['analog_compare_alarm'])
+        base['variables']=[v for v in base['variables'] if v['type'] not in {'TON','CTU'}]
+        base['bindings']['mitsubishi_fx3u']={v['name']:base['bindings']['mitsubishi_fx3u'][v['name']] for v in base['variables']}
+        real=next(v['name'] for v in base['variables'] if v['type']=='REAL' and v['role']=='input')
+        coil=next(v['name'] for v in base['variables'] if v['type']=='BOOL' and v['role']!='input')
+        def many(n):
+            d=copy.deepcopy(base)
+            d['rungs']=[{'id':'r1','comment':'scratch limit','action':{'kind':'coil','mode':'normal','target':coil,'condition':{'op':'series','children':[
+                {'op':'compare','operator':'GT','in1':real,'in2':{'type':'REAL','value':float(i)}} for i in range(n)]}}}]
+            return d
+        validate(many(226));emit_il(many(226));check('real_compare_scratch_226_ok',True)
+        rejected('real_compare_scratch_227',many(227))
     # Other knowledge schemas must reject missing mandatory sources and unknown fields.
     for name,schema in schemas.items():
         check('reject_empty_'+name,not Draft202012Validator(schema).is_valid({}))
@@ -146,9 +319,10 @@ def run(root, library):
             'scope':'Schema, structural XML links, deterministic generation, software ST-subset/IL-subset scan models.',
             'not_tested':['GX Works import/compile','CODESYS import/compile','TIA Portal build','PLC hardware timing','Counter reset release with CU held high'],
             'xml_xsd':'Run evaluate_ladder_xml.ps1 separately against bundled PLCopen TC6 2.01 XSD.'}
-    (root/'tracking').mkdir(exist_ok=True)
-    (root/'tracking/ladder_validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    if write:
+        (root/'tracking').mkdir(exist_ok=True)
+        (root/'tracking/ladder_validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({'passed':len(checks),'examples':len(examples)}))
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--root',type=pathlib.Path,default=ROOT);ap.add_argument('--library-root',type=pathlib.Path,default=ROOT);args=ap.parse_args();run(args.root,args.library_root)
+    ap=argparse.ArgumentParser();ap.add_argument('--root',type=pathlib.Path,default=ROOT);ap.add_argument('--library-root',type=pathlib.Path,default=ROOT);ap.add_argument('--no-report',action='store_true');args=ap.parse_args();run(args.root,args.library_root,not args.no_report)

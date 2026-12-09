@@ -1,0 +1,1333 @@
+{
+  "paths_note": "Các đường dẫn tracking/_parallel/... (mut/, xml_*.json) là bản tạm của luồng, đã xoá sau khi gộp; kết quả XSD chung ở tracking/template_xml_validation_g03.json.",
+  "session": "S35",
+  "phase": "GĐ 6.3",
+  "lanes": {
+    "A": {
+      "session": "S35",
+      "phase": "GĐ 6.3",
+      "lanes": {
+        "A": [
+          {
+            "id": "step_sequence",
+            "sources": [
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 97,
+                "page_end": 97,
+                "note": "State relay S, STL và SFC."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 100,
+                "page_end": 100,
+                "note": "Timer thường và cơ sở thời gian FX3U."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 102,
+                "page_end": 102,
+                "note": "Preset K và sai số timer theo scan."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 216,
+                "page_end": 217,
+                "note": "SET/RST giữ và xoá bit theo thứ tự thực thi."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 762,
+                "page_end": 762,
+                "note": "Gán bước ban đầu S0-S9, bước sau và điều kiện chuyển."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 766,
+                "page_end": 766,
+                "note": "Khoá chéo trong chương trình và ngoài PLC; timer ở bước kề nhau."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 773,
+                "page_end": 774,
+                "note": "Selective branch và selective recombination khác nhánh song song."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 790,
+                "page_end": 791,
+                "note": "STL/RET, chuyển trạng thái và OUT cho jump/repeat."
+              },
+              {
+                "doc_id": "51d7829ad405",
+                "page_start": 7,
+                "page_end": 7,
+                "note": "FX5 hỗ trợ SFC theo bước và điều kiện thực thi."
+              },
+              {
+                "doc_id": "fed04eaddbee",
+                "page_start": 11,
+                "page_end": 11,
+                "note": "GRAPH được hỗ trợ trên S7-1500, không trên S7-1200."
+              }
+            ],
+            "test_results": {
+              "cases": 23,
+              "scans_per_model": 1251,
+              "invariants": 28,
+              "rungs": 41,
+              "st_il_pass": true,
+              "mutations_detected": 3,
+              "mutations_total": 3,
+              "xml_report": "tracking/_parallel/A/xml_step_sequence.json",
+              "xml_xsd_pass": true,
+              "xml_xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "validate_pass": true,
+              "deterministic_exports_pass": true,
+              "xml_links_pass": true
+            },
+            "mutations": [
+              {
+                "mutation": "early_timer",
+                "detected": true,
+                "valid_ir": true,
+                "failed_cases": 12,
+                "evidence": "step_sequence/early_timer/case_0 step 2 scan 31: S2=False expected True",
+                "copy": "tracking/_parallel/A/mut/step_sequence/early_timer"
+              },
+              {
+                "mutation": "no_stop_permit",
+                "detected": true,
+                "valid_ir": true,
+                "failed_cases": 5,
+                "evidence": "step_sequence/no_stop_permit/case_9 step 1 scan 1: invariant NOT (Out1 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+                "copy": "tracking/_parallel/A/mut/step_sequence/no_stop_permit"
+              },
+              {
+                "mutation": "missing_step_reset",
+                "detected": true,
+                "valid_ir": true,
+                "failed_cases": 16,
+                "evidence": "step_sequence/missing_step_reset/case_0 step 1 scan 1: invariant NOT (S1 AND S2)",
+                "copy": "tracking/_parallel/A/mut/step_sequence/missing_step_reset"
+              }
+            ],
+            "open_questions": [
+              "Xác nhận preset và I/O trên máy đích; chưa IDE/PLC thật.",
+              "Start TRUE lúc cold start tạo cạnh; người tích hợp cần quyết định liên động cấp điện.",
+              "One-hot kiểm ở cuối scan, không ở từng rung trung gian.",
+              "CycleMode đọc cuối S4; Done là mức; timeout thắng Done cùng biên."
+            ]
+          },
+          {
+            "id": "selective_branch",
+            "sources": [
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 97,
+                "page_end": 97,
+                "note": "State relay S, STL và SFC."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 100,
+                "page_end": 100,
+                "note": "Timer thường và cơ sở thời gian FX3U."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 102,
+                "page_end": 102,
+                "note": "Preset K và sai số timer theo scan."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 216,
+                "page_end": 217,
+                "note": "SET/RST giữ và xoá bit theo thứ tự thực thi."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 762,
+                "page_end": 762,
+                "note": "Gán bước ban đầu S0-S9, bước sau và điều kiện chuyển."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 766,
+                "page_end": 766,
+                "note": "Khoá chéo trong chương trình và ngoài PLC; timer ở bước kề nhau."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 773,
+                "page_end": 774,
+                "note": "Selective branch và selective recombination khác nhánh song song."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 790,
+                "page_end": 791,
+                "note": "STL/RET, chuyển trạng thái và OUT cho jump/repeat."
+              },
+              {
+                "doc_id": "51d7829ad405",
+                "page_start": 7,
+                "page_end": 7,
+                "note": "FX5 hỗ trợ SFC theo bước và điều kiện thực thi."
+              },
+              {
+                "doc_id": "fed04eaddbee",
+                "page_start": 11,
+                "page_end": 11,
+                "note": "GRAPH được hỗ trợ trên S7-1500, không trên S7-1200."
+              }
+            ],
+            "test_results": {
+              "cases": 19,
+              "scans_per_model": 604,
+              "invariants": 40,
+              "rungs": 47,
+              "st_il_pass": true,
+              "mutations_detected": 3,
+              "mutations_total": 3,
+              "xml_report": "tracking/_parallel/A/xml_selective_branch.json",
+              "xml_xsd_pass": true,
+              "xml_xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "validate_pass": true,
+              "deterministic_exports_pass": true,
+              "xml_links_pass": true
+            },
+            "mutations": [
+              {
+                "mutation": "early_timer",
+                "detected": true,
+                "valid_ir": true,
+                "failed_cases": 14,
+                "evidence": "selective_branch/early_timer/case_0 step 1 scan 10: StartStep=False expected True",
+                "copy": "tracking/_parallel/A/mut/selective_branch/early_timer"
+              },
+              {
+                "mutation": "no_stop_permit",
+                "detected": true,
+                "valid_ir": true,
+                "failed_cases": 6,
+                "evidence": "selective_branch/no_stop_permit/case_2 step 1 scan 1: invariant NOT (OutStart AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+                "copy": "tracking/_parallel/A/mut/selective_branch/no_stop_permit"
+              },
+              {
+                "mutation": "missing_step_reset",
+                "detected": true,
+                "valid_ir": true,
+                "failed_cases": 10,
+                "evidence": "selective_branch/missing_step_reset/case_0 step 2 scan 11: invariant NOT (StartStep AND A1)",
+                "copy": "tracking/_parallel/A/mut/selective_branch/missing_step_reset"
+              }
+            ],
+            "open_questions": [
+              "Xác nhận preset và I/O trên máy đích; chưa IDE/PLC thật.",
+              "Start TRUE lúc cold start tạo cạnh; người tích hợp cần quyết định liên động cấp điện.",
+              "One-hot kiểm ở cuối scan, không ở từng rung trung gian.",
+              "Xác nhận Start/Finish 1 s, A1/A2 2 s, B1 4 s; Recipe lấy lúc rời Start."
+            ]
+          }
+        ]
+      },
+      "combined_evaluate_templates": {
+        "checks_passed": 82,
+        "templates": 2,
+        "command": "python tools/evaluate_templates.py --group G03_sequence --only step_sequence selective_branch --no-report"
+      }
+    },
+    "B": {
+      "session": "S35",
+      "phase": "GĐ 6.3",
+      "lane": "B",
+      "lanes": {
+        "B": [
+          {
+            "id": "tank_mixing",
+            "sources": [
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 97,
+                "page_end": 98,
+                "note": "State relay và chuyển bước; không phải công thức trộn bồn."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 100,
+                "page_end": 100,
+                "note": "Timer thường, cơ sở thời gian FX3U."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 102,
+                "page_end": 102,
+                "note": "Preset K và sai số thời gian theo scan."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 762,
+                "page_end": 765,
+                "note": "Gán bước/điều kiện, khởi tạo S0, STL và RET."
+              },
+              {
+                "doc_id": "51d7829ad405",
+                "page_start": 7,
+                "page_end": 7,
+                "note": "FX5 hỗ trợ SFC biểu diễn bước và điều kiện thực thi."
+              },
+              {
+                "doc_id": "fed04eaddbee",
+                "page_start": 11,
+                "page_end": 11,
+                "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+              }
+            ],
+            "test_results": {
+              "cases": 21,
+              "scans": 2165,
+              "invariants": 23,
+              "rungs": 43,
+              "evaluate": "PASS",
+              "validate": "PASS",
+              "xsd": "PASS",
+              "models": [
+                "ST subset",
+                "FX3U IL subset"
+              ],
+              "scan_ms": 100
+            },
+            "mutations": [
+              {
+                "mutation": "timer_early_100ms",
+                "description": "Giảm preset giữ/khuấy 100 ms.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Chu trình đầy đủ và biên timer chính xác",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  },
+                  {
+                    "case": "Stop tại Drain và khởi động lại",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  },
+                  {
+                    "case": "Stop tại Tail và khởi động lại",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  },
+                  {
+                    "case": "Timeout Drain chốt lỗi và Reset",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  },
+                  {
+                    "case": "Stop đúng hạn timer xử lý",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  },
+                  {
+                    "case": "CycleMode lặp và Stop không tự chạy lại",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  },
+                  {
+                    "case": "Low bật lại reset thời gian xả thêm",
+                    "error": "timer_early_100ms step 4 scan 103: Mix=False expected True"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_mixing/timer_early_100ms",
+                "ir_valid": true
+              },
+              {
+                "mutation": "wrong_level_transition",
+                "description": "Chuyển bước nạp bằng Low thay cho Mid/High.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Low chưa đủ điều kiện kết thúc nạp",
+                    "error": "wrong_level_transition step 2 scan 2: FillA=False expected True"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_mixing/wrong_level_transition",
+                "ir_valid": true
+              },
+              {
+                "mutation": "alarm_not_latched",
+                "description": "Bỏ nhánh tự giữ Alarm.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Timeout FillA chốt lỗi và Reset",
+                    "error": "alarm_not_latched step 4 scan 303: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Timeout FillB chốt lỗi và Reset",
+                    "error": "alarm_not_latched step 5 scan 304: Idle=False expected True"
+                  },
+                  {
+                    "case": "Timeout Drain chốt lỗi và Reset",
+                    "error": "alarm_not_latched step 8 scan 406: Idle=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ HighHighOK tại FillA",
+                    "error": "alarm_not_latched step 4 scan 4: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ OverloadOK tại Mix",
+                    "error": "alarm_not_latched step 6 scan 6: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ HighHighOK tại FillB",
+                    "error": "alarm_not_latched step 5 scan 5: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Mất mức khi xử lý",
+                    "error": "alarm_not_latched step 5 scan 5: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Mức mâu thuẫn và lỗi ưu tiên Reset",
+                    "error": "alarm_not_latched step 1 scan 1: Alarm=False expected True"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_mixing/alarm_not_latched",
+                "ir_valid": true
+              },
+              {
+                "mutation": "wrong_step_reset",
+                "description": "RST bước nạp bằng Tr2 thay vì Tr1.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Chu trình đầy đủ và biên timer chính xác",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Low chưa đủ điều kiện kết thúc nạp",
+                    "error": "wrong_step_reset step 3 scan 5: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Stop tại FillB và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Stop tại Mix và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Stop tại Drain và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Stop tại Tail và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Timeout FillB chốt lỗi và Reset",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Timeout Drain chốt lỗi và Reset",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Bảo vệ OverloadOK tại Mix",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Bảo vệ HighHighOK tại FillB",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Mất mức khi xử lý",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Reset giữa chuỗi không khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Cảm biến đến đúng hạn nạp",
+                    "error": "wrong_step_reset step 3 scan 302: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Stop đúng hạn timer xử lý",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "CycleMode lặp và Stop không tự chạy lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  },
+                  {
+                    "case": "Low bật lại reset thời gian xả thêm",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (FillA AND FillB)"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_mixing/wrong_step_reset",
+                "ir_valid": true
+              }
+            ],
+            "assumptions_and_risks": [
+              "Thiết kế ứng dụng nội bộ cho học tập/sa bàn; software_checked, chưa IDE/PLC thật.",
+              "StopOK/OverloadOK/HighHighOK/OverTempOK (nếu có) TRUE khi khoẻ. Stop hoặc lỗi đóng mọi van, dừng khuấy/gia nhiệt; không tự xả vì chưa xác nhận đường thu hồi an toàn.",
+              "E-Stop phải là mạch an toàn cứng độc lập; khoá chéo cứng van nạp/xả và bảo vệ nhiệt/mức/contactors theo thiết kế tủ.",
+              "Mức có thứ tự Low <= Mid <= High theo độ cao; High TRUE kéo theo Mid/Low TRUE. Mức mâu thuẫn gây Alarm. Mất mức khi khuấy/gia nhiệt gây Alarm.",
+              "Reset huỷ chuỗi, chỉ xoá Alarm khi nguyên nhân hết; lỗi hiện hữu thắng Reset. Start giữ qua lỗi/reset không tạo cạnh mới. Cold start Start TRUE được coi là cạnh mới; cần quy trình chống tự khởi động ngoài mẫu nếu yêu cầu.",
+              "Mọi biến không lưu. One-hot được kiểm ở cuối scan sau SET/RST, không khẳng định giữa hai rung; không có task/ngắt đọc bước trung gian.",
+              "Timer cố định, scan mô hình 100 ms. Timer gọi trước chuyển bước nên bắt đầu ở scan sau khi vào bước, TRUE đầu tiên ET=0; Q sau P/100 khoảng scan. Cảm biến đích đến đúng hạn ưu tiên thành công vì ngắt timer chờ; Stop/bảo vệ vẫn thắng.",
+              "Timeout nạp và xả 30 s mỗi bước; khuấy 10 s; xả thêm 2 s liên tục khi Low FALSE, Low trở lại TRUE reset TailTimer. Tail chưa có watchdog tổng riêng.",
+              "Output chỉ là lệnh, chưa có phản hồi van/contactor; địa chỉ FX3U ví dụ bát phân. Không chẩn đoán được cảm biến kẹt ở trạng thái hợp lý.",
+              "CycleMode chỉ lặp từ Tail khi hoàn tất bình thường; không cho tự khởi động từ Idle sau Stop/Alarm. Khi lặp, khoá chéo ảnh van xả cũ gây một scan đóng hết trước nạp A."
+            ],
+            "open_questions": [
+              "Người duyệt xác nhận chính sách đóng kín bồn khi Stop/lỗi và quy trình thu hồi sau lỗi.",
+              "Chọn preset nạp/xả theo lưu lượng sa bàn; kiểm tra ánh xạ I/O, khóa chéo cứng, phản hồi van/contactor và chống tự khởi động khi cấp nguồn.",
+              "Chưa IDE import/compile hoặc PLC thật; không nâng mức software_checked.",
+              "TailTimer cần Low FALSE liên tục 2 s; nếu Low chập chờn mãi ở Tail thì chưa có watchdog tổng. Cân nhắc giới hạn tổng thời gian Tail theo công nghệ."
+            ]
+          },
+          {
+            "id": "tank_heat_mix",
+            "sources": [
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 97,
+                "page_end": 98,
+                "note": "State relay và chuyển bước; không phải công thức trộn bồn."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 100,
+                "page_end": 100,
+                "note": "Timer thường, cơ sở thời gian FX3U."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 102,
+                "page_end": 102,
+                "note": "Preset K và sai số thời gian theo scan."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 762,
+                "page_end": 765,
+                "note": "Gán bước/điều kiện, khởi tạo S0, STL và RET."
+              },
+              {
+                "doc_id": "51d7829ad405",
+                "page_start": 7,
+                "page_end": 7,
+                "note": "FX5 hỗ trợ SFC biểu diễn bước và điều kiện thực thi."
+              },
+              {
+                "doc_id": "fed04eaddbee",
+                "page_start": 11,
+                "page_end": 11,
+                "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+              }
+            ],
+            "test_results": {
+              "cases": 22,
+              "scans": 3031,
+              "invariants": 18,
+              "rungs": 35,
+              "evaluate": "PASS",
+              "validate": "PASS",
+              "xsd": "PASS",
+              "models": [
+                "ST subset",
+                "FX3U IL subset"
+              ],
+              "scan_ms": 100
+            },
+            "mutations": [
+              {
+                "mutation": "timer_early_100ms",
+                "description": "Giảm preset giữ/khuấy 100 ms.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Chu trình đầy đủ và biên timer chính xác",
+                    "error": "timer_early_100ms step 4 scan 153: Hold=False expected True"
+                  },
+                  {
+                    "case": "Stop tại Drain và khởi động lại",
+                    "error": "timer_early_100ms step 4 scan 153: Hold=False expected True"
+                  },
+                  {
+                    "case": "Timeout Drain chốt lỗi và Reset",
+                    "error": "timer_early_100ms step 4 scan 153: Hold=False expected True"
+                  },
+                  {
+                    "case": "Stop đúng hạn timer xử lý",
+                    "error": "timer_early_100ms step 4 scan 153: Hold=False expected True"
+                  },
+                  {
+                    "case": "Giữ nhiệt không bật lại Heater khi nhiệt giảm",
+                    "error": "timer_early_100ms step 4 scan 153: Hold=False expected True"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_heat_mix/timer_early_100ms",
+                "ir_valid": true
+              },
+              {
+                "mutation": "wrong_level_transition",
+                "description": "Chuyển bước nạp bằng Low thay cho Mid/High.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Low chưa đủ điều kiện kết thúc nạp",
+                    "error": "wrong_level_transition step 2 scan 2: Fill=False expected True"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_heat_mix/wrong_level_transition",
+                "ir_valid": true
+              },
+              {
+                "mutation": "alarm_not_latched",
+                "description": "Bỏ nhánh tự giữ Alarm.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Timeout Fill chốt lỗi và Reset",
+                    "error": "alarm_not_latched step 4 scan 303: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Timeout Heat chốt lỗi và Reset",
+                    "error": "alarm_not_latched step 5 scan 604: Idle=False expected True"
+                  },
+                  {
+                    "case": "Timeout Drain chốt lỗi và Reset",
+                    "error": "alarm_not_latched step 8 scan 456: Idle=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ HighHighOK tại Fill",
+                    "error": "alarm_not_latched step 4 scan 4: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ OverloadOK tại Heat",
+                    "error": "alarm_not_latched step 5 scan 5: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ OverTempOK tại Heat",
+                    "error": "alarm_not_latched step 5 scan 5: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Bảo vệ OverTempOK tại Hold",
+                    "error": "alarm_not_latched step 6 scan 6: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Mất mức khi xử lý",
+                    "error": "alarm_not_latched step 4 scan 4: Alarm=False expected True"
+                  },
+                  {
+                    "case": "Mức mâu thuẫn và lỗi ưu tiên Reset",
+                    "error": "alarm_not_latched step 1 scan 1: Alarm=False expected True"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_heat_mix/alarm_not_latched",
+                "ir_valid": true
+              },
+              {
+                "mutation": "wrong_step_reset",
+                "description": "RST bước nạp bằng Tr2 thay vì Tr1.",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Chu trình đầy đủ và biên timer chính xác",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Low chưa đủ điều kiện kết thúc nạp",
+                    "error": "wrong_step_reset step 3 scan 5: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Stop tại Heat và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Stop tại Hold và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Stop tại Drain và khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Timeout Heat chốt lỗi và Reset",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Timeout Drain chốt lỗi và Reset",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Bảo vệ OverloadOK tại Heat",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Bảo vệ OverTempOK tại Heat",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Bảo vệ OverTempOK tại Hold",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Mất mức khi xử lý",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Reset giữa chuỗi không khởi động lại",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Cảm biến đến đúng hạn nạp",
+                    "error": "wrong_step_reset step 3 scan 302: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Stop đúng hạn timer xử lý",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Nhiệt đạt đúng hạn 60 s",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Mất mức giữa nhưng Low còn TRUE",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  },
+                  {
+                    "case": "Giữ nhiệt không bật lại Heater khi nhiệt giảm",
+                    "error": "wrong_step_reset step 2 scan 2: invariant NOT (Fill AND Heat)"
+                  }
+                ],
+                "path": "tracking/_parallel/B/mut/tank_heat_mix/wrong_step_reset",
+                "ir_valid": true
+              }
+            ],
+            "assumptions_and_risks": [
+              "Thiết kế ứng dụng nội bộ cho học tập/sa bàn; software_checked, chưa IDE/PLC thật.",
+              "StopOK/OverloadOK/HighHighOK/OverTempOK (nếu có) TRUE khi khoẻ. Stop hoặc lỗi đóng mọi van, dừng khuấy/gia nhiệt; không tự xả vì chưa xác nhận đường thu hồi an toàn.",
+              "E-Stop phải là mạch an toàn cứng độc lập; khoá chéo cứng van nạp/xả và bảo vệ nhiệt/mức/contactors theo thiết kế tủ.",
+              "Mức có thứ tự Low <= Mid <= High theo độ cao; High TRUE kéo theo Mid/Low TRUE. Mức mâu thuẫn gây Alarm. Mất mức khi khuấy/gia nhiệt gây Alarm.",
+              "Reset huỷ chuỗi, chỉ xoá Alarm khi nguyên nhân hết; lỗi hiện hữu thắng Reset. Start giữ qua lỗi/reset không tạo cạnh mới. Cold start Start TRUE được coi là cạnh mới; cần quy trình chống tự khởi động ngoài mẫu nếu yêu cầu.",
+              "Mọi biến không lưu. One-hot được kiểm ở cuối scan sau SET/RST, không khẳng định giữa hai rung; không có task/ngắt đọc bước trung gian.",
+              "Timer cố định, scan mô hình 100 ms. Timer gọi trước chuyển bước nên bắt đầu ở scan sau khi vào bước, TRUE đầu tiên ET=0; Q sau P/100 khoảng scan. Cảm biến đích đến đúng hạn ưu tiên thành công vì ngắt timer chờ; Stop/bảo vệ vẫn thắng.",
+              "Timeout nạp và xả 30 s mỗi bước; gia nhiệt 60 s, giữ nhiệt 15 s không điều khiển PID.",
+              "Output chỉ là lệnh, chưa có phản hồi van/contactor; địa chỉ FX3U ví dụ bát phân. Không chẩn đoán được cảm biến kẹt ở trạng thái hợp lý."
+            ],
+            "open_questions": [
+              "Người duyệt xác nhận chính sách đóng kín bồn khi Stop/lỗi và quy trình thu hồi sau lỗi.",
+              "Chọn preset nạp/xả theo lưu lượng sa bàn; kiểm tra ánh xạ I/O, khóa chéo cứng, phản hồi van/contactor và chống tự khởi động khi cấp nguồn.",
+              "Chưa IDE import/compile hoặc PLC thật; không nâng mức software_checked."
+            ]
+          }
+        ]
+      },
+      "evaluate_checks_passed": 75,
+      "scope": "Hai mẫu của luồng B, software_checked; không thay đổi file dùng chung.",
+      "xml_command_note": "Folder trỏ thẳng thư mục một mẫu hợp lệ (script tìm XML đệ quy). Cần powershell -ExecutionPolicy Bypass -File do ExecutionPolicy mặc định chặn script; chỉ áp dụng cho tiến trình kiểm tra."
+    },
+    "C": {
+      "session": "S35",
+      "phase": "GĐ 6.3",
+      "lanes": {
+        "C": [
+          {
+            "id": "washing_machine",
+            "sources": [
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 97,
+                "page_end": 98,
+                "note": "State relay S, bước đầu và chuyển bước."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 100,
+                "page_end": 100,
+                "note": "Timer thường và cơ sở thời gian FX3U."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 216,
+                "page_end": 217,
+                "note": "SET/RST, counter C0 đếm cạnh và bão hoà preset."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 762,
+                "page_end": 765,
+                "note": "Gán state/transition, khởi tạo S0, STL và RET."
+              },
+              {
+                "doc_id": "51d7829ad405",
+                "page_start": 7,
+                "page_end": 7,
+                "note": "FX5 hỗ trợ ngôn ngữ SFC."
+              },
+              {
+                "doc_id": "fed04eaddbee",
+                "page_start": 11,
+                "page_end": 11,
+                "note": "GRAPH trên S7-1500; không có trên S7-1200."
+              },
+              {
+                "doc_id": "63b123cc9026",
+                "page_start": 4,
+                "page_end": 4,
+                "note": "IEC: chương trình và FB có thể chứa phần tử SFC; không phải tài liệu API CODESYS."
+              }
+            ],
+            "test_results": {
+              "cases": 30,
+              "scans": 6942,
+              "invariants": 69,
+              "rungs": 57,
+              "scan_ms": 100,
+              "validate": "PASS",
+              "evaluate": "PASS",
+              "xsd": "PASS",
+              "combined_checks_passed": 98,
+              "mutations_caught": 4,
+              "mutations_total": 4,
+              "scope": "ST-subset and FX3U IL-subset; equality of every declared symbol each scan; invariants at scan end; deterministic exports; source ranges; XML links and XSD",
+              "not_tested": [
+                "IDE import/compile",
+                "PLC hardware",
+                "mechanical stopping time",
+                "safety functions"
+              ]
+            },
+            "mutations": [
+              {
+                "mutation": "stop_omitted",
+                "description": "Bỏ StopOK trong Abort",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Stop tại Fill; giữ Start qua Stop, nhả rồi chạy lại",
+                    "error": "washing_machine/stop_omitted step 3 scan 5: invariant NOT (FillValve AND (NOT StopOK))"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/washing_machine/stop_omitted"
+              },
+              {
+                "mutation": "fwd_4900",
+                "description": "Giảm quay thuận 5000 xuống 4900 ms",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Đủ ba vòng CTU; biên 5/1/5/1 s và 10 s; Done tới mở cửa",
+                    "error": "washing_machine/fwd_4900 step 4 scan 55: WashFwd=False expected True"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/washing_machine/fwd_4900"
+              },
+              {
+                "mutation": "count_two",
+                "description": "CTU đếm 2 thay vì 3 vòng",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Đủ ba vòng CTU; biên 5/1/5/1 s và 10 s; Done tới mở cửa",
+                    "error": "washing_machine/count_two step 19 scan 253: WashFwd=False expected True"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/washing_machine/count_two"
+              },
+              {
+                "mutation": "wrong_step",
+                "description": "Cấp nước xong nhảy sang nghịch",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Đủ ba vòng CTU; biên 5/1/5/1 s và 10 s; Done tới mở cửa",
+                    "error": "washing_machine/wrong_step step 3 scan 5: WashFwd=False expected True"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/washing_machine/wrong_step"
+              }
+            ],
+            "open_questions": [
+              "Duyệt timeout cấp/xả cố định 30 s cho sa bàn; chưa xác nhận theo lưu lượng/thể tích thật.",
+              "Stop/lỗi về Idle làm DoorLock OFF theo yêu cầu. Máy thật cần khoá cửa an toàn độc lập giữ tới hết quán tính và mức nước an toàn; mẫu không có phản hồi khoá/tốc độ.",
+              "Định nghĩa ba vòng: mỗi vòng thuận 5 s, nghỉ 1 s, nghịch 5 s, nghỉ 1 s; CTU tăng cuối nghỉ nghịch.",
+              "Không xả tự động sau Stop/lỗi; Start mới chạy lại từ Fill, không tiếp tục bước cũ."
+            ],
+            "sha256": {
+              "program.fx3u.il": "7b336aafbf8043c0ed03b8df70ea94af316cbb51c455a937da316ca40493cef6",
+              "program.ladder.json": "8f37a5c26c90c4b83b6fae98c42703c312bc638b0d0911a5a43007afe040fd60",
+              "program.plcopen.xml": "c176c70dbd5fc0bc359a5e82a20e2d1f8938b9184e6d6f9401f581dde56e72a2",
+              "program.st": "10b01a4a8153866223f0f2c86f9da40f39cc397b54d31074dee8c79202f158ea",
+              "README.md": "6ed808c65ed3575da227f647713bc74a80ba9a9a6095e15562af0e242abcbd60",
+              "siemens_lad.md": "e8cd58815264659cbd89141723cbb175e8f695093af5deb6730d5cf5c2768706",
+              "testcases.json": "e4dae143427cee083c789b305ab69c09b163f38adfe66f30eabdf47d92e44233"
+            }
+          },
+          {
+            "id": "car_wash",
+            "sources": [
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 97,
+                "page_end": 98,
+                "note": "State relay S, bước đầu và chuyển bước."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 100,
+                "page_end": 100,
+                "note": "Timer thường và cơ sở thời gian FX3U."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 216,
+                "page_end": 217,
+                "note": "SET/RST, counter C0 đếm cạnh và bão hoà preset."
+              },
+              {
+                "doc_id": "42ccf0ec3a21",
+                "page_start": 762,
+                "page_end": 765,
+                "note": "Gán state/transition, khởi tạo S0, STL và RET."
+              },
+              {
+                "doc_id": "51d7829ad405",
+                "page_start": 7,
+                "page_end": 7,
+                "note": "FX5 hỗ trợ ngôn ngữ SFC."
+              },
+              {
+                "doc_id": "fed04eaddbee",
+                "page_start": 11,
+                "page_end": 11,
+                "note": "GRAPH trên S7-1500; không có trên S7-1200."
+              },
+              {
+                "doc_id": "63b123cc9026",
+                "page_start": 4,
+                "page_end": 4,
+                "note": "IEC: chương trình và FB có thể chứa phần tử SFC; không phải tài liệu API CODESYS."
+              }
+            ],
+            "test_results": {
+              "cases": 34,
+              "scans": 2710,
+              "invariants": 65,
+              "rungs": 52,
+              "scan_ms": 100,
+              "validate": "PASS",
+              "evaluate": "PASS",
+              "xsd": "PASS",
+              "combined_checks_passed": 98,
+              "mutations_caught": 4,
+              "mutations_total": 4,
+              "scope": "ST-subset and FX3U IL-subset; equality of every declared symbol each scan; invariants at scan end; deterministic exports; source ranges; XML links and XSD",
+              "not_tested": [
+                "IDE import/compile",
+                "PLC hardware",
+                "mechanical stopping time",
+                "safety functions"
+              ]
+            },
+            "mutations": [
+              {
+                "mutation": "stop_omitted",
+                "description": "Bỏ StopOK trong Abort",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Stop tại SoapFwd; giữ Start không chạy lại",
+                    "error": "car_wash/stop_omitted step 2 scan 2: invariant NOT (GantryFwd AND (NOT StopOK))"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/car_wash/stop_omitted"
+              },
+              {
+                "mutation": "timeout_19900",
+                "description": "Timeout hành trình đầu 19900 thay vì 20000 ms",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Kẹt SoapFwd; biên timeout 20 s",
+                    "error": "car_wash/timeout_19900 step 2 scan 201: SoapFwd=False expected True"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/car_wash/timeout_19900"
+              },
+              {
+                "mutation": "gap_900",
+                "description": "Nghỉ đảo chiều đầu 900 thay vì 1000 ms",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "Đủ bốn hành trình, ba khoảng nghỉ và Done giữ tới Reset",
+                    "error": "car_wash/gap_900 step 4 scan 17: Pause1=False expected True"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/car_wash/gap_900"
+              },
+              {
+                "mutation": "car_alarm_omitted",
+                "description": "Mất xe vẫn dừng nhưng không giữ Alarm",
+                "caught": true,
+                "failed_cases": [
+                  {
+                    "case": "CarInPlace mất tại SoapFwd; phục hồi phải Reset/Start",
+                    "error": "car_wash/car_alarm_omitted step 2 scan 2: Alarm=False expected True"
+                  }
+                ],
+                "valid_ir": true,
+                "copy_path": "tracking/_parallel/C/mut/car_wash/car_alarm_omitted"
+              }
+            ],
+            "open_questions": [
+              "Duyệt ba bước nghỉ 1 s bổ sung giữa bốn hành trình; mô hình cho thời gian thực tế 1,1 s mỗi bước nghỉ.",
+              "Start chỉ từ Home. Sau lỗi dừng giữa hành trình cần quy trình đưa cổng về Home riêng; mẫu không có jog/homing.",
+              "Limit đích kẹt TRUE đơn lẻ có thể bỏ qua hành trình; mới phát hiện cả hai limit TRUE và timeout khi không tới đích.",
+              "Bơm/quạt chỉ chạy cùng lệnh chuyển động tương ứng; chưa có phản hồi contactor, chống va chạm hoặc phát hiện người."
+            ],
+            "sha256": {
+              "program.fx3u.il": "7fa3b33c294d4169e4672235be8bfbcf2d21726e257f91798f5610f353e24be6",
+              "program.ladder.json": "8101db13a1e863cc69b7002102cb6161bc5cb6a813eb070e19c112087d7bc7ae",
+              "program.plcopen.xml": "96487481aacba65f03e67721feb7308881f928cf6f3d85dc9af9cbf6a1b2ceb9",
+              "program.st": "dd186418b251760d80740f4222a2714080570504b70a07ce2eaad2d212671b3c",
+              "README.md": "978d541931439c797a16c3b279c6758fc663ca6032c2ef0201e8391e20a428ba",
+              "siemens_lad.md": "23474d3e3bbce1128ca4214296bc11df3d332b208d114aa44a26b25585d937d4",
+              "testcases.json": "44f12c119de301c10dc5568405eb6599bd43f1d9836b813e590aa3b4e7680fc3"
+            }
+          }
+        ]
+      }
+    },
+    "D": [
+      {
+        "id": "pneumatic_sequence",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 97,
+            "page_end": 97,
+            "note": "State relay S và lập trình bước STL/SFC."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "note": "Timer FX3U 100 ms và reset timer thường."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 216,
+            "page_end": 217,
+            "note": "SET/RST và đếm cạnh lên, bão hoà của counter."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 760,
+            "page_end": 762,
+            "note": "Chuyển bước, ánh xạ bước/điều kiện/tải, khởi tạo."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 764,
+            "page_end": 764,
+            "note": "Initial state S0–S9, khởi tạo và RET cuối chuỗi."
+          },
+          {
+            "doc_id": "51d7829ad405",
+            "page_start": 7,
+            "page_end": 7,
+            "note": "FX5 hỗ trợ SFC: chuỗi bước và điều kiện thực thi."
+          },
+          {
+            "doc_id": "fed04eaddbee",
+            "page_start": 11,
+            "page_end": 11,
+            "note": "GRAPH có trên S7-1500; không có trên S7-1200."
+          },
+          {
+            "doc_id": "63b123cc9026",
+            "page_start": 4,
+            "page_end": 4,
+            "note": "Mô hình IEC cho phép phần tử SFC trong program/FB; không phải manual CODESYS."
+          }
+        ],
+        "test_results": {
+          "evaluate": "PASS",
+          "cases": 17,
+          "scans_per_model": 400,
+          "invariants": 17,
+          "rungs": 44,
+          "xsd": "PASS",
+          "counter_cv_scans": 0,
+          "verification": "software_checked"
+        },
+        "mutations": [
+          {
+            "mutation": "early_timeout",
+            "description": "StepAExtTimer 5000 → 4900 ms",
+            "caught": true,
+            "failures": [
+              "Timeout 5 s StepAExt ngay biên 4.9/5.0 s step 2 scan 51: Alarm=True expected False",
+              "Cảm biến đích đến đúng scan timeout: lỗi thắng step 2 scan 51: Alarm=True expected False"
+            ],
+            "copy": "tracking/_parallel/D/mut/pneumatic_sequence/early_timeout"
+          },
+          {
+            "mutation": "remove_stop",
+            "description": "Bỏ StopOK khỏi Healthy",
+            "caught": true,
+            "failures": [
+              "Stop ở bước StepAExt và giữ Start qua phục hồi step 2 scan 2: invariant NOT (A_Ext AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+              "Stop ở bước StepBExt và giữ Start qua phục hồi step 3 scan 3: invariant NOT (B_Ext AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+              "Stop ở bước StepBRet và giữ Start qua phục hồi step 5 scan 5: invariant NOT (B_Ret AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+              "Stop ở bước StepARet và giữ Start qua phục hồi step 6 scan 6: invariant NOT (A_Ret AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+              "Cold start giữ Start không chạy, Stop thắng Start step 2 scan 4: invariant NOT (A_Ext AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+              "Stop trùng cảm biến chuyển bước step 2 scan 2: invariant NOT (B_Ext AND (NOT StopOK OR NOT PressureOK OR Alarm))"
+            ],
+            "copy": "tracking/_parallel/D/mut/pneumatic_sequence/remove_stop"
+          },
+          {
+            "mutation": "remove_crosslock",
+            "description": "Bỏ NC A_Ret khỏi A_Ext",
+            "caught": true,
+            "failures": [
+              "Liên tục hai vòng rồi bỏ CycleMode ở cuối chu trình step 6 scan 6: A_Ext=True expected False"
+            ],
+            "copy": "tracking/_parallel/D/mut/pneumatic_sequence/remove_crosslock"
+          },
+          {
+            "mutation": "wrong_transition",
+            "description": "A+ chuyển theo a0 thay vì a1",
+            "caught": true,
+            "failures": [
+              "Chu trình đơn A+ B+ B− A−, hai cuộn B không cùng bật khi đảo step 2 scan 2: StepBExt=False expected True",
+              "Liên tục hai vòng rồi bỏ CycleMode ở cuối chu trình step 2 scan 2: StepBExt=False expected True",
+              "Timeout 5 s StepAExt ngay biên 4.9/5.0 s step 3 scan 52: Alarm=False expected True",
+              "Stop ở bước StepBExt và giữ Start qua phục hồi step 2 scan 2: StepBExt=False expected True",
+              "Timeout 5 s StepBExt ngay biên 4.9/5.0 s step 2 scan 2: StepBExt=False expected True",
+              "Stop ở bước StepBRet và giữ Start qua phục hồi step 2 scan 2: StepBExt=False expected True",
+              "Timeout 5 s StepBRet ngay biên 4.9/5.0 s step 2 scan 2: StepBExt=False expected True",
+              "Stop ở bước StepARet và giữ Start qua phục hồi step 2 scan 2: StepBExt=False expected True",
+              "Timeout 5 s StepARet ngay biên 4.9/5.0 s step 2 scan 2: StepBExt=False expected True",
+              "Mất áp giữa B+; giữ Reset trước lỗi không tự xoá step 2 scan 2: StepBExt=False expected True",
+              "Cảm biến đích đến đúng scan timeout: lỗi thắng step 2 scan 2: StepAExt=False expected True"
+            ],
+            "copy": "tracking/_parallel/D/mut/pneumatic_sequence/wrong_transition"
+          }
+        ],
+        "open_questions": [
+          "Van hai cuộn phải có trạng thái trung tính phù hợp khi cả hai OFF. Van 5/2 bistable có thể tiếp tục chuyển động khi mất điện cuộn; OFF không chứng minh dừng hoặc về gốc.",
+          "Stop chọn dừng ngay, không hoàn tất chu trình và không tự thu xi lanh. Đưa về a0/b0 bằng quy trình phục hồi riêng rồi Start mới; không dùng mẫu này làm chức năng homing an toàn.",
+          "CycleMode chỉ được xét ở cuối A−, không khởi động từ Idle. Cảm biến đích dạng mức; không phát hiện mọi lỗi stuck-ON đơn lẻ.",
+          "Khoá chéo đọc output scan trước có thể tạo một scan OFF trước đảo chiều, không bảo đảm thời gian nhả van cơ khí."
+        ]
+      },
+      {
+        "id": "drilling_station",
+        "sources": [
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 97,
+            "page_end": 97,
+            "note": "State relay S và lập trình bước STL/SFC."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 100,
+            "page_end": 100,
+            "note": "Timer FX3U 100 ms và reset timer thường."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 216,
+            "page_end": 217,
+            "note": "SET/RST và đếm cạnh lên, bão hoà của counter."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 760,
+            "page_end": 762,
+            "note": "Chuyển bước, ánh xạ bước/điều kiện/tải, khởi tạo."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 764,
+            "page_end": 764,
+            "note": "Initial state S0–S9, khởi tạo và RET cuối chuỗi."
+          },
+          {
+            "doc_id": "51d7829ad405",
+            "page_start": 7,
+            "page_end": 7,
+            "note": "FX5 hỗ trợ SFC: chuỗi bước và điều kiện thực thi."
+          },
+          {
+            "doc_id": "fed04eaddbee",
+            "page_start": 11,
+            "page_end": 11,
+            "note": "GRAPH có trên S7-1500; không có trên S7-1200."
+          },
+          {
+            "doc_id": "63b123cc9026",
+            "page_start": 4,
+            "page_end": 4,
+            "note": "Mô hình IEC cho phép phần tử SFC trong program/FB; không phải manual CODESYS."
+          },
+          {
+            "doc_id": "42ccf0ec3a21",
+            "page_start": 106,
+            "page_end": 106,
+            "note": "Counter 16-bit, K1–K32767, bão hoà và RST."
+          }
+        ],
+        "test_results": {
+          "evaluate": "PASS",
+          "cases": 23,
+          "scans_per_model": 843,
+          "invariants": 37,
+          "rungs": 69,
+          "xsd": "PASS",
+          "counter_cv_scans": 843,
+          "verification": "software_checked"
+        },
+        "mutations": [
+          {
+            "mutation": "early_timeout",
+            "description": "StepClampTimer 8000 → 7900 ms",
+            "caught": true,
+            "failures": [
+              "Timeout 8 s tại StepClamp; Reset rồi Start mới step 2 scan 81: Alarm=True expected False",
+              "Cảm biến kẹp đúng scan timeout vẫn báo lỗi step 2 scan 81: StepClamp=False expected True"
+            ],
+            "copy": "tracking/_parallel/D/mut/drilling_station/early_timeout"
+          },
+          {
+            "mutation": "short_dwell",
+            "description": "DwellTimer 1000 → 900 ms",
+            "caught": true,
+            "failures": [
+              "Chu trình đầy đủ, dwell đúng 1 s, Done chỉ đếm một lần step 4 scan 13: StepDwell=False expected True",
+              "Stop ở StepUp và không tự chạy lại step 4 scan 13: StepDwell=False expected True",
+              "Stop ở StepRelease và không tự chạy lại step 4 scan 13: StepDwell=False expected True",
+              "Timeout 8 s tại StepUp; Reset rồi Start mới step 4 scan 13: StepDwell=False expected True",
+              "Timeout 8 s tại StepRelease; Reset rồi Start mới step 4 scan 13: StepDwell=False expected True",
+              "Mất kẹp tại StepUp nâng phục hồi và giữ Alarm step 4 scan 13: StepDwell=False expected True",
+              "Bốn sản phẩm: Q ở sản phẩm 3, bão hoà 3, reset giữa chạy bị chặn, reset Idle được step 4 scan 13: StepDwell=False expected True",
+              "Stop tại Done không tạo thêm sản phẩm step 4 scan 13: StepDwell=False expected True"
+            ],
+            "copy": "tracking/_parallel/D/mut/drilling_station/short_dwell"
+          },
+          {
+            "mutation": "remove_stop",
+            "description": "Bỏ StopOK khỏi Healthy",
+            "caught": true,
+            "failures": [
+              "Stop ở StepClamp và không tự chạy lại step 2 scan 2: invariant NOT (Clamp AND (NOT StopOK OR NOT OverloadOK))",
+              "Stop ở StepDown và không tự chạy lại step 3 scan 3: invariant NOT (Clamp AND (NOT StopOK OR NOT OverloadOK))",
+              "Stop ở StepDwell và không tự chạy lại step 4 scan 4: invariant NOT (Clamp AND (NOT StopOK OR NOT OverloadOK))",
+              "Stop ở StepUp và không tự chạy lại step 6 scan 15: invariant NOT (Clamp AND (NOT StopOK OR NOT OverloadOK))",
+              "Stop ở StepRelease và không tự chạy lại step 7 scan 16: Idle=False expected True",
+              "Stop ưu tiên cả nâng phục hồi step 4 scan 4: invariant NOT (DrillUp AND (NOT StopOK OR NOT OverloadOK))",
+              "Cold start giữ Start, thiếu chi tiết và thiếu vị trí đỉnh step 7 scan 11: invariant NOT (Clamp AND (NOT StopOK OR NOT OverloadOK))",
+              "Stop tại Done không tạo thêm sản phẩm step 9 scan 22: Idle=False expected True"
+            ],
+            "copy": "tracking/_parallel/D/mut/drilling_station/remove_stop"
+          },
+          {
+            "mutation": "invert_clamp_loss",
+            "description": "LostClamp dùng NO ClampedSensor thay vì NC",
+            "caught": true,
+            "failures": [
+              "Chu trình đầy đủ, dwell đúng 1 s, Done chỉ đếm một lần step 3 scan 3: StepDwell=False expected True",
+              "Stop ở StepDown và không tự chạy lại step 6 scan 8: StepClamp=False expected True",
+              "Stop ở StepDwell và không tự chạy lại step 3 scan 3: StepDwell=False expected True",
+              "Stop ở StepUp và không tự chạy lại step 3 scan 3: StepDwell=False expected True",
+              "Stop ở StepRelease và không tự chạy lại step 3 scan 3: StepDwell=False expected True",
+              "Timeout 8 s tại StepDown; Reset rồi Start mới step 3 scan 3: Alarm=True expected False",
+              "Timeout 8 s tại StepUp; Reset rồi Start mới step 3 scan 3: StepDwell=False expected True",
+              "Timeout 8 s tại StepRelease; Reset rồi Start mới step 3 scan 3: StepDwell=False expected True",
+              "Mất kẹp tại StepDown nâng phục hồi và giữ Alarm step 3 scan 3: StepRecover=False expected True",
+              "Mất kẹp tại StepDwell nâng phục hồi và giữ Alarm step 3 scan 3: StepDwell=False expected True",
+              "Mất kẹp tại StepUp nâng phục hồi và giữ Alarm step 3 scan 3: StepDwell=False expected True",
+              "Nâng phục hồi không tới đỉnh hết 8 s step 3 scan 3: StepRecover=False expected True",
+              "Stop ưu tiên cả nâng phục hồi step 3 scan 3: StepRecover=False expected True",
+              "Bốn sản phẩm: Q ở sản phẩm 3, bão hoà 3, reset giữa chạy bị chặn, reset Idle được step 3 scan 3: StepDwell=False expected True",
+              "Stop tại Done không tạo thêm sản phẩm step 3 scan 3: StepDwell=False expected True"
+            ],
+            "copy": "tracking/_parallel/D/mut/drilling_station/invert_clamp_loss"
+          },
+          {
+            "mutation": "counter_preset",
+            "description": "CTU PV 3 → 2",
+            "caught": true,
+            "failures": [
+              "Bốn sản phẩm: Q ở sản phẩm 3, bão hoà 3, reset giữa chạy bị chặn, reset Idle được step 16 scan 36: BatchFull=True expected False"
+            ],
+            "copy": "tracking/_parallel/D/mut/drilling_station/counter_preset"
+          }
+        ],
+        "open_questions": [
+          "Stop, quá tải, mất chi tiết, cảm biến mâu thuẫn hoặc timeout ngắt mọi lệnh về Idle; không tự nâng sau Stop. Khôi phục vị trí bằng quy trình riêng trước Reset/Start.",
+          "Clamp OFF là nhả kẹp trong mô hình. Cần cơ cấu giữ tải và liên động cứng phù hợp khi mất điện; mẫu không chứng minh giữ chi tiết an toàn.",
+          "CTU ProductCount PV=3 cố định để minh hoạ lô, bão hoà tại 3; BatchFull không ngăn chu trình mới. CountResetPB độc lập Reset lỗi. Không đọc CV trong Ladder-IR.",
+          "Done chờ PartPresent FALSE mới về Idle. Không đếm chu trình bị lỗi. Không lọc dội hoặc kiểm chứng mọi cảm biến stuck-ON."
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "A": "# S35 – luồng A\n\nChỉ tạo/sửa `30_templates/G03_sequence/step_sequence/`, `30_templates/G03_sequence/selective_branch/` và `tracking/_parallel/A/`. Không sửa công cụ, schema, README nhóm hay checklist chung. Repo đã có thay đổi từ luồng khác khi bắt đầu; không hoàn tác các thay đổi đó.\n\n## Điểm cần người duyệt\n\n- Hai mẫu là thiết kế nội bộ, mức `software_checked`. Chưa nhập/compile IDE hãng hoặc chạy PLC thật.\n- One-hot được bảo đảm tại cuối mỗi scan. Theo cách SET bước sau rồi RST bước trước, hai bit có thể TRUE giữa hai rung; mọi output đặt sau chuyển bước. Không dùng task khác đọc/ghi bước hoặc cập nhật I/O trực tiếp giữa các rung.\n- Start đang TRUE khi cold start được xem là cạnh mới. Người tích hợp cần quyết định liên động chống khởi động khi cấp điện; mọi bit, kể cả Alarm, đang giả định không lưu.\n- Stop/Reset tắt mọi lệnh tải và Running, về Idle. Alarm là đèn chẩn đoán giữ lỗi nên có thể còn sáng khi Stop; chỉ cạnh Reset hợp lệ mới xoá. Reset cần Idle từ đầu scan, StopOK/OverloadOK khoẻ, Start nhả; giữ Reset qua lúc lỗi/phục hồi không tự xác nhận.\n- `step_sequence`: CycleMode được lấy ở cuối S4; Done1/Done3 là mức nên cảm biến kẹt TRUE cho phép chuyển ở scan tiếp theo. Timeout ưu tiên hơn Done nếu cùng biên. Hai timer timeout riêng ngăn tích luỹ thời gian chờ từ S1 sang S3.\n- `selective_branch`: giả định Start 1 s, A1/A2 mỗi bước 2 s, B1 4 s, Finish 1 s. Recipe chỉ quyết định khi rời StartStep; bit nhánh chính là phần nhớ lựa chọn, không cần một bit recipe lưu riêng. Không có bước chờ cảm biến nên không thêm watchdog; OverloadOK vẫn tạo Alarm giữ.\n- TON bắt đầu ở scan sau khi vào bước; lần TRUE đầu là t=0. Thời gian tính từ scan vào bước đến scan rời bước dài hơn preset một scan 100 ms. Cần kiểm lại khi chuyển sang SFC gốc.\n- Có khoá chéo tất cả bit bước ở các output. Không có khoảng nghỉ cơ khí giữa lệnh liên tiếp. Khi dùng tải loại trừ nhau, bổ sung khoá chéo cứng và bước thời gian chết phù hợp. E-Stop độc lập bằng mạch an toàn cứng.\n- CODESYS SFC trong README là ánh xạ thiết kế đề xuất, không khẳng định cú pháp/runtime đã được kiểm; nguồn FX5 SFC là `51d7829ad405` tr.7, nguồn GRAPH là `fed04eaddbee` tr.11.\n\n## Kiểm tra và tái lập\n\n- Đặt `PYTHONIOENCODING=utf-8`; đặt thêm `PYTHONDONTWRITEBYTECODE=1` để không tạo cache ngoài phạm vi ghi.\n- `build.py` tạo JSON và testcases; `finalize.py` dựng README, chạy bộ case/đột biến, ghi file bàn giao. Sau thay đổi JSON phải chạy exporter chuẩn của repo; không sửa tay file sinh.\n- XSD: script dùng tìm XML đệ quy nên `-Folder` trỏ thẳng một thư mục mẫu, `-Expected 1` hoạt động. Báo cáo riêng `xml_step_sequence.json`, `xml_selective_branch.json`.\n- Đột biến chỉ nằm dưới `mut/<id>/<mutation>/`, mỗi bản có JSON và cùng bộ test. Các đột biến đều qua validate rồi thất bại ở assertion hành vi: preset sớm 100 ms, bỏ StopOK khỏi Permit, bỏ RST bước nguồn. Không đưa các bản này vào mẫu chuẩn.\n- Không cần sửa công cụ cho nhiệm vụ này. Đề xuất tương lai: thêm khả năng fault-injection vào bit bước để đánh giá riêng khoá chéo dự phòng; hiện các testcase chỉ nhận input thật, nên bỏ một khoá chéo dư thừa có thể không bị test bắt khi one-hot vẫn đúng.\n- Không chạy ingest hay ghi báo cáo toàn repo vì người dùng giới hạn phạm vi ghi và có bốn luồng song song. Không đọc `60_index/library.db`.\n\nKết quả cuối: 82 kiểm tra/2 mẫu PASS; step_sequence 23 case, 1251 scan/mô hình, 28 invariant; selective_branch 19 case, 604 scan/mô hình, 40 invariant. XSD 2/2 PASS, đột biến 6/6 bắt được. Lệnh PowerShell mặc định bị Execution Policy chặn; chạy lại cùng script với `powershell -ExecutionPolicy Bypass -File ...` thành công, chỉ áp dụng cho tiến trình đó, không đổi policy hệ thống.\n",
+    "B": "# S35 – Luồng B\n\nChỉ ghi hai thư mục mẫu tank_mixing, tank_heat_mix và tracking/_parallel/B. Không sửa tools, schema, README nhóm, checklist hay nhật ký dùng chung. Các bước ghi tập trung/ingest trong CLAUDE.md không áp dụng vì phạm vi ghi riêng của yêu cầu S35; Claude thực hiện gộp sau.\n\n## Giả định cần người duyệt\n\n- Stop/lỗi/Reset đóng kín bồn, bao gồm van xả, tắt khuấy và gia nhiệt, đưa về Idle. Không tự xả chất lỏng nóng hoặc mẻ chưa xử lý vào đường thu hồi chưa xác nhận. Quy trình thu hồi/xả tay nằm ngoài mẫu.\n- Alarm chốt lỗi HighHigh, quá tải khuấy, quá nhiệt (mẫu gia nhiệt), cảm biến mức mâu thuẫn, mất mức khi xử lý và timeout. Reset chỉ xoá khi nguyên nhân hết, Reset đồng thời Start không chạy; phải tạo cạnh Start mới. Stop không tự chốt Alarm nếu không có lỗi.\n- LevelHigh TRUE phải kéo theo Mid/Low TRUE; Mid TRUE phải kéo theo Low TRUE. Cảm biến kẹt ở cấu hình hợp lý không được phát hiện đầy đủ. Cần xem xét phản hồi van/contactor và nhiệt thực tế trước triển khai.\n- One-hot tính sau khi hoàn thành scan, không phải giữa SET bước sau và RST bước trước. Tất cả chuyển tiếp chụp trước khi cập nhật bước; output đặt sau cập nhật và huỷ chuỗi. Không có task/ngắt đọc trạng thái trung gian.\n- Timer gọi trước chuyển tiếp, nên bắt đầu ở scan sau vào bước. Quan sát TRUE đầu tiên là t=0; Q ở P/100 + 1 quan sát. Cảm biến đích tới đúng hạn thắng timeout chờ; Stop/bảo vệ vẫn ưu tiên. Kiểm tra thời gian trên CPU thật trước sử dụng.\n- tank_mixing: CycleMode chỉ lặp sau hoàn tất bình thường, không tái khởi động từ Idle sau Stop/Alarm. Khi lặp có một scan đóng toàn bộ van do khóa chéo ảnh van xả từ scan trước.\n- tank_mixing: Tail cần Low FALSE liên tục 2 s; nếu Low TRUE trở lại thì reset TailTimer. Chưa có watchdog tổng cho Tail nếu cảm biến chập chờn hoặc TRUE kéo dài ở pha này. Người duyệt cân nhắc bổ sung theo công nghệ; Drain trước Tail đã có timeout 30 s.\n- tank_heat_mix: giữ nhiệt là tên pha; Heater OFF hoàn toàn trong 15 s, kể cả TempReached trở về FALSE. Không phải điều khiển duy trì nhiệt/PID.\n- Cold start không lưu; Start TRUE lúc cấp nguồn được coi là cạnh mới như mẫu G02. Cần bổ sung chống tự khởi động khi cấp nguồn nếu ứng dụng yêu cầu. Alarm không lưu qua mất điện.\n- E-Stop phải dùng mạch an toàn cứng độc lập. Khóa chéo cứng van nạp/xả, chống đốt khô/quá nhiệt và bảo vệ động cơ cần xác nhận ở thiết kế tủ. Output trong mẫu chỉ là lệnh, không phải phản hồi đóng/mở thật.\n\n## Kiểm tra và tái lập\n\nĐặt `$env:PYTHONIOENCODING='utf-8'` và `$env:PYTHONDONTWRITEBYTECODE='1'` trước lệnh Python (tránh tạo cache ngoài phạm vi ghi).\n\n1. `python tools/ladder_ir.py validate 30_templates/G03_sequence/tank_mixing/program.ladder.json`\n2. `python tools/ladder_ir.py validate 30_templates/G03_sequence/tank_heat_mix/program.ladder.json`\n3. `python tools/evaluate_templates.py --group G03_sequence --only tank_mixing tank_heat_mix --no-report`\n4. `powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\\G03_sequence\\tank_mixing -Expected 1 -ReportPath tracking\\_parallel\\B\\xml_tank_mixing.json`\n5. `powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\\G03_sequence\\tank_heat_mix -Expected 1 -ReportPath tracking\\_parallel\\B\\xml_tank_heat_mix.json`\n6. `python tracking/_parallel/B/check_mutations.py`\n\nFolder một mẫu hoạt động trực tiếp vì script tìm XML đệ quy. Câu lệnh nguyên bản không có ExecutionPolicy bị máy chặn; thêm Bypass chỉ cho tiến trình powershell kiểm tra, không đổi chính sách lưu trên máy. Không sửa script.\n\nĐột biến chỉ nằm trong B/mut, mỗi bản có JSON/testcases, bốn export do ladder_ir CLI sinh và result.json. Tất cả đột biến vẫn schema/semantics-valid; test thất bại do hành vi, không tính lỗi schema là bắt được. review.json ghi case và thông báo thất bại. Bản chuẩn không bị thay bằng đột biến.\n\nbuild_templates.py chỉ dựng hai nguồn chuẩn, README và testcases; muốn sinh lại đủ file phải chạy export CLI cho từng mẫu. Bốn export không sửa tay. Kỳ vọng test viết từ bảng bước/thời gian, không lấy output mô hình làm đáp án.\n\n## Nguồn và giới hạn\n\nĐã đọc văn bản có dấu trang trong 10_processed/text: 42ccf0ec3a21 tr.97–98, 100, 102, 762–765; 51d7829ad405 tr.7; fed04eaddbee tr.11. Chỉ dùng các trang này trong sources. Không dùng library.db, không dùng trang IEC chưa xác minh cho khẳng định SFC. Hướng dẫn chuyển CODESYS SFC được ghi rõ là thiết kế nội bộ, không phải bằng chứng đã compile.\n\nMức software_checked: mô hình con ST/IL, IR, export ổn định, liên kết XML và XSD. Chưa IDE hãng hoặc PLC thật. Không có đề xuất sửa công cụ bắt buộc cho hai mẫu này. Có thể mở rộng bộ chấm về sau để hỗ trợ fault injection bit nội bộ nhằm kiểm chứng khóa chéo dự phòng độc lập với one-hot; hiện bộ chấm chỉ nhận input khai báo.\n",
+    "C": "# S35 luồng C - bàn giao cho Claude\n\n## Kết quả\n- Chỉ tạo file trong hai mẫu washing_machine/car_wash và tracking/_parallel/C; không sửa công cụ, schema, nhóm README hay checklist chung.\n- washing_machine: 30 case, 6942 scan/mô hình, 69 invariant. car_wash: 34 case, 2710 scan/mô hình, 65 invariant.\n- Validate cả hai PASS. evaluate_templates.py --group G03_sequence --only washing_machine car_wash --no-report: 98 checks PASS, 2 templates.\n- XSD PLCopen TC6 2.01 PASS từng mẫu (Expected 1). Folder trỏ trực tiếp thư mục một mẫu hợp lệ vì script quét XML đệ quy.\n- Lệnh powershell -File ban đầu bị ExecutionPolicy chặn chạy script. Chạy lại bằng powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\\G03_sequence\\<id> -Expected 1 -ReportPath tracking\\_parallel\\C\\xml_<id>.json: PASS. Chỉ thiết lập policy cho tiến trình này, không đổi policy máy.\n- 8/8 đột biến hợp lệ IR bị testcase/invariant bắt: 4/mẫu. Bản sao và exports nằm dưới mut/, mỗi bản có result.json; tổng hợp mutations.json. Không có đột biến trong thư mục mẫu.\n- Các đột biến không phải phép chứng minh lớp khoá chéo dự phòng độc lập: không thử bỏ NC khoá chéo vì one-hot và bước nghỉ có thể che lỗi đó khi chỉ kích input hợp lệ. Cần kiểm tiếp với phản hồi contactor/đầu ra bị kẹt trên bộ thử phù hợp.\n\n## Điểm cần duyệt\n\n### washing_machine\n- Duyệt timeout cấp/xả cố định 30 s cho sa bàn; chưa xác nhận theo lưu lượng/thể tích thật.\n- Stop/lỗi về Idle làm DoorLock OFF theo yêu cầu. Máy thật cần khoá cửa an toàn độc lập giữ tới hết quán tính và mức nước an toàn; mẫu không có phản hồi khoá/tốc độ.\n- Định nghĩa ba vòng: mỗi vòng thuận 5 s, nghỉ 1 s, nghịch 5 s, nghỉ 1 s; CTU tăng cuối nghỉ nghịch.\n- Không xả tự động sau Stop/lỗi; Start mới chạy lại từ Fill, không tiếp tục bước cũ.\n\n### car_wash\n- Duyệt ba bước nghỉ 1 s bổ sung giữa bốn hành trình; mô hình cho thời gian thực tế 1,1 s mỗi bước nghỉ.\n- Start chỉ từ Home. Sau lỗi dừng giữa hành trình cần quy trình đưa cổng về Home riêng; mẫu không có jog/homing.\n- Limit đích kẹt TRUE đơn lẻ có thể bỏ qua hành trình; mới phát hiện cả hai limit TRUE và timeout khi không tới đích.\n- Bơm/quạt chỉ chạy cùng lệnh chuyển động tương ứng; chưa có phản hồi contactor, chống va chạm hoặc phát hiện người.\n\n## Quy ước và giới hạn chung\n- Cold start không lưu. Start giữ TRUE lúc cấp nguồn được xem là cạnh; không có reset bắt buộc sau mất điện.\n- Alarm là đầu ra báo trạng thái tự giữ, có thể vẫn sáng sau Stop; \"tắt tải\" là motor, van, bơm, quạt, DoorLock và Done. Reset cần bảo vệ khoẻ và Start nhả; không tự chạy khi xoá Alarm.\n- Cảm biến đích đến đúng scan timeout được ưu tiên; tín hiệu mâu thuẫn/lỗi bảo vệ vẫn ưu tiên hơn Reset. Stop không tự tạo Alarm.\n- Mọi điều kiện chuyển được chốt trước SET/RST. One-hot ở cuối scan; tạm hai bit ON giữa SET sau và RST trước, không cho task/ngắt khác đọc vùng này.\n- Các TON gọi trước chuyển bước nên bước thời gian dài hơn preset 1 scan 100 ms từ lúc bước bắt đầu. Không khẳng định thời gian chính xác trên PLC thật.\n- Nguồn kiểm bằng text có dấu trang: 42ccf0ec3a21 tr.97–98,100,216–217,762–765; 51d7829ad405 tr.7; fed04eaddbee tr.11; 63b123cc9026 tr.4. Logic ứng dụng tự thiết kế; IEC tr.4 không xác nhận API/editor CODESYS.\n- E-Stop, khoá cửa an toàn, khoá chéo cứng và chống va chạm phải độc lập theo thiết kế máy; software_checked không phải target_tested.\n\n## Công cụ\n- Không cần sửa tools để hoàn tất. Đề xuất tương lai: thêm phép kiểm one-hot có nhãn thay cho nhiều invariant cặp, hỗ trợ fault injection có kiểm soát để thử lớp khoá chéo dự phòng. Không sửa trong phiên này.\n- evaluate_templates.py đối chiếu BOOL và FB.Q; không đối chiếu trực tiếp ET/CV. Test đã kiểm số vòng qua ba chu kỳ và thời gian qua biên chuyển bước.\n- build_templates.py/build_tests.py là tiện ích tái tạo trong phạm vi C; nếu dùng lại phải export lại bằng tools/ladder_ir.py và chạy lại checks trước cập nhật báo cáo. finalize.py chỉ tổng hợp các kiểm tra đã chạy, không tự chạy baseline.\n- Không ghi báo cáo tổng dùng chung; Claude gộp templates_done_rows.csv, readme_rows.md và review.json rồi kiểm lại trên repo chung.\n",
+    "D": "Luồng D bị dừng do hết hạn mức Codex trước khi ghi notes/readme_rows; Claude chạy check.py của luồng (PASS, đột biến 9/9 bắt được) và viết phần bàn giao. Điểm cần duyệt: xem open_questions trong lanes.D."
+  },
+  "claude_source_check": "Claude đối chiếu văn bản trang 9/16 nhóm trang nguồn: 42ccf0ec3a21 tr.106, 760–762, 764, 766, 773–774, 790–791; 63b123cc9026 tr.4; fed04eaddbee tr.11; 51d7829ad405 tr.7 – khớp ghi chú.",
+  "codex_readonly_review_D": {
+    "when": "S35 sau khi Codex khôi phục hạn mức",
+    "findings": [
+      {
+        "level": "lỗi",
+        "item": "drilling_station: mất PartPresent trong StepRecover vẫn DrillUp",
+        "fix": "r54 Abort thêm (StepRecover AND NOT PartPresent); r18 thêm StepRecover; case hồi quy mới",
+        "status": "fixed"
+      },
+      {
+        "level": "nên sửa",
+        "item": "ResetPB giữ khi đang chạy khoá chuyển bước, dwell treo với motor ON",
+        "fix": "Enabled bỏ NOT ResetPB, Go1 thêm NOT ResetPB (cả pneumatic_sequence); case hồi quy mới",
+        "status": "fixed"
+      },
+      {
+        "level": "lỗi",
+        "item": "README nhóm G03 rỗng (lỗi script gộp của Claude)",
+        "status": "fixed"
+      },
+      {
+        "level": "nên sửa",
+        "item": "Bằng chứng đột biến trỏ vào tracking/_parallel đã xoá",
+        "status": "documented (paths_note)"
+      },
+      {
+        "level": "nên sửa",
+        "item": "Thêm case: lỗi khác trong phục hồi, cảm biến đúng scan timeout ở StepUp/StepRecover, CountResetPB tại Done",
+        "status": "open"
+      },
+      {
+        "level": "ghi chú",
+        "item": "Bảng chuyển bước StepRecover bị lặp",
+        "status": "fixed"
+      }
+    ],
+    "verification": "Test mới chạy trên logic cũ dựng lại trong bộ nhớ: bắt được cả 3 lỗi (drilling reset/abort, pneumatic reset)."
+  }
+}

@@ -1,0 +1,1397 @@
+{
+  "schema_version": "1.0",
+  "id": "step_sequence",
+  "title": "Máy trạng thái bốn bước tuần tự",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CycleMode",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Done1",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Done3",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Out1",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Out2",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Out3",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Out4",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Idle",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S1",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S3",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S4",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Permit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Abort",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GoStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go12",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go23",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go34",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go41",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go40",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S2Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "S4Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Wait1Timeout",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Wait3Timeout",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "ResetPB": "X003",
+      "CycleMode": "X004",
+      "Done1": "X005",
+      "Done3": "X006",
+      "Out1": "Y000",
+      "Out2": "Y001",
+      "Out3": "Y002",
+      "Out4": "Y003",
+      "Running": "Y004",
+      "Alarm": "Y005",
+      "Idle": "M0",
+      "S1": "M1",
+      "S2": "M2",
+      "S3": "M3",
+      "S4": "M4",
+      "StartPulse": "M5",
+      "StartPrev": "M6",
+      "ResetPulse": "M7",
+      "ResetPrev": "M8",
+      "Permit": "M9",
+      "Abort": "M10",
+      "GoStart": "M11",
+      "Go12": "M12",
+      "Go23": "M13",
+      "Go34": "M14",
+      "Go41": "M15",
+      "Go40": "M16",
+      "S2Timer": "T0",
+      "S4Timer": "T1",
+      "Wait1Timeout": "T2",
+      "Wait3Timeout": "T3"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Tạo cạnh lên từ bit nhớ scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Cập nhật nhớ cạnh, kể cả khi dừng/lỗi.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Tạo cạnh lên từ bit nhớ scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "ResetPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Cập nhật nhớ cạnh, kể cả khi dừng/lỗi.",
+      "action": {
+        "kind": "coil",
+        "target": "ResetPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Khởi tạo Idle khi không có bước nào active.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Xác nhận lỗi khi đã Idle và Start nhả.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "TON S2: 3000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "action": {
+        "kind": "ton",
+        "instance": "S2Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "TON S4: 2000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "action": {
+        "kind": "ton",
+        "instance": "S4Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 2000
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "TON S1: 10000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "action": {
+        "kind": "ton",
+        "instance": "Wait1Timeout",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "TON S3: 10000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "action": {
+        "kind": "ton",
+        "instance": "Wait3Timeout",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Lỗi ưu tiên sau reset; tự giữ đến cạnh Reset hợp lệ.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Wait1Timeout.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Wait3Timeout.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Cho phép chuyển bước và đầu ra.",
+      "action": {
+        "kind": "coil",
+        "target": "Permit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Huỷ chu trình khi dừng, lỗi hoặc Reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Abort",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Permit",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Chụp điều kiện Idle -> S1 trước khi ghi bất kỳ bước nào.",
+      "action": {
+        "kind": "coil",
+        "target": "GoStart",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPulse",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Chụp điều kiện S1 -> S2 trước khi ghi bất kỳ bước nào.",
+      "action": {
+        "kind": "coil",
+        "target": "Go12",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Done1",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Chụp điều kiện S2 -> S3 trước khi ghi bất kỳ bước nào.",
+      "action": {
+        "kind": "coil",
+        "target": "Go23",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S2Timer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Chụp điều kiện S3 -> S4 trước khi ghi bất kỳ bước nào.",
+      "action": {
+        "kind": "coil",
+        "target": "Go34",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Done3",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Chụp điều kiện S4 -> S1 trước khi ghi bất kỳ bước nào.",
+      "action": {
+        "kind": "coil",
+        "target": "Go41",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "S4Timer.Q",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "CycleMode",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Chụp điều kiện S4 -> Idle trước khi ghi bất kỳ bước nào.",
+      "action": {
+        "kind": "coil",
+        "target": "Go40",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "S4Timer.Q",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "CycleMode",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "SET bước sau S1 bằng GoStart.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "GoStart",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "RST bước trước Idle bằng cùng bit chuyển tiếp GoStart.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "GoStart",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "SET bước sau S2 bằng Go12.",
+      "action": {
+        "kind": "coil",
+        "target": "S2",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Go12",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "RST bước trước S1 bằng cùng bit chuyển tiếp Go12.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Go12",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "SET bước sau S3 bằng Go23.",
+      "action": {
+        "kind": "coil",
+        "target": "S3",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Go23",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "RST bước trước S2 bằng cùng bit chuyển tiếp Go23.",
+      "action": {
+        "kind": "coil",
+        "target": "S2",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Go23",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "SET bước sau S4 bằng Go34.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Go34",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "RST bước trước S3 bằng cùng bit chuyển tiếp Go34.",
+      "action": {
+        "kind": "coil",
+        "target": "S3",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Go34",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "SET bước sau S1 bằng Go41.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Go41",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "RST bước trước S4 bằng cùng bit chuyển tiếp Go41.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Go41",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "SET bước sau Idle bằng Go40.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Go40",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "RST bước trước S4 bằng cùng bit chuyển tiếp Go40.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Go40",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "S2",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "S3",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Dừng/bảo vệ đưa về Idle trong cùng scan.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Lệnh S1; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Out1",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "Lệnh S2; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Out2",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "Lệnh S3; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Out3",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r40",
+      "comment": "Lệnh S4; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Out4",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r41",
+      "comment": "Đèn báo có bước làm việc active.",
+      "action": {
+        "kind": "coil",
+        "target": "Running",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "S1",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S2",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S3",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S4",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 97,
+      "page_end": 97,
+      "note": "State relay S, STL và SFC."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 100,
+      "note": "Timer thường và cơ sở thời gian FX3U."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 102,
+      "page_end": 102,
+      "note": "Preset K và sai số timer theo scan."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 216,
+      "page_end": 217,
+      "note": "SET/RST giữ và xoá bit theo thứ tự thực thi."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 762,
+      "page_end": 762,
+      "note": "Gán bước ban đầu S0-S9, bước sau và điều kiện chuyển."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 766,
+      "page_end": 766,
+      "note": "Khoá chéo trong chương trình và ngoài PLC; timer ở bước kề nhau."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 773,
+      "page_end": 774,
+      "note": "Selective branch và selective recombination khác nhánh song song."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 790,
+      "page_end": 791,
+      "note": "STL/RET, chuyển trạng thái và OUT cho jump/repeat."
+    },
+    {
+      "doc_id": "51d7829ad405",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "FX5 hỗ trợ SFC theo bước và điều kiện thực thi."
+    },
+    {
+      "doc_id": "fed04eaddbee",
+      "page_start": 11,
+      "page_end": 11,
+      "note": "GRAPH được hỗ trợ trên S7-1500, không trên S7-1200."
+    }
+  ],
+  "assumptions": [
+    "Thiết kế ứng dụng nội bộ cho học tập và sa bàn; software_checked, chưa IDE/PLC thật.",
+    "Cold start không lưu. Start TRUE khi cấp điện được coi là cạnh lên. Alarm không lưu qua mất điện.",
+    "StopOK/OverloadOK TRUE khi khoẻ. Stop, lỗi hoặc Reset đưa về Idle; giữ Start không tự chạy lại.",
+    "Reset chỉ xoá Alarm bằng cạnh lên khi đầu scan đã Idle, bảo vệ khoẻ và Start nhả; sau đó nhả Reset và nhấn Start mới.",
+    "Chụp tất cả chuyển tiếp trước SET/RST: tối đa một chuyển mỗi scan. One-hot kiểm tại cuối scan; SET bước sau rồi RST bước trước tạo chồng bit nội bộ tạm thời giữa hai rung, chưa cập nhật đầu ra.",
+    "Timer chạy trước chuyển tiếp nên bắt đầu ở scan sau scan vào bước. Q đạt sau P/100+1 lần gọi TRUE, scan mô hình 100 ms.",
+    "E-Stop là mạch an toàn cứng độc lập. Đầu ra có khoá chéo bằng các bit bước khác; tải loại trừ nhau cần khoá chéo cứng và thời gian nhả cơ khí phù hợp.",
+    "Done1/Done3 là mức, không phải cạnh; cảm biến kẹt TRUE sẽ chuyển ở scan kế sau khi vào bước. Timeout thắng Done ở cùng biên 10 s. CycleMode đọc tại lúc kết thúc S4."
+  ]
+}

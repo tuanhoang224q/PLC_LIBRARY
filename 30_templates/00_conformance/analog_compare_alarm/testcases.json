@@ -1,0 +1,84 @@
+{
+  "template": "analog_compare_alarm",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "Clamp >= 0.0",
+    "Clamp <= 100.0"
+  ],
+  "cases": [
+    {
+      "name": "comparisons boundaries and clamp",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Level": 99.5,
+            "Count": 99,
+            "Raw": 99
+          },
+          "expect_each": {
+            "GT": false,
+            "GE": false,
+            "LT": true,
+            "LE": true,
+            "EQ": false,
+            "NE": true,
+            "Clamp": 99.5
+          }
+        },
+        {
+          "in": {
+            "Level": 100,
+            "Count": 100,
+            "Raw": 100
+          },
+          "expect_each": {
+            "GT": false,
+            "GE": true,
+            "LT": false,
+            "LE": true,
+            "EQ": true,
+            "NE": false,
+            "Clamp": 100,
+            "Done": false
+          }
+        },
+        {
+          "in": {
+            "Level": 101,
+            "Count": 101
+          },
+          "expect_each": {
+            "GT": true,
+            "GE": true,
+            "LT": false,
+            "LE": false,
+            "Clamp": 100,
+            "Done": true
+          }
+        },
+        {
+          "in": {
+            "Level": -2,
+            "Count": -2
+          },
+          "expect_each": {
+            "Clamp": 0,
+            "Done": false
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "Level": 120
+          },
+          "expect_each": {
+            "GT": false,
+            "Clamp": 0
+          }
+        }
+      ]
+    }
+  ]
+}

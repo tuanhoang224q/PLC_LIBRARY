@@ -1,0 +1,1468 @@
+{
+  "schema_version": "1.1",
+  "id": "axis_soft_limits_guard",
+  "title": "axis soft limits guard",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxPowered",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxHomed",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxStandstill",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxAborted",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "LimitPosOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "LimitNegOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AxActPos",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxErrorId",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxEnable",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxResetExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxHomeExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxMoveAbsExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxMoveRelExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxVelExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxStopExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxHaltExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxJogFwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxJogRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AxTargetPos",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxDistance",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxVelocity",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StartAbs",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "JogFwdPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "JogRevPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AlarmAck",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SoftMin",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SoftMax",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RequestedPos",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MoveAllowedFwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "MoveAllowedRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "WarningUnhomed",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ConfigOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TargetOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "MovePending",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StopPending",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "JogPermit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "UnsafeMotion",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StopTimeout",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "MoveTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "StopTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "ConfigOK",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigOK",
+        "mode": "normal",
+        "condition": {
+          "op": "compare",
+          "operator": "LT",
+          "in1": "SoftMin",
+          "in2": "SoftMax"
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "TargetOK",
+      "action": {
+        "kind": "coil",
+        "target": "TargetOK",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ConfigOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "RequestedPos",
+              "in2": "SoftMin"
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "RequestedPos",
+              "in2": "SoftMax"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "MoveAllowedFwd",
+      "action": {
+        "kind": "coil",
+        "target": "MoveAllowedFwd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxPowered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxHomed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LimitPosOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "AxActPos",
+              "in2": "SoftMax"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "MoveAllowedRev",
+      "action": {
+        "kind": "coil",
+        "target": "MoveAllowedRev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxPowered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxHomed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LimitNegOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "AxActPos",
+              "in2": "SoftMin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "WarningUnhomed",
+      "action": {
+        "kind": "coil",
+        "target": "WarningUnhomed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxHomed",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "StartRise",
+      "action": {
+        "kind": "coil",
+        "target": "StartRise",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartAbs",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevStart",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "UnsafeMotion",
+      "action": {
+        "kind": "coil",
+        "target": "UnsafeMotion",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxBusy",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxHomed",
+                  "negated": false
+                },
+                {
+                  "op": "parallel",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "AxActPos",
+                      "in2": "SoftMin"
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "AxActPos",
+                      "in2": "SoftMax"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "LimitPosOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "LimitNegOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Giám sát MoveTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "MoveTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MovePending",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxAborted",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Giám sát StopTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "StopTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopPending",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxStandstill",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "StopTimeout",
+      "action": {
+        "kind": "coil",
+        "target": "StopTimeout",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StopTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Alarm",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AlarmAck",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartAbs",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "JogFwdPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "JogRevPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "UnsafeMotion",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Alarm",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "UnsafeMotion",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MoveTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopTimeout",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxAborted",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "MovePending",
+      "action": {
+        "kind": "coil",
+        "target": "MovePending",
+        "mode": "reset",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AxDone",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxAborted",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MoveTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "MovePending",
+      "action": {
+        "kind": "coil",
+        "target": "MovePending",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TargetOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MovePending",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopPending",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxHomed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxPowered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "RequestedPos",
+                      "in2": "AxActPos"
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "MoveAllowedFwd",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "RequestedPos",
+                      "in2": "AxActPos"
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "MoveAllowedRev",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Cập nhật AxTargetPos",
+      "action": {
+        "kind": "move",
+        "src": "RequestedPos",
+        "dst": "AxTargetPos",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MovePending",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "StopPending",
+      "action": {
+        "kind": "coil",
+        "target": "StopPending",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopPending",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxAborted",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxError",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "StopPending",
+      "action": {
+        "kind": "coil",
+        "target": "StopPending",
+        "mode": "set",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "UnsafeMotion",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MoveTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxAborted",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "AxEnable",
+      "action": {
+        "kind": "coil",
+        "target": "AxEnable",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopTimeout",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "AxMoveAbsExec",
+      "action": {
+        "kind": "coil",
+        "target": "AxMoveAbsExec",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MovePending",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopPending",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxHomed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "TargetOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "GT",
+                      "in1": "AxTargetPos",
+                      "in2": "AxActPos"
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "MoveAllowedFwd",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "compare",
+                      "operator": "LT",
+                      "in1": "AxTargetPos",
+                      "in2": "AxActPos"
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "MoveAllowedRev",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "AxStopExec",
+      "action": {
+        "kind": "coil",
+        "target": "AxStopExec",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopPending",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopTimeout",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxAborted",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "JogPermit",
+      "action": {
+        "kind": "coil",
+        "target": "JogPermit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AxEnable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxPowered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "MovePending",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopPending",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxStandstill",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "AxJogFwd",
+      "action": {
+        "kind": "coil",
+        "target": "AxJogFwd",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "JogPermit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "JogFwdPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "JogRevPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "LimitPosOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxHomed",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "MoveAllowedFwd",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "AxJogRev",
+      "action": {
+        "kind": "coil",
+        "target": "AxJogRev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "JogPermit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "JogRevPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "JogFwdPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "LimitNegOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxHomed",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "MoveAllowedRev",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Cập nhật AxVelocity",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "DINT",
+          "value": 100
+        },
+        "dst": "AxVelocity",
+        "condition": {
+          "op": "contact",
+          "ref": "JogPermit",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "PrevStart",
+      "action": {
+        "kind": "coil",
+        "target": "PrevStart",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartAbs",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "AxPowered": "X002",
+      "AxHomed": "X003",
+      "AxStandstill": "X004",
+      "AxBusy": "X005",
+      "AxDone": "X006",
+      "AxError": "X007",
+      "AxAborted": "X010",
+      "LimitPosOK": "X011",
+      "LimitNegOK": "X012",
+      "AxActPos": "D0",
+      "AxErrorId": "D2",
+      "AxEnable": "Y000",
+      "AxResetExec": "Y001",
+      "AxHomeExec": "Y002",
+      "AxMoveAbsExec": "Y003",
+      "AxMoveRelExec": "Y004",
+      "AxVelExec": "Y005",
+      "AxStopExec": "Y006",
+      "AxHaltExec": "Y007",
+      "AxJogFwd": "Y010",
+      "AxJogRev": "Y011",
+      "AxTargetPos": "D3",
+      "AxDistance": "D5",
+      "AxVelocity": "D7",
+      "StartAbs": "X013",
+      "JogFwdPB": "X014",
+      "JogRevPB": "X015",
+      "AlarmAck": "X016",
+      "SoftMin": "D9",
+      "SoftMax": "D11",
+      "RequestedPos": "D13",
+      "MoveAllowedFwd": "Y012",
+      "MoveAllowedRev": "Y013",
+      "WarningUnhomed": "Y014",
+      "Alarm": "Y015",
+      "ConfigOK": "M0",
+      "TargetOK": "M1",
+      "StartRise": "M2",
+      "PrevStart": "M3",
+      "MovePending": "M4",
+      "StopPending": "M5",
+      "JogPermit": "M6",
+      "UnsafeMotion": "M7",
+      "StopTimeout": "M8",
+      "MoveTimer": "T0",
+      "StopTimer": "T1"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 13,
+      "page_end": 25
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 29,
+      "page_end": 37
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 45,
+      "page_end": 45
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 80,
+      "page_end": 80
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 550,
+      "page_end": 562
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1018,
+      "page_end": 1064
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 533,
+      "page_end": 538
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 240,
+      "page_end": 243
+    },
+    {
+      "doc_id": "55c9c3ae219d",
+      "page_start": 43,
+      "page_end": 53
+    },
+    {
+      "doc_id": "55c9c3ae219d",
+      "page_start": 92,
+      "page_end": 96
+    },
+    {
+      "doc_id": "55c9c3ae219d",
+      "page_start": 106,
+      "page_end": 108
+    }
+  ],
+  "assumptions": [
+    "Sa bàn học tập; adapter cập nhật trạng thái đầu scan",
+    "Execute giữ mức tới Done/Error/Aborted và hạ ít nhất một scan; phản hồi giữ mức khi Execute TRUE",
+    "Mọi địa chỉ FX3U chỉ là ánh xạ biến logic thử nghiệm, không phải chân PTO thực tế"
+  ]
+}

@@ -1,0 +1,1825 @@
+{
+  "template": "step_sequence",
+  "scan_ms": 100,
+  "note": "Cold start mỗi case; input giữ nguyên; expect_each mỗi scan. Kỳ vọng viết theo bảng bước và mốc timer, không lấy từ kết quả mô phỏng.",
+  "invariants": [
+    "NOT (Idle AND S1)",
+    "NOT (Idle AND S2)",
+    "NOT (Idle AND S3)",
+    "NOT (Idle AND S4)",
+    "NOT (S1 AND S2)",
+    "NOT (S1 AND S3)",
+    "NOT (S1 AND S4)",
+    "NOT (S2 AND S3)",
+    "NOT (S2 AND S4)",
+    "NOT (S3 AND S4)",
+    "(Idle OR S1 OR S2 OR S3 OR S4)",
+    "NOT (Out1 AND NOT S1)",
+    "NOT (Out2 AND NOT S2)",
+    "NOT (Out3 AND NOT S3)",
+    "NOT (Out4 AND NOT S4)",
+    "NOT (Out1 AND Out2)",
+    "NOT (Out1 AND Out3)",
+    "NOT (Out1 AND Out4)",
+    "NOT (Out2 AND Out3)",
+    "NOT (Out2 AND Out4)",
+    "NOT (Out3 AND Out4)",
+    "NOT (Out1 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (Out2 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (Out3 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (Out4 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (Running AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT Running OR NOT Idle",
+    "Running OR Idle"
+  ],
+  "cases": [
+    {
+      "name": "Chu trình đơn; giữ Start không tự lặp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "CycleMode": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {
+            "Done1": false
+          },
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {
+            "Done3": false
+          },
+          "scans": 20,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chu trình liên tục rồi đổi một chu trình",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "CycleMode": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {
+            "Done1": false
+          },
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {
+            "Done3": false
+          },
+          "scans": 20,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true,
+            "CycleMode": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout S1; Done tại biên=False; reset và chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "S1": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Done1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true,
+            "Done1": false,
+            "Done3": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout S1; Done tại biên=True; reset và chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "S1": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true,
+            "Done1": false,
+            "Done3": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Done S1 trước timeout một scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 99,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout S3; Done tại biên=False; reset và chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "S3": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Done3": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true,
+            "Done1": false,
+            "Done3": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout S3; Done tại biên=True; reset và chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "S3": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true,
+            "Done1": false,
+            "Done3": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Done S3 trước timeout một scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 99,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến TRUE từ đầu không bỏ qua nhiều bước một scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "Done1": true,
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại S1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại S1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại S1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại S2; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại S2; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại S2; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại S3; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại S3; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại S3; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại S4; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại S4; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại S4; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        },
+        {
+          "in": {
+            "Done1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 30,
+          "expect_each": {
+            "S2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "S3": true
+          }
+        },
+        {
+          "in": {
+            "Done3": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S4": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop thắng Start; không tự chạy khi phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ lỗi; Reset giữ qua phục hồi không xoá; Start cùng Reset bị chặn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "S1": true
+          }
+        }
+      ]
+    }
+  ]
+}

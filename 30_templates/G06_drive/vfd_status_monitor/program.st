@@ -1,0 +1,60 @@
+(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)
+PROGRAM vfd_status_monitor
+VAR
+    Enable : BOOL := FALSE;
+    StopOK : BOOL := FALSE;
+    CommOK : BOOL := FALSE;
+    DrvRunning : BOOL := FALSE;
+    DrvFault : BOOL := FALSE;
+    FreqOut : INT := INT#0;
+    CurrentOut : INT := INT#0;
+    FreqRef : INT := INT#0;
+    Ack : BOOL := FALSE;
+    FreqOutHz : REAL := REAL#0.0;
+    CurrentAmp : REAL := REAL#0.0;
+    AtSpeed : BOOL := FALSE;
+    StallAlarm : BOOL := FALSE;
+    OverCurrentWarn : BOOL := FALSE;
+    Always : BOOL := FALSE;
+    Healthy : BOOL := FALSE;
+    FreqOutD : DINT := DINT#0;
+    FreqRefD : DINT := DINT#0;
+    Diff : DINT := DINT#0;
+    AbsDiff : DINT := DINT#0;
+    FreqRefReal : REAL := REAL#0.0;
+    StallLimit : REAL := REAL#0.0;
+    StallCondition : BOOL := FALSE;
+    OverCondition : BOOL := FALSE;
+    AckEdge : BOOL := FALSE;
+    PrevAck : BOOL := FALSE;
+    AtSpeedTimer : TON;
+    StallTimer : TON;
+    CurrentTimer : TON;
+END_VAR
+Always := (Enable OR NOT Enable);
+Healthy := (Enable AND StopOK AND CommOK AND NOT DrvFault);
+IF Always THEN FreqOutHz := INT_TO_REAL(FreqOut); END_IF;
+IF Always THEN FreqOutHz := (FreqOutHz / REAL#100.0); END_IF;
+IF Always THEN CurrentAmp := INT_TO_REAL(CurrentOut); END_IF;
+IF Always THEN CurrentAmp := (CurrentAmp / REAL#100.0); END_IF;
+IF Always THEN FreqOutD := INT_TO_DINT(FreqOut); END_IF;
+IF Always THEN FreqRefD := INT_TO_DINT(FreqRef); END_IF;
+IF Always THEN Diff := LINT_TO_DINT((DINT_TO_LINT(FreqOutD) - DINT_TO_LINT(FreqRefD))); END_IF;
+IF Always THEN AbsDiff := Diff; END_IF;
+IF (Diff < DINT#0) THEN AbsDiff := LINT_TO_DINT((DINT_TO_LINT(DINT#0) - DINT_TO_LINT(Diff))); END_IF;
+AtSpeedTimer(IN := (Healthy AND DrvRunning AND (AbsDiff < DINT#50)), PT := T#1000ms);
+AtSpeed := (Healthy AND AtSpeedTimer.Q);
+IF Always THEN FreqRefReal := INT_TO_REAL(FreqRef); END_IF;
+IF Always THEN FreqRefReal := (FreqRefReal / REAL#100.0); END_IF;
+IF Always THEN StallLimit := (FreqRefReal * REAL#0.2); END_IF;
+StallCondition := (Healthy AND DrvRunning AND (FreqRef > INT#0) AND (FreqOutHz < StallLimit));
+StallTimer(IN := StallCondition, PT := T#5000ms);
+OverCondition := (Healthy AND DrvRunning AND (CurrentOut > INT#1000));
+CurrentTimer(IN := OverCondition, PT := T#2000ms);
+AckEdge := (Ack AND NOT PrevAck);
+PrevAck := Ack;
+IF StallTimer.Q THEN StallAlarm := TRUE; END_IF;
+IF (AckEdge AND NOT StallCondition) THEN StallAlarm := FALSE; END_IF;
+IF CurrentTimer.Q THEN OverCurrentWarn := TRUE; END_IF;
+IF (AckEdge AND NOT OverCondition) THEN OverCurrentWarn := FALSE; END_IF;
+END_PROGRAM

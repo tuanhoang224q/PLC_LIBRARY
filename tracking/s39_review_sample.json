@@ -1,0 +1,95 @@
+{
+  "session": "S39",
+  "phase": "GĐ 6.6",
+  "group": "G06_drive",
+  "templates": 8,
+  "checks": {
+    "validate": "8/8 VALID",
+    "evaluate_G06": 177,
+    "evaluate_all": "1162 checks / 49 templates",
+    "evaluate_ladder": 151,
+    "xsd": "8/8 PASS (tracking/template_xml_validation_g06.json)",
+    "reexport_byte_identical": "8/8",
+    "mutations": "42/42 caught"
+  },
+  "claude_spot_check": [
+    {
+      "claim": "IVDR FNC271 inverter drive",
+      "doc_id": "42ccf0ec3a21",
+      "page": 689,
+      "match": true
+    },
+    {
+      "claim": "H6F output frequency, H7A inverter status monitor",
+      "doc_id": "59d55abddfe3",
+      "page": 349,
+      "match": true
+    },
+    {
+      "claim": "USS_Drive_Control RUN/OFF2/OFF3/F_ACK/DIR/SPEED_SP/STATUS1",
+      "doc_id": "2858fe1bb0a9",
+      "page": 923,
+      "match": true
+    },
+    {
+      "claim": "USS_CTRL RUN/OFF2/OFF3/F_ACK/DIR/Speed_SP",
+      "doc_id": "e01b21f7169d",
+      "page": 580,
+      "match": true
+    },
+    {
+      "claim": "Veichi VC MODRW S1..S5,D",
+      "doc_id": "8d9225e42bea",
+      "page": 200,
+      "match": true
+    },
+    {
+      "claim": "Easy320 – MD800 via GE20-485/CAN",
+      "doc_id": "40ed6fcc29a3",
+      "page": 39,
+      "match": true
+    },
+    {
+      "claim": "lane E notes cite 59d55abddfe3 p370 for comm timing",
+      "doc_id": "59d55abddfe3",
+      "page": 370,
+      "match": false,
+      "note": "p370 is Grounding; only in lane notes, not in template files"
+    }
+  ],
+  "no_invented_registers": "Veichi/Inovance/G120 register addresses, bit positions and scaling marked \"cần manual biến tần – chưa có trong kho\"; control/status word weights are simulation examples",
+  "needs_user_review": [
+    "AutoRestart policy in vfd_fault_auto_reset (default FALSE)",
+    "FR model manual: HFA/HED/H7A/H70 bits and scaling",
+    "G120/Veichi/Inovance MD800 drive manuals",
+    "simulated limits 300 Hz, 100 Hz/s, 10 A, timers",
+    "IDE import/build and hardware test not done"
+  ],
+  "lanes": {
+    "A": {
+      "mutations_total": 10,
+      "mutations_caught": 10,
+      "notes_review": "duyệt\n\nManual FR của đúng model để chốt bit command `HFA`, `HED` scale, status `H7A` và đơn vị `H70`, cơ chế hàng đợi / timeout cổng IVDR/IVCK; manual G120 để xác thực telegram và tốc độ danh định; manual VFD Veichi/Inovance để chốt thanh ghi, bit và scale. Cần xác nhận giới hạn dòng 10 A, 20% stall theo motor/tải, firmware/port cụ thể. Chưa thử IDE/PLC/VFD thật; dừng khẩn/STO thuộc phần cứng độc lập."
+    },
+    "B": {
+      "mutations_total": 10,
+      "mutations_caught": 10,
+      "notes_review": "người duyệt\n\n- Xác nhận bit control/status và các tham số drive theo đúng model, firmware và manual. Riêng Siemens G120, Veichi VFD và Inovance MD/MD800 còn thiếu manual VFD trong kho. Trọng số và nhãn hiện là ví dụ học tập.\n- Xác nhận cơ chế đảo chiều của hệ thống tích hợp có trạng thái dừng thực tế (`FreqOut≈0` hoặc timer bảo đảm) trước start chiều mới.\n- Đối chiếu scaling 0,01 Hz ↔ percent USS hoặc đơn vị native FR/Modbus, timeout poll, độ tươi của dữ liệu và polarity OFF2/OFF3 khi tích hợp.\n- Build/import bằng GX Works, TIA Portal, CODESYS và mô phỏng target trước khi nâng mức kiểm chứng. Chưa thực hiện bước này."
+    },
+    "C": {
+      "mutations_total": 9,
+      "mutations_caught": 9,
+      "notes_review": "- Xác nhận chính sách AutoRestart vì khi TRUE và RunCmd giữ mức, biến tần có thể nhận lệnh chạy lại sau reset. Mặc định mẫu FALSE.\n- Đối chiếu manual đúng model FR, G120, Veichi, MD/MD800 trước khi làm adapter thật, đặc biệt register map, control word, tỉ lệ Hz, lệnh reset, watchdog và drive-side communication timeout.\n- Kiểm chứng thời gian scan, tính mới heartbeat, chuyển tiếp đầu ra và cấu hình tự dừng phía biến tần trên sa bàn chuyên dụng. STO/dừng khẩn cấp thuộc phần cứng độc lập."
+    },
+    "D": {
+      "mutations_total": 5,
+      "mutations_caught": 5,
+      "notes_review": "người duyệt\n\n- Đối chiếu cấu hình VFD và model cụ thể, cách ghi set frequency của FR và scaling theo manual trước khi viết adapter thật.\n- Xác minh mapping `DIR`, OFF2/OFF3 và tần số chuẩn Siemens theo cấu hình drive; kiểm baud và chu kỳ port scan.\n- Xác minh danh sách model/firmware, lệnh điều khiển, giao thức và thanh ghi Veichi/Inovance với tài liệu VFD tương ứng.\n- Import/build và mô phỏng trong GX Works/TIA/CODESYS vẫn phải thực hiện trước khi xem xét dùng cho hệ thống vật lý. E-Stop/STO độc lập bằng phần cứng."
+    },
+    "E": {
+      "mutations_total": 8,
+      "mutations_caught": 8,
+      "notes_review": "người duyệt\n\n- Cấu hình driver thật và thời gian hoàn tất giao dịch, timeout và freshness của adapter. Xác minh tham số ramp/thang tần số/điều khiển/coast của chính xác model FR/G120/Veichi/MD800. Thử nghiệm trên trình biên dịch IDE và PLC/sa bàn chưa thực hiện.\n- Dải giới hạn 300 Hz, 100 Hz/s và ngưỡng 0.01 Hz là giả định thiết kế cho mô phỏng, phải hiệu chỉnh với ứng dụng/drive."
+    }
+  }
+}

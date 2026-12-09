@@ -1,0 +1,859 @@
+{
+  "template": "recipe_edit_validate",
+  "scan_ms": 100,
+  "invariants": [
+    "not SaveDone or (SaveReq and SavePulse and SaveAllowed and EditEnable and not MachineRunning and RecipeValid)",
+    "not SaveReject or (SavePulse and ErrorCode != 0)",
+    "not (SaveDone and SaveReject)",
+    "not ReadDone or (ReadReq and ReadPulse and RecipeValid)",
+    "not SaveAllowed or (SavePulse and ErrorCode == 0)",
+    "SavedNo >= 0",
+    "SavedNo <= 3",
+    "ErrorCode >= 0",
+    "ErrorCode <= 7",
+    "R1_Temp >= 0",
+    "R1_Temp <= 1500",
+    "R1_MixTime >= 1",
+    "R1_MixTime <= 36000",
+    "R1_Speed >= 0",
+    "R1_Speed <= 5000",
+    "R2_Temp >= 0",
+    "R2_Temp <= 1500",
+    "R2_MixTime >= 1",
+    "R2_MixTime <= 36000",
+    "R2_Speed >= 0",
+    "R2_Speed <= 5000",
+    "R3_Temp >= 0",
+    "R3_Temp <= 1500",
+    "R3_MixTime >= 1",
+    "R3_MixTime <= 36000",
+    "R3_Speed >= 0",
+    "R3_Speed <= 5000"
+  ],
+  "cases": [
+    {
+      "name": "Cold start và chưa có yêu cầu",
+      "steps": [
+        {
+          "scans": 4,
+          "expect": {
+            "ErrorCode": 0,
+            "SaveDone": false,
+            "SaveReject": false,
+            "ReadDone": false,
+            "SavedNo": 0,
+            "Buffer_Temp": 0,
+            "Buffer_MixTime": 0,
+            "Buffer_Speed": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đọc lần lượt 3 recipe hiện có",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 250,
+            "Buffer_MixTime": 60,
+            "Buffer_Speed": 700,
+            "ReadDone": true
+          }
+        },
+        {
+          "scans": 5,
+          "expect_each": {
+            "ReadDone": false,
+            "Buffer_Temp": 250,
+            "Buffer_MixTime": 60,
+            "Buffer_Speed": 700
+          }
+        },
+        {
+          "in": {
+            "ReadReq": false,
+            "RecipeNo": 2
+          },
+          "expect": {
+            "ReadDone": false
+          }
+        },
+        {
+          "in": {
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 500,
+            "Buffer_MixTime": 300,
+            "Buffer_Speed": 1800,
+            "ReadDone": true
+          }
+        },
+        {
+          "in": {
+            "ReadReq": false,
+            "RecipeNo": 3
+          }
+        },
+        {
+          "in": {
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 1000,
+            "Buffer_MixTime": 900,
+            "Buffer_Speed": 3500,
+            "ReadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lưu mọi biên trên vào recipe 1 rồi đọc lại",
+      "steps": [
+        {
+          "in": {
+            "EditEnable": true,
+            "RecipeNo": 1,
+            "Edit_Temp": 1500,
+            "Edit_MixTime": 36000,
+            "Edit_Speed": 5000,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveDone": true,
+            "SaveReject": false,
+            "ErrorCode": 0,
+            "SavedNo": 1,
+            "R1_Temp": 1500,
+            "R1_MixTime": 36000,
+            "R1_Speed": 5000
+          }
+        },
+        {
+          "scans": 6,
+          "expect_each": {
+            "SaveDone": false,
+            "SaveReject": false
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false,
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 1500,
+            "Buffer_MixTime": 36000,
+            "Buffer_Speed": 5000,
+            "ReadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lưu mọi biên dưới vào recipe 2",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "EditEnable": true,
+            "Edit_Temp": 0,
+            "Edit_MixTime": 1,
+            "Edit_Speed": 0,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveDone": true,
+            "ErrorCode": 0,
+            "R2_Temp": 0,
+            "R2_MixTime": 1,
+            "R2_Speed": 0
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false,
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 0,
+            "Buffer_MixTime": 1,
+            "Buffer_Speed": 0,
+            "ReadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lưu recipe 3 và giữ yêu cầu không ghi tiếp",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 3,
+            "EditEnable": true,
+            "Edit_Temp": 800,
+            "Edit_MixTime": 1000,
+            "Edit_Speed": 2400,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveDone": true,
+            "SavedNo": 3,
+            "R3_Temp": 800
+          }
+        },
+        {
+          "in": {
+            "Edit_Temp": 500,
+            "Edit_Speed": 400
+          },
+          "scans": 9,
+          "expect_each": {
+            "SaveDone": false,
+            "R3_Temp": 800,
+            "R3_Speed": 2400
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối nhiệt độ âm rồi sửa và nhấn mới",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "EditEnable": true,
+            "Edit_Temp": -1,
+            "Edit_MixTime": 1,
+            "Edit_Speed": 0,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "SaveDone": false,
+            "ErrorCode": 1,
+            "R1_Temp": 250
+          }
+        },
+        {
+          "in": {
+            "Edit_Temp": 0
+          },
+          "expect": {
+            "SaveReject": false,
+            "ErrorCode": 1,
+            "R1_Temp": 250
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false
+          }
+        },
+        {
+          "in": {
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveDone": true,
+            "ErrorCode": 0,
+            "R1_Temp": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối nhiệt độ trên 1500 và ưu tiên nhiệt độ",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "EditEnable": true,
+            "Edit_Temp": 1501,
+            "Edit_MixTime": 0,
+            "Edit_Speed": 5001,
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 1,
+            "SaveReject": true,
+            "R1_Temp": 250,
+            "R1_MixTime": 60,
+            "R1_Speed": 700
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối thời gian 0",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "EditEnable": true,
+            "Edit_Temp": 100,
+            "Edit_MixTime": 0,
+            "Edit_Speed": 800,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 2,
+            "R2_MixTime": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối thời gian 36001",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "EditEnable": true,
+            "Edit_Temp": 100,
+            "Edit_MixTime": 36001,
+            "Edit_Speed": 800,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 2,
+            "R2_MixTime": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối tốc độ âm",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 3,
+            "EditEnable": true,
+            "Edit_Temp": 100,
+            "Edit_MixTime": 1,
+            "Edit_Speed": -1,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 3,
+            "R3_Speed": 3500
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối tốc độ trên 5000",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 3,
+            "EditEnable": true,
+            "Edit_Temp": 100,
+            "Edit_MixTime": 1,
+            "Edit_Speed": 5001,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 3,
+            "R3_Speed": 3500
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không quyền cao hơn ba lỗi giới hạn",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "EditEnable": false,
+            "Edit_Temp": -1,
+            "Edit_MixTime": 0,
+            "Edit_Speed": -1,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 4,
+            "R1_Temp": 250
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đang chạy có ưu tiên cao nhất và không tự lưu khi dừng",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "EditEnable": false,
+            "Edit_Temp": 150,
+            "Edit_MixTime": 5,
+            "Edit_Speed": 900,
+            "MachineRunning": true,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 5,
+            "R1_Temp": 250
+          }
+        },
+        {
+          "in": {
+            "MachineRunning": false,
+            "EditEnable": true
+          },
+          "expect": {
+            "SaveReject": false,
+            "SaveDone": false,
+            "R1_Temp": 250
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false
+          }
+        },
+        {
+          "in": {
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveDone": true,
+            "ErrorCode": 0,
+            "R1_Temp": 150
+          }
+        }
+      ]
+    },
+    {
+      "name": "RecipeNo 0 không ghi",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 0,
+            "EditEnable": true,
+            "Edit_Temp": 500,
+            "Edit_MixTime": 100,
+            "Edit_Speed": 200,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 6,
+            "SavedNo": 0
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false,
+            "ReadReq": true
+          },
+          "expect": {
+            "ReadDone": false,
+            "Buffer_Temp": 0,
+            "Buffer_MixTime": 0,
+            "Buffer_Speed": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RecipeNo 4 không ghi",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 4,
+            "EditEnable": true,
+            "Edit_Temp": 500,
+            "Edit_MixTime": 100,
+            "Edit_Speed": 200,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 6,
+            "SavedNo": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên chỉ số INT âm dương không ghi",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": -32768,
+            "EditEnable": true,
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 6,
+            "SaveReject": true
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false,
+            "RecipeNo": 32767
+          }
+        },
+        {
+          "in": {
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 6,
+            "SaveReject": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read và Save đồng thời: đọc thắng",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "EditEnable": true,
+            "Edit_Temp": 100,
+            "Edit_MixTime": 100,
+            "Edit_Speed": 100,
+            "SaveReq": true,
+            "ReadReq": true
+          },
+          "expect": {
+            "ReadDone": true,
+            "SaveReject": true,
+            "SaveDone": false,
+            "ErrorCode": 7,
+            "Buffer_Temp": 250,
+            "Buffer_MixTime": 60,
+            "Buffer_Speed": 700,
+            "R1_Temp": 250,
+            "SavedNo": 0
+          }
+        },
+        {
+          "scans": 4,
+          "expect_each": {
+            "ReadDone": false,
+            "SaveReject": false,
+            "SaveDone": false,
+            "R1_Temp": 250
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đọc cho phép khi chạy mà không chạm dữ liệu recipe",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 3,
+            "ReadReq": true,
+            "MachineRunning": true
+          },
+          "expect": {
+            "ReadDone": true,
+            "Buffer_Temp": 1000,
+            "Buffer_MixTime": 900,
+            "Buffer_Speed": 3500,
+            "SavedNo": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ưu tiên lỗi sai chỉ số hơn đọc và lưu đồng thời",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 0,
+            "EditEnable": true,
+            "ReadReq": true,
+            "SaveReq": true
+          },
+          "expect": {
+            "ReadDone": false,
+            "SaveReject": true,
+            "ErrorCode": 6,
+            "SaveDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ưu tiên time hơn speed",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "EditEnable": true,
+            "Edit_Temp": 1500,
+            "Edit_MixTime": -2147483648,
+            "Edit_Speed": 5001,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveReject": true,
+            "ErrorCode": 2,
+            "R1_Temp": 250
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giới hạn DINT lớn và nhiều lần từ chối",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "EditEnable": true,
+            "Edit_Temp": 0,
+            "Edit_MixTime": 2147483647,
+            "Edit_Speed": 0,
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 2,
+            "R2_MixTime": 300
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false
+          }
+        },
+        {
+          "in": {
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 2,
+            "SaveReject": true,
+            "R2_MixTime": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đọc chọn mới chỉ ở cạnh lên",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 250,
+            "Buffer_MixTime": 60,
+            "Buffer_Speed": 700,
+            "ReadDone": true
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 2
+          },
+          "scans": 6,
+          "expect_each": {
+            "Buffer_Temp": 250,
+            "Buffer_MixTime": 60,
+            "Buffer_Speed": 700,
+            "ReadDone": false
+          }
+        },
+        {
+          "in": {
+            "ReadReq": false
+          }
+        },
+        {
+          "in": {
+            "ReadReq": true
+          },
+          "expect": {
+            "Buffer_Temp": 500,
+            "Buffer_MixTime": 300,
+            "Buffer_Speed": 1800,
+            "ReadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lưu recipe 2 không đổi recipe 1 và 3",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "EditEnable": true,
+            "Edit_Temp": 600,
+            "Edit_MixTime": 5000,
+            "Edit_Speed": 4900,
+            "SaveReq": true
+          },
+          "expect": {
+            "SaveDone": true,
+            "SavedNo": 2,
+            "R2_Temp": 600,
+            "R2_MixTime": 5000,
+            "R2_Speed": 4900,
+            "R1_Temp": 250,
+            "R3_Temp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chưa có cạnh lưu thì dữ liệu sai và đọc riêng không đổi mã lỗi",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "EditEnable": true,
+            "MachineRunning": true,
+            "Edit_Temp": 400,
+            "Edit_MixTime": 100,
+            "Edit_Speed": 1200
+          },
+          "expect": {
+            "ErrorCode": 0,
+            "SaveReject": false,
+            "SaveDone": false,
+            "SavedNo": 0
+          }
+        },
+        {
+          "in": {
+            "MachineRunning": false,
+            "Edit_Temp": -1
+          },
+          "expect": {
+            "ErrorCode": 0,
+            "SaveReject": false,
+            "R2_Temp": 500
+          }
+        },
+        {
+          "in": {
+            "Edit_Temp": 0,
+            "Edit_MixTime": 0
+          },
+          "expect": {
+            "ErrorCode": 0,
+            "R2_MixTime": 300
+          }
+        },
+        {
+          "in": {
+            "Edit_MixTime": 1,
+            "Edit_Speed": 5001
+          },
+          "expect": {
+            "ErrorCode": 0,
+            "R2_Speed": 1800
+          }
+        },
+        {
+          "in": {
+            "Edit_Speed": 0,
+            "ReadReq": true
+          },
+          "expect": {
+            "ErrorCode": 0,
+            "ReadDone": true,
+            "Buffer_Temp": 500,
+            "Buffer_MixTime": 300,
+            "Buffer_Speed": 1800
+          }
+        },
+        {
+          "scans": 3,
+          "expect_each": {
+            "ErrorCode": 0,
+            "ReadDone": false,
+            "SaveDone": false,
+            "SaveReject": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sai số recipe không được đè lỗi máy chạy và thiếu quyền",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 0,
+            "EditEnable": false,
+            "MachineRunning": true,
+            "Edit_Temp": -1,
+            "Edit_MixTime": 0,
+            "Edit_Speed": 5001,
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 5,
+            "SaveReject": true,
+            "SaveDone": false,
+            "SavedNo": 0,
+            "R1_Temp": 250
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false,
+            "MachineRunning": false
+          },
+          "expect": {
+            "ErrorCode": 5,
+            "SaveReject": false
+          }
+        },
+        {
+          "in": {
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 4,
+            "SaveReject": true,
+            "SaveDone": false,
+            "R1_Temp": 250
+          }
+        },
+        {
+          "in": {
+            "SaveReq": false,
+            "MachineRunning": true,
+            "EditEnable": true
+          },
+          "expect": {
+            "ErrorCode": 4,
+            "SaveReject": false
+          }
+        },
+        {
+          "in": {
+            "SaveReq": true
+          },
+          "expect": {
+            "ErrorCode": 5,
+            "SaveReject": true,
+            "SaveDone": false
+          }
+        }
+      ]
+    }
+  ]
+}

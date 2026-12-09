@@ -1,0 +1,427 @@
+{
+  "template": "meter_dint_word_order",
+  "scan_ms": 100,
+  "tolerance": 0.001,
+  "invariants": [
+    "not (DrvReq and DrvBusy)",
+    "not (DrvReq and DrvDone)",
+    "not (DrvReq and DrvError)",
+    "not Valid or Stale or EnergyCount >= -2147483648",
+    "not CounterRollback or Valid"
+  ],
+  "cases": [
+    {
+      "name": "ghép hai word và không cập nhật khi chưa Done",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "RegHi": 1,
+            "RegLo": -1
+          },
+          "expect": {
+            "DrvReq": true,
+            "Valid": false,
+            "Stale": true,
+            "EnergyCount": 0
+          }
+        },
+        {
+          "in": {
+            "DrvBusy": true,
+            "RegHi": 2,
+            "RegLo": -32768
+          },
+          "scans": 3,
+          "expect_each": {
+            "EnergyCount": 0,
+            "DrvReq": false
+          }
+        },
+        {
+          "in": {
+            "DrvBusy": false,
+            "DrvDone": true
+          },
+          "expect": {
+            "EnergyCount": 163840,
+            "EnergyKWh": {
+              "value": 1638.4,
+              "tol": 0.001
+            },
+            "Valid": true,
+            "Stale": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false,
+            "RegHi": 3,
+            "RegLo": 4
+          },
+          "expect": {
+            "EnergyCount": 163840
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "EnergyCount": 196612
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "EnergyCount": 196612,
+            "CounterRollback": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "low unsigned FFFF và 8000",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "RegHi": 0,
+            "RegLo": -1
+          },
+          "expect": {
+            "EnergyCount": 65535,
+            "EnergyKWh": {
+              "value": 655.35,
+              "tol": 0.001
+            }
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": 1,
+            "RegLo": -32768
+          },
+          "expect": {
+            "EnergyCount": 98304
+          }
+        }
+      ]
+    },
+    {
+      "name": "word swap thay đổi khi Done mới",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "RegHi": 1,
+            "RegLo": 2,
+            "WordSwap": true
+          },
+          "expect": {
+            "EnergyCount": 131073
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false,
+            "WordSwap": false
+          },
+          "expect": {
+            "EnergyCount": 131073
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": 3,
+            "RegLo": 4
+          },
+          "expect": {
+            "EnergyCount": 196612
+          }
+        }
+      ]
+    },
+    {
+      "name": "DINT min max và high âm",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "RegHi": -32768,
+            "RegLo": 0
+          },
+          "expect": {
+            "EnergyCount": -2147483648
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": -1,
+            "RegLo": -1
+          },
+          "expect": {
+            "EnergyCount": -1
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": 32767,
+            "RegLo": -1
+          },
+          "expect": {
+            "EnergyCount": 2147483647,
+            "EnergyKWh": {
+              "value": 21474836.0,
+              "tol": 2.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rollback giữ số đo và phục hồi",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "RegHi": 1,
+            "RegLo": 0
+          },
+          "expect": {
+            "EnergyCount": 65536,
+            "Valid": true
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": 0,
+            "RegLo": 10
+          },
+          "expect": {
+            "EnergyCount": 65536,
+            "CounterRollback": true
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": 1,
+            "RegLo": 1
+          },
+          "expect": {
+            "EnergyCount": 65537,
+            "CounterRollback": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "lỗi và timeout stale rồi phục hồi",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvDone": true,
+            "RegHi": 0,
+            "RegLo": 50
+          },
+          "expect": {
+            "Stale": false,
+            "EnergyCount": 50
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false,
+            "DrvError": true,
+            "DrvErrCode": 123
+          },
+          "expect": {
+            "CommFault": true,
+            "EnergyCount": 50
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 18,
+          "expect_each": {
+            "Stale": false,
+            "EnergyCount": 50
+          }
+        },
+        {
+          "scans": 4,
+          "expect": {
+            "Stale": true,
+            "EnergyCount": 50
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegLo": 51
+          },
+          "expect": {
+            "Stale": false,
+            "CommFault": false,
+            "EnergyCount": 51
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable tắt không chấp nhận Done và không phát Req",
+      "steps": [
+        {
+          "in": {
+            "Enable": false,
+            "DrvDone": true,
+            "RegHi": 7,
+            "RegLo": 8
+          },
+          "scans": 5,
+          "expect_each": {
+            "DrvReq": false,
+            "EnergyCount": 0,
+            "Valid": false,
+            "Stale": true
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false,
+            "Enable": true
+          },
+          "expect": {
+            "Valid": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "EnergyCount": 458760,
+            "Stale": false
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "DrvReq": false,
+            "EnergyCount": 458760,
+            "Stale": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Done chỉ lấy cạnh mới và Busy chặn Req",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvBusy": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "DrvReq": false
+          }
+        },
+        {
+          "in": {
+            "DrvBusy": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "in": {
+            "DrvBusy": true
+          },
+          "expect": {
+            "DrvReq": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true,
+            "RegHi": 0,
+            "RegLo": 10
+          },
+          "expect": {
+            "EnergyCount": 10
+          }
+        },
+        {
+          "in": {
+            "RegLo": 20
+          },
+          "expect": {
+            "EnergyCount": 10
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          }
+        },
+        {
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "EnergyCount": 20
+          }
+        }
+      ]
+    }
+  ]
+}

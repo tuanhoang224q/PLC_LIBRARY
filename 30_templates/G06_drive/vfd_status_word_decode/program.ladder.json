@@ -1,0 +1,1883 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_status_word_decode",
+  "title": "vfd_status_word_decode",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Always",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StatusWord",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "UnsignedStatus",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Ready",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Warning",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AtSetpoint",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit5",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit6",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit7",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit8",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit9",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit10",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit11",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit12",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit13",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit14",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Bit15",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Quotient",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Half",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Twice",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Remainder",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Always": "X000",
+      "CommOK": "X001",
+      "StatusWord": "D0",
+      "UnsignedStatus": "D1",
+      "Ready": "Y000",
+      "Running": "Y001",
+      "Fault": "Y002",
+      "Warning": "Y003",
+      "AtSetpoint": "Y004",
+      "Bit5": "Y005",
+      "Bit6": "Y006",
+      "Bit7": "Y007",
+      "Bit8": "Y010",
+      "Bit9": "Y011",
+      "Bit10": "Y012",
+      "Bit11": "Y013",
+      "Bit12": "Y014",
+      "Bit13": "Y015",
+      "Bit14": "Y016",
+      "Bit15": "Y017",
+      "Quotient": "D3",
+      "Half": "D5",
+      "Twice": "D7",
+      "Remainder": "D9"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Signed INT to DINT",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_DINT",
+        "src": "StatusWord",
+        "dst": "UnsignedStatus",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "UnsignedStatus = UnsignedStatus ADD 65536",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 65536
+        },
+        "out": "UnsignedStatus",
+        "condition": {
+          "op": "compare",
+          "operator": "LT",
+          "in1": "UnsignedStatus",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Quotient = UnsignedStatus DIV 1",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Ready: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Ready",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Quotient = UnsignedStatus DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Running: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Running",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Quotient = UnsignedStatus DIV 4",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 4
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Fault: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Fault",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Quotient = UnsignedStatus DIV 8",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 8
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Warning: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Warning",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Quotient = UnsignedStatus DIV 16",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 16
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "AtSetpoint: normal",
+      "action": {
+        "kind": "coil",
+        "target": "AtSetpoint",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Quotient = UnsignedStatus DIV 32",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 32
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Bit5: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit5",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Quotient = UnsignedStatus DIV 64",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 64
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Bit6: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit6",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "Quotient = UnsignedStatus DIV 128",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 128
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r40",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r41",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r42",
+      "comment": "Bit7: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit7",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r43",
+      "comment": "Quotient = UnsignedStatus DIV 256",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 256
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r44",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r45",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r46",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r47",
+      "comment": "Bit8: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit8",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r48",
+      "comment": "Quotient = UnsignedStatus DIV 512",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 512
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r49",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r50",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r51",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r52",
+      "comment": "Bit9: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit9",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r53",
+      "comment": "Quotient = UnsignedStatus DIV 1024",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 1024
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r54",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r55",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r56",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r57",
+      "comment": "Bit10: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit10",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r58",
+      "comment": "Quotient = UnsignedStatus DIV 2048",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 2048
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r59",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r60",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r61",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r62",
+      "comment": "Bit11: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit11",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r63",
+      "comment": "Quotient = UnsignedStatus DIV 4096",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 4096
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r64",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r65",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r66",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r67",
+      "comment": "Bit12: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit12",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r68",
+      "comment": "Quotient = UnsignedStatus DIV 8192",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 8192
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r69",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r70",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r71",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r72",
+      "comment": "Bit13: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit13",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r73",
+      "comment": "Quotient = UnsignedStatus DIV 16384",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 16384
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r74",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r75",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r76",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r77",
+      "comment": "Bit14: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit14",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r78",
+      "comment": "Quotient = UnsignedStatus DIV 32768",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "UnsignedStatus",
+        "in2": {
+          "type": "DINT",
+          "value": 32768
+        },
+        "out": "Quotient",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r79",
+      "comment": "Half = Quotient DIV 2",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Quotient",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Half",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r80",
+      "comment": "Twice = Half MUL 2",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Half",
+        "in2": {
+          "type": "DINT",
+          "value": 2
+        },
+        "out": "Twice",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r81",
+      "comment": "Remainder = Quotient SUB Twice",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Quotient",
+        "in2": "Twice",
+        "out": "Remainder",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r82",
+      "comment": "Bit15: normal",
+      "action": {
+        "kind": "coil",
+        "target": "Bit15",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Remainder",
+              "in2": {
+                "type": "DINT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 923,
+      "page_end": 925
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 582
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 689,
+      "page_end": 697
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 343,
+      "page_end": 350
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "Educational simulation; no physical drive.",
+    "Bit weights are configurable illustrative conventions and require drive manual.",
+    "Driver inputs sampled each scan; outputs sampled after the scan."
+  ]
+}

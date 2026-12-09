@@ -1,0 +1,152 @@
+{
+  "template": "slave_setpoint_status",
+  "scan_ms": 100,
+  "invariants": [
+    "StatusWord >= 0",
+    "StatusWord <= 15",
+    "not (Accept and SpReject)",
+    "not (Accept and not Remote)",
+    "not (Accept and not Enable)"
+  ],
+  "cases": [
+    {
+      "name": "Boundaries and invalid retain old SP",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Remote": true,
+            "SpRequest": 0
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 0,
+            "SpReject": false,
+            "StatusWord": 4
+          }
+        },
+        {
+          "in": {
+            "SpRequest": 1000
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 1000,
+            "SpReject": false
+          }
+        },
+        {
+          "in": {
+            "SpRequest": 1001
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 1000,
+            "SpReject": true,
+            "StatusWord": 12
+          }
+        },
+        {
+          "in": {
+            "SpRequest": -1
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 1000,
+            "SpReject": true
+          }
+        },
+        {
+          "in": {
+            "SpRequest": 500
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 500,
+            "SpReject": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local reject and status weighted bits",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Remote": false,
+            "SpRequest": 200,
+            "Running": true,
+            "Fault": true
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 0,
+            "SpReject": true,
+            "StatusWord": 11
+          }
+        },
+        {
+          "in": {
+            "Remote": true
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 200,
+            "SpReject": false,
+            "StatusWord": 7
+          }
+        },
+        {
+          "in": {
+            "Fault": false,
+            "Running": false
+          },
+          "scans": 1,
+          "expect": {
+            "StatusWord": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable disabled hold SP and zero status",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Remote": true,
+            "SpRequest": 100
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 100
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "SpRequest": 900,
+            "Fault": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "SpApplied": 100,
+            "SpReject": false,
+            "StatusWord": 0
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 1,
+          "expect": {
+            "SpApplied": 900,
+            "StatusWord": 6
+          }
+        }
+      ]
+    }
+  ]
+}

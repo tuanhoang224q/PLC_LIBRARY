@@ -1,0 +1,3292 @@
+{
+  "template": "tank_mixing",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa step; expect_each kiểm từng scan, mỗi case cold start. Các kỳ vọng được thiết kế từ bảng bước và thời gian, không lấy từ mô hình.",
+  "invariants": [
+    "(Idle OR FillA OR FillB OR Mix OR Drain OR Tail)",
+    "NOT (Idle AND FillA)",
+    "NOT (Idle AND FillB)",
+    "NOT (Idle AND Mix)",
+    "NOT (Idle AND Drain)",
+    "NOT (Idle AND Tail)",
+    "NOT (FillA AND FillB)",
+    "NOT (FillA AND Mix)",
+    "NOT (FillA AND Drain)",
+    "NOT (FillA AND Tail)",
+    "NOT (FillB AND Mix)",
+    "NOT (FillB AND Drain)",
+    "NOT (FillB AND Tail)",
+    "NOT (Mix AND Drain)",
+    "NOT (Mix AND Tail)",
+    "NOT (Drain AND Tail)",
+    "NOT (ValveA AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (ValveB AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (Mixer AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (ValveDrain AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (Mixer AND NOT LevelLow)",
+    "NOT (ValveA AND ValveB)",
+    "NOT ((ValveA OR ValveB) AND ValveDrain)"
+  ],
+  "cases": [
+    {
+      "name": "Chu trình đầy đủ và biên timer chính xác",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "MixTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "MixTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "TailTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false,
+            "TailTimer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Low chưa đủ điều kiện kết thúc nạp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelMid": true,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại FillA và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại FillB và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Mix và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Drain và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "MixTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "MixTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Tail và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "MixTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "MixTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop đồng thời Start từ Idle",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout FillA chốt lỗi và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false,
+            "FillATimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true,
+            "FillATimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout FillB chốt lỗi và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false,
+            "FillBTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true,
+            "FillBTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Drain chốt lỗi và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "MixTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "MixTimer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "DrainTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true,
+            "DrainTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ HighHighOK tại FillA",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "HighHighOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "HighHighOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ OverloadOK tại Mix",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ HighHighOK tại FillB",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "HighHighOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "HighHighOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất mức khi xử lý",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mức mâu thuẫn và lỗi ưu tiên Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "LevelHigh": true,
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset giữa chuỗi không khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến đến đúng hạn nạp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop đúng hạn timer xử lý",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CycleMode lặp và Stop không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "MixTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "MixTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "CycleMode": true
+          },
+          "scans": 20,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Low bật lại reset thời gian xả thêm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": true,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": true,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": true,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": true,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 100,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": true,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "MixTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": true,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "MixTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "TailTimer.Q": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false
+          },
+          "scans": 20,
+          "expect_each": {
+            "Idle": false,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": true,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "FillA": false,
+            "FillB": false,
+            "Mix": false,
+            "Drain": false,
+            "Tail": false,
+            "ValveA": false,
+            "ValveB": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,952 @@
+{
+  "schema_version": "1.1",
+  "id": "alarm_first_out",
+  "title": "Báo trip first-out bốn nguồn",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Src1",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Src2",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Src3",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Src4",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StartBtn",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Active1",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Active2",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Active3",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Active4",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FirstOut1",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FirstOut2",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FirstOut3",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FirstOut4",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "TripOK",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "MachineRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FirstOutCode",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ResetPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AllClear",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AnyTrip",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Bắt cạnh lên Reset",
+      "action": {
+        "kind": "coil",
+        "target": "ResetPulse",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Bắt cạnh lên Start",
+      "action": {
+        "kind": "coil",
+        "target": "StartPulse",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartBtn",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevStart",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Tất cả nguồn trip đã về thấp",
+      "action": {
+        "kind": "coil",
+        "target": "AllClear",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Src1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Src2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Src3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Src4",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Xóa Active1 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "Active1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Xóa FirstOut1 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Xóa Active2 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "Active2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Xóa FirstOut2 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Xóa Active3 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "Active3",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Xóa FirstOut3 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut3",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Xóa Active4 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "Active4",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Xóa FirstOut4 khi reset và mọi nguồn hết",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut4",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AllClear",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Ưu tiên nguồn 1 khi chưa có FirstOut",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Src1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut4",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Chốt Active1 ngay khi nguồn lên",
+      "action": {
+        "kind": "coil",
+        "target": "Active1",
+        "condition": {
+          "op": "contact",
+          "ref": "Src1",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Ưu tiên nguồn 2 khi chưa có FirstOut",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Src2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut4",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Chốt Active2 ngay khi nguồn lên",
+      "action": {
+        "kind": "coil",
+        "target": "Active2",
+        "condition": {
+          "op": "contact",
+          "ref": "Src2",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Ưu tiên nguồn 3 khi chưa có FirstOut",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut3",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Src3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut4",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Chốt Active3 ngay khi nguồn lên",
+      "action": {
+        "kind": "coil",
+        "target": "Active3",
+        "condition": {
+          "op": "contact",
+          "ref": "Src3",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Ưu tiên nguồn 4 khi chưa có FirstOut",
+      "action": {
+        "kind": "coil",
+        "target": "FirstOut4",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Src4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FirstOut4",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Chốt Active4 ngay khi nguồn lên",
+      "action": {
+        "kind": "coil",
+        "target": "Active4",
+        "condition": {
+          "op": "contact",
+          "ref": "Src4",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Có ít nhất một nguồn trip còn chốt",
+      "action": {
+        "kind": "coil",
+        "target": "AnyTrip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Active1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active4",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Cấm máy chạy khi còn Active",
+      "action": {
+        "kind": "coil",
+        "target": "TripOK",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Active1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Active2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Active3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Active4",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Giữ chạy với StopOK và TripOK",
+      "action": {
+        "kind": "coil",
+        "target": "MachineRun",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "MachineRun",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "StartPulse",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TripOK",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Mặc định mã 0 mỗi scan",
+      "action": {
+        "kind": "move",
+        "dst": "FirstOutCode",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Gán mã nguồn FirstOut 1",
+      "action": {
+        "kind": "move",
+        "dst": "FirstOutCode",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "FirstOut1",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Gán mã nguồn FirstOut 2",
+      "action": {
+        "kind": "move",
+        "dst": "FirstOutCode",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "FirstOut2",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Gán mã nguồn FirstOut 3",
+      "action": {
+        "kind": "move",
+        "dst": "FirstOutCode",
+        "src": {
+          "type": "INT",
+          "value": 3
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "FirstOut3",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Gán mã nguồn FirstOut 4",
+      "action": {
+        "kind": "move",
+        "dst": "FirstOutCode",
+        "src": {
+          "type": "INT",
+          "value": 4
+        },
+        "condition": {
+          "op": "contact",
+          "ref": "FirstOut4",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Lưu Reset cuối scan",
+      "action": {
+        "kind": "coil",
+        "target": "PrevReset",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Lưu Start cuối scan",
+      "action": {
+        "kind": "coil",
+        "target": "PrevStart",
+        "condition": {
+          "op": "contact",
+          "ref": "StartBtn",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Src1": "X000",
+      "Src2": "X001",
+      "Src3": "X002",
+      "Src4": "X003",
+      "Reset": "X004",
+      "StartBtn": "X005",
+      "StopOK": "X006",
+      "Active1": "Y000",
+      "Active2": "Y001",
+      "Active3": "Y002",
+      "Active4": "Y003",
+      "FirstOut1": "Y004",
+      "FirstOut2": "Y005",
+      "FirstOut3": "Y006",
+      "FirstOut4": "Y007",
+      "TripOK": "Y010",
+      "MachineRun": "Y011",
+      "FirstOutCode": "D0",
+      "ResetPulse": "M0",
+      "StartPulse": "M1",
+      "PrevReset": "M2",
+      "PrevStart": "M3",
+      "AllClear": "M4",
+      "AnyTrip": "M5"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 97,
+      "page_end": 99
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 334,
+      "page_end": 336
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 830,
+      "page_end": 830
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 151,
+      "page_end": 157
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 197,
+      "page_end": 201
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 386,
+      "page_end": 388
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 38,
+      "page_end": 39
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 261,
+      "page_end": 262
+    }
+  ],
+  "assumptions": [
+    "Scan mô phỏng 100 ms và nguồn được chụp đồng thời đầu scan.",
+    "Nguồn thấp đồng thời và cạnh Reset mới là điều kiện kết thúc chuỗi trip.",
+    "Hai hoặc nhiều nguồn lần đầu cùng scan ưu tiên Src1 rồi Src2 rồi Src3 rồi Src4.",
+    "Active/FirstOut không lưu qua cold start, lệnh chạy không tự tái khởi động sau trip.",
+    "StopOK TRUE khi khỏe; E-Stop độc lập phần cứng."
+  ]
+}

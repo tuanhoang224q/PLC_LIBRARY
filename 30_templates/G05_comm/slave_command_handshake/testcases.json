@@ -1,0 +1,226 @@
+{
+  "template": "slave_command_handshake",
+  "scan_ms": 100,
+  "invariants": [
+    "not (ResetFaultPulse and not IsReset)",
+    "not (StartAllowed and Fault)",
+    "not (StartAllowed and not LocalStopOK)",
+    "not (NewCommand and not Enable)"
+  ],
+  "cases": [
+    {
+      "name": "Start Stop duplicate and sequence wrap",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "LocalStopOK": true,
+            "CmdSeq": 1,
+            "CmdCode": 1,
+            "Heartbeat": 1
+          },
+          "scans": 1,
+          "expect": {
+            "Running": true,
+            "AckSeq": 1,
+            "CmdResult": 0
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect": {
+            "Running": true,
+            "NewCommand": false
+          }
+        },
+        {
+          "in": {
+            "CmdCode": 2
+          },
+          "scans": 2,
+          "expect": {
+            "Running": true
+          }
+        },
+        {
+          "in": {
+            "CmdSeq": 2
+          },
+          "scans": 1,
+          "expect": {
+            "Running": false,
+            "AckSeq": 2
+          }
+        },
+        {
+          "in": {
+            "CmdSeq": -32768,
+            "CmdCode": 1
+          },
+          "scans": 1,
+          "expect": {
+            "Running": true,
+            "AckSeq": -32768
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fault blocks start; stop always works; reset pulses",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "LocalStopOK": false,
+            "Fault": true,
+            "CmdCode": 1,
+            "CmdSeq": 1
+          },
+          "scans": 1,
+          "expect": {
+            "Running": false,
+            "CmdResult": 2
+          }
+        },
+        {
+          "in": {
+            "CmdSeq": 2,
+            "CmdCode": 2
+          },
+          "scans": 1,
+          "expect": {
+            "CmdResult": 0,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "CmdSeq": 3,
+            "CmdCode": 3
+          },
+          "scans": 1,
+          "expect": {
+            "ResetFaultPulse": true,
+            "CmdResult": 0
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect": {
+            "ResetFaultPulse": false
+          }
+        },
+        {
+          "in": {
+            "CmdSeq": 4,
+            "CmdCode": 9
+          },
+          "scans": 1,
+          "expect": {
+            "CmdResult": 1,
+            "AckSeq": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog loss and heartbeat recovery",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "LocalStopOK": true,
+            "StopOnLoss": true,
+            "CmdSeq": 1,
+            "CmdCode": 1,
+            "Heartbeat": 1
+          },
+          "scans": 1,
+          "expect": {
+            "Running": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 32,
+          "expect": {
+            "MasterLost": true,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "Heartbeat": 2
+          },
+          "scans": 1,
+          "expect": {
+            "MasterLost": false
+          }
+        },
+        {
+          "in": {
+            "CmdSeq": 2,
+            "CmdCode": 1
+          },
+          "scans": 1,
+          "expect": {
+            "Running": true
+          }
+        },
+        {
+          "in": {
+            "StopOnLoss": false
+          },
+          "scans": 32,
+          "expect": {
+            "MasterLost": true,
+            "Running": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable off blocks commands and watchdog",
+      "steps": [
+        {
+          "in": {
+            "Enable": false,
+            "CmdSeq": 1,
+            "CmdCode": 1,
+            "LocalStopOK": true
+          },
+          "scans": 35,
+          "expect": {
+            "Running": false,
+            "MasterLost": false,
+            "AckSeq": 0
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 1,
+          "expect": {
+            "Running": true,
+            "AckSeq": 1
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "CmdSeq": 2,
+            "CmdCode": 2
+          },
+          "scans": 1,
+          "expect": {
+            "Running": true,
+            "AckSeq": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,713 @@
+{
+  "template": "axis_move_absolute_handshake",
+  "scan_ms": 100,
+  "invariants": [
+    "not AxMoveAbsExec or (Enable and StopOK and AxPowered and AxHomed and not AxError and not Alarm)",
+    "not AxMoveAbsExec or Active",
+    "not AxMoveAbsExec or (AxTargetPos >= SoftMin and AxTargetPos <= SoftMax)",
+    "not Alarm or not AxMoveAbsExec",
+    "not AxMoveRelExec",
+    "not AxHomeExec",
+    "not AxVelExec",
+    "not AxEnable or (Enable and StopOK and not AxError)"
+  ],
+  "cases": [
+    {
+      "name": "vị trí 1 và handshake",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxMoveAbsExec": true,
+            "AxTargetPos": 5000
+          }
+        },
+        {
+          "scans": 3,
+          "in": {
+            "AxBusy": true
+          },
+          "expect_each": {
+            "AxMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": true,
+            "AxBusy": false
+          },
+          "expect": {
+            "AxMoveAbsExec": false,
+            "InPosition": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": false,
+            "AxDone": false
+          },
+          "expect": {
+            "InPosition": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 preset và biên giới hạn",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 4,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxTargetPos": -10000,
+            "AxMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": true
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": false,
+            "AxDone": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Idx": 3,
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxTargetPos": 10000,
+            "AxMoveAbsExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Index sai bị từ chối",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 0,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "RejectFault": true,
+            "AxMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": false,
+            "Ack": true
+          },
+          "expect": {
+            "RejectFault": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Ack": false,
+            "Idx": 5
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "RejectFault": true,
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "preset ngoài soft limit",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 10001,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "RejectFault": true,
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "chưa homed",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxMoveAbsExec": false,
+            "RejectFault": true,
+            "AxTargetPos": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "giới hạn chiều dương",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": false,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": false,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LimitPosOK": false
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "giới hạn chiều âm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": false,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 2,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop giữa di chuyển",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxMoveAbsExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable mất",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "AxMoveAbsExec": false,
+            "AxEnable": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "lỗi và Ack không tự chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxError": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxError": false
+          },
+          "expect": {
+            "Alarm": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Ack": false
+          },
+          "expect": {
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aborted",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxAborted": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxMoveAbsExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxAborted": false,
+            "MoveCmd": false
+          },
+          "expect": {
+            "Alarm": true,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "watchdog 20s",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          }
+        },
+        {
+          "scans": 202,
+          "in": {
+            "AxBusy": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "khóa target khi Idx thay đổi",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "AxTargetPos": 5000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Idx": 2,
+            "AxBusy": true
+          },
+          "expect": {
+            "AxTargetPos": 5000,
+            "AxMoveAbsExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "soft min max đảo",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": 10000,
+            "SoftMax": -10000,
+            "Idx": 1,
+            "Preset1": 5000,
+            "Preset2": -5000,
+            "Preset3": 10000,
+            "Preset4": -10000,
+            "AxActPos": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MoveCmd": true
+          },
+          "expect": {
+            "RejectFault": true,
+            "AxMoveAbsExec": false
+          }
+        }
+      ]
+    }
+  ]
+}

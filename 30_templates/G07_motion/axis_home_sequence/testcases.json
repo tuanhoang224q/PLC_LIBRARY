@@ -1,0 +1,511 @@
+{
+  "template": "axis_home_sequence",
+  "scan_ms": 100,
+  "invariants": [
+    "not AxHomeExec or (Enable and StopOK and AxPowered and not AxError and not Alarm and LimitNegOK and LimitPosOK)",
+    "not AxHomeExec or Active",
+    "not Alarm or not AxHomeExec",
+    "not HomedLatch or (AxPowered and Enable and not AxError)",
+    "not AxMoveAbsExec",
+    "not AxMoveRelExec",
+    "not AxVelExec",
+    "not AxEnable or (Enable and StopOK and not AxError)"
+  ],
+  "cases": [
+    {
+      "name": "home thành công và giữ latch",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "HomeCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        },
+        {
+          "scans": 3,
+          "in": {
+            "AxBusy": true
+          },
+          "expect_each": {
+            "AxHomeExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": true,
+            "AxHomed": true,
+            "AxBusy": false
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "HomedLatch": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": false,
+            "HomeCmd": false
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "HomedLatch": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop trong lúc home không chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Axis error chốt alarm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxError": true
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "Alarm": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxError": false
+          },
+          "expect": {
+            "Alarm": true,
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Ack": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aborted chốt alarm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxAborted": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxAborted": false,
+            "HomeCmd": false
+          },
+          "expect": {
+            "Alarm": true,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout homing 30s",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          }
+        },
+        {
+          "scans": 302,
+          "in": {
+            "AxBusy": true
+          },
+          "expect": {
+            "Alarm": true,
+            "AxHomeExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "chưa ready và hành trình chặn",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": false,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": false,
+            "AxStandstill": true,
+            "LimitNegOK": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": false,
+            "LimitNegOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LimitPosOK": false
+          },
+          "expect": {
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LimitPosOK": true
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "Active": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "mất công suất xóa homed",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxDone": true
+          },
+          "expect": {
+            "HomedLatch": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": false,
+            "AxDone": false,
+            "AxPowered": false
+          },
+          "expect": {
+            "HomedLatch": false,
+            "AxHomeExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable tắt ngăn home",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "mất giới hạn âm khi đang home không tự chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxPowered": true,
+            "AxHomed": false,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -10000,
+            "SoftMax": 10000,
+            "HomeCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LimitNegOK": false
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "Active": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LimitNegOK": true
+          },
+          "expect": {
+            "AxHomeExec": false,
+            "Active": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": false
+          },
+          "expect": {
+            "AxHomeExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "HomeCmd": true
+          },
+          "expect": {
+            "AxHomeExec": true
+          }
+        }
+      ]
+    }
+  ]
+}

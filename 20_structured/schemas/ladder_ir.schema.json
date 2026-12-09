@@ -1,12 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:plclib:ladder_ir:1.0",
+  "$id": "urn:plclib:ladder_ir:1.1",
   "title": "ladder_ir",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
     },
     "id": {
       "type": "string",
@@ -17,7 +20,10 @@
       "minLength": 1
     },
     "profile": {
-      "const": "core_scan_v1"
+      "enum": [
+        "core_scan_v1",
+        "analog_v1"
+      ]
     },
     "scan": {
       "type": "object",
@@ -50,7 +56,10 @@
             "enum": [
               "BOOL",
               "TON",
-              "CTU"
+              "CTU",
+              "INT",
+              "DINT",
+              "REAL"
             ]
           },
           "role": {
@@ -62,7 +71,10 @@
             ]
           },
           "initial": {
-            "const": false
+            "type": [
+              "boolean",
+              "number"
+            ]
           },
           "retentive": {
             "const": false
@@ -73,6 +85,80 @@
           "type",
           "role",
           "retentive"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "INT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "initial": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "DINT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "initial": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "REAL"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "initial": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "BOOL",
+                    "TON",
+                    "CTU"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "initial": {
+                  "const": false
+                }
+              }
+            }
+          }
         ]
       }
     },
@@ -178,6 +264,137 @@
                   "reset",
                   "preset"
                 ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "move"
+                  },
+                  "condition": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "src": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "dst": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "condition",
+                  "src",
+                  "dst"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "math"
+                  },
+                  "condition": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "operator": {
+                    "enum": [
+                      "ADD",
+                      "SUB",
+                      "MUL",
+                      "DIV"
+                    ]
+                  },
+                  "in1": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "in2": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "out": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "condition",
+                  "operator",
+                  "in1",
+                  "in2",
+                  "out"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "convert"
+                  },
+                  "condition": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "operator": {
+                    "enum": [
+                      "INT_TO_REAL",
+                      "DINT_TO_REAL",
+                      "REAL_TO_INT",
+                      "REAL_TO_DINT",
+                      "INT_TO_DINT"
+                    ]
+                  },
+                  "src": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "dst": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "condition",
+                  "operator",
+                  "src",
+                  "dst"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "limit"
+                  },
+                  "condition": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "mn": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "in": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "mx": {
+                    "$ref": "#/$defs/operand"
+                  },
+                  "out": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "condition",
+                  "mn",
+                  "in",
+                  "mx",
+                  "out"
+                ]
               }
             ]
           }
@@ -201,7 +418,7 @@
           },
           "additionalProperties": {
             "type": "string",
-            "pattern": "^(X[0-7]+|Y[0-7]+|M[0-9]+|T[0-9]+|C[0-9]+)$"
+            "pattern": "^(X[0-7]+|Y[0-7]+|M[0-9]+|T[0-9]+|C[0-9]+|D[0-9]+)$"
           }
         }
       },
@@ -307,8 +524,395 @@
             "op",
             "children"
           ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "compare"
+            },
+            "operator": {
+              "enum": [
+                "GT",
+                "GE",
+                "LT",
+                "LE",
+                "EQ",
+                "NE"
+              ]
+            },
+            "in1": {
+              "$ref": "#/$defs/operand"
+            },
+            "in2": {
+              "$ref": "#/$defs/operand"
+            }
+          },
+          "required": [
+            "op",
+            "operator",
+            "in1",
+            "in2"
+          ]
+        }
+      ]
+    },
+    "operand": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "INT",
+                "DINT",
+                "REAL"
+              ]
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        }
+      ]
+    },
+    "core_expr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "contact"
+            },
+            "ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.Q)?$"
+            },
+            "negated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "ref",
+            "negated"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "series",
+                "parallel"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/core_expr"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "children"
+          ]
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "const": "core_scan_v1"
+          }
+        }
+      },
+      "then": {
+        "title": "ladder_ir",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": "1.0"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile": {
+            "const": "core_scan_v1"
+          },
+          "scan": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "execution": {
+                "const": "top_to_bottom_immediate"
+              },
+              "startup": {
+                "const": "cold_nonretentive"
+              }
+            },
+            "required": [
+              "execution",
+              "startup"
+            ]
+          },
+          "variables": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                "type": {
+                  "enum": [
+                    "BOOL",
+                    "TON",
+                    "CTU"
+                  ]
+                },
+                "role": {
+                  "enum": [
+                    "input",
+                    "output",
+                    "internal",
+                    "instance"
+                  ]
+                },
+                "initial": {
+                  "const": false
+                },
+                "retentive": {
+                  "const": false
+                }
+              },
+              "required": [
+                "name",
+                "type",
+                "role",
+                "retentive"
+              ]
+            }
+          },
+          "rungs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                "comment": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "action": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "coil"
+                        },
+                        "target": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                        },
+                        "mode": {
+                          "enum": [
+                            "normal",
+                            "set",
+                            "reset"
+                          ]
+                        },
+                        "condition": {
+                          "$ref": "#/$defs/core_expr"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "mode",
+                        "condition"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "ton"
+                        },
+                        "instance": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                        },
+                        "input": {
+                          "$ref": "#/$defs/core_expr"
+                        },
+                        "preset_ms": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "instance",
+                        "input",
+                        "preset_ms"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "ctu"
+                        },
+                        "instance": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                        },
+                        "count": {
+                          "$ref": "#/$defs/core_expr"
+                        },
+                        "reset": {
+                          "$ref": "#/$defs/core_expr"
+                        },
+                        "preset": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 32767
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "instance",
+                        "count",
+                        "reset",
+                        "preset"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "comment",
+                "action"
+              ]
+            }
+          },
+          "bindings": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mitsubishi_fx3u": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(X[0-7]+|Y[0-7]+|M[0-9]+|T[0-9]+|C[0-9]+)$"
+                }
+              }
+            },
+            "required": [
+              "mitsubishi_fx3u"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "doc_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{12}(~[0-9]+)?$"
+                },
+                "page_start": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "page_end": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "doc_id",
+                "page_start",
+                "page_end"
+              ]
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "schema_version",
+          "id",
+          "title",
+          "profile",
+          "scan",
+          "variables",
+          "rungs",
+          "bindings",
+          "sources",
+          "assumptions"
+        ]
+      },
+      "else": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1"
+          }
+        }
+      }
+    }
+  ]
 }

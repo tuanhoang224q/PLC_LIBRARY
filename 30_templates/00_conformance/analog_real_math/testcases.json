@@ -1,0 +1,75 @@
+{
+  "template": "analog_real_math",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [],
+  "cases": [
+    {
+      "name": "negative truncate all operations",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "R": -3.75,
+            "I": -7,
+            "D": 100000
+          },
+          "expect_each": {
+            "RI": -7,
+            "RD": 100000,
+            "TI": -3,
+            "TD": -3,
+            "Add": -1.25,
+            "Sub": -6.25,
+            "Mul": -9.375,
+            "Div": {
+              "value": -1.5,
+              "tol": 1e-06
+            },
+            "DSum": 100001,
+            "DDiff": 99999,
+            "DLimit": 100,
+            "DQuot": -33333
+          }
+        },
+        {
+          "in": {
+            "R": 3.75,
+            "D": 2147483647
+          },
+          "expect_each": {
+            "TI": 3,
+            "TD": 3,
+            "DSum": -2147483648,
+            "DQuot": -715827882
+          }
+        },
+        {
+          "in": {
+            "R": 0.1,
+            "D": -2147483648
+          },
+          "expect_each": {
+            "TI": 0,
+            "TD": 0,
+            "DDiff": 2147483647,
+            "DLimit": -100,
+            "DQuot": 715827882
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "R": 22
+          },
+          "scans": 2,
+          "expect_each": {
+            "TI": 0,
+            "TD": 0,
+            "Add": 2.6
+          }
+        }
+      ]
+    }
+  ]
+}

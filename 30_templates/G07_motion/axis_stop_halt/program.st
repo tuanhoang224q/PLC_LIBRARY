@@ -1,0 +1,67 @@
+(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)
+PROGRAM axis_stop_halt
+VAR
+    Enable : BOOL := FALSE;
+    StopOK : BOOL := FALSE;
+    AxPowered : BOOL := FALSE;
+    AxHomed : BOOL := FALSE;
+    AxStandstill : BOOL := FALSE;
+    AxBusy : BOOL := FALSE;
+    AxDone : BOOL := FALSE;
+    AxError : BOOL := FALSE;
+    AxAborted : BOOL := FALSE;
+    LimitPosOK : BOOL := FALSE;
+    LimitNegOK : BOOL := FALSE;
+    AxActPos : DINT := DINT#0;
+    AxErrorId : INT := INT#0;
+    AxEnable : BOOL := FALSE;
+    AxResetExec : BOOL := FALSE;
+    AxHomeExec : BOOL := FALSE;
+    AxMoveAbsExec : BOOL := FALSE;
+    AxMoveRelExec : BOOL := FALSE;
+    AxVelExec : BOOL := FALSE;
+    AxStopExec : BOOL := FALSE;
+    AxHaltExec : BOOL := FALSE;
+    AxJogFwd : BOOL := FALSE;
+    AxJogRev : BOOL := FALSE;
+    AxTargetPos : DINT := DINT#0;
+    AxDistance : DINT := DINT#0;
+    AxVelocity : DINT := DINT#0;
+    StartPB : BOOL := FALSE;
+    HaltPB : BOOL := FALSE;
+    StopPB : BOOL := FALSE;
+    AlarmAck : BOOL := FALSE;
+    Alarm : BOOL := FALSE;
+    StopLocked : BOOL := FALSE;
+    RunPending : BOOL := FALSE;
+    HaltPending : BOOL := FALSE;
+    StopPending : BOOL := FALSE;
+    PrevStart : BOOL := FALSE;
+    StartRise : BOOL := FALSE;
+    StopTimeout : BOOL := FALSE;
+    RunTimer : TON;
+    StopTimer : TON;
+    HaltTimer : TON;
+END_VAR
+StartRise := (StartPB AND NOT PrevStart);
+RunTimer(IN := (RunPending AND NOT AxBusy AND NOT AxDone AND NOT AxError AND NOT AxAborted), PT := T#5000ms);
+HaltTimer(IN := (HaltPending AND NOT AxDone AND NOT AxError AND NOT AxAborted), PT := T#3000ms);
+StopTimer(IN := (StopLocked AND NOT AxStandstill), PT := T#3000ms);
+StopTimeout := StopTimer.Q;
+IF (AlarmAck AND AxStandstill AND NOT AxError AND StopOK AND Enable AND NOT StopPB AND NOT StartPB) THEN Alarm := FALSE; END_IF;
+IF (RunTimer.Q OR HaltTimer.Q OR StopTimeout OR AxError OR AxAborted) THEN Alarm := TRUE; END_IF;
+IF (HaltPB AND RunPending AND NOT StopLocked AND NOT StopPending AND NOT Alarm AND Enable AND StopOK AND NOT AxError) THEN HaltPending := TRUE; END_IF;
+IF (AxDone OR AxError OR AxAborted OR StopPB OR NOT StopOK OR NOT Enable OR HaltPB OR Alarm OR NOT AxPowered OR NOT AxHomed OR NOT LimitPosOK) THEN RunPending := FALSE; END_IF;
+IF (AxDone OR AxError OR AxAborted OR StopPB OR NOT StopOK OR NOT Enable OR Alarm) THEN HaltPending := FALSE; END_IF;
+IF (StopPending AND (AxDone OR AxAborted OR AxError)) THEN StopPending := FALSE; END_IF;
+IF (StopLocked AND NOT StopPB AND NOT StopPending AND AxStandstill AND StopOK AND NOT AxError) THEN StopLocked := FALSE; END_IF;
+IF (StopPB OR NOT StopOK OR AxError OR StopTimeout) THEN StopLocked := TRUE; END_IF;
+IF (StopLocked AND NOT StopTimeout AND NOT AxStandstill AND NOT AxError AND NOT AxDone) THEN StopPending := TRUE; END_IF;
+IF (StartRise AND NOT HaltPB AND NOT StopPB AND NOT StopLocked AND NOT StopPending AND NOT HaltPending AND NOT Alarm AND AxStandstill AND AxPowered AND AxHomed AND Enable AND StopOK AND NOT AxError AND LimitPosOK) THEN RunPending := TRUE; END_IF;
+AxEnable := (Enable AND StopOK AND NOT AxError AND NOT StopTimeout AND NOT Alarm);
+AxVelExec := (RunPending AND NOT HaltPending AND NOT StopLocked AND NOT StopPending AND AxEnable AND AxHomed AND LimitPosOK);
+AxHaltExec := (HaltPending AND NOT StopLocked AND NOT StopPending AND AxEnable AND NOT AxDone AND NOT AxAborted);
+AxStopExec := (StopPending AND NOT StopTimeout AND NOT AxDone AND NOT AxAborted AND NOT AxError);
+IF AxEnable THEN AxVelocity := DINT#500; END_IF;
+PrevStart := StartPB;
+END_PROGRAM

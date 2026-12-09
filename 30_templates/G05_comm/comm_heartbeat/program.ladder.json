@@ -1,0 +1,463 @@
+{
+  "schema_version": "1.1",
+  "id": "comm_heartbeat",
+  "title": "Heartbeat Modbus với giám sát đối tác",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "LinkLost",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "SafeStateReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "TickReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PeerChanged",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PeerValid",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PeerHb",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TxHeartbeat",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LastPeer",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TickTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "WatchTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "DrvBusy": "X001",
+      "DrvDone": "X002",
+      "DrvError": "X003",
+      "DrvReq": "Y000",
+      "LinkLost": "Y001",
+      "SafeStateReq": "Y002",
+      "TickReset": "M0",
+      "PeerChanged": "M1",
+      "PeerValid": "M2",
+      "PeerHb": "D0",
+      "TxHeartbeat": "D1",
+      "LastPeer": "D2",
+      "TickTimer": "T0",
+      "WatchTimer": "T1"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Nhịp ghi heartbeat 1 giây",
+      "action": {
+        "kind": "ton",
+        "instance": "TickTimer",
+        "preset_ms": 1000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TickReset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Tạo khoảng nghỉ một scan cho TON",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "TickReset",
+        "condition": {
+          "op": "contact",
+          "ref": "TickTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Xung cập nhật TxHeartbeat, driver ghi và đọc tuần tự",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvReq",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TickTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvBusy",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Tăng heartbeat, giới hạn tránh overflow",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "TxHeartbeat",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "TxHeartbeat",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TickTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TxHeartbeat",
+              "in2": {
+                "type": "INT",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Wrap về 0 khi đạt 1000",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "TxHeartbeat",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TickTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "TxHeartbeat",
+              "in2": {
+                "type": "INT",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Dữ liệu đối tác đổi hoặc khởi tạo lần đầu",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PeerChanged",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "PeerValid",
+                  "negated": true
+                },
+                {
+                  "op": "compare",
+                  "operator": "NE",
+                  "in1": "PeerHb",
+                  "in2": "LastPeer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Lưu dữ liệu chỉ khi đọc thành công",
+      "action": {
+        "kind": "move",
+        "src": "PeerHb",
+        "dst": "LastPeer",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Có mẫu heartbeat hợp lệ",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "PeerValid",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Mất Enable hủy giá trị tham chiếu",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "PeerValid",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Đếm 3 giây không thấy heartbeat đổi",
+      "action": {
+        "kind": "ton",
+        "instance": "WatchTimer",
+        "preset_ms": 3000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PeerValid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PeerChanged",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Giám sát timeout dữ liệu không đổi",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "LinkLost",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WatchTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Yêu cầu tầng ứng dụng dừng an toàn",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "SafeStateReq",
+        "condition": {
+          "op": "contact",
+          "ref": "LinkLost",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1053,
+      "page_end": 1058
+    },
+    {
+      "doc_id": "475b34cc120d",
+      "page_start": 71,
+      "page_end": 76
+    },
+    {
+      "doc_id": "065d71170475",
+      "page_start": 10,
+      "page_end": 12
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    }
+  ],
+  "assumptions": [
+    "Mô hình tầng ứng dụng, driver Modbus được giả lập bằng input/output.",
+    "Scan 100 ms, TON không lưu, chỉ dùng cho đào tạo.",
+    "Driver nhận xung Req một scan và trả Done/Error một scan, không đồng thời."
+  ]
+}

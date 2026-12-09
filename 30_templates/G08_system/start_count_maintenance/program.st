@@ -1,0 +1,67 @@
+(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)
+PROGRAM start_count_maintenance
+VAR
+    MotorRunning : BOOL := FALSE;
+    StopOK : BOOL := FALSE;
+    OverloadOK : BOOL := FALSE;
+    ServiceAck : BOOL := FALSE;
+    FaultAck : BOOL := FALSE;
+    AckAuthorized : BOOL := FALSE;
+    RestoreReq : BOOL := FALSE;
+    RestoreTotal : DINT := DINT#0;
+    RestoreSinceService : DINT := DINT#0;
+    RestoreWindowStarts : INT := INT#0;
+    MaxStartsPerHour : INT := INT#0;
+    ServiceStartInterval : DINT := DINT#0;
+    TotalStarts : DINT := DINT#0;
+    StartsSinceService : DINT := DINT#0;
+    WindowStarts : INT := INT#0;
+    StartInhibit : BOOL := FALSE;
+    StartPermit : BOOL := FALSE;
+    ServiceDue : BOOL := FALSE;
+    Alarm : BOOL := FALSE;
+    ConfigFault : BOOL := FALSE;
+    RestoreFault : BOOL := FALSE;
+    Initialized : BOOL := FALSE;
+    RestoreActive : BOOL := FALSE;
+    WindowOpen : BOOL := FALSE;
+    WindowDone : BOOL := FALSE;
+    StartEdge : BOOL := FALSE;
+    ServiceAckPulse : BOOL := FALSE;
+    FaultAckPulse : BOOL := FALSE;
+    PrevMotorRunning : BOOL := FALSE;
+    PrevServiceAck : BOOL := FALSE;
+    PrevFaultAck : BOOL := FALSE;
+    WindowHalf1 : TON;
+    WindowHalf2 : TON;
+END_VAR
+RestoreActive := (RestoreReq AND NOT Initialized);
+IF (RestoreActive AND ((RestoreTotal < DINT#0) OR (RestoreSinceService < DINT#0) OR (RestoreWindowStarts < INT#0))) THEN RestoreFault := TRUE; END_IF;
+IF RestoreActive THEN TotalStarts := LIMIT(DINT#0, RestoreTotal, DINT#2147483647); END_IF;
+IF RestoreActive THEN StartsSinceService := LIMIT(DINT#0, RestoreSinceService, DINT#2147483647); END_IF;
+IF RestoreActive THEN WindowStarts := LIMIT(INT#0, RestoreWindowStarts, INT#32767); END_IF;
+IF (RestoreActive AND (WindowStarts > INT#0)) THEN WindowOpen := TRUE; END_IF;
+ConfigFault := ((MaxStartsPerHour <= INT#0) OR (ServiceStartInterval <= DINT#0));
+StartEdge := (Initialized AND MotorRunning AND NOT PrevMotorRunning);
+IF (StartEdge AND (NOT StopOK OR NOT OverloadOK OR StartInhibit OR ConfigFault OR RestoreFault)) THEN Alarm := TRUE; END_IF;
+WindowHalf1(IN := (WindowOpen AND Initialized), PT := T#1800000ms);
+WindowHalf2(IN := (WindowOpen AND WindowHalf1.Q AND Initialized), PT := T#1800000ms);
+WindowDone := (WindowOpen AND WindowHalf2.Q);
+IF WindowDone THEN WindowStarts := INT#0; END_IF;
+IF WindowDone THEN WindowOpen := FALSE; END_IF;
+IF (StartEdge AND NOT WindowOpen) THEN WindowOpen := TRUE; END_IF;
+IF (StartEdge AND (TotalStarts < DINT#2147483647)) THEN TotalStarts := LINT_TO_DINT((DINT_TO_LINT(TotalStarts) + DINT_TO_LINT(DINT#1))); END_IF;
+IF (StartEdge AND (StartsSinceService < DINT#2147483647)) THEN StartsSinceService := LINT_TO_DINT((DINT_TO_LINT(StartsSinceService) + DINT_TO_LINT(DINT#1))); END_IF;
+IF (StartEdge AND (WindowStarts < INT#32767)) THEN WindowStarts := LINT_TO_INT((INT_TO_LINT(WindowStarts) + INT_TO_LINT(INT#1))); END_IF;
+ServiceAckPulse := (Initialized AND ServiceAck AND NOT PrevServiceAck AND AckAuthorized);
+IF ServiceAckPulse THEN StartsSinceService := DINT#0; END_IF;
+StartInhibit := (WindowOpen AND (WindowStarts >= MaxStartsPerHour));
+FaultAckPulse := (Initialized AND FaultAck AND NOT PrevFaultAck AND AckAuthorized);
+IF (FaultAckPulse AND StopOK AND OverloadOK AND NOT MotorRunning AND NOT StartInhibit AND NOT ConfigFault AND NOT RestoreFault) THEN Alarm := FALSE; END_IF;
+ServiceDue := (StartsSinceService >= ServiceStartInterval);
+StartPermit := (Initialized AND StopOK AND OverloadOK AND NOT StartInhibit AND NOT ConfigFault AND NOT RestoreFault AND NOT Alarm);
+PrevMotorRunning := MotorRunning;
+PrevServiceAck := ServiceAck;
+PrevFaultAck := FaultAck;
+IF NOT Initialized THEN Initialized := TRUE; END_IF;
+END_PROGRAM

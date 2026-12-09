@@ -1,0 +1,1164 @@
+{
+  "session": "S41",
+  "phase": "GĐ 6.8",
+  "group": "G08_system",
+  "templates": {
+    "alarm_first_out": {
+      "lane": "A",
+      "rungs": 29,
+      "assumptions": [
+        "Scan mô phỏng 100 ms và nguồn được chụp đồng thời đầu scan.",
+        "Nguồn thấp đồng thời và cạnh Reset mới là điều kiện kết thúc chuỗi trip.",
+        "Hai hoặc nhiều nguồn lần đầu cùng scan ưu tiên Src1 rồi Src2 rồi Src3 rồi Src4.",
+        "Active/FirstOut không lưu qua cold start, lệnh chạy không tự tái khởi động sau trip.",
+        "StopOK TRUE khi khỏe; E-Stop độc lập phần cứng."
+      ],
+      "needs_user_review": [
+        "Xác nhận đấu dây và cấu hình IDE/PLC thật",
+        "Xác nhận xử lý HMI và thời gian thực tế"
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 97,
+          "claim": "FX3U S900–S999 annunciator và vùng lưu"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 334,
+          "claim": "FX3U ANS trễ lọc báo động"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 336,
+          "claim": "FX3U ANR/ANRP reset annunciator"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 830,
+          "claim": "FX3U M8048/M8049 D8049"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 151,
+          "claim": "FX5 F và SD62..SD79"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 155,
+          "claim": "FX5 ANS"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 157,
+          "claim": "FX5 ANR/ANRP"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 197,
+          "claim": "S7-1200 RS/SR"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 199,
+          "claim": "S7-1200 R_TRIG"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 201,
+          "claim": "S7-1200 IEC TON"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 386,
+          "claim": "S7-1200 Gen_UsrMsg"
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 38,
+          "claim": "IEC R_TRIG"
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 261,
+          "claim": "Veichi VC ANS và cờ báo động"
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 262,
+          "claim": "Veichi VC ANR"
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(Active[1-4]|FirstOut[1-4]|TripOK|MachineRun|AnyTrip|AllClear|ResetPulse|StartPulse)$",
+        "caught": 14,
+        "total": 14,
+        "survived": []
+      },
+      "lane_mutation_all": {
+        "command": "python tools/mutate_templates.py --group G08_system --only alarm_latch_ack alarm_first_out --all --targets \".*\"",
+        "caught": 30,
+        "total": 34,
+        "survived": [
+          {
+            "mutation": "11:coil:set FirstOut1 -/FirstOut1",
+            "reason": "Rung r12 chỉ SET FirstOut1. Nếu FirstOut1 đã TRUE thì SET tiếp không đổi trạng thái. Nếu FirstOut1 FALSE và một FirstOut khác TRUE, các tiếp điểm NC FirstOut khác ở cùng rung chặn SET; nếu tất cả FALSE thì SET là đúng. Các rung r5/r7/r9/r11 RESET trước rung SET khi AllClear và ResetPulse, nên tự kiểm tra /FirstOut1 không ảnh hưởng kết quả scan."
+          },
+          {
+            "mutation": "13:coil:set FirstOut2 -/FirstOut2",
+            "reason": "Rung r14 chỉ SET FirstOut2. Nếu FirstOut2 đã TRUE thì SET tiếp không đổi trạng thái. Nếu FirstOut2 FALSE và một FirstOut khác TRUE, các tiếp điểm NC FirstOut khác ở cùng rung chặn SET; nếu tất cả FALSE thì SET là đúng. Các rung r5/r7/r9/r11 RESET trước rung SET khi AllClear và ResetPulse, nên tự kiểm tra /FirstOut2 không ảnh hưởng kết quả scan."
+          },
+          {
+            "mutation": "15:coil:set FirstOut3 -/FirstOut3",
+            "reason": "Rung r16 chỉ SET FirstOut3. Nếu FirstOut3 đã TRUE thì SET tiếp không đổi trạng thái. Nếu FirstOut3 FALSE và một FirstOut khác TRUE, các tiếp điểm NC FirstOut khác ở cùng rung chặn SET; nếu tất cả FALSE thì SET là đúng. Các rung r5/r7/r9/r11 RESET trước rung SET khi AllClear và ResetPulse, nên tự kiểm tra /FirstOut3 không ảnh hưởng kết quả scan."
+          },
+          {
+            "mutation": "17:coil:set FirstOut4 -/FirstOut4",
+            "reason": "Rung r18 chỉ SET FirstOut4. Nếu FirstOut4 đã TRUE thì SET tiếp không đổi trạng thái. Nếu FirstOut4 FALSE và một FirstOut khác TRUE, các tiếp điểm NC FirstOut khác ở cùng rung chặn SET; nếu tất cả FALSE thì SET là đúng. Các rung r5/r7/r9/r11 RESET trước rung SET khi AllClear và ResetPulse, nên tự kiểm tra /FirstOut4 không ảnh hưởng kết quả scan."
+          }
+        ]
+      },
+      "round2_changes": [
+        "Thêm ca FirstOut4 xảy ra trước, sau đó Src1/Src2/Src3 cùng xuất hiện để kiểm khóa ưu tiên.",
+        "Không sửa Ladder-IR vì bốn tiếp điểm NC của chính coil SET là tương đương, các FirstOut khác vẫn khóa chéo."
+      ]
+    },
+    "alarm_latch_ack": {
+      "lane": "A",
+      "rungs": 49,
+      "assumptions": [
+        "Mẫu sa bàn scan 100 ms; TON từng nguồn 300 ms, hai TON nháy 500 ms.",
+        "Src1 và Src2 là trip; Src3 và Src4 chỉ báo động.",
+        "Ack, Reset, Silence và StartBtn bắt cạnh lên bằng bit nhớ scan trước.",
+        "Reset chỉ xoá alarm đã Ack khi đầu vào tương ứng ở FALSE và TON.Q=FALSE.",
+        "StopOK TRUE khi chuỗi dừng khoẻ; E-Stop độc lập bằng phần cứng.",
+        "Mọi BOOL/TON khởi tạo không lưu sau cold start; chưa xác nhận trên PLC thật."
+      ],
+      "needs_user_review": [
+        "Xác nhận đấu dây và cấu hình IDE/PLC thật",
+        "Xác nhận xử lý HMI và thời gian thực tế"
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 97,
+          "claim": "FX3U S900–S999 annunciator và vùng lưu"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 334,
+          "claim": "FX3U ANS trễ lọc báo động"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 336,
+          "claim": "FX3U ANR/ANRP reset annunciator"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 830,
+          "claim": "FX3U M8048/M8049 D8049"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 151,
+          "claim": "FX5 F và SD62..SD79"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 155,
+          "claim": "FX5 ANS"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 157,
+          "claim": "FX5 ANR/ANRP"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 197,
+          "claim": "S7-1200 RS/SR"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 199,
+          "claim": "S7-1200 R_TRIG"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 201,
+          "claim": "S7-1200 IEC TON"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 386,
+          "claim": "S7-1200 Gen_UsrMsg"
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 38,
+          "claim": "IEC R_TRIG"
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 261,
+          "claim": "Veichi VC ANS và cờ báo động"
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 262,
+          "claim": "Veichi VC ANR"
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(Alarm[1-4]|AlarmLamp|Horn|TripOK|MachineRun|AnyAlarm|AnyUnacked|NewAlarm|New[1-4]|AckPulse|ResetPulse|SilencePulse|StartPulse|BlinkPhase)$",
+        "caught": 14,
+        "total": 14,
+        "survived": []
+      },
+      "lane_mutation_all": {
+        "command": "python tools/mutate_templates.py --group G08_system --only alarm_latch_ack alarm_first_out --all --targets \".*\"",
+        "caught": 29,
+        "total": 33,
+        "survived": [
+          {
+            "mutation": "24:coil:reset Alarm1 -/Filter1.Q",
+            "reason": "Rung r25 còn tiếp điểm NC Src1. TON Filter1 ở rung r1 chỉ cho Q=TRUE khi Src1=TRUE trong cùng scan. Vì vậy /Src1 đã chặn RESET khi Filter1.Q=TRUE, kể cả sau lọc 300 ms."
+          },
+          {
+            "mutation": "25:coil:reset Alarm2 -/Filter2.Q",
+            "reason": "Rung r26 còn tiếp điểm NC Src2. TON Filter2 ở rung r2 chỉ cho Q=TRUE khi Src2=TRUE trong cùng scan. Vì vậy /Src2 đã chặn RESET khi Filter2.Q=TRUE, kể cả sau lọc 300 ms."
+          },
+          {
+            "mutation": "26:coil:reset Alarm3 -/Filter3.Q",
+            "reason": "Rung r27 còn tiếp điểm NC Src3. TON Filter3 ở rung r3 chỉ cho Q=TRUE khi Src3=TRUE trong cùng scan. Vì vậy /Src3 đã chặn RESET khi Filter3.Q=TRUE, kể cả sau lọc 300 ms."
+          },
+          {
+            "mutation": "27:coil:reset Alarm4 -/Filter4.Q",
+            "reason": "Rung r28 còn tiếp điểm NC Src4. TON Filter4 ở rung r4 chỉ cho Q=TRUE khi Src4=TRUE trong cùng scan. Vì vậy /Src4 đã chặn RESET khi Filter4.Q=TRUE, kể cả sau lọc 300 ms."
+          }
+        ]
+      },
+      "round2_changes": [
+        "Thêm 15 ca kiểm tra reset riêng theo bốn nguồn, cạnh Reset và Silence/Horn, gồm nguồn tái xuất hiện trước khi đủ 300 ms.",
+        "Không sửa Ladder-IR vì bốn đột biến /FilterN.Q tương đương với điều kiện /SrcN còn lại trong cùng scan."
+      ]
+    },
+    "auto_manual_mode": {
+      "lane": "B",
+      "rungs": 37,
+      "assumptions": null,
+      "needs_user_review": null,
+      "sources": null,
+      "lane_mutation": null,
+      "lane_mutation_all": null,
+      "round2_changes": null
+    },
+    "machine_state_lite": {
+      "lane": "B",
+      "rungs": 49,
+      "assumptions": null,
+      "needs_user_review": null,
+      "sources": null,
+      "lane_mutation": null,
+      "lane_mutation_all": null,
+      "round2_changes": null
+    },
+    "pump_duty_standby": {
+      "lane": "E",
+      "rungs": 39,
+      "assumptions": [
+        "Scan mô phỏng 100 ms, TON giám sát phản hồi 3 giây và TON chặn khởi động 5 giây.",
+        "Auto bắt đầu từ P1 rồi luân phiên P2/P1 trên cạnh yêu cầu mới hợp lệ; Pref1/Pref2 ghi đè lựa chọn trong phiên và không thay đổi lượt Auto.",
+        "Khi cả hai Pref cùng TRUE, dừng và yêu cầu cạnh DemandRun mới sau khi xóa xung đột.",
+        "Sau StopOK=FALSE, chỉ nhận yêu cầu mới khi DemandRun đã về FALSE và lên TRUE lần nữa.",
+        "Failover chọn standby ngay trong scan lỗi, nhưng lệnh khởi động mới phải chờ hết khóa 5 giây từ cạnh lên lệnh trước.",
+        "Reset có hiệu lực tại cạnh lên và chỉ khi Fault tương ứng đã hết; giữ Reset không tự xóa lỗi khi Fault về FALSE.",
+        "Hai mạch phản hồi Running1/Running2 và bảo vệ phần cứng được nối, mô phỏng riêng theo sa bàn.",
+        "23 ca với 108 bước, tổng 1615 scan, 21 bất biến kiểm mỗi scan trên hai mô hình ST và FX3U IL.",
+        "Mutation runner báo chính xác 16/20; bốn survivor tương đương về mặt logic do điều kiện đã được chặn hoặc nhánh OR khác đã chi phối."
+      ],
+      "needs_user_review": [
+        "Kiểm tra mapping I/O và retentive/cold start theo đúng CPU, module và IDE trước khi chạy PLC thật.",
+        "Xác nhận FeedbackTimeout 3 giây và khoảng cách khởi động 5 giây với thiết bị thực.",
+        "Xác nhận thiết kế chuyển duty tức thì nhưng chờ đủ 5 giây trước lệnh khởi động standby mới theo yêu cầu bảo vệ dòng khởi động."
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 90,
+          "claim": "Địa chỉ relay M và timer T FX3U cùng cơ sở 100 ms của T0–T191."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 95,
+          "claim": "Relay phụ M, tiếp điểm và cấu hình vùng lưu theo tham số."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 185,
+          "claim": "Tiếp điểm và coil dùng để tạo mạng điều kiện FX3U."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 413,
+          "claim": "Lệnh ALT/ALTP của FX3U và phương án luân phiên theo xung."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 414,
+          "claim": "ALT kiểu liên tục đảo mỗi vòng, ALTP kiểu xung."
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 55,
+          "claim": "Các lệnh OUT, OUT T và SET/RST cho FX5."
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 82,
+          "claim": "Cấu hình retentive cho bit M, FB và DB S7-1200."
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 40,
+          "claim": "Khối TON tiêu chuẩn IEC."
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 41,
+          "claim": "Đồ thị thời gian TON."
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 49,
+          "claim": "Bảng địa chỉ M, T và cơ số X/Y của Veichi VC."
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 197,
+          "claim": "Lệnh ALT được tài liệu VC liệt kê cho một số model."
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(Pump1Cmd|Pump2Cmd|Alarm1|Alarm2|AllPumpsFailed|Desired1|Desired2|StartReady|Pump1NewStart|Pump2NewStart|PrefConflict|DemandRise|NewCycle|AutoNewCycle|NextDuty2)$",
+        "caught": 16,
+        "total": 20,
+        "survived": [
+          {
+            "mutation": "Desired1 -StopOK",
+            "reason": "Tương đương: rung r22 RESET RequestActive ngay khi StopOK=FALSE trước rung r29 Desired1. Desired1 luôn bị chặn bởi RequestActive dù bỏ contact StopOK trong điều kiện Desired1; rung r31 Pump1Cmd còn đọc Desired1."
+          },
+          {
+            "mutation": "Desired2 -StopOK",
+            "reason": "Tương đương: rung r22 RESET RequestActive ngay khi StopOK=FALSE trước rung r30 Desired2. Desired2 vẫn bằng FALSE qua điều kiện RequestActive, nên r33 Pump2Cmd không thể khởi động."
+          },
+          {
+            "mutation": "Pump1Cmd -/Desired2",
+            "reason": "Tương đương: trong r31 Pump1Cmd, khi Desired1=TRUE và ActiveDuty2=FALSE thì nhánh NOT ActiveDuty2 đã cho phép khởi động P1. Khi ActiveDuty2=TRUE và Desired1=TRUE (bổ sung HighDemand), P1 chỉ khởi động sau khi Pump2Cmd đã TRUE, lúc đó nhánh Pump2Cmd đã cho phép. Vì vậy contact NOT Desired2 trong nhánh OR là dư thừa; r29/r30 đảm bảo chọn duty trước khi tính lệnh."
+          },
+          {
+            "mutation": "Pump2Cmd -/Desired1",
+            "reason": "Tương đương: trong r33 Pump2Cmd, khi Desired2=TRUE và ActiveDuty2=TRUE thì nhánh ActiveDuty2 đã cho phép khởi động P2. Khi ActiveDuty2=FALSE và Desired2=TRUE (bổ sung HighDemand), P2 chỉ khởi động sau khi Pump1Cmd đã TRUE ở r31; nhánh Pump1Cmd đã cho phép. Contact NOT Desired1 trong nhánh OR không làm thay đổi output."
+          }
+        ]
+      },
+      "lane_mutation_all": null,
+      "round2_changes": null
+    },
+    "recipe_edit_validate": {
+      "lane": "C",
+      "rungs": 37,
+      "assumptions": [
+        "Mô phỏng quét lý tưởng 100 ms, không có timeout truyền thông hay lưu xuống flash trong IR.",
+        "Temp 0–1500 (0,1 °C), MixTime 1–36000 giây, Speed 0–5000 (0,01 Hz) là tham số sa bàn.",
+        "ReadReq và SaveReq bắt cạnh lên độc lập bằng bit nhớ của scan trước; yêu cầu sai vẫn tiêu thụ cạnh.",
+        "HMI sở hữu ba Edit_* input; ReadReq nạp Buffer_* output cho HMI hiển thị hoặc chép về Edit_*.",
+        "Ưu tiên lỗi khi SaveReq: 5 đang chạy, 4 thiếu quyền, 6 sai RecipeNo, 7 đồng thời đọc/lưu, 1 Temp, 2 MixTime, 3 Speed.",
+        "Đọc được phép khi đang chạy; SaveReject, SaveDone và ReadDone là xung một scan; ErrorCode giữ tới lần lưu kế tiếp.",
+        "R1–R3 initial lần lượt (250,60,700), (500,300,1800), (1000,900,3500); cold start khởi tạo lại vì cold_nonretentive.",
+        "Mạch E-Stop và liên động an toàn độc lập với chương trình sa bàn."
+      ],
+      "needs_user_review": [
+        "Xác nhận chính sách quyền khóa HMI và giao thức sao chép Buffer_* sang Edit_*.",
+        "Xác nhận vùng nhớ retentive và chính sách ghi bền vững trước triển khai, kiểm chứng IDE và PLC thật."
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 91,
+          "claim": "FX3U vùng D thông thường và latch"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 135,
+          "claim": "D512–D7999 cần pin để giữ dữ liệu"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 151,
+          "claim": "FX3U chỉ số V/Z"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 259,
+          "claim": "FX3U BMOV và vùng chép khối"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 413,
+          "claim": "FX5 BMOV(P)"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 743,
+          "claim": "FX5 quản lý thanh ghi Z"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 82,
+          "claim": "S7-1200 DB retentive"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 448,
+          "claim": "S7-1200 RecipeExport"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 483,
+          "claim": "S7-1200 READ_DBL và WRIT_DBL"
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 12,
+          "claim": "IEC ARRAY OF STRUCT"
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 15,
+          "claim": "IEC RETAIN"
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 105,
+          "claim": "Veichi VC BMOV"
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(Save.*|Read.*|RecipeValid|Prev.*)$",
+        "caught": 12,
+        "total": 14,
+        "survived": [
+          {
+            "mutation": "SaveDone -/MachineRunning",
+            "reason": "Điều kiện tương đương. Rung r15 đã đặt ErrorCode=5 khi SavePulse và MachineRunning=TRUE; r22 chỉ bật SaveAllowed nếu ErrorCode=0. Vì thế SaveAllowed luôn FALSE khi MachineRunning=TRUE, và bỏ tiếp điểm NC MachineRunning ở r33 không thay đổi SaveDone."
+          },
+          {
+            "mutation": "ReadDone -ReadReq",
+            "reason": "Điều kiện tương đương. Rung r2 dựng ReadPulse=ReadReq AND NOT PrevReadReq; r4 đặt ReadAllowed=ReadPulse AND RecipeValid. Vì thế ReadAllowed đã kéo theo ReadReq=TRUE, và bỏ tiếp điểm ReadReq ở r35 không đổi ReadDone."
+          }
+        ],
+        "method": "mutate_templates.main invoked with in-memory-only correction of drop to simplify one-child series and replace root single contact with true compare; no repository tool changed",
+        "native_cli": {
+          "targets_regex": "^(SavePulse|ReadPulse|RecipeValid|ReadAllowed|SaveAllowed|SaveDone|SaveReject|ReadDone)$",
+          "caught": 0,
+          "total": 0,
+          "survived": []
+        },
+        "tool_issue": "Unmodified broad CLI ^(Save.*|Read.*|RecipeValid|Prev.*)$ crashed with KeyError: 'children' at tools/mutate_templates.py:27 for one-contact PrevSaveReq/PrevReadReq. Without simplification, deleting from a two-contact series leaves an invalid one-child series, so the unmodified CLI reports 0/0."
+      },
+      "lane_mutation_all": {
+        "command": "python tools/mutate_templates.py --group G08_system --only recipe_edit_validate recipe_select_load --all --targets '.*'",
+        "caught": 17,
+        "total": 18,
+        "survived": [
+          {
+            "mutation": "14:move ErrorCode -[ErrorCode EQ 0]",
+            "reason": "Đột biến tương đương theo thứ tự scan. Rung r14 đặt ErrorCode=0 mỗi khi SavePulse=TRUE. Rung r15 chỉ ghi ErrorCode=5 nếu SavePulse=TRUE và MachineRunning=TRUE. Vì vậy ở r15, hễ SavePulse=TRUE thì ErrorCode đã bằng 0 do r14; khi SavePulse=FALSE thì r15 vẫn bị chặn bởi tiếp điểm SavePulse. Bỏ phép so sánh ErrorCode EQ 0 ở r15 không thay đổi bất kỳ trạng thái quan sát được nào."
+          }
+        ]
+      },
+      "round2_changes": [
+        "Bổ sung ca không có cạnh SaveReq khi máy chạy, tham số nhập sai và chỉ đọc ReadReq; ErrorCode phải giữ nguyên. Ca này diệt 14:move ErrorCode -SavePulse, 17:move ErrorCode -SavePulse, 18:move ErrorCode -SavePulse và 20:move ErrorCode -SavePulse.",
+        "Bổ sung ca đồng thời RecipeNo sai, máy chạy hoặc thiếu quyền; giữ ưu tiên ErrorCode=5/4 trước mã 6. Ca này diệt 16:move ErrorCode -[ErrorCode EQ 0].",
+        "Một đột biến còn lọt ở r15 là tương đương vì r14 đã đặt ErrorCode=0 trước đó. Không phát hiện lỗi logic cần sửa program.ladder.json; giữ nguyên các file exporter.",
+        "Công cụ --all bỏ qua điều kiện gốc chỉ có một contact và ứng viên series không hợp schema sau khi bỏ một con; tỷ số 17/18 chỉ phản ánh các đột biến thực sự được chạy.",
+        "Chạy lại validate cho cả hai mẫu, evaluate --no-report được 74 kiểm tra cho hai mẫu, mutate --all được 17/18 ở recipe_edit_validate và 3/3 ở recipe_select_load."
+      ]
+    },
+    "recipe_select_load": {
+      "lane": "C",
+      "rungs": 18,
+      "assumptions": [
+        "Mô phỏng quét lý tưởng 100 ms; đọc/nạp nội bộ hoàn thành trong một scan, không có timeout truyền thông.",
+        "R1–R4 có giá trị initial lần lượt (300,60,800), (650,180,1200), (950,600,2500), (1200,1200,4200), theo 0,1 °C, giây, 0,01 Hz.",
+        "RecipeNo hợp lệ 1–4; RecipeFault phản ánh chỉ số hiện thời cả khi chưa có LoadReq.",
+        "LoadReq bắt cạnh lên bằng PrevLoadReq, yêu cầu bị khóa vẫn tiêu thụ cạnh.",
+        "Khi cold start, recipe lấy lại giá trị initial theo cold_nonretentive; dữ liệu cần lưu thật phải được tích hợp vùng latch/retentive.",
+        "Mạch E-Stop và liên động an toàn độc lập với chương trình sa bàn."
+      ],
+      "needs_user_review": [
+        "Kiểm chứng biên dịch GX Works, TIA Portal và CODESYS, thiết bị PLC thật và cấu hình pin/latch.",
+        "Xác nhận quy tắc giao tiếp và ánh xạ HMI cho LoadDone, RecipeFault và LoadedNo."
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 91,
+          "claim": "FX3U vùng D thông thường và vùng D latch"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 135,
+          "claim": "D512–D7999 cần pin để giữ dữ liệu"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 151,
+          "claim": "FX3U chỉ số thiết bị V/Z"
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 259,
+          "claim": "FX3U BMOV chuyển khối word"
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 413,
+          "claim": "FX5 BMOV(P)"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 82,
+          "claim": "S7-1200 DB retentive"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 444,
+          "claim": "S7-1200 recipe DB và active record"
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 483,
+          "claim": "S7-1200 READ_DBL và WRIT_DBL"
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 12,
+          "claim": "IEC STRUCT và ARRAY"
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 15,
+          "claim": "IEC RETAIN"
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 105,
+          "claim": "Veichi VC BMOV"
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(Load.*|RecipeFault|PrevLoadReq)$",
+        "caught": 7,
+        "total": 7,
+        "survived": [],
+        "method": "mutate_templates.main invoked with in-memory-only correction of drop to simplify one-child series and replace root single contact with true compare; no repository tool changed",
+        "native_cli": {
+          "targets_regex": "^(LoadPulse|LoadAllowed|RecipeFault)$",
+          "caught": 3,
+          "total": 3,
+          "survived": []
+        },
+        "tool_issue": "Unmodified broad CLI ^(Load.*|RecipeFault|PrevLoadReq)$ crashed with KeyError: 'children' in tools/mutate_templates.py:27 when drop receives a one-contact coil condition. Unmodified drop also rejects a two-contact series after deleting one contact because the remaining one-child series fails validation."
+      },
+      "lane_mutation_all": {
+        "command": "python tools/mutate_templates.py --group G08_system --only recipe_edit_validate recipe_select_load --all --targets '.*'",
+        "caught": 3,
+        "total": 3,
+        "survived": []
+      },
+      "round2_changes": [
+        "Chạy mutation --all trên mọi target có điều kiện, bắt được 3/3 đột biến do công cụ tạo ra.",
+        "Công cụ hiện bỏ qua điều kiện chỉ có một contact ở gốc và ứng viên không qua validate sau khi bỏ một con khỏi series hai con; tỷ số 3/3 chỉ phản ánh các ứng viên đã chạy.",
+        "Không cần thay đổi program.ladder.json hoặc testcases.json ở vòng 2."
+      ]
+    },
+    "runtime_hour_meter": {
+      "lane": "D",
+      "rungs": 19,
+      "assumptions": [
+        "Các ca test dùng scan_ms=100; chu kỳ tick 1 giây có thêm trễ scan nên đo thời gian thực có sai số.",
+        "Adapter cung cấp snapshot Hours, HoursSinceService, Seconds hợp lệ trong scan cold start duy nhất.",
+        "ServiceInterval là ngưỡng DINT dương; AckAuthorized đến từ tầng cấp quyền.",
+        "Bộ đếm bão hòa tại DINT_MAX và phép chia phút chỉ dùng hằng 60 khác 0."
+      ],
+      "needs_user_review": [
+        "Cần xây dựng adapter lưu snapshot và kiểm tra chu kỳ lưu phù hợp PLC thật.",
+        "Chưa kiểm tra import/compile GX Works, TIA Portal hoặc CODESYS và phần cứng."
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 90,
+          "claim": "FX3U có các dải D general và latch; cần bố trí vùng snapshot độc lập."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 100,
+          "claim": "FX3U dùng T0 với cơ sở thời gian 100 ms cho mô phỏng TON 1 s."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 273,
+          "claim": "Phép toán số nguyên có phiên bản double-word cho bộ đếm DINT."
+        },
+        {
+          "doc_id": "6ea6d6739f2f",
+          "page": 129,
+          "claim": "FX5 cho phép đặt vùng latch bằng CPU Parameter."
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 138,
+          "claim": "Tài liệu FX5 trình bày nhóm lệnh timer."
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 82,
+          "claim": "S7-1200 có thuộc tính Retain cho tag DB và lựa chọn theo loại khối."
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 16,
+          "claim": "IEC 61131-3 mô tả khai báo VAR RETAIN."
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 28,
+          "claim": "Veichi VC cho phép đặt Saving Range để giữ dữ liệu."
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(RestoreActive|Tick|Rollover|AckPulse|ServiceDue|ConfigFault|RestoreFault)$",
+        "caught": 4,
+        "total": 4,
+        "survived": []
+      },
+      "lane_mutation_all": {
+        "command": "python tools/mutate_templates.py --group G08_system --only runtime_hour_meter start_count_maintenance --all --targets \".*\"",
+        "caught": 8,
+        "total": 8,
+        "survived": []
+      },
+      "round2_changes": [
+        "Thêm 3 ca khôi phục lỗi độc lập cho RestoreHours âm, RestoreSinceService âm và RestoreSeconds vượt 3599; mỗi ca xác nhận RestoreFault và dữ liệu đã kẹp.",
+        "Tăng số kiểm tra evaluate từ 35 lên 38; mọi đột biến mở rộng đều bị bắt (8/8).",
+        "Giữ nguyên Ladder-IR và các file export vì không phát hiện lỗi logic."
+      ]
+    },
+    "start_count_maintenance": {
+      "lane": "D",
+      "rungs": 29,
+      "assumptions": [
+        "MotorRunning là tín hiệu phản hồi, StopOK/OverloadOK TRUE khi khỏe.",
+        "MaxStartsPerHour=6 và ServiceStartInterval=10000 là ví dụ; cả hai ngưỡng phải dương.",
+        "Cửa sổ cố định từ lần khởi động đầu tiên, hai TON nối tiếp mỗi cái 1800000 ms; khác cửa sổ trượt.",
+        "Test dùng scan_ms=60000 để mô phỏng nhanh một giờ, còn PLC thật phải dùng chu kỳ thực tế.",
+        "Sau restore WindowStarts dương, cửa sổ đầy đủ một giờ mở lại để tránh nới lỏng giới hạn.",
+        "StartPermit chỉ dùng để xét một yêu cầu chạy mới; logic cắt tải Stop/Overload riêng thực hiện trước.",
+        "Snapshot không giữ pha TON, TotalStarts và StartsSinceService bão hòa tại DINT_MAX, WindowStarts tại INT_MAX."
+      ],
+      "needs_user_review": [
+        "Kiểm tra thời gian TON và cơ chế StartPermit trong chương trình điều khiển motor mục tiêu.",
+        "Xác nhận cách lưu snapshot, bảo trì và tuổi thọ EEPROM/flash theo CPU thực.",
+        "Chưa kiểm tra import/compile IDE và thử trên PLC hoặc tải thực."
+      ],
+      "sources": [
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 90,
+          "claim": "FX3U có dải D latch cấu hình và vùng D giữ mặc định."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 100,
+          "claim": "T0/T1 có cơ sở thời gian 100 ms và giới hạn preset phù hợp 1800000 ms."
+        },
+        {
+          "doc_id": "42ccf0ec3a21",
+          "page": 867,
+          "claim": "FX3U có cờ scan khởi động M8002."
+        },
+        {
+          "doc_id": "6ea6d6739f2f",
+          "page": 129,
+          "claim": "FX5 có thiết lập Latch Range."
+        },
+        {
+          "doc_id": "31932c6bc71b",
+          "page": 138,
+          "claim": "FX5 có nhóm lệnh timer cần kiểm tra trước chuyển đổi."
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 62,
+          "claim": "S7-1200 phân biệt dữ liệu được giữ và không giữ sau restart."
+        },
+        {
+          "doc_id": "2858fe1bb0a9",
+          "page": 82,
+          "claim": "S7-1200 hỗ trợ Retain trong DB."
+        },
+        {
+          "doc_id": "63b123cc9026",
+          "page": 16,
+          "claim": "IEC 61131-3 quy định biến VAR RETAIN."
+        },
+        {
+          "doc_id": "8d9225e42bea",
+          "page": 28,
+          "claim": "Veichi VC có Saving Range và cơ chế lưu EEPROM khi mất điện."
+        }
+      ],
+      "lane_mutation": {
+        "targets_regex": "^(RestoreActive|WindowOpen|WindowDone|StartEdge|Alarm|ServiceAckPulse|FaultAckPulse|StartInhibit|StartPermit|ServiceDue|ConfigFault|RestoreFault)$",
+        "caught": 18,
+        "total": 18,
+        "survived": []
+      },
+      "lane_mutation_all": {
+        "command": "python tools/mutate_templates.py --group G08_system --only runtime_hour_meter start_count_maintenance --all --targets \".*\"",
+        "caught": 33,
+        "total": 33,
+        "survived": []
+      },
+      "round2_changes": [
+        "Thêm 3 ca lỗi khôi phục độc lập cho RestoreTotal, RestoreSinceService và RestoreWindowStarts âm.",
+        "Thêm 4 ca kiểm tra Alarm chốt khi chạy với lỗi cấu hình và giữ Alarm khi FaultAck còn OverloadOK FALSE, MotorRunning TRUE hoặc StartInhibit TRUE; ca RestoreTotal âm cũng xác nhận Alarm chốt và không xóa khi RestoreFault còn hiệu lực.",
+        "Tăng số kiểm tra evaluate từ 37 lên 44; mọi đột biến mở rộng đều bị bắt (33/33).",
+        "Giữ nguyên Ladder-IR và các file export vì không phát hiện lỗi logic."
+      ]
+    }
+  },
+  "checks": {
+    "validate": "9/9 VALID",
+    "evaluate_templates_G08": 339,
+    "evaluate_templates_all": {
+      "templates": 66,
+      "passed": 1747
+    },
+    "evaluate_ladder": 151,
+    "xsd": "9/9 PASS (tracking/template_xml_validation_g08.json)",
+    "export_reproducible": "9/9 byte-identical",
+    "bom": "none",
+    "encoding_question_marks": "none after fix"
+  },
+  "systematic_mutation": {
+    "tool": "python tools/mutate_templates.py --group G08_system --all --targets \".*\"",
+    "note": "--all thêm ở S41: đột biến mọi action có condition (coil normal/set/reset, move, math), bỏ cả contact lẫn compare. Chế độ mặc định giữ nguyên, G07 đo lại không đổi.",
+    "round1_claude_measure": {
+      "alarm_first_out": "27/34",
+      "alarm_latch_ack": "16/33",
+      "auto_manual_mode": "32/73",
+      "machine_state_lite": "45/50",
+      "pump_duty_standby": "22/35",
+      "recipe_edit_validate": "12/18",
+      "recipe_select_load": "3/3",
+      "runtime_hour_meter": "5/8",
+      "start_count_maintenance": "23/33"
+    },
+    "final": {
+      "alarm_first_out": {
+        "total": 34,
+        "caught": 30,
+        "survived": [
+          "11:coil:set FirstOut1 -/FirstOut1",
+          "13:coil:set FirstOut2 -/FirstOut2",
+          "15:coil:set FirstOut3 -/FirstOut3",
+          "17:coil:set FirstOut4 -/FirstOut4"
+        ]
+      },
+      "alarm_latch_ack": {
+        "total": 33,
+        "caught": 29,
+        "survived": [
+          "24:coil:reset Alarm1 -/Filter1.Q",
+          "25:coil:reset Alarm2 -/Filter2.Q",
+          "26:coil:reset Alarm3 -/Filter3.Q",
+          "27:coil:reset Alarm4 -/Filter4.Q"
+        ]
+      },
+      "auto_manual_mode": {
+        "total": 73,
+        "caught": 41,
+        "survived": [
+          "6:coil:reset StopFault -ModeOff",
+          "6:coil:reset StopFault -/AutoCycleActive",
+          "6:coil:reset StopFault -/CycleStop",
+          "9:coil StopRequest -ModeAuto",
+          "12:coil:set PendingManual -ModeAuto",
+          "12:coil:set PendingManual -AutoCycleActive",
+          "12:coil:set PendingManual -SafeOK",
+          "13:coil StopComplete -ModeAuto",
+          "13:coil StopComplete -AutoCycleActive",
+          "15:coil ToMan -/CycleStop",
+          "16:coil ToAuto -/CycleStop",
+          "17:coil StartPermit -/CycleStop",
+          "24:coil:reset AutoCycleActive -/SafeOK",
+          "24:coil:reset AutoCycleActive -/ModeAuto",
+          "25:coil:reset CycleStop -StopComplete",
+          "25:coil:reset CycleStop -/SafeOK",
+          "25:coil:reset CycleStop -/AutoCycleActive",
+          "26:coil:reset PendingManual -StopComplete",
+          "26:coil:reset PendingManual -/SafeOK",
+          "26:coil:reset PendingManual -/AutoCycleActive",
+          "27:coil Motor1Jog -SafeOK",
+          "28:coil Motor2Jog -SafeOK",
+          "29:coil Motor1Run -SafeOK",
+          "29:coil Motor1Run -ModeAuto",
+          "30:coil Motor2Run -SafeOK",
+          "30:coil Motor2Run -ModeAuto",
+          "31:coil Motor1 -SafeOK",
+          "31:coil Motor1 -/Motor2Jog",
+          "31:coil Motor1 -/Motor2Run",
+          "32:coil Motor2 -SafeOK",
+          "32:coil Motor2 -/Motor1Jog",
+          "32:coil Motor2 -/Motor1Run"
+        ]
+      },
+      "machine_state_lite": {
+        "total": 50,
+        "caught": 46,
+        "survived": [
+          "13:coil ToStopped -StopOK",
+          "14:coil ToIdle -StopOK",
+          "34:coil RunEnable -StopOK",
+          "34:coil RunEnable -/Alarm"
+        ]
+      },
+      "pump_duty_standby": {
+        "total": 35,
+        "caught": 23,
+        "survived": [
+          "8:coil:reset Lock1 -/Fault1",
+          "8:coil:reset Lock1 -/Feedback1Timer.Q",
+          "9:coil:reset Lock2 -/Fault2",
+          "9:coil:reset Lock2 -/Feedback2Timer.Q",
+          "23:coil:set ActiveDuty2 -/Pref1",
+          "23:coil:set ActiveDuty2 -/Pref2",
+          "23:coil:set ActiveDuty2 -NextDuty2",
+          "24:coil:reset ActiveDuty2 -/Pref1",
+          "28:coil Desired1 -StopOK",
+          "29:coil Desired2 -StopOK",
+          "30:coil Pump1Cmd -/Desired2",
+          "32:coil Pump2Cmd -/Desired1"
+        ]
+      },
+      "recipe_edit_validate": {
+        "total": 18,
+        "caught": 17,
+        "survived": [
+          "14:move ErrorCode -[ErrorCode EQ 0]"
+        ]
+      },
+      "recipe_select_load": {
+        "total": 3,
+        "caught": 3,
+        "survived": []
+      },
+      "runtime_hour_meter": {
+        "total": 8,
+        "caught": 8,
+        "survived": []
+      },
+      "start_count_maintenance": {
+        "total": 33,
+        "caught": 33,
+        "survived": []
+      }
+    },
+    "claude_equivalence": {
+      "machine_state_lite": {
+        "by": "Claude",
+        "caught": 46,
+        "total": 50,
+        "change": "Thêm ca 'Abort khi đang Held chỉ còn Aborted' diệt 29:coil:reset Held -ToAborted; sửa 7 tên ca lỗi mã hoá '?' do luồng B2 ghi",
+        "equivalent": [
+          {
+            "mutation": "13:coil ToStopped -StopOK",
+            "reason": "r12 ToAborted := /StopOK | ...; r13 có /ToAborted nối tiếp nên StopOK FALSE đã chặn."
+          },
+          {
+            "mutation": "14:coil ToIdle -StopOK",
+            "reason": "Như trên: /StopOK ⇒ ToAborted (r12), r14 có /ToAborted."
+          },
+          {
+            "mutation": "34:coil RunEnable -StopOK",
+            "reason": "/StopOK ⇒ ToAborted (r12) ⇒ r25 RESET Execute trước r34; RunEnable cần Execute."
+          },
+          {
+            "mutation": "34:coil RunEnable -/Alarm",
+            "reason": "Alarm chỉ SET bởi StartTimeout/StopTimeout (r19), cả hai cũng gây ToAborted ⇒ Execute bị RESET; Alarm chỉ RESET ở chuyển Aborted→Stopped (r20), nên Alarm TRUE ⇒ không thể ở Execute. /Alarm là phòng thủ chiều sâu."
+          }
+        ]
+      },
+      "pump_duty_standby": {
+        "by": "Claude",
+        "caught": 23,
+        "total": 35,
+        "change": "Thêm ca 'Bật đồng thời hai Pref khi đang chạy hủy phiên' diệt 21:coil:reset RequestActive -PrefConflict (README mục 2 yêu cầu hủy phiên)",
+        "equivalent": [
+          {
+            "mutation": "8:coil:reset Lock1 -/Fault1",
+            "reason": "r10 SET Lock1 khi Fault1 ngay sau r8 trong cùng scan, trước r12 Alarm1 và r28 Desired1: khoá không thể được gỡ khi lỗi còn."
+          },
+          {
+            "mutation": "8:coil:reset Lock1 -/Feedback1Timer.Q",
+            "reason": "Như trên: r10 SET Lock1 khi Feedback1Timer.Q trước mọi rung đọc Lock1."
+          },
+          {
+            "mutation": "9:coil:reset Lock2 -/Fault2",
+            "reason": "r11 SET Lock2 lại cùng scan, trước r14/r29."
+          },
+          {
+            "mutation": "9:coil:reset Lock2 -/Feedback2Timer.Q",
+            "reason": "r11 SET Lock2 lại cùng scan, trước r14/r29."
+          },
+          {
+            "mutation": "23:coil:set ActiveDuty2 -/Pref1",
+            "reason": "Nhánh còn lại Pref2 & NewCycle; Pref1&Pref2 ⇒ PrefConflict ⇒ NewCycle FALSE (r19)."
+          },
+          {
+            "mutation": "23:coil:set ActiveDuty2 -/Pref2",
+            "reason": "Nhánh /Pref1 & NextDuty2: nếu Pref2 TRUE thì nhánh đầu Pref2&/Pref1 đã SET; kết quả không đổi."
+          },
+          {
+            "mutation": "23:coil:set ActiveDuty2 -NextDuty2",
+            "reason": "SET thừa khi /NextDuty2 bị r24 RESET ngay trong cùng scan (cùng điều kiện NewCycle & /Pref1 & /Pref2 & /NextDuty2)."
+          },
+          {
+            "mutation": "24:coil:reset ActiveDuty2 -/Pref1",
+            "reason": "Nhánh /Pref2 & /NextDuty2 khi Pref1 TRUE trùng nhánh đầu Pref1&/Pref2; Pref1&Pref2 bị chặn bởi PrefConflict."
+          },
+          {
+            "mutation": "28:coil Desired1 -StopOK",
+            "reason": "/StopOK ⇒ r21 RESET RequestActive trước r28; Desired1 cần RequestActive."
+          },
+          {
+            "mutation": "29:coil Desired2 -StopOK",
+            "reason": "Như trên qua r21."
+          },
+          {
+            "mutation": "30:coil Pump1Cmd -/Desired2",
+            "reason": "Desired1 & ActiveDuty2 cần HighDemand; khi đó /Desired2 chỉ xảy ra do Lock2, mà Lock2 & /Lock1 ⇒ r27 RESET ActiveDuty2 trước r30 (nhánh /ActiveDuty2 đã đúng)."
+          },
+          {
+            "mutation": "32:coil Pump2Cmd -/Desired1",
+            "reason": "Đối xứng: /ActiveDuty2 & Desired2 cần HighDemand; /Desired1 chỉ do Lock1 ⇒ r26 SET ActiveDuty2 trước r32."
+          }
+        ]
+      },
+      "auto_manual_mode": {
+        "by": "Claude",
+        "caught": 41,
+        "total": 73,
+        "lemmas": [
+          "L1: /SafeOK ⇒ r14 ToOff ⇒ r18/r19 RESET ModeManual/ModeAuto ⇒ r24 RESET AutoCycleActive ⇒ r25/r26 RESET CycleStop/PendingManual, đều trước r27–r32.",
+          "L2: Đầu mỗi scan: PendingManual ⇒ CycleStop (r12 cần ManRise & ModeAuto & AutoCycleActive & SafeOK & /OffRise, đúng điều kiện r9 StopRequest ⇒ r10 SET CycleStop) ⇒ AutoCycleActive (r25 RESET CycleStop khi /AutoCycleActive) ⇒ ModeAuto (r23 SET chỉ qua StartPermit cần ModeAuto; r24 RESET khi /ModeAuto).",
+          "L3: ModeAuto chỉ bị RESET khi có AutoCycleActive nếu đồng thời /SafeOK hoặc CycleDone (nhánh OffRise/ManRise của ToOff/ToMan cần /AutoCycleActive do L2).",
+          "L4: StopFault TRUE ở scan trước ⇒ scan đó đã ToOff, nên ModeOff, /AutoCycleActive, /CycleStop cùng đúng; ở scan SET (r5, StopWatch.Q cần CycleStop) thì CycleStop và ModeAuto đang TRUE nên mỗi điều kiện còn lại vẫn chặn r6.",
+          "L5: Motor1Jog/Motor2Jog loại trừ (r27/r28), Jog cần ModeManual, Run cần ModeAuto (one-hot)."
+        ],
+        "equivalent": [
+          {
+            "mutation": "6:coil:reset StopFault -ModeOff | -/AutoCycleActive | -/CycleStop",
+            "reason": "L4: ba điều kiện cùng đúng hoặc cùng có ít nhất một cái khác chặn."
+          },
+          {
+            "mutation": "9:coil StopRequest -ModeAuto; 12:coil:set PendingManual -ModeAuto; 13:coil StopComplete -ModeAuto",
+            "reason": "L2: AutoCycleActive ⇒ ModeAuto ở đầu scan."
+          },
+          {
+            "mutation": "12:coil:set PendingManual -AutoCycleActive",
+            "reason": "Khi /AutoCycleActive, ManRise ở Auto gây ToMan cùng scan; PendingManual bị r26 RESET (/AutoCycleActive) trước khi được đọc."
+          },
+          {
+            "mutation": "12:coil:set PendingManual -SafeOK",
+            "reason": "L1: r26 RESET PendingManual khi /SafeOK cùng scan."
+          },
+          {
+            "mutation": "13:coil StopComplete -AutoCycleActive",
+            "reason": "L2: CycleStop ⇒ AutoCycleActive."
+          },
+          {
+            "mutation": "15:coil ToMan -/CycleStop; 16:coil ToAuto -/CycleStop; 17:coil StartPermit -/CycleStop",
+            "reason": "L2: CycleStop ⇒ AutoCycleActive & ModeAuto nên (/ModeAuto | /AutoCycleActive) hoặc /AutoCycleActive đã FALSE."
+          },
+          {
+            "mutation": "24:coil:reset AutoCycleActive -/SafeOK | -/ModeAuto",
+            "reason": "L1 và L3: /SafeOK làm ModeAuto RESET ở r19; /ModeAuto khi có AutoCycleActive luôn kèm /SafeOK hoặc CycleDone."
+          },
+          {
+            "mutation": "25:coil:reset CycleStop -StopComplete | -/SafeOK | -/AutoCycleActive",
+            "reason": "StopComplete cần CycleDone ⇒ r24 RESET AutoCycleActive; /SafeOK ⇒ r24; /AutoCycleActive chỉ phát sinh qua /SafeOK hoặc CycleDone (L3) mà khi CycleStop thì CycleDone ⇒ StopComplete."
+          },
+          {
+            "mutation": "26:coil:reset PendingManual -StopComplete | -/SafeOK | -/AutoCycleActive",
+            "reason": "Như r25, vì PendingManual ⇒ CycleStop (L2)."
+          },
+          {
+            "mutation": "27/28:coil Motor1Jog/Motor2Jog -SafeOK",
+            "reason": "L1: ModeManual đã RESET ở r18."
+          },
+          {
+            "mutation": "29/30:coil Motor1Run/Motor2Run -SafeOK | -ModeAuto",
+            "reason": "L1 (AutoCycleActive RESET ở r24) và L2 (AutoCycleActive ⇒ ModeAuto sau r24)."
+          },
+          {
+            "mutation": "31/32:coil Motor1/Motor2 -SafeOK",
+            "reason": "Jog/Run đều đã cần SafeOK."
+          },
+          {
+            "mutation": "31/32:coil Motor1/Motor2 -/Motor2Jog | -/Motor2Run | -/Motor1Jog | -/Motor1Run",
+            "reason": "L5: nguồn chéo không thể cùng TRUE với nguồn cho phép của motor kia."
+          }
+        ]
+      },
+      "alarm_first_out": {
+        "by": "Claude",
+        "caught": 30,
+        "total": 34,
+        "equivalent": [
+          {
+            "mutation": "11/13/15/17:coil:set FirstOutN -/FirstOutN",
+            "reason": "SET bit đã TRUE không đổi trạng thái; các /FirstOut khác vẫn giữ tính duy nhất."
+          }
+        ]
+      },
+      "alarm_latch_ack": {
+        "by": "Claude",
+        "caught": 29,
+        "total": 33,
+        "equivalent": [
+          {
+            "mutation": "24–27:coil:reset AlarmN -/FilterN.Q",
+            "reason": "TON FilterN (r0–r3) có Q TRUE chỉ khi SrcN TRUE trong cùng scan, nên /SrcN trong cùng điều kiện đã chặn."
+          }
+        ]
+      },
+      "recipe_edit_validate": {
+        "by": "Claude kiểm lại lý do C2",
+        "equivalent": [
+          {
+            "mutation": "14:move ErrorCode -[ErrorCode EQ 0]",
+            "reason": "r13 MOVE ErrorCode := 0 khi SavePulse; r14 cùng cần SavePulse nên [ErrorCode EQ 0] luôn đúng (C2 ghi nhầm là r14)."
+          }
+        ]
+      }
+    }
+  },
+  "tool_fixes": [
+    "mutate_templates.py: coil một contact gây KeyError children (drop với path rỗng) → bỏ qua",
+    "mutate_templates.py: thêm --all"
+  ],
+  "claude_fixes": [
+    "machine_state_lite: thêm ca Abort khi Held (diệt 29:coil:reset Held -ToAborted); sửa 7 tên ca bị lỗi mã hoá \"?\" do B2",
+    "pump_duty_standby: thêm ca bật đồng thời Pref1+Pref2 khi đang chạy (diệt 21:coil:reset RequestActive -PrefConflict)",
+    "README recipe_*: bỏ trỏ tracking/_parallel"
+  ],
+  "claude_spot_check": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page": 259,
+      "claim": "BMOV FNC15",
+      "ok": true
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page": 135,
+      "claim": "D latch nuôi bằng pin",
+      "ok": true
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page": 97,
+      "claim": "S900–S999 annunciator (EEPROM keep)",
+      "ok": true
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page": 334,
+      "claim": "FNC46 ANS",
+      "ok": true
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page": 216,
+      "claim": "SET/RST",
+      "ok": true
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page": 55,
+      "claim": "OUT FX5",
+      "ok": true
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page": "151–152",
+      "claim": "SD62 annunciator phát hiện sớm nhất (thực ở tr.152)",
+      "ok": true
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page": 197,
+      "claim": "RS set-dominant / SR reset-dominant",
+      "ok": true
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page": 81,
+      "claim": "Retentive memory S7-1200",
+      "ok": true
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page": 15,
+      "claim": "RETAIN",
+      "ok": true
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page": 12,
+      "claim": "ARRAY / STRUCT",
+      "ok": true
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page": 261,
+      "claim": "VC ANS",
+      "ok": true
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page": 29,
+      "claim": "Saving Range",
+      "ok": true
+    }
+  ],
+  "process_issues": [
+    "Cầu nối ChatGPT: A, B, D, E vòng 1 và A2, B2, D2 bị ngắt (no activity 600 s / plugin permission); E2 hỏng khi nén ngữ cảnh; B3 và E3 bị từ chối \"Selected model is at capacity\" (gpt-6-sol). Kết quả trên đĩa vẫn dùng được; Claude tự hoàn tất phân tích đột biến cho B, E, A.",
+    "Luồng B không ghi notes.json; dòng templates_done của B do Claude viết.",
+    "B2 ghi tên ca có \"?\" (lỗi mã hoá Windows) – đã sửa."
+  ],
+  "needs_user_review": [
+    "Tham số mô phỏng: trễ lọc alarm 300 ms, nháy 0,5 s, watchdog CycleStop 5 s, timeout Starting/Stopping, giới hạn recipe, MaxStartsPerHour, trễ 5 s giữa hai bơm, FeedbackTimeout.",
+    "Profile không có retentive: giờ chạy/đếm khởi động/recipe cần adapter lưu-khôi phục (cổng Restore*) vào vùng latch/retentive thật; tuổi thọ ghi EEPROM/flash chưa có nguồn.",
+    "machine_state_lite chỉ là PackML rút gọn – chuẩn PackML không có trong kho.",
+    "start_count_maintenance dùng cửa sổ cố định 1 giờ, không phải cửa sổ trượt.",
+    "recipe_edit_validate có thêm mã lỗi 6 (RecipeNo sai) và 7 (đọc/lưu đồng thời) ngoài 1–5 của đề.",
+    "Chưa IDE/PLC thật."
+  ]
+}

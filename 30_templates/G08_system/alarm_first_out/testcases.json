@@ -1,0 +1,475 @@
+{
+  "template": "alarm_first_out",
+  "scan_ms": 100,
+  "invariants": [
+    "FirstOutCode >= 0",
+    "FirstOutCode <= 4",
+    "not MachineRun or (StopOK and TripOK)",
+    "not TripOK or not AnyTrip",
+    "not AnyTrip or not TripOK",
+    "not FirstOut1 or FirstOutCode == 1",
+    "not FirstOut2 or FirstOutCode == 2",
+    "not FirstOut3 or FirstOutCode == 3",
+    "not FirstOut4 or FirstOutCode == 4",
+    "FirstOutCode != 0 or not (FirstOut1 or FirstOut2 or FirstOut3 or FirstOut4)",
+    "FirstOutCode == 0 or (FirstOut1 or FirstOut2 or FirstOut3 or FirstOut4)",
+    "not Active1 or AnyTrip",
+    "not Active2 or AnyTrip",
+    "not Active3 or AnyTrip",
+    "not Active4 or AnyTrip",
+    "not FirstOut1 or Active1",
+    "not FirstOut2 or Active2",
+    "not FirstOut3 or Active3",
+    "not FirstOut4 or Active4",
+    "not (FirstOut1 and FirstOut2)",
+    "not (FirstOut1 and FirstOut3)",
+    "not (FirstOut1 and FirstOut4)",
+    "not (FirstOut2 and FirstOut3)",
+    "not (FirstOut2 and FirstOut4)",
+    "not (FirstOut3 and FirstOut4)",
+    "not AllClear or not Src1",
+    "not AllClear or not Src2",
+    "not AllClear or not Src3",
+    "not AllClear or not Src4"
+  ],
+  "cases": [
+    {
+      "name": "Cold start, chạy bình thường và Stop ưu tiên",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "StartBtn": true
+          },
+          "expect": {
+            "FirstOutCode": 0,
+            "TripOK": true,
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "MachineRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nguồn thứ ba đến trước và nguồn tiếp theo không đổi mã",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": true
+          }
+        },
+        {
+          "in": {
+            "StartBtn": false,
+            "Src3": true
+          },
+          "expect": {
+            "Active3": true,
+            "FirstOut3": true,
+            "FirstOutCode": 3,
+            "MachineRun": false,
+            "TripOK": false
+          }
+        },
+        {
+          "in": {
+            "Src1": true,
+            "Src2": true,
+            "Src4": true
+          },
+          "expect": {
+            "FirstOutCode": 3,
+            "FirstOut1": false,
+            "FirstOut2": false,
+            "FirstOut4": false,
+            "Active1": true,
+            "Active2": true,
+            "Active4": true
+          }
+        },
+        {
+          "in": {
+            "Src3": false,
+            "Src1": false,
+            "Src2": false,
+            "Src4": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "FirstOutCode": 3,
+            "TripOK": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0,
+            "TripOK": true,
+            "MachineRun": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "StartBtn": true
+          },
+          "expect": {
+            "MachineRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đồng scan ưu tiên số thấp nhất bất kể tổ hợp",
+      "steps": [
+        {
+          "in": {
+            "Src2": true,
+            "Src4": true
+          },
+          "expect": {
+            "FirstOut2": true,
+            "FirstOut4": false,
+            "FirstOutCode": 2
+          }
+        },
+        {
+          "in": {
+            "Src1": true,
+            "Src3": true
+          },
+          "expect": {
+            "FirstOutCode": 2,
+            "Active1": true,
+            "Active3": true
+          }
+        },
+        {
+          "in": {
+            "Src1": false,
+            "Src2": false,
+            "Src3": false,
+            "Src4": false,
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src1": true,
+            "Src2": true,
+            "Src3": true,
+            "Src4": true
+          },
+          "expect": {
+            "FirstOut1": true,
+            "FirstOutCode": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset bị chặn khi bất kỳ nguồn còn cao",
+      "steps": [
+        {
+          "in": {
+            "Src4": true
+          },
+          "expect": {
+            "FirstOutCode": 4,
+            "TripOK": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 4,
+            "Active4": true
+          }
+        },
+        {
+          "in": {
+            "Src4": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "FirstOutCode": 4
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0,
+            "TripOK": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nút Reset giữ liên tục không tái xoá và nguồn quay lại",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "expect": {
+            "FirstOutCode": 1
+          }
+        },
+        {
+          "in": {
+            "Src1": false,
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        },
+        {
+          "in": {
+            "Src2": true
+          },
+          "expect": {
+            "FirstOutCode": 2,
+            "FirstOut2": true
+          }
+        },
+        {
+          "in": {
+            "Src2": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "FirstOutCode": 2
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nguồn hai đến đầu tiên và biên mã 0 tới 4",
+      "steps": [
+        {
+          "in": {
+            "Src2": true
+          },
+          "expect": {
+            "FirstOutCode": 2,
+            "FirstOut2": true
+          }
+        },
+        {
+          "in": {
+            "Src2": false,
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src4": true
+          },
+          "expect": {
+            "FirstOutCode": 4,
+            "FirstOut4": true
+          }
+        },
+        {
+          "in": {
+            "Src4": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "FirstOutCode": 4
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nguồn một đơn lẻ, thứ tự và reset cùng scan",
+      "steps": [
+        {
+          "in": {
+            "Src1": true
+          },
+          "expect": {
+            "FirstOut1": true,
+            "FirstOutCode": 1
+          }
+        },
+        {
+          "in": {
+            "Src1": false,
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0,
+            "Active1": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Src3": true
+          },
+          "expect": {
+            "FirstOut3": true,
+            "FirstOutCode": 3
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 3
+          }
+        },
+        {
+          "in": {
+            "Src3": false,
+            "Reset": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2 FirstOut4 stays when 1 2 3 arrive later",
+      "steps": [
+        {
+          "in": {
+            "Src4": true
+          },
+          "expect": {
+            "FirstOut4": true,
+            "FirstOutCode": 4
+          }
+        },
+        {
+          "in": {
+            "Src1": true,
+            "Src2": true,
+            "Src3": true
+          },
+          "expect": {
+            "FirstOut1": false,
+            "FirstOut2": false,
+            "FirstOut3": false,
+            "FirstOut4": true,
+            "FirstOutCode": 4
+          }
+        },
+        {
+          "in": {
+            "Src1": false,
+            "Src2": false,
+            "Src3": false,
+            "Src4": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "FirstOutCode": 4
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "FirstOutCode": 0
+          }
+        }
+      ]
+    }
+  ]
+}

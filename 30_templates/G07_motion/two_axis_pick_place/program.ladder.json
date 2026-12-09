@@ -1,0 +1,4069 @@
+{
+  "schema_version": "1.1",
+  "id": "two_axis_pick_place",
+  "title": "Trình tự gắp đặt hai trục X/Z với vùng an toàn và giám sát lệnh",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXPowered",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZHomed",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXHomed",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZPowered",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXStandstill",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZStandstill",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXAborted",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZAborted",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LimitXPosOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LimitXNegOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LimitZPosOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LimitZNegOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripClosed",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripOpen",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXErrorId",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxZErrorId",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxXActPos",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxZActPos",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "XPick",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "XPlace",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "XHome",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZSafe",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZPick",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZPlace",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SoftXMin",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SoftXMax",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SoftZMin",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SoftZMax",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZTolerance",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxXEnable",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZEnable",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXResetExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZResetExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXHomeExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZHomeExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXMoveAbsExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZMoveAbsExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXMoveRelExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZMoveRelExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXVelExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZVelExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXStopExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZStopExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXHaltExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZHaltExec",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXJogFwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXJogRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZJogFwd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxZJogRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripCmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CycleDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "AxXTargetPos",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxZTargetPos",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxXDistance",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxZDistance",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxXVelocity",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AxZVelocity",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Idle",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S1",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S3",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S4",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S5",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S6",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S7",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S8",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S9",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "S10",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Permit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FinalPermit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "XSafe",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "XDirectionOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ZDirectionOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Gap",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Transition",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "GripHeld",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Clear",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartGo",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go1",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go3",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go4",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go5",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go6",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go7",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go8",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go9",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Go10",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "XPickClamp",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "XPlaceClamp",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "XHomeClamp",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZSafeClamp",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZPickClamp",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZPlaceClamp",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ZSafeCeiling",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Timeout1",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout2",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout3",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout4",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout5",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout6",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout7",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout8",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout9",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Timeout10",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Logic coil cho StartEdge.",
+      "action": {
+        "kind": "coil",
+        "target": "StartEdge",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Logic coil cho StartPrev.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Logic coil cho ResetEdge.",
+      "action": {
+        "kind": "coil",
+        "target": "ResetEdge",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Logic coil cho ResetPrev.",
+      "action": {
+        "kind": "coil",
+        "target": "ResetPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Kẹp XPick trong soft limit.",
+      "action": {
+        "kind": "limit",
+        "mn": "SoftXMin",
+        "in": "XPick",
+        "mx": "SoftXMax",
+        "out": "XPickClamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Kẹp XPlace trong soft limit.",
+      "action": {
+        "kind": "limit",
+        "mn": "SoftXMin",
+        "in": "XPlace",
+        "mx": "SoftXMax",
+        "out": "XPlaceClamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Kẹp XHome trong soft limit.",
+      "action": {
+        "kind": "limit",
+        "mn": "SoftXMin",
+        "in": "XHome",
+        "mx": "SoftXMax",
+        "out": "XHomeClamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Kẹp ZSafe trong soft limit.",
+      "action": {
+        "kind": "limit",
+        "mn": "SoftZMin",
+        "in": "ZSafe",
+        "mx": "SoftZMax",
+        "out": "ZSafeClamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Kẹp ZPick trong soft limit.",
+      "action": {
+        "kind": "limit",
+        "mn": "SoftZMin",
+        "in": "ZPick",
+        "mx": "SoftZMax",
+        "out": "ZPickClamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Kẹp ZPlace trong soft limit.",
+      "action": {
+        "kind": "limit",
+        "mn": "SoftZMin",
+        "in": "ZPlace",
+        "mx": "SoftZMax",
+        "out": "ZPlaceClamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Dung sai vùng an toàn Z.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "ZSafeClamp",
+        "in2": "ZTolerance",
+        "out": "ZSafeCeiling",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Logic coil cho XSafe.",
+      "action": {
+        "kind": "coil",
+        "target": "XSafe",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AxZStandstill",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "AxZActPos",
+              "in2": "ZSafeCeiling"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Logic coil cho Healthy.",
+      "action": {
+        "kind": "coil",
+        "target": "Healthy",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXPowered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZPowered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXHomed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZHomed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxZError",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "SoftXMin",
+              "in2": "SoftXMax"
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "SoftZMin",
+              "in2": "SoftZMax"
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "ZTolerance",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Logic coil cho Fault.",
+      "action": {
+        "kind": "coil",
+        "target": "Fault",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxXError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXAborted",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZAborted",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxXPowered",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "Idle",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZPowered",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "Idle",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxXHomed",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "Idle",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZHomed",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "Idle",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "XSafe",
+                  "negated": true
+                },
+                {
+                  "op": "parallel",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "S2",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "S6",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "S10",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Logic coil cho Clear.",
+      "action": {
+        "kind": "coil",
+        "target": "Clear",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxXStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AxZError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Khởi tạo Idle khi cold start.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S5",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S6",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S7",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S8",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S9",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "S10",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Logic coil cho Permit.",
+      "action": {
+        "kind": "coil",
+        "target": "Permit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Logic coil cho StartGo.",
+      "action": {
+        "kind": "coil",
+        "target": "StartGo",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "XSafe",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "GripOpen",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Logic coil cho CycleDone.",
+      "action": {
+        "kind": "coil",
+        "target": "CycleDone",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Logic coil cho CycleDone.",
+      "action": {
+        "kind": "coil",
+        "target": "CycleDone",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "StartGo",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Logic coil cho Gap.",
+      "action": {
+        "kind": "coil",
+        "target": "Gap",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "Transition",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Hoàn tất bước 1.",
+      "action": {
+        "kind": "coil",
+        "target": "Go1",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxZStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Hoàn tất bước 2.",
+      "action": {
+        "kind": "coil",
+        "target": "Go2",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxXDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxXStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Hoàn tất bước 3.",
+      "action": {
+        "kind": "coil",
+        "target": "Go3",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxZStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Hoàn tất bước 4.",
+      "action": {
+        "kind": "coil",
+        "target": "Go4",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "GripClosed",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Hoàn tất bước 5.",
+      "action": {
+        "kind": "coil",
+        "target": "Go5",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxZStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Hoàn tất bước 6.",
+      "action": {
+        "kind": "coil",
+        "target": "Go6",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxXDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxXStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Hoàn tất bước 7.",
+      "action": {
+        "kind": "coil",
+        "target": "Go7",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxZStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Hoàn tất bước 8.",
+      "action": {
+        "kind": "coil",
+        "target": "Go8",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "GripOpen",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Hoàn tất bước 9.",
+      "action": {
+        "kind": "coil",
+        "target": "Go9",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxZDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxZStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Hoàn tất bước 10.",
+      "action": {
+        "kind": "coil",
+        "target": "Go10",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S10",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "AxXDone",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AxXStandstill",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Logic coil cho Transition.",
+      "action": {
+        "kind": "coil",
+        "target": "Transition",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartGo",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Go10",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Watchdog bước 1.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout1",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout1.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Watchdog bước 2.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout2",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout2.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "Watchdog bước 3.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout3",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r40",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout3.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r41",
+      "comment": "Watchdog bước 4.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout4",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r42",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout4.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r43",
+      "comment": "Watchdog bước 5.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout5",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r44",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout5.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r45",
+      "comment": "Watchdog bước 6.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout6",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r46",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout6.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r47",
+      "comment": "Watchdog bước 7.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout7",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r48",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout7.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r49",
+      "comment": "Watchdog bước 8.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout8",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r50",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout8.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r51",
+      "comment": "Watchdog bước 9.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout9",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r52",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout9.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r53",
+      "comment": "Watchdog bước 10.",
+      "action": {
+        "kind": "ton",
+        "instance": "Timeout10",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S10",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 10000
+      }
+    },
+    {
+      "id": "r54",
+      "comment": "Logic coil cho Alarm.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S10",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Timeout10.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r55",
+      "comment": "Logic coil cho FinalPermit.",
+      "action": {
+        "kind": "coil",
+        "target": "FinalPermit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r56",
+      "comment": "Logic coil cho S1.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "StartGo",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r57",
+      "comment": "Logic coil cho Idle.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "StartGo",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r58",
+      "comment": "Logic coil cho S2.",
+      "action": {
+        "kind": "coil",
+        "target": "S2",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r59",
+      "comment": "Logic coil cho S1.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r60",
+      "comment": "Logic coil cho S3.",
+      "action": {
+        "kind": "coil",
+        "target": "S3",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r61",
+      "comment": "Logic coil cho S2.",
+      "action": {
+        "kind": "coil",
+        "target": "S2",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r62",
+      "comment": "Logic coil cho S4.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r63",
+      "comment": "Logic coil cho S3.",
+      "action": {
+        "kind": "coil",
+        "target": "S3",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r64",
+      "comment": "Logic coil cho S5.",
+      "action": {
+        "kind": "coil",
+        "target": "S5",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r65",
+      "comment": "Logic coil cho S4.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r66",
+      "comment": "Logic coil cho S6.",
+      "action": {
+        "kind": "coil",
+        "target": "S6",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r67",
+      "comment": "Logic coil cho S5.",
+      "action": {
+        "kind": "coil",
+        "target": "S5",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r68",
+      "comment": "Logic coil cho S7.",
+      "action": {
+        "kind": "coil",
+        "target": "S7",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r69",
+      "comment": "Logic coil cho S6.",
+      "action": {
+        "kind": "coil",
+        "target": "S6",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r70",
+      "comment": "Logic coil cho S8.",
+      "action": {
+        "kind": "coil",
+        "target": "S8",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r71",
+      "comment": "Logic coil cho S7.",
+      "action": {
+        "kind": "coil",
+        "target": "S7",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r72",
+      "comment": "Logic coil cho S9.",
+      "action": {
+        "kind": "coil",
+        "target": "S9",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r73",
+      "comment": "Logic coil cho S8.",
+      "action": {
+        "kind": "coil",
+        "target": "S8",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r74",
+      "comment": "Logic coil cho S10.",
+      "action": {
+        "kind": "coil",
+        "target": "S10",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r75",
+      "comment": "Logic coil cho S9.",
+      "action": {
+        "kind": "coil",
+        "target": "S9",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r76",
+      "comment": "Logic coil cho Idle.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go10",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r77",
+      "comment": "Logic coil cho CycleDone.",
+      "action": {
+        "kind": "coil",
+        "target": "CycleDone",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go10",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r78",
+      "comment": "Logic coil cho S10.",
+      "action": {
+        "kind": "coil",
+        "target": "S10",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go10",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r79",
+      "comment": "Logic coil cho S1.",
+      "action": {
+        "kind": "coil",
+        "target": "S1",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r80",
+      "comment": "Logic coil cho S2.",
+      "action": {
+        "kind": "coil",
+        "target": "S2",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r81",
+      "comment": "Logic coil cho S3.",
+      "action": {
+        "kind": "coil",
+        "target": "S3",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r82",
+      "comment": "Logic coil cho S4.",
+      "action": {
+        "kind": "coil",
+        "target": "S4",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r83",
+      "comment": "Logic coil cho S5.",
+      "action": {
+        "kind": "coil",
+        "target": "S5",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r84",
+      "comment": "Logic coil cho S6.",
+      "action": {
+        "kind": "coil",
+        "target": "S6",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r85",
+      "comment": "Logic coil cho S7.",
+      "action": {
+        "kind": "coil",
+        "target": "S7",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r86",
+      "comment": "Logic coil cho S8.",
+      "action": {
+        "kind": "coil",
+        "target": "S8",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r87",
+      "comment": "Logic coil cho S9.",
+      "action": {
+        "kind": "coil",
+        "target": "S9",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r88",
+      "comment": "Logic coil cho S10.",
+      "action": {
+        "kind": "coil",
+        "target": "S10",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r89",
+      "comment": "Logic coil cho Idle.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r90",
+      "comment": "Logic coil cho GripHeld.",
+      "action": {
+        "kind": "coil",
+        "target": "GripHeld",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r91",
+      "comment": "Logic coil cho GripHeld.",
+      "action": {
+        "kind": "coil",
+        "target": "GripHeld",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Go7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r92",
+      "comment": "Logic coil cho GripHeld.",
+      "action": {
+        "kind": "coil",
+        "target": "GripHeld",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Clear",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r93",
+      "comment": "Logic move cho AxXTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "XPickClamp",
+        "dst": "AxXTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S2",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r94",
+      "comment": "Logic move cho AxXTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "XPlaceClamp",
+        "dst": "AxXTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S6",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r95",
+      "comment": "Logic move cho AxXTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "XHomeClamp",
+        "dst": "AxXTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S10",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r96",
+      "comment": "Logic move cho AxZTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "ZSafeClamp",
+        "dst": "AxZTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S1",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r97",
+      "comment": "Logic move cho AxZTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "ZPickClamp",
+        "dst": "AxZTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S3",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r98",
+      "comment": "Logic move cho AxZTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "ZSafeClamp",
+        "dst": "AxZTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S5",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r99",
+      "comment": "Logic move cho AxZTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "ZPlaceClamp",
+        "dst": "AxZTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S7",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r100",
+      "comment": "Logic move cho AxZTargetPos.",
+      "action": {
+        "kind": "move",
+        "src": "ZSafeClamp",
+        "dst": "AxZTargetPos",
+        "condition": {
+          "op": "contact",
+          "ref": "S9",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r101",
+      "comment": "Logic coil cho XDirectionOK.",
+      "action": {
+        "kind": "coil",
+        "target": "XDirectionOK",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LimitXPosOK",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "AxXTargetPos",
+                  "in2": "AxXActPos"
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LimitXNegOK",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "AxXTargetPos",
+                  "in2": "AxXActPos"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "AxXTargetPos",
+              "in2": "AxXActPos"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r102",
+      "comment": "Logic coil cho ZDirectionOK.",
+      "action": {
+        "kind": "coil",
+        "target": "ZDirectionOK",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LimitZPosOK",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "AxZTargetPos",
+                  "in2": "AxZActPos"
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LimitZNegOK",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "AxZTargetPos",
+                  "in2": "AxZActPos"
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "AxZTargetPos",
+              "in2": "AxZActPos"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r103",
+      "comment": "Logic coil cho AxXMoveAbsExec.",
+      "action": {
+        "kind": "coil",
+        "target": "AxXMoveAbsExec",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Transition",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "S2",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S6",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S10",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "XSafe",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "XDirectionOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZMoveAbsExec",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r104",
+      "comment": "Logic coil cho AxZMoveAbsExec.",
+      "action": {
+        "kind": "coil",
+        "target": "AxZMoveAbsExec",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FinalPermit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Transition",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "S1",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S3",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S5",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S7",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "S9",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "AxXStandstill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ZDirectionOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXMoveAbsExec",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r105",
+      "comment": "Logic coil cho AxXEnable.",
+      "action": {
+        "kind": "coil",
+        "target": "AxXEnable",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxXError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r106",
+      "comment": "Logic coil cho AxZEnable.",
+      "action": {
+        "kind": "coil",
+        "target": "AxZEnable",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AxZError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r107",
+      "comment": "Logic coil cho AxXStopExec.",
+      "action": {
+        "kind": "coil",
+        "target": "AxXStopExec",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Fault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Alarm",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "AxXStandstill",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r108",
+      "comment": "Logic coil cho AxZStopExec.",
+      "action": {
+        "kind": "coil",
+        "target": "AxZStopExec",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Fault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Alarm",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "AxZStandstill",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r109",
+      "comment": "Logic coil cho GripCmd.",
+      "action": {
+        "kind": "coil",
+        "target": "GripCmd",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "GripHeld",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "S4",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Permit",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r110",
+      "comment": "Logic coil cho Running.",
+      "action": {
+        "kind": "coil",
+        "target": "Running",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "S1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S3",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S4",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S5",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S6",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S7",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S8",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S9",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "S10",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "StartPB": "X002",
+      "ResetPB": "X003",
+      "AxXPowered": "X004",
+      "AxZHomed": "X005",
+      "AxXHomed": "X006",
+      "AxZPowered": "X007",
+      "AxXStandstill": "X010",
+      "AxZStandstill": "X011",
+      "AxXBusy": "X012",
+      "AxZBusy": "X013",
+      "AxXDone": "X014",
+      "AxZDone": "X015",
+      "AxXError": "X016",
+      "AxZError": "X017",
+      "AxXAborted": "X020",
+      "AxZAborted": "X021",
+      "LimitXPosOK": "X022",
+      "LimitXNegOK": "X023",
+      "LimitZPosOK": "X024",
+      "LimitZNegOK": "X025",
+      "GripClosed": "X026",
+      "GripOpen": "X027",
+      "AxXErrorId": "D0",
+      "AxZErrorId": "D1",
+      "AxXActPos": "D2",
+      "AxZActPos": "D4",
+      "XPick": "D6",
+      "XPlace": "D8",
+      "XHome": "D10",
+      "ZSafe": "D12",
+      "ZPick": "D14",
+      "ZPlace": "D16",
+      "SoftXMin": "D18",
+      "SoftXMax": "D20",
+      "SoftZMin": "D22",
+      "SoftZMax": "D24",
+      "ZTolerance": "D26",
+      "AxXEnable": "Y000",
+      "AxZEnable": "Y001",
+      "AxXResetExec": "Y002",
+      "AxZResetExec": "Y003",
+      "AxXHomeExec": "Y004",
+      "AxZHomeExec": "Y005",
+      "AxXMoveAbsExec": "Y006",
+      "AxZMoveAbsExec": "Y007",
+      "AxXMoveRelExec": "Y010",
+      "AxZMoveRelExec": "Y011",
+      "AxXVelExec": "Y012",
+      "AxZVelExec": "Y013",
+      "AxXStopExec": "Y014",
+      "AxZStopExec": "Y015",
+      "AxXHaltExec": "Y016",
+      "AxZHaltExec": "Y017",
+      "AxXJogFwd": "Y020",
+      "AxXJogRev": "Y021",
+      "AxZJogFwd": "Y022",
+      "AxZJogRev": "Y023",
+      "GripCmd": "Y024",
+      "Alarm": "Y025",
+      "CycleDone": "Y026",
+      "Running": "Y027",
+      "AxXTargetPos": "D28",
+      "AxZTargetPos": "D30",
+      "AxXDistance": "D32",
+      "AxZDistance": "D34",
+      "AxXVelocity": "D36",
+      "AxZVelocity": "D38",
+      "Idle": "M0",
+      "S1": "M1",
+      "S2": "M2",
+      "S3": "M3",
+      "S4": "M4",
+      "S5": "M5",
+      "S6": "M6",
+      "S7": "M7",
+      "S8": "M8",
+      "S9": "M9",
+      "S10": "M10",
+      "StartPrev": "M11",
+      "StartEdge": "M12",
+      "ResetPrev": "M13",
+      "ResetEdge": "M14",
+      "Healthy": "M15",
+      "Fault": "M16",
+      "Permit": "M17",
+      "FinalPermit": "M18",
+      "XSafe": "M19",
+      "XDirectionOK": "M20",
+      "ZDirectionOK": "M21",
+      "Gap": "M22",
+      "Transition": "M23",
+      "GripHeld": "M24",
+      "Clear": "M25",
+      "StartGo": "M26",
+      "Go1": "M27",
+      "Go2": "M28",
+      "Go3": "M29",
+      "Go4": "M30",
+      "Go5": "M31",
+      "Go6": "M32",
+      "Go7": "M33",
+      "Go8": "M34",
+      "Go9": "M35",
+      "Go10": "M36",
+      "XPickClamp": "D40",
+      "XPlaceClamp": "D42",
+      "XHomeClamp": "D44",
+      "ZSafeClamp": "D46",
+      "ZPickClamp": "D48",
+      "ZPlaceClamp": "D50",
+      "ZSafeCeiling": "D52",
+      "Timeout1": "T0",
+      "Timeout2": "T1",
+      "Timeout3": "T2",
+      "Timeout4": "T3",
+      "Timeout5": "T4",
+      "Timeout6": "T5",
+      "Timeout7": "T6",
+      "Timeout8": "T7",
+      "Timeout9": "T8",
+      "Timeout10": "T9"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 19,
+      "page_end": 25,
+      "note": "Execute/Done/Error/CommandAborted và cạnh lên."
+    },
+    {
+      "doc_id": "adac5d8d5f77",
+      "page_start": 29,
+      "page_end": 35,
+      "note": "MC_Power Home Stop MoveAbsolute."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 550,
+      "page_end": 562,
+      "note": "DSZR ZRN DRVI DRVA."
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1049,
+      "page_end": 1057,
+      "note": "FX5 DRVI DRVA."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 533,
+      "page_end": 537,
+      "note": "S7-1200 technology object MC."
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 240,
+      "page_end": 243,
+      "note": "VC ZRN PLSV DRVI DRVA."
+    },
+    {
+      "doc_id": "55c9c3ae219d",
+      "page_start": 43,
+      "page_end": 63,
+      "note": "VC5 EtherCAT MC."
+    }
+  ],
+  "assumptions": [
+    "Hai trục đã homed trước Start. ZSafe là vị trí tọa độ thấp hơn khi Z lên.",
+    "Adapter giữ Done/Error/Aborted khi Execute còn TRUE và xóa sau cạnh xuống.",
+    "Nguồn input đồng bộ đầu scan; TON 100 ms; cold-start không giữ trạng thái.",
+    "Mục tiêu và soft limits không thay trong chu trình; ZTolerance >=0; DINT không tràn."
+  ]
+}

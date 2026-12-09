@@ -1,0 +1,1097 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_run_fwd_rev",
+  "title": "Khởi động/dừng và đảo chiều VFD có khoá chéo",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StartFwd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StartRev",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SpeedHz",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqOut",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DrvRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DrvRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FaultReset",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Always",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "FwdEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RevEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ResetEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevFwd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RunFwd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RunRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PendingFwd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PendingRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SwitchReq",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ZeroSpeed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SpeedSafe",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SpeedScaled",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "WaitZero",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "StartFwd": "X002",
+      "StartRev": "X003",
+      "StopPB": "X004",
+      "ResetPB": "X005",
+      "DrvRunning": "X006",
+      "DrvFault": "X007",
+      "CommOK": "X010",
+      "SpeedHz": "D0",
+      "FreqOut": "D2",
+      "DrvRun": "Y000",
+      "DrvRev": "Y001",
+      "FreqRef": "D3",
+      "FaultReset": "Y002",
+      "Always": "M0",
+      "Healthy": "M1",
+      "FwdEdge": "M2",
+      "RevEdge": "M3",
+      "ResetEdge": "M4",
+      "PrevFwd": "M5",
+      "PrevRev": "M6",
+      "PrevReset": "M7",
+      "RunFwd": "M8",
+      "RunRev": "M9",
+      "PendingFwd": "M10",
+      "PendingRev": "M11",
+      "SwitchReq": "M12",
+      "ZeroSpeed": "M13",
+      "SpeedSafe": "D4",
+      "SpeedScaled": "D6",
+      "WaitZero": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Always",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Always",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Healthy",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Healthy",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "FwdEdge",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FwdEdge",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartFwd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevFwd",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "RevEdge",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "RevEdge",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartRev",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "ResetEdge",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ResetEdge",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "PrevFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevFwd",
+        "condition": {
+          "op": "contact",
+          "ref": "StartFwd",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "PrevRev",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevRev",
+        "condition": {
+          "op": "contact",
+          "ref": "StartRev",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "PrevReset",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevReset",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "SpeedSafe := SpeedHz",
+      "action": {
+        "kind": "move",
+        "src": "SpeedHz",
+        "dst": "SpeedSafe",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "SpeedSafe := {'type': 'REAL', 'value': 0.0}",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "SpeedSafe",
+        "condition": {
+          "op": "compare",
+          "operator": "LT",
+          "in1": "SpeedSafe",
+          "in2": {
+            "type": "REAL",
+            "value": 0.0
+          }
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "SpeedSafe := {'type': 'REAL', 'value': 50.0}",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 50.0
+        },
+        "dst": "SpeedSafe",
+        "condition": {
+          "op": "compare",
+          "operator": "GT",
+          "in1": "SpeedSafe",
+          "in2": {
+            "type": "REAL",
+            "value": 50.0
+          }
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "SpeedScaled MUL",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "SpeedSafe",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "SpeedScaled",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Speed to 0.01 Hz",
+      "action": {
+        "kind": "convert",
+        "operator": "REAL_TO_INT",
+        "src": "SpeedScaled",
+        "dst": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "ZeroSpeed",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ZeroSpeed",
+        "condition": {
+          "op": "compare",
+          "operator": "LE",
+          "in1": "FreqOut",
+          "in2": {
+            "type": "INT",
+            "value": 50
+          }
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "SwitchReq",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "SwitchReq",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "RunFwd",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "RevEdge",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "RunRev",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "FwdEdge",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "PendingRev",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "PendingRev",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "PendingFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "PendingFwd",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "PendingRev",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "PendingRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunFwd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevEdge",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "PendingFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "PendingFwd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunRev",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdEdge",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "RunFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "RunFwd",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SwitchReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PendingRev",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "RunRev",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "RunRev",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SwitchReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PendingFwd",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "RunFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "RunFwd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevEdge",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RunRev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PendingRev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PendingFwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ZeroSpeed",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "RunRev",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "RunRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RevEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FwdEdge",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RunFwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PendingFwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PendingRev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ZeroSpeed",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "WaitZero",
+      "action": {
+        "kind": "ton",
+        "instance": "WaitZero",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunFwd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RunRev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ZeroSpeed",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "PendingFwd",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "PendingRev",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "preset_ms": 1000
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "RunFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "RunFwd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PendingFwd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WaitZero.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "RunRev",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "RunRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PendingRev",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WaitZero.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "PendingFwd",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "PendingFwd",
+        "condition": {
+          "op": "contact",
+          "ref": "WaitZero.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "PendingRev",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "PendingRev",
+        "condition": {
+          "op": "contact",
+          "ref": "WaitZero.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "DrvRun",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvRun",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "RunFwd",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RunRev",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "DrvRev",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunRev",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "FaultReset",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FaultReset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 687,
+      "page_end": 698
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 349,
+      "page_end": 353
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 922,
+      "page_end": 925
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 581
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "Sa bàn phần mềm; adapter VFD cập nhật ảnh đầu scan và nhận lệnh cuối scan.",
+    "100 ms/scan; cold-start không lưu trạng thái; StopOK và CommOK TRUE khi khoẻ.",
+    "Driver giám sát phản hồi liên tục và bỏ run khi mất truyền thông."
+  ]
+}

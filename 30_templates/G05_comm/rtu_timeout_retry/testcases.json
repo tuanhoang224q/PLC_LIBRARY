@@ -1,0 +1,284 @@
+{
+  "template": "rtu_timeout_retry",
+  "scan_ms": 100,
+  "invariants": [
+    "not DrvReq or Enable",
+    "FailureCount >= 0",
+    "FailureCount <= 32767",
+    "DriverErrorCount >= 0",
+    "TimeoutCount >= 0",
+    "not (DriverFailure and AppTimeout)",
+    "not DataValid or Enable"
+  ],
+  "cases": [
+    {
+      "name": "driver lỗi ba lần, trip và Ack cần hồi phục",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true,
+            "DrvErrCode": 6
+          },
+          "expect": {
+            "DriverFailure": true,
+            "LastFailure": 1,
+            "FailureCount": 1,
+            "LastErrCode": 6,
+            "CommFault": false
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvError": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "FailureCount": 2,
+            "CommFault": false
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvError": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "FailureCount": 3,
+            "CommFault": true
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvError": false,
+            "Ack": true
+          },
+          "expect": {
+            "CommFault": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Ack": false,
+            "DrvDone": true
+          },
+          "expect": {
+            "Recovered": true,
+            "CommFault": true,
+            "DataValid": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": false,
+            "Ack": true
+          },
+          "expect": {
+            "CommFault": false,
+            "Recovered": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "timeout watchdog và thành công reset retry",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 5,
+          "expect": {
+            "AppTimeout": false,
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "AppTimeout": true,
+            "FailureCount": 1,
+            "LastFailure": 2,
+            "DrvReq": false
+          }
+        },
+        {
+          "scans": 5,
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "DataValid": true,
+            "CommFault": false
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvDone": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 6,
+          "expect": {
+            "FailureCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "disable khi bận, không timeout, lỗi giữ đến phục hồi",
+      "steps": [
+        {
+          "scans": 12,
+          "in": {
+            "Enable": false
+          },
+          "expect_each": {
+            "DrvReq": false,
+            "AppTimeout": false
+          }
+        },
+        {
+          "scans": 8,
+          "in": {
+            "Enable": true,
+            "DrvBusy": true
+          },
+          "expect_each": {
+            "DrvReq": false,
+            "FailureCount": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvBusy": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 10,
+          "in": {
+            "Enable": false
+          },
+          "expect_each": {
+            "DrvReq": false,
+            "AppTimeout": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true,
+            "Ack": true
+          },
+          "expect": {
+            "DataValid": true,
+            "CommFault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "cận bão hòa bộ đếm và ưu tiên Done",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "FailureCount": 0,
+            "DataValid": true
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvDone": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "FailureCount": 1,
+            "DataValid": false
+          }
+        }
+      ]
+    }
+  ]
+}

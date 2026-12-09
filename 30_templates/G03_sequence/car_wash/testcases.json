@@ -1,0 +1,5369 @@
+{
+  "template": "car_wash",
+  "scan_ms": 100,
+  "note": "Kỳ vọng độc lập theo bảng bước, timeout và nghỉ đảo chiều; invariant cuối mọi scan.",
+  "invariants": [
+    "Idle OR SoapFwd OR Pause1 OR RinseRev OR Pause2 OR DryFwd OR Pause3 OR ReturnRev OR Complete",
+    "NOT (Idle AND SoapFwd)",
+    "NOT (Idle AND Pause1)",
+    "NOT (Idle AND RinseRev)",
+    "NOT (Idle AND Pause2)",
+    "NOT (Idle AND DryFwd)",
+    "NOT (Idle AND Pause3)",
+    "NOT (Idle AND ReturnRev)",
+    "NOT (Idle AND Complete)",
+    "NOT (SoapFwd AND Pause1)",
+    "NOT (SoapFwd AND RinseRev)",
+    "NOT (SoapFwd AND Pause2)",
+    "NOT (SoapFwd AND DryFwd)",
+    "NOT (SoapFwd AND Pause3)",
+    "NOT (SoapFwd AND ReturnRev)",
+    "NOT (SoapFwd AND Complete)",
+    "NOT (Pause1 AND RinseRev)",
+    "NOT (Pause1 AND Pause2)",
+    "NOT (Pause1 AND DryFwd)",
+    "NOT (Pause1 AND Pause3)",
+    "NOT (Pause1 AND ReturnRev)",
+    "NOT (Pause1 AND Complete)",
+    "NOT (RinseRev AND Pause2)",
+    "NOT (RinseRev AND DryFwd)",
+    "NOT (RinseRev AND Pause3)",
+    "NOT (RinseRev AND ReturnRev)",
+    "NOT (RinseRev AND Complete)",
+    "NOT (Pause2 AND DryFwd)",
+    "NOT (Pause2 AND Pause3)",
+    "NOT (Pause2 AND ReturnRev)",
+    "NOT (Pause2 AND Complete)",
+    "NOT (DryFwd AND Pause3)",
+    "NOT (DryFwd AND ReturnRev)",
+    "NOT (DryFwd AND Complete)",
+    "NOT (Pause3 AND ReturnRev)",
+    "NOT (Pause3 AND Complete)",
+    "NOT (ReturnRev AND Complete)",
+    "NOT (GantryFwd AND (NOT StopOK))",
+    "NOT (GantryFwd AND (NOT OverloadOK))",
+    "NOT (GantryFwd AND (ResetPB))",
+    "NOT (GantryFwd AND (Alarm))",
+    "NOT (GantryRev AND (NOT StopOK))",
+    "NOT (GantryRev AND (NOT OverloadOK))",
+    "NOT (GantryRev AND (ResetPB))",
+    "NOT (GantryRev AND (Alarm))",
+    "NOT (SoapPump AND (NOT StopOK))",
+    "NOT (SoapPump AND (NOT OverloadOK))",
+    "NOT (SoapPump AND (ResetPB))",
+    "NOT (SoapPump AND (Alarm))",
+    "NOT (RinseWater AND (NOT StopOK))",
+    "NOT (RinseWater AND (NOT OverloadOK))",
+    "NOT (RinseWater AND (ResetPB))",
+    "NOT (RinseWater AND (Alarm))",
+    "NOT (DryFan AND (NOT StopOK))",
+    "NOT (DryFan AND (NOT OverloadOK))",
+    "NOT (DryFan AND (ResetPB))",
+    "NOT (DryFan AND (Alarm))",
+    "NOT (GantryFwd AND GantryRev)",
+    "NOT (GantryFwd AND LimitEnd)",
+    "NOT (GantryRev AND LimitHome)",
+    "NOT ((GantryFwd OR GantryRev OR SoapPump OR RinseWater OR DryFan) AND NOT CarInPlace)",
+    "NOT (SoapPump AND RinseWater)",
+    "NOT (SoapPump AND NOT GantryFwd)",
+    "NOT (RinseWater AND NOT GantryRev)",
+    "NOT (DryFan AND NOT GantryFwd)"
+  ],
+  "cases": [
+    {
+      "name": "Đủ bốn hành trình, ba khoảng nghỉ và Done giữ tới Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Complete": true,
+            "Done": true,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Done": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại SoapFwd; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại SoapFwd; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại SoapFwd; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Pause1; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại Pause1; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại Pause1; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại RinseRev; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại RinseRev; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại RinseRev; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Pause2; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại Pause2; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại Pause2; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại DryFwd; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại DryFwd; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại DryFwd; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Pause3; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại Pause3; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại Pause3; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại ReturnRev; giữ Start không chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 4,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarInPlace mất tại ReturnRev; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK mất tại ReturnRev; phục hồi phải Reset/Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "LimitHome": true,
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹt SoapFwd; biên timeout 20 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "SoapFwd": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đích SoapFwd tới đúng biên timeout",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "SoapFwd": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹt RinseRev; biên timeout 20 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "RinseRev": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đích RinseRev tới đúng biên timeout",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "RinseRev": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹt DryFwd; biên timeout 20 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "DryFwd": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đích DryFwd tới đúng biên timeout",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "DryFwd": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kẹt ReturnRev; biên timeout 20 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "ReturnRev": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đích ReturnRev tới đúng biên timeout",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 200,
+          "expect_each": {
+            "ReturnRev": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không Start ngoài Home hoặc không có xe",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": true,
+            "CarInPlace": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hai limit cùng TRUE; lỗi thắng Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start cùng Stop hoặc Reset không chạy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Done xoá khi xe rời vị trí, không báo lỗi mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "CarInPlace": true,
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "SoapFwd": true,
+            "GantryFwd": true,
+            "SoapPump": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "SoapFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause1": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "RinseRev": true,
+            "GantryRev": true,
+            "RinseWater": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "RinseRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause2": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "DryFwd": true,
+            "GantryFwd": true,
+            "DryFan": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LimitHome": false,
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "DryFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Pause3": true,
+            "GantryFwd": false,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitEnd": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "ReturnRev": true,
+            "GantryRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitHome": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Complete": true,
+            "Done": true,
+            "GantryRev": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Done": true
+          }
+        },
+        {
+          "in": {
+            "CarInPlace": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "GantryFwd": false,
+            "GantryRev": false,
+            "SoapPump": false,
+            "RinseWater": false,
+            "DryFan": false,
+            "Done": false,
+            "Idle": true
+          }
+        }
+      ]
+    }
+  ]
+}

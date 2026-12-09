@@ -1,0 +1,356 @@
+{
+  "session": "S37",
+  "date": "2026-12-09",
+  "phase": "GĐ 6.4 Analog",
+  "codex": "5 luồng, chatgpt-web/gpt-6-sol xhigh qua cầu nối codex-chatgpt-web (Automation). C, D, E bị ngắt ở bước trả lời cuối (600 s không phản hồi) nhưng đã ghi đủ file bàn giao.",
+  "lanes": {
+    "A": {
+      "templates": [
+        "scale_4_20ma",
+        "scale_int_permille"
+      ],
+      "notes_md": "# S37 - luồng A\n\n- Phạm vi: `scale_4_20ma`, `scale_int_permille`.\n- Đã đọc `ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`, ba mẫu conformance và README G03.\n- Nguồn đã đọc: `6ea6d6739f2f` trang PDF 787 (4-20 mA, raw 0..3200 và kẹp), `42ccf0ec3a21` trang 280 (DIV), 519 (INT), `2858fe1bb0a9` trang 268 (NORM_X/SCALE_X).\n- Logic ứng dụng và ngưỡng báo lỗi là thiết kế nội bộ. Chỉ xác nhận bằng phần mềm, chưa chạy IDE/PLC.\n\n## Quyết định\n\n- `scale_4_20ma`: `Raw` INT, module tham chiếu FX5 analog board 4-20 mA raw 0..3200. Chuyển sang bar 0.0..10.0 bằng REAL; kẹp biên bằng MOVE có điều kiện. Raw < 0 hoặc > 3200 đặt `SensorFault`, giữ `ValueEU` cuối hợp lệ; tự phục hồi khi raw hợp lệ. EN FALSE giữ output và bit lỗi. Không thể khẳng định phát hiện đứt dây nếu board kẹp raw ở 0; cần đọc trạng thái chẩn đoán module khi triển khai.\n- `scale_int_permille`: tham số `RawMin/RawMax` INT input mặc định 0/3200, đổi tất cả sang DINT trước khi trừ và nhân 1000. Phép DIV chỉ chạy khi `RawMax > RawMin` và `Span != 0`. `ConfigFault` và giữ kết quả khi dải sai, còn raw ngoài dải được LIMIT. EN FALSE giữ trạng thái. Chia nguyên cắt về 0, chênh REAL dưới 1 phần nghìn trong dải hợp lệ.\n- Ánh xạ D/bit trong hai JSON là ví dụ FX3U; raw từ FX5 cần tầng giao tiếp riêng. `LoEU/HiEU` internal cố định theo initial, giả định thứ tự đúng. Không dùng timer, scan kiểm thử 100 ms.\n\n## Kiểm tra\n\n- `ladder_ir.py validate`: VALID cả hai.\n- `ladder_ir.py export`: EXPORTED cả hai, các file sinh chỉ qua exporter.\n- `evaluate_templates.py --group G04_analog --only scale_4_20ma scale_int_permille --no-report`: PASS 33 checks, 2 mẫu. `scale_4_20ma` có 2 case / 16 scan, `scale_int_permille` có 3 case / 21 scan trên mỗi mô hình ST và IL.\n- XSD PLCopen TC6 2.01: PASS 1/1 ở `xsd_scale_4_20ma.json`, PASS 1/1 ở `xsd_scale_int_permille.json`.\n- Kiểm thử đột biến trên bản sao ở `tracking/_parallel/S37_A/mut/`: `scale_4_20ma` bắt 5/5 (đảo so sánh, lệch ngưỡng, sai mẫu số, sai HiEU, đảo điều kiện MOVE). `scale_int_permille` bắt 5/5 (sai hệ số, đảo DIV, bỏ chặn chia 0, sai LIMIT, bỏ so sánh dải bằng 0). `mutations.json` ghi từng lỗi. Đã xóa bản sao `mut/` sau kiểm thử.\n- Chưa import/build ở GX Works, TIA Portal, CODESYS và chưa thử phần cứng.\n\n## Điểm cần người duyệt\n\n- Chọn chính xác model/module, mode, thông số kênh, dải raw và bit diagnostic trong cấu hình PLC thật. Giới hạn phát hiện đứt dây qua raw đơn lẻ cần được chấp thuận.\n- Xác nhận phản ứng khi lỗi (hiện giữ giá trị cuối) và cấu hình 0..10 bar trước khi nối logic chấp hành.\n- Rà soát kiểu dữ liệu, địa chỉ thiết bị, triển khai đọc analog và test thực tế sau import IDE.\n",
+      "readme_rows": "| Mẫu | Chức năng | Analog/timer | Bất biến chính |\n|---|---|---|---|\n| [scale_4_20ma](../../../30_templates/G04_analog/scale_4_20ma/README.md) | FX5 board 4-20 mA, raw 0..3200 sang 0..10 bar REAL; báo ngoài dải và giữ giá trị cuối | 4-20 mA; không timer | ValueEU trong 0..10 bar; SensorFault giữ kết quả cuối; EN FALSE giữ trạng thái |\n| [scale_int_permille](../../../30_templates/G04_analog/scale_int_permille/README.md) | Nội suy raw INT sang DINT 0..1000, chặn chia 0 và kẹp biên | 4-20 mA giả định 0..3200; không timer | Permille trong 0..1000; Span <= 0 không chia, giữ kết quả; EN FALSE giữ trạng thái |\n",
+      "mutation_results": {
+        "mutations.json": [
+          {
+            "template": "scale_4_20ma",
+            "mutation": 1,
+            "description": "đảo so sánh thấp LT thành GT",
+            "caught": true,
+            "reason": "scale_4_20ma/m1 step 8 scan 10: ValueEU=0.0 expected 1.25"
+          },
+          {
+            "template": "scale_4_20ma",
+            "mutation": 2,
+            "description": "lệch ngưỡng cao 3200 thành 3201",
+            "caught": true,
+            "reason": "scale_4_20ma/m2 step 4 scan 4: SensorFault=False expected True"
+          },
+          {
+            "template": "scale_4_20ma",
+            "mutation": 3,
+            "description": "sai mẫu số chia 3200 thành 1600",
+            "caught": true,
+            "reason": "scale_4_20ma/m3 step 1 scan 1: ValueEU=5.0 expected 2.5"
+          },
+          {
+            "template": "scale_4_20ma",
+            "mutation": 4,
+            "description": "sai giá trị HiEU 10 thành 12",
+            "caught": true,
+            "reason": "scale_4_20ma/m4 step 1 scan 1: ValueEU=3.0 expected 2.5"
+          },
+          {
+            "template": "scale_4_20ma",
+            "mutation": 5,
+            "description": "đảo điều kiện ghi ValueEU sang SensorFault",
+            "caught": true,
+            "reason": "scale_4_20ma/m5 step 1 scan 1: ValueEU=0.0 expected 2.5"
+          },
+          {
+            "template": "scale_int_permille",
+            "mutation": 1,
+            "description": "nhân 100 thay 1000",
+            "caught": true,
+            "reason": "scale_int_permille/m1 step 2 scan 2: Permille=25 expected 250"
+          },
+          {
+            "template": "scale_int_permille",
+            "mutation": 2,
+            "description": "đảo tử số và mẫu số",
+            "caught": true,
+            "reason": "Division by zero in enabled ST instruction"
+          },
+          {
+            "template": "scale_int_permille",
+            "mutation": 3,
+            "description": "bỏ chặn chia 0",
+            "caught": true,
+            "reason": "Division by zero in enabled ST instruction"
+          },
+          {
+            "template": "scale_int_permille",
+            "mutation": 4,
+            "description": "LIMIT cao 900",
+            "caught": true,
+            "reason": "scale_int_permille/m4 step 4 scan 4: Permille=900 expected 1000"
+          },
+          {
+            "template": "scale_int_permille",
+            "mutation": 5,
+            "description": "bỏ phát hiện span bằng 0",
+            "caught": true,
+            "reason": "scale_int_permille/m5 step 1 scan 1: ConfigFault=False expected True"
+          }
+        ]
+      }
+    },
+    "B": {
+      "templates": [
+        "low_pass_filter",
+        "moving_average_4"
+      ],
+      "notes_md": "# S37 - Luồng B - G04 analog\n\n## Quyết định\n- Hai mẫu `low_pass_filter` và `moving_average_4` là logic ứng dụng nội bộ cho học tập/sa bàn.\n- Mô hình scan 100 ms, TON 100 ms tự reset tạo xung mỗi 3 scan ở mô hình lý tưởng (scan 2, 5, 8...). Vì có một scan reset TON, khoảng xung hiệu dụng Ts = 300 ms, không tuyên bố chu kỳ chính xác trên PLC thật.\n- FX3U-4AD input mode 4, dòng 4-20 mA tương ứng raw 0..4000; input mode 3 cùng dòng là 0..16000 (manual trang 98). REAL X đã chuyển đổi/chuẩn hóa tại tầng tích hợp, SignalValid từ chẩn đoán raw ngoài dải/đứt dây. SignalValid FALSE chặn xung và giữ output. Không ghi trực tiếp raw vào D0 REAL của mẫu.\n- `low_pass_filter` dùng Alpha nội bộ khởi tạo 0.5 và cập nhật từ input AlphaRequest cho phép thử Alpha=1; chỉ lọc nếu 0 < Alpha <= 1. Init/Reset nạp Y := X.\n- `moving_average_4` khởi động S0..S3 = 0, Ready sau bốn xung, tính Avg theo cửa sổ có các giá trị 0 cho mẫu chưa nhận. CTU đếm cạnh xung, reset đồng bộ Reset.\n\n## Nguồn đã đọc\n- `20_structured/schemas/ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`.\n- Ba mẫu conformance analog và README tank_mixing / G03_sequence.\n- `42ccf0ec3a21` trang PDF 100-101 (TON), 507-510 (REAL ADD/SUB/MUL/DIV), trích văn bản đã đọc.\n- `0c230f03bb59` trang PDF 98 (FX3U-4AD: dải raw 0..4000 ở input mode 4 và 0..16000 ở mode 3 cho 4-20 mA).\n- `22256a8f4e25` trang PDF 439 (ví dụ bộ lọc thông thấp analog, chỉ là nền tảng lý thuyết, không quy định công thức rời rạc PLC).\n\n## Kiểm tra\n- `ladder_ir.py validate`: VALID cả 2 mẫu.\n- Export từ Ladder-IR: EXPORTED cả 2; `evaluate_templates.py --group G04_analog --only low_pass_filter moving_average_4 --no-report`: PASS 36 checks / 2 templates.\n- XSD TC6 2.01: PASS 1/1 mỗi mẫu. Xem `xsd_low_pass_filter.json` và `xsd_moving_average_4.json`.\n- Kiểm thử đột biến 5/5 mỗi mẫu bị bắt (10/10). Chi tiết `mutation_results.json`. Bản sao tạm trong `mut/` đã xóa.\n  - low_pass_filter: SUB thành ADD, MUL thành ADD, loại Alpha=1 bằng LT, sai preset TON, sai nguồn Reset Y.\n  - moving_average_4: sai nguồn S3, mất X mới, chia 5 thay 4, Ready sớm sau 3 mẫu, sai preset TON.\n- Test bao gồm tín hiệu bước, hội tụ, Alpha=1, EN FALSE, Reset, raw quá dải/đứt dây biểu diễn bằng SignalValid FALSE, cập nhật trung bình trượt, Ready và mẫu âm.\n\n## Điểm cần người duyệt\n- Ts 300 ms là hệ quả TON tự reset theo mô hình scan 100 ms. Cần đo timer/scan target trước khi dùng thực tế.\n- Hiện ứng dụng I/O thực sẽ tạo X REAL, SignalValid theo cấu hình module và chẩn đoán; chưa có code đọc buffer memory/scale hoặc báo lỗi analog chuyên dụng.\n- Việc lọc khi AlphaRequest ngoài dải là giữ Y, không tạo output cảnh báo riêng. Tầng tích hợp cần giám sát cấu hình Alpha.\n- `software_checked` chỉ kiểm mô hình ST/IL và XML XSD; cần compile/import IDE, kiểm wiring và thử PLC thực trước khi triển khai.\n- Các file khác trong working tree đang có thay đổi từ những luồng song song; luồng B chỉ ghi hai thư mục mẫu được giao và `tracking/_parallel/S37_B/`.\n",
+      "readme_rows": "| [low_pass_filter](low_pass_filter/README.md) | IIR REAL Y = Y + Alpha*(X-Y), Reset nạp X | TON tự reset, Ts hiệu dụng 300 ms | Y giữ ngoài xung, Alpha hợp lệ, Alpha=1 bám X |\n| [moving_average_4](moving_average_4/README.md) | Dịch bốn REAL rồi Avg = tổng/4 | TON tự reset, CTU 4 xung | Thứ tự S3<-S2<-S1<-S0<-X, Ready sau 4 mẫu |\n",
+      "mutation_results": {
+        "mutation_results.json": {
+          "low_pass_filter": [
+            {
+              "mutation": "filter_wrong_sub",
+              "detected": true,
+              "reason": "filter_wrong_sub/case0 step 4 scan 4: Y=10.0 expected 6.0"
+            },
+            {
+              "mutation": "filter_wrong_mul",
+              "detected": true,
+              "reason": "filter_wrong_mul/case0 step 1 scan 1: Y=8.5 expected 4.0"
+            },
+            {
+              "mutation": "filter_alpha_one",
+              "detected": true,
+              "reason": "filter_alpha_one/case1 step 1 scan 1: Y=2.0 expected 20.0"
+            },
+            {
+              "mutation": "filter_timer",
+              "detected": true,
+              "reason": "filter_timer/case0 step 1 scan 1: Y=0.0 expected 4.0"
+            },
+            {
+              "mutation": "filter_reset",
+              "detected": true,
+              "reason": "filter_reset/case1 step 0 scan 0: Y=0.0 expected 2.0"
+            }
+          ],
+          "moving_average_4": [
+            {
+              "mutation": "avg_wrong_shift",
+              "detected": true,
+              "reason": "avg_wrong_shift/case0 step 3 scan 4: Avg=4.0 expected 3.0"
+            },
+            {
+              "mutation": "avg_drop_input",
+              "detected": true,
+              "reason": "avg_drop_input/case0 step 1 scan 1: S0=0.0 expected 4.0"
+            },
+            {
+              "mutation": "avg_wrong_divisor",
+              "detected": true,
+              "reason": "avg_wrong_divisor/case0 step 1 scan 1: Avg=0.800000011920929 expected 1.0"
+            },
+            {
+              "mutation": "avg_ready_early",
+              "detected": true,
+              "reason": "avg_ready_early/case0 step 5 scan 7: Ready=True expected False"
+            },
+            {
+              "mutation": "avg_timer",
+              "detected": true,
+              "reason": "avg_timer/case0 step 1 scan 1: S0=0.0 expected 4.0"
+            }
+          ]
+        }
+      }
+    },
+    "C": {
+      "templates": [
+        "threshold_alarm_hysteresis",
+        "high_high_trip"
+      ],
+      "notes_md": "# S37 - luồng C - GĐ 6.4\n\n## Quyết định\n\n- Hoàn thành `threshold_alarm_hysteresis` và `high_high_trip` theo `analog_v1`, dùng cho học tập/sa bàn. Logic ứng dụng do nhóm thiết kế nội bộ.\n- PV nhận REAL đã scale ở tầng đo lường; ví dụ FX3U-4AD chế độ 4, dòng 4-20 mA, raw 0..4000 theo tài liệu. Mẫu không đọc module trực tiếp. `SensorFault` là BOOL chẩn đoán bên ngoài từ đứt dây/quá dải.\n- Hyst > 0, ngưỡng cùng đơn vị PV và với cảnh báo hai ngưỡng cần `Low + Hyst < High - Hyst`. EN FALSE giữ alarm đã chốt, ngắt trễ xác nhận, tắt đèn. Ack không xóa AlarmHigh/Low.\n- `AlarmUnacked` tạo từ cạnh xuất hiện trạng thái tổng alarm; alarm thứ hai xuất hiện khi alarm đầu vẫn TRUE không tạo một Ack riêng. Nháy dùng TON 500 ms tự reset, thời gian thực chịu sai số scan 100 ms.\n- Trip xử lý reset trước set để quá mức/SensorFault thắng reset, PumpRun bị cắt ngay cùng scan. Reset cần Enable, hết lỗi và PV < HighHigh-Hyst.\n\n## Tài liệu đã đọc (PDF 1-based)\n\n- `42ccf0ec3a21` tr.100-102 timer, tr.489 so sánh floating-point, tr.507-510 toán REAL.\n- `0c230f03bb59` tr.98 FX3U-4AD mode 4 4-20 mA raw 0..4000; chế độ 3 và 5 có dải khác.\n- `2858fe1bb0a9` tr.268-269 NORM_X/SCALE_X, ví dụ scaling analog.\n- Đã đối chiếu `ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`, ba mẫu conformance analog và README tank_mixing/nhóm G03.\n\n## Kiểm tra\n\n- `ladder_ir.py validate`: VALID cả hai mẫu.\n- Export ST, FX3U IL, PLCopen XML, Siemens LAD: EXPORTED cả hai, deterministic.\n- `evaluate_templates.py --group G04_analog --only threshold_alarm_hysteresis high_high_trip --no-report`: PASS 40 kiểm tra cho 2 mẫu, ST và IL đồng nhất theo scan.\n- PLCopen TC6 2.01 XSD: PASS 1/1 cho từng mẫu. Báo cáo tại `xsd_threshold_alarm_hysteresis.json` và `xsd_high_high_trip.json`.\n- Đột biến trên bản sao tạm ở `mut/`: threshold 7/7 bị bắt, high_high_trip 6/6 bị bắt. Đã thử đảo so sánh, sai thời gian, sai Hyst, sai Ack, bỏ trip hoặc lỗi cảm biến. Chi tiết tại `mutation_results.json`. Đã xóa bản sao tạm.\n\n## Điểm cần duyệt\n\n- Xác nhận cấu hình module analog, các địa chỉ I/O, chuẩn tín hiệu SensorFault và dải/đơn vị đo trên PLC đích.\n- Xác nhận Ack tổng nhóm alarm, tốc độ đèn chớp, thời gian timer thực, yêu cầu latch sau warm restart.\n- Mức bàn giao `software_checked`, chưa IDE import/build, PLC thực, wiring hoặc kiểm định an toàn chức năng. Bảo vệ phần cứng độc lập cần thiết cho ứng dụng thực.\n",
+      "readme_rows": "| Mẫu | Chức năng | Analog/timer | Bất biến chính |\n|---|---|---|---|\n| [threshold_alarm_hysteresis](threshold_alarm_hysteresis/README.md) | Cao/thấp 2 s, hysteresis, Ack và đèn chớp | REAL, TON 2 x 2 s + 0,5 s | Chỉ nhả theo deadband; Ack không xóa alarm |\n| [high_high_trip](high_high_trip/README.md) | Trip quá cao/đứt dây, tự giữ, reset an toàn | REAL, không timer | Trip => NOT PumpRun |\n",
+      "mutation_results": {
+        "mutation_results.json": {
+          "threshold_alarm_hysteresis": {
+            "caught": [
+              {
+                "mutation": "high_gt_to_ge",
+                "error": "threshold_alarm_hysteresis_high_gt_to_ge_0 step 1 scan 22: AlarmHigh=True expected False"
+              },
+              {
+                "mutation": "low_lt_to_le",
+                "error": "threshold_alarm_hysteresis_low_lt_to_le_1 step 0 scan 20: AlarmLow=True expected False"
+              },
+              {
+                "mutation": "confirm_delay_short",
+                "error": "threshold_alarm_hysteresis_confirm_delay_short_0 step 1 scan 22: AlarmHigh=True expected False"
+              },
+              {
+                "mutation": "high_release_wrong_sign",
+                "error": "threshold_alarm_hysteresis_high_release_wrong_sign_0 step 0 scan 0: HighRelease=85.0 expected 75.0"
+              },
+              {
+                "mutation": "low_release_wrong_sign",
+                "error": "threshold_alarm_hysteresis_low_release_wrong_sign_0 step 0 scan 0: LowRelease=15.0 expected 25.0"
+              },
+              {
+                "mutation": "ack_does_not_reset",
+                "error": "threshold_alarm_hysteresis_ack_does_not_reset_0 step 2 scan 24: AlarmUnacked=False expected True"
+              },
+              {
+                "mutation": "high_reset_ge",
+                "error": "threshold_alarm_hysteresis_high_reset_ge_0 step 2 scan 24: AlarmHigh=False expected True"
+              }
+            ],
+            "survived": []
+          },
+          "high_high_trip": {
+            "caught": [
+              {
+                "mutation": "trip_gt_to_ge",
+                "error": "high_high_trip_trip_gt_to_ge_0 step 0 scan 0: Trip=True expected False"
+              },
+              {
+                "mutation": "reset_lt_to_le",
+                "error": "high_high_trip_reset_lt_to_le_0 step 3 scan 5: Trip=False expected True"
+              },
+              {
+                "mutation": "wrong_hysteresis_sign",
+                "error": "high_high_trip_wrong_hysteresis_sign_0 step 0 scan 0: ResetBelow=95.0 expected 85.0"
+              },
+              {
+                "mutation": "fault_cannot_trip",
+                "error": "high_high_trip_fault_cannot_trip_0 step 4 scan 6: Trip=True expected False"
+              },
+              {
+                "mutation": "output_ignores_trip",
+                "error": "high_high_trip_output_ignores_trip_0 step 1 scan 1: invariant not Trip or not PumpRun"
+              },
+              {
+                "mutation": "trip_reset_overrides_fault",
+                "error": "high_high_trip_trip_reset_overrides_fault_0 step 4 scan 6: Trip=True expected False"
+              }
+            ],
+            "survived": []
+          }
+        }
+      }
+    },
+    "D": {
+      "templates": [
+        "level_onoff_control",
+        "temperature_onoff"
+      ],
+      "notes_md": "# S37 - Luồng D - GĐ 6.4 analog_v1\n\n## Bàn giao\n\n- `level_onoff_control`: mức REAL %, bơm Auto/Manual, hysteresis, mức cao. Liên động Enable, DryRunOK, OverloadOK, SensorOK, RawOK và RangeOK.\n- `temperature_onoff`: REAL °C, SP giới hạn 0..150 bằng compare+move, ngưỡng SP ± Band/2, trip quá nhiệt tự giữ cần Reset, SensorFault ngắt Heater.\n- Hai mẫu có `program.ladder.json` chuẩn, testcases, README tiếng Việt, bốn file sinh bằng exporter, không sửa file sinh bằng tay.\n- Giả định FX3U-4AD mode 4, 4-20 mA, raw INT 0..4000. Raw và REAL engineering unit cấp qua tầng I/O mô phỏng. RawOK kiểm ngoài dải. SensorOK/SensorFault biểu diễn chẩn đoán đứt dây từ bên ngoài.\n- REAL sử dụng hai D liên tiếp, bắt đầu bằng D chẵn. Không có timer, cạnh, PID hay mảng. Band/2.0 chia mẫu số REAL cố định khác 0. Scan mô hình 100 ms.\n\n## Tài liệu đã đọc\n\n- `20_structured/schemas/ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`.\n- Các ví dụ `00_conformance/analog_scale_int`, `analog_compare_alarm`, `analog_real_math` (IR và testcases); README `G03_sequence/tank_mixing` và nhóm G03.\n- `0c230f03bb59` trang PDF 98: FX3U-4AD input mode 4, 4-20 mA, raw 0..4000.\n- `42ccf0ec3a21` trang PDF 489: so sánh REAL, trang 507-510: số học REAL, trang 656: compare.\n- `2858fe1bb0a9` trang PDF 268-269: NORM_X/SCALE_X và ví dụ analog.\n- Logic ứng dụng, ngưỡng và hysteresis là thiết kế nội bộ phục vụ học tập.\n\n## Kiểm tra\n\n- `python tools/ladder_ir.py validate` cho từng mẫu: VALID.\n- `python tools/ladder_ir.py export` cho từng mẫu: EXPORTED.\n- `python tools/evaluate_templates.py --group G04_analog --only level_onoff_control temperature_onoff --no-report`: PASS 36 phép kiểm trên hai mẫu, 4 case mỗi mẫu và invariants kiểm mỗi scan.\n- PLCopen XSD TC6 2.01: PASS cả hai, xem `xsd_level_onoff_control.json`, `xsd_temperature_onoff.json`.\n- Kiểm thử đột biến qua bản sao IR tạm và mô hình ST/IL: 7/7 lỗi mẫu mức, 8/8 lỗi mẫu nhiệt bị phát hiện. Chi tiết `mutation_results.json`. Bản sao trong thư mục `mut/` đã xóa.\n- Môi trường Python đã đặt `PYTHONIOENCODING=utf-8` và `PYTHONDONTWRITEBYTECODE=1`.\n\n## Cần người duyệt\n\n- Mức `software_checked` chỉ xác nhận schema, export, mô hình ST/IL và XSD. Chưa import/build trong IDE hãng hoặc chạy PLC thật.\n- Xác minh dải raw, chẩn đoán đứt dây và đồng bộ Raw/REAL theo module thực, ánh xạ I/O và trạng thái khởi động.\n- Cần mạch E-Stop, chống tràn/chạy khô, giới hạn quá nhiệt cắt contactor độc lập phần cứng. Trip phần mềm bị xóa khi cold start theo hợp đồng analog_v1.\n- Thẩm định OverTempLimit và điều kiện reset theo thiết bị, công nghệ thực tế.\n",
+      "readme_rows": "| Mẫu | Chức năng | Analog/timer | Bất biến chính |\n|---|---|---|---|\n| [level_onoff_control](../../30_templates/G04_analog/level_onoff_control/README.md) | Bơm mức Auto/Manual, hysteresis và báo cao | REAL %, không timer | Pump chỉ khi mọi điều kiện cho phép |\n| [temperature_onoff](../../30_templates/G04_analog/temperature_onoff/README.md) | Gia nhiệt hai ngưỡng SP ± Band/2, trip quá nhiệt cần Reset | REAL °C, không timer | Heater tắt khi lỗi cảm biến/trip |\n",
+      "mutation_results": {
+        "mutation_results.json": {
+          "level_onoff_control": [
+            {
+              "mutation": "invert start comparison",
+              "caught": true,
+              "reason": "level_onoff_control_invert start comparison_0 step 1 scan 1: Pump=False expected True"
+            },
+            {
+              "mutation": "invert stop comparison",
+              "caught": true,
+              "reason": "level_onoff_control_invert stop comparison_0 step 2 scan 2: Pump=False expected True"
+            },
+            {
+              "mutation": "remove dry-run interlock",
+              "caught": true,
+              "reason": "level_onoff_control_remove dry-run interlock_1 step 1 scan 1: invariant not Pump or DryRunOK"
+            },
+            {
+              "mutation": "remove overload interlock",
+              "caught": true,
+              "reason": "level_onoff_control_remove overload interlock_1 step 2 scan 2: invariant not Pump or OverloadOK"
+            },
+            {
+              "mutation": "shift high alarm threshold",
+              "caught": true,
+              "reason": "level_onoff_control_shift high alarm threshold_0 step 8 scan 8: HighAlarm=False expected True"
+            },
+            {
+              "mutation": "ignore manual request",
+              "caught": true,
+              "reason": "level_onoff_control_ignore manual request_1 step 5 scan 5: invariant not Pump or (Auto or ManualRequest)"
+            },
+            {
+              "mutation": "ignore raw diagnostic",
+              "caught": true,
+              "reason": "level_onoff_control_ignore raw diagnostic_3 step 2 scan 2: invariant not Pump or RawOK"
+            }
+          ],
+          "temperature_onoff": [
+            {
+              "mutation": "wrong band divisor",
+              "caught": true,
+              "reason": "temperature_onoff_wrong band divisor_0 step 0 scan 0: Heater=True expected False"
+            },
+            {
+              "mutation": "wrong low threshold arithmetic",
+              "caught": true,
+              "reason": "temperature_onoff_wrong low threshold arithmetic_0 step 0 scan 0: Heater=True expected False"
+            },
+            {
+              "mutation": "wrong high threshold arithmetic",
+              "caught": true,
+              "reason": "temperature_onoff_wrong high threshold arithmetic_0 step 0 scan 0: HighThreshold=35.0 expected 45"
+            },
+            {
+              "mutation": "remove sensor fault interlock",
+              "caught": true,
+              "reason": "temperature_onoff_remove sensor fault interlock_1 step 7 scan 7: invariant not Heater or (not SensorFault)"
+            },
+            {
+              "mutation": "invert overtemp trigger",
+              "caught": true,
+              "reason": "temperature_onoff_invert overtemp trigger_0 step 1 scan 1: Heater=False expected True"
+            },
+            {
+              "mutation": "remove hysteresis memory",
+              "caught": true,
+              "reason": "temperature_onoff_remove hysteresis memory_0 step 0 scan 0: Heater=True expected False"
+            },
+            {
+              "mutation": "wrong upper SP limit",
+              "caught": true,
+              "reason": "temperature_onoff_wrong upper SP limit_0 step 7 scan 7: SPUsed=100.0 expected 150"
+            },
+            {
+              "mutation": "ignore raw diagnostic",
+              "caught": true,
+              "reason": "temperature_onoff_ignore raw diagnostic_3 step 2 scan 2: invariant not Heater or RawOK"
+            }
+          ]
+        }
+      }
+    },
+    "E": {
+      "templates": [
+        "pi_controller"
+      ],
+      "notes_md": "# S37 luồng E - pi_controller\n\n## Quyết định\n\n- Chỉ làm `pi_controller`, `analog_v1`, schema 1.1, `software_checked`.\n- Task 100 ms; TON tự reset PT=100 ms cho xung mỗi hai scan, Ts hiệu dụng = 200 ms. `KiTs = Ki * 0.2 s`.\n- SP/PV là REAL đơn vị kỹ thuật, không có raw analog trực tiếp. Out kẹp 0..100%; I kẹp 0..100 khi Auto. Manual tracking `I=ManualOut-Kp*E`. Disable giữ Out và I, reset timer.\n- ManualOut vượt dải được kẹp ở Out nhưng I theo ManualOut gốc; chuyển Manual sang Auto ngoài dải có thể nhảy. Anti-windup clamp I chỉ minh họa.\n\n## Nguồn đã đọc\n\n- `20_structured/schemas/ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`.\n- Conformance `analog_scale_int`, `analog_compare_alarm`, `analog_real_math` (program và testcases); README `tank_mixing`, README G03; blink G01.\n- `42ccf0ec3a21` text trang PDF 1-based 478-481 FNC88 PID; 507 và 510 REAL.\n- `8a53125452ab` text trang PDF 1-based 245, 246, 260 PID_Compact, sampling time; `20_structured/instructions/siemens_pid/s7pid_pid_compact.json`.\n- Công thức và quy định xử lý mode là thiết kế nội bộ.\n\n## Kiểm tra\n\n- `ladder_ir.py validate` - VALID; `ladder_ir.py export` - EXPORTED.\n- `evaluate_templates.py --group G04_analog --only pi_controller --no-report` - PASS, 18 kiểm tra.\n- `evaluate_ladder_xml.ps1 -Folder 30_templates\\G04_analog\\pi_controller -Expected 1` - XSD PASS 1/1, báo cáo `xsd_pi_controller.json`.\n- Các lệnh chạy với `PYTHONIOENCODING=utf-8`, `PYTHONDONTWRITEBYTECODE=1`. Chưa build IDE hoặc chạy PLC thật.\n\n## Đột biến\n\nBản sao tạm tại `tracking/_parallel/S37_E/mut/`, chạy mô hình testcase ST và IL, sau đó đã xóa. **7/7 bị bắt**.\n\n| Đột biến | Bằng chứng bắt lỗi |\n|---|---|\n| r3 SP+PV sai dấu | Out=100 khác 20 |\n| r4 MUL thành ADD | Out=12 khác 20 |\n| r5 Manual tracking SUB thành ADD | I=60 khác 20 |\n| r8 mất kẹp Manual trên | invariant Out <= 100 lỗi |\n| r9 tích phân MUL thành ADD | Out=30 khác 20 |\n| r12 kẹp tích phân trên thành 200 | I=200 khác 100 |\n| r15 kẹp Out dưới thành -5 | invariant Out >= 0 lỗi |\n\n## Điểm cần duyệt\n\n- Chấp thuận Ts hiệu dụng 200 ms khi task 100 ms và hệ số KiTs đã nhân Ts.\n- Kiểm tra chính sách Disable giữ Out, Manual ngoài dải, và giới hạn I khi áp dụng thực tế.\n- Module FX3U-4AD, range raw, đứt dây và fail-safe thuộc lớp tích hợp, chưa có kiểm thử hardware.\n- Chưa có import/compile GX Works, TIA Portal, CODESYS. Chỉ `software_checked`.\n",
+      "readme_rows": "| Mẫu | Chức năng | Analog/timer | Bất biến chính |\n|---|---|---|---|\n| [pi_controller](../../../30_templates/G04_analog/pi_controller/README.md) | PI rời rạc REAL, anti-windup kẹp I, Manual tracking | REAL SP/PV/Kp/KiTs/Out; TON 100 ms tự reset, Ts hiệu dụng 200 ms | Out luôn 0..100%; Auto kẹp I 0..100%; Enable FALSE giữ Out |\n",
+      "mutation_results": {}
+    }
+  },
+  "claude_checks": {
+    "validate": "9/9 VALID",
+    "evaluate_templates_G04": 163,
+    "evaluate_templates_all_G01_G04": 817,
+    "evaluate_ladder": 151,
+    "xsd_g04": "9/9",
+    "export_deterministic": "9/9 byte-identical",
+    "mutations_total": "55/55 caught (A10 B10 C13 D15 E7)",
+    "source_spot_check": {
+      "ok": [
+        "0c230f03bb59 tr.98 (4AD 4-20 mA, digital)",
+        "42ccf0ec3a21 tr.100 (timer 100 ms), tr.478 (FNC88 PID)",
+        "6ea6d6739f2f tr.787 (4-20 mA -> 0..3200)",
+        "8a53125452ab tr.245 (PID_Compact)",
+        "2858fe1bb0a9 tr.268 (SCALE_X/NORM_X)"
+      ],
+      "fixed": "22256a8f4e25 tr.439 là mạch lọc LR điện, không hợp; thay bằng tr.1296-1298 (18.4 Damping adjustments) trong low_pass_filter và moving_average_4, export lại."
+    }
+  },
+  "review_points": [
+    "Dải raw/module là giả định từng mẫu; cần cấu hình module thật và bit chẩn đoán",
+    "Ts hiệu dụng khác nhau (lọc 300 ms, PI 200 ms) do cách dựng TON tự reset; Alpha/KiTs tính theo Ts này",
+    "pi_controller: ManualOut ngoài dải làm I bám giá trị gốc nên chuyển Manual->Auto có thể nhảy",
+    "scale_4_20ma giữ giá trị cuối khi lỗi cảm biến - cần xác nhận chính sách",
+    "Trip/cảnh báo phần mềm mất khi cold start; cần bảo vệ phần cứng độc lập",
+    "software_checked, chưa IDE/PLC"
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "template": "scale_int_permille",
+  "scan_ms": 100,
+  "invariants": [
+    "Permille >= 0",
+    "Permille <= 1000"
+  ],
+  "cases": [
+    {
+      "name": "biên và lượng tử",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 0,
+            "ConfigFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 0
+          }
+        },
+        {
+          "in": {
+            "Raw": 800
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 250
+          }
+        },
+        {
+          "in": {
+            "Raw": 1601
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 500
+          }
+        },
+        {
+          "in": {
+            "Raw": 3200
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 1000
+          }
+        },
+        {
+          "in": {
+            "Raw": 3201
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 1000
+          }
+        },
+        {
+          "in": {
+            "Raw": -800
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 0
+          }
+        },
+        {
+          "in": {
+            "Raw": 2400
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 750
+          }
+        }
+      ]
+    },
+    {
+      "name": "cấm chia 0 và EN giữ đích",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 1600
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 500
+          }
+        },
+        {
+          "in": {
+            "RawMax": 0
+          },
+          "scans": 2,
+          "expect_each": {
+            "ConfigFault": true,
+            "Permille": 500
+          }
+        },
+        {
+          "in": {
+            "RawMax": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConfigFault": true,
+            "Permille": 500
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "RawMax": 3200,
+            "Raw": 0
+          },
+          "scans": 3,
+          "expect_each": {
+            "ConfigFault": true,
+            "Permille": 500
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ConfigFault": false,
+            "Permille": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "dải thay đổi và âm",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "RawMin": -1000,
+            "RawMax": 1000,
+            "Raw": -500
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 250
+          }
+        },
+        {
+          "in": {
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 500
+          }
+        },
+        {
+          "in": {
+            "Raw": 999
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 999
+          }
+        },
+        {
+          "in": {
+            "Raw": 2000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 1000
+          }
+        },
+        {
+          "in": {
+            "Raw": -2000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Permille": 0
+          }
+        }
+      ]
+    }
+  ]
+}

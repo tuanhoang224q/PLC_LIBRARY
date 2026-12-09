@@ -1,0 +1,794 @@
+{
+  "schema_version": "1.1",
+  "id": "meter_dint_word_order",
+  "title": "Ghép DINT từ hai thanh ghi đồng hồ Modbus RTU có chọn thứ tự word",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "WordSwap",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RegHi",
+      "type": "INT",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RegLo",
+      "type": "INT",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvErrCode",
+      "type": "INT",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Valid",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Stale",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "CommFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "CounterRollback",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DonePulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "DonePrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ReqPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Accept",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "HiWord",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LoWord",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Hi32",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Lo32",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "UnsignedLo",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "HiShift",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Candidate",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "EnergyCount",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "CountReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "EnergyKWh",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "StaleTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "WordSwap": "X001",
+      "DrvDone": "X002",
+      "DrvError": "X003",
+      "DrvBusy": "X004",
+      "RegHi": "D0",
+      "RegLo": "D1",
+      "DrvErrCode": "D2",
+      "DrvReq": "Y000",
+      "Valid": "Y004",
+      "Stale": "Y001",
+      "CommFault": "Y002",
+      "CounterRollback": "Y003",
+      "DonePulse": "M1",
+      "DonePrev": "M2",
+      "ReqPrev": "M3",
+      "Accept": "M4",
+      "HiWord": "D3",
+      "LoWord": "D4",
+      "Hi32": "D6",
+      "Lo32": "D8",
+      "UnsignedLo": "D10",
+      "HiShift": "D12",
+      "Candidate": "D14",
+      "EnergyCount": "D16",
+      "CountReal": "D18",
+      "EnergyKWh": "D20",
+      "StaleTimer": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "DrvReq",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvReq",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvBusy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ReqPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "ReqPrev",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ReqPrev",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvReq",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "DonePulse",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DonePulse",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DonePrev",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "DonePrev",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DonePrev",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvDone",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "CommFault",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "CommFault",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvError",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "CommFault",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "CommFault",
+        "condition": {
+          "op": "contact",
+          "ref": "DonePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Stale sau 2 giây không có Done mới",
+      "action": {
+        "kind": "ton",
+        "instance": "StaleTimer",
+        "preset_ms": 2000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "HiWord <- RegHi",
+      "action": {
+        "kind": "move",
+        "src": "RegHi",
+        "dst": "HiWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WordSwap",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "LoWord <- RegLo",
+      "action": {
+        "kind": "move",
+        "src": "RegLo",
+        "dst": "LoWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WordSwap",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "HiWord <- RegLo",
+      "action": {
+        "kind": "move",
+        "src": "RegLo",
+        "dst": "HiWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WordSwap",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "LoWord <- RegHi",
+      "action": {
+        "kind": "move",
+        "src": "RegHi",
+        "dst": "LoWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WordSwap",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Hi32: INT_TO_DINT",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_DINT",
+        "src": "HiWord",
+        "dst": "Hi32",
+        "condition": {
+          "op": "contact",
+          "ref": "DonePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Lo32: INT_TO_DINT",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_DINT",
+        "src": "LoWord",
+        "dst": "Lo32",
+        "condition": {
+          "op": "contact",
+          "ref": "DonePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "HiShift: MUL",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Hi32",
+        "in2": {
+          "type": "DINT",
+          "value": 65536
+        },
+        "out": "HiShift",
+        "condition": {
+          "op": "contact",
+          "ref": "DonePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "UnsignedLo <- Lo32",
+      "action": {
+        "kind": "move",
+        "src": "Lo32",
+        "dst": "UnsignedLo",
+        "condition": {
+          "op": "contact",
+          "ref": "DonePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "UnsignedLo: ADD",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "UnsignedLo",
+        "in2": {
+          "type": "DINT",
+          "value": 65536
+        },
+        "out": "UnsignedLo",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "LoWord",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Candidate: ADD",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "HiShift",
+        "in2": "UnsignedLo",
+        "out": "Candidate",
+        "condition": {
+          "op": "contact",
+          "ref": "DonePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Accept",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Accept",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Valid",
+                  "negated": true
+                },
+                {
+                  "op": "compare",
+                  "operator": "GE",
+                  "in1": "Candidate",
+                  "in2": "EnergyCount"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "CounterRollback",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "CounterRollback",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DonePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Candidate",
+              "in2": "EnergyCount"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "CounterRollback",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "CounterRollback",
+        "condition": {
+          "op": "contact",
+          "ref": "Accept",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "EnergyCount <- Candidate",
+      "action": {
+        "kind": "move",
+        "src": "Candidate",
+        "dst": "EnergyCount",
+        "condition": {
+          "op": "contact",
+          "ref": "Accept",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Valid",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Valid",
+        "condition": {
+          "op": "contact",
+          "ref": "Accept",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "CountReal: DINT_TO_REAL",
+      "action": {
+        "kind": "convert",
+        "operator": "DINT_TO_REAL",
+        "src": "EnergyCount",
+        "dst": "CountReal",
+        "condition": {
+          "op": "contact",
+          "ref": "Accept",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "EnergyKWh: MUL",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "CountReal",
+        "in2": {
+          "type": "REAL",
+          "value": 0.01
+        },
+        "out": "EnergyKWh",
+        "condition": {
+          "op": "contact",
+          "ref": "Accept",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Stale",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Stale",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Valid",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StaleTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 5,
+      "page_end": 7
+    },
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 11,
+      "page_end": 15
+    },
+    {
+      "doc_id": "33e7897fdc8f",
+      "page_start": 28,
+      "page_end": 29
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1113,
+      "page_end": 1115
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1070,
+      "page_end": 1077
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 279
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 338,
+      "page_end": 339
+    }
+  ],
+  "assumptions": [
+    "Sa bàn: mỗi request FC03 đọc đúng hai holding register liên tiếp, dữ liệu RegHi/RegLo cùng giao dịch.",
+    "Driver chốt yêu cầu trên cạnh lên DrvReq; DrvBusy lên trước scan có thể phát Req tiếp; Done/Error là xung một scan và không đồng thời.",
+    "WordSwap FALSE: RegHi là high word, TRUE: RegLo là high word; byte order trong mỗi word do driver xử lý.",
+    "Counter đơn điệu ở dạng DINT có dấu; không xử lý wrap hoặc reset đồng hồ. Giá trị âm đầu tiên được nhận để kiểm thử bit-pattern.",
+    "Scan kiểm thử 100 ms, timer 2 giây, nhân 0.01 kWh theo giả định ứng dụng."
+  ]
+}

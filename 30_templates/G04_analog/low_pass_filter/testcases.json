@@ -1,0 +1,226 @@
+{
+  "template": "low_pass_filter",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "SamplePulse = SampleTimer.Q"
+  ],
+  "cases": [
+    {
+      "name": "bước 0 lên 8, hội tụ và giữ giữa xung",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": 0.0
+          },
+          "expect": {
+            "Y": 0.0,
+            "Initialized": true
+          }
+        },
+        {
+          "in": {
+            "X": 8.0
+          },
+          "expect": {
+            "Y": 4.0,
+            "SamplePulse": true
+          }
+        },
+        {
+          "expect_each": {
+            "Y": 4.0,
+            "SamplePulse": false
+          }
+        },
+        {
+          "expect_each": {
+            "Y": 4.0,
+            "SamplePulse": false
+          }
+        },
+        {
+          "expect": {
+            "Y": 6.0,
+            "SamplePulse": true
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "Y": 7.0
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "Y": 7.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alpha một bám tức thì và Reset ưu tiên",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": 2.0
+          },
+          "expect": {
+            "Y": 2.0
+          }
+        },
+        {
+          "in": {
+            "X": 20.0,
+            "AlphaRequest": 1.0
+          },
+          "expect": {
+            "Y": 20.0,
+            "Alpha": 1.0
+          }
+        },
+        {
+          "expect": {
+            "Y": 20.0,
+            "SamplePulse": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "X": -5.0
+          },
+          "expect": {
+            "Y": -5.0
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "X": 5.0
+          },
+          "expect": {
+            "Y": -5.0
+          }
+        },
+        {
+          "expect": {
+            "Y": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disable giữ Y, Alpha lỗi không lọc",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": 10.0
+          },
+          "expect": {
+            "Y": 10.0
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "X": 100.0
+          },
+          "scans": 5,
+          "expect_each": {
+            "Y": 10.0,
+            "SamplePulse": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "AlphaRequest": 0.0
+          },
+          "scans": 7,
+          "expect_each": {
+            "Y": 10.0
+          }
+        },
+        {
+          "in": {
+            "AlphaRequest": 2.0
+          },
+          "scans": 4,
+          "expect_each": {
+            "Y": 10.0
+          }
+        },
+        {
+          "in": {
+            "AlphaRequest": 0.5
+          },
+          "scans": 3,
+          "expect": {
+            "Y": 55.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "raw ngoài dải và đứt dây đã được báo chất lượng xấu",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": 0.0
+          },
+          "expect": {
+            "Y": 0.0
+          }
+        },
+        {
+          "in": {
+            "X": 100.0
+          },
+          "expect": {
+            "Y": 50.0
+          }
+        },
+        {
+          "in": {
+            "X": -10.0,
+            "SignalValid": false
+          },
+          "scans": 5,
+          "expect_each": {
+            "Y": 50.0,
+            "SamplePulse": false
+          }
+        },
+        {
+          "in": {
+            "X": 9999.0
+          },
+          "scans": 3,
+          "expect_each": {
+            "Y": 50.0
+          }
+        },
+        {
+          "in": {
+            "SignalValid": true,
+            "X": 100.0
+          },
+          "scans": 2,
+          "expect": {
+            "Y": 75.0
+          }
+        }
+      ]
+    }
+  ]
+}

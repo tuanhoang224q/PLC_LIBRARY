@@ -1,0 +1,188 @@
+{
+  "template": "pi_controller",
+  "scan_ms": 100,
+  "tolerance": 0.001,
+  "invariants": [
+    "Out >= 0.0",
+    "Out <= 100.0"
+  ],
+  "cases": [
+    {
+      "name": "P thuan KiTs=0 va chu ky 200ms",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Manual": false,
+            "SP": 50,
+            "PV": 40,
+            "Kp": 2,
+            "KiTs": 0
+          },
+          "expect_each": {
+            "Out": 0
+          },
+          "scans": 1
+        },
+        {
+          "scans": 1,
+          "expect_each": {
+            "Out": 20,
+            "I": 0,
+            "Sample": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect_each": {
+            "Out": 20,
+            "Sample": false
+          }
+        },
+        {
+          "in": {
+            "PV": 55
+          },
+          "scans": 1,
+          "expect_each": {
+            "Out": 20,
+            "E": -5,
+            "I": 0
+          }
+        },
+        {
+          "scans": 1,
+          "expect_each": {
+            "Out": 0,
+            "E": -5,
+            "I": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tich phan bao hoa va anti-windup",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SP": 100,
+            "PV": 0,
+            "Kp": 0,
+            "KiTs": 2
+          },
+          "scans": 12,
+          "expect": {
+            "I": 100,
+            "Out": 100
+          }
+        },
+        {
+          "in": {
+            "SP": 0,
+            "PV": 100
+          },
+          "scans": 2,
+          "expect": {
+            "I": 0,
+            "Out": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "manual tracking chuyen Auto khong giat khi KiTs=0",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Manual": true,
+            "SP": 30,
+            "PV": 20,
+            "Kp": 2,
+            "KiTs": 0,
+            "ManualOut": 40
+          },
+          "scans": 2,
+          "expect_each": {
+            "Out": 40,
+            "I": 20
+          }
+        },
+        {
+          "in": {
+            "Manual": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Out": 40,
+            "I": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "manual vuot dai va enable false giu gia tri",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Manual": true,
+            "ManualOut": 125
+          },
+          "expect_each": {
+            "Out": 100
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "ManualOut": 10
+          },
+          "scans": 3,
+          "expect_each": {
+            "Out": 100
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "ManualOut": -15
+          },
+          "expect_each": {
+            "Out": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "sai so doi dau va tu khong gian",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SP": 10,
+            "PV": 0,
+            "Kp": 1,
+            "KiTs": 1
+          },
+          "scans": 2,
+          "expect": {
+            "Out": 20,
+            "I": 10
+          }
+        },
+        {
+          "in": {
+            "PV": 20
+          },
+          "scans": 3,
+          "expect": {
+            "Out": 0,
+            "I": 0
+          }
+        }
+      ]
+    }
+  ]
+}

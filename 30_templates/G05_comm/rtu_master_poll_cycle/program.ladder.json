@@ -1,0 +1,847 @@
+{
+  "schema_version": "1.1",
+  "id": "rtu_master_poll_cycle",
+  "title": "RTU master: poll vòng tròn ba request",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvErrCode",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ReadWord1",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ReadWord2",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Setpoint",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DrvReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DataValid_1",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DataValid_2",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DataValid_3",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ReqIndex",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "WriteWord",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "NextIndex",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Active",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Gap",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Complete",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Good",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Bad",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "GapReady",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "GapTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "DrvBusy": "X001",
+      "DrvDone": "X002",
+      "DrvError": "X003",
+      "DrvErrCode": "D0",
+      "ReadWord1": "D1",
+      "ReadWord2": "D2",
+      "Setpoint": "D3",
+      "DrvReq": "Y000",
+      "DataValid_1": "Y001",
+      "DataValid_2": "Y002",
+      "DataValid_3": "Y003",
+      "ReqIndex": "D4",
+      "WriteWord": "D5",
+      "NextIndex": "D6",
+      "Active": "M0",
+      "Gap": "M1",
+      "Complete": "M2",
+      "Good": "M3",
+      "Bad": "M4",
+      "GapReady": "M5",
+      "GapTimer": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Good",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Good",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Bad",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Bad",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Complete",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Complete",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Good",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Bad",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "DataValid_1",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "DataValid_1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Good",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "DataValid_1",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid_1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Bad",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "DataValid_1",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid_1",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "DataValid_2",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "DataValid_2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Good",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "DataValid_2",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid_2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Bad",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "DataValid_2",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid_2",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "DataValid_3",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "DataValid_3",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Good",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "DataValid_3",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid_3",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Bad",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "DataValid_3",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid_3",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "NextIndex",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "dst": "NextIndex",
+        "condition": {
+          "op": "compare",
+          "operator": "EQ",
+          "in1": "ReqIndex",
+          "in2": {
+            "type": "INT",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "NextIndex",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 3
+        },
+        "dst": "NextIndex",
+        "condition": {
+          "op": "compare",
+          "operator": "EQ",
+          "in1": "ReqIndex",
+          "in2": {
+            "type": "INT",
+            "value": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "NextIndex",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "NextIndex",
+        "condition": {
+          "op": "compare",
+          "operator": "EQ",
+          "in1": "ReqIndex",
+          "in2": {
+            "type": "INT",
+            "value": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "ReqIndex",
+      "action": {
+        "kind": "move",
+        "src": "NextIndex",
+        "dst": "ReqIndex",
+        "condition": {
+          "op": "contact",
+          "ref": "Complete",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Active",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Active",
+        "condition": {
+          "op": "contact",
+          "ref": "Complete",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "GapTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "GapTimer",
+        "preset_ms": 200,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "GapReady",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "GapReady",
+        "condition": {
+          "op": "contact",
+          "ref": "GapTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Gap",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Gap",
+        "condition": {
+          "op": "contact",
+          "ref": "GapReady",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Gap",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Gap",
+        "condition": {
+          "op": "contact",
+          "ref": "Complete",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "ReqIndex",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "ReqIndex",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Active",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Active",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvBusy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "ReqIndex",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "ReqIndex",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Active",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Active",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Gap",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Gap",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "WriteWord",
+      "action": {
+        "kind": "move",
+        "src": "Setpoint",
+        "dst": "WriteWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ReqIndex",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "DrvReq",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvReq",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "85a91e278b26",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "doc_id": "85a91e278b26",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 47,
+      "page_end": 48
+    },
+    {
+      "doc_id": "2276624772d5",
+      "page_start": 726,
+      "page_end": 729
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1113,
+      "page_end": 1115
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 540,
+      "page_end": 540
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1070,
+      "page_end": 1076
+    }
+  ],
+  "assumptions": [
+    "Sa bàn phần mềm, không giao tiếp thiết bị thật.",
+    "Driver duy nhất, Req giữ mức khi Active, Done/Error một scan.",
+    "Scan mô phỏng 100 ms, cold start không lưu trạng thái."
+  ]
+}

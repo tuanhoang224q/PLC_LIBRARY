@@ -1,0 +1,405 @@
+{
+  "template": "temperature_onoff",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not Heater or Enable",
+    "not Heater or (not SensorFault)",
+    "not Heater or (not OverTempTrip)",
+    "not Heater or BandOK",
+    "not Heater or TempOK",
+    "not Heater or RawOK",
+    "SPUsed >= 0.0",
+    "SPUsed <= 150.0"
+  ],
+  "cases": [
+    {
+      "name": "thresholds math and hysteresis",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 2000,
+            "Temp": 35,
+            "SP": 40,
+            "Band": 10,
+            "OverTempLimit": 90,
+            "SensorFault": false,
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "LowThreshold": 35,
+            "HighThreshold": 45,
+            "SPUsed": 40
+          }
+        },
+        {
+          "in": {
+            "Temp": 34.9
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true
+          }
+        },
+        {
+          "in": {
+            "Temp": 35
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true
+          }
+        },
+        {
+          "in": {
+            "Temp": 45
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true
+          }
+        },
+        {
+          "in": {
+            "Temp": 45.1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "Temp": 40
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "SP": -10,
+            "Temp": -6
+          },
+          "scans": 1,
+          "expect_each": {
+            "SPUsed": 0,
+            "LowThreshold": -5,
+            "HighThreshold": 5,
+            "Heater": true
+          }
+        },
+        {
+          "in": {
+            "SP": 200,
+            "Temp": 145
+          },
+          "scans": 1,
+          "expect_each": {
+            "SPUsed": 150,
+            "LowThreshold": 145,
+            "HighThreshold": 155,
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "Temp": 144
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "OverTempTrip": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "overtemp latch reset and sensor fault",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 2000,
+            "Temp": 20,
+            "SP": 40,
+            "Band": 10,
+            "OverTempLimit": 90,
+            "SensorFault": false,
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true,
+            "OverTempTrip": false
+          }
+        },
+        {
+          "in": {
+            "Temp": 90
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "OverTempTrip": true
+          }
+        },
+        {
+          "in": {
+            "Temp": 30
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "OverTempTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "Temp": 90
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "OverTempTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Temp": 25
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "OverTempTrip": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "SensorFault": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "OverTempTrip": true
+          }
+        },
+        {
+          "in": {
+            "SensorFault": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true,
+            "OverTempTrip": false
+          }
+        },
+        {
+          "in": {
+            "SensorFault": true,
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "SensorFault": false,
+            "Temp": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid band, enable false, recovery and limits",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 2000,
+            "Temp": 20,
+            "SP": 40,
+            "Band": 0,
+            "OverTempLimit": 90,
+            "SensorFault": false,
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "BandOK": false
+          }
+        },
+        {
+          "in": {
+            "Band": -2
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "Band": 10,
+            "Temp": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true,
+            "BandOK": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "LowThreshold": 35,
+            "HighThreshold": 45
+          }
+        },
+        {
+          "in": {
+            "SP": 60,
+            "Enable": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "LowThreshold": 35,
+            "HighThreshold": 45
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "Temp": 65
+          },
+          "scans": 1,
+          "expect_each": {
+            "LowThreshold": 55,
+            "HighThreshold": 65,
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "Temp": 54
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true
+          }
+        },
+        {
+          "in": {
+            "Temp": -51
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "TempOK": false
+          }
+        },
+        {
+          "in": {
+            "Temp": 201
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "TempOK": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "raw boundary wire break and recovery",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 0,
+            "Temp": 20,
+            "SP": 40,
+            "Band": 10,
+            "OverTempLimit": 90,
+            "SensorFault": false,
+            "Reset": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true,
+            "RawOK": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 4000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true,
+            "RawOK": true
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "RawOK": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 4001
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false,
+            "RawOK": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 2000,
+            "SensorFault": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": false
+          }
+        },
+        {
+          "in": {
+            "SensorFault": false,
+            "Temp": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Heater": true
+          }
+        }
+      ]
+    }
+  ]
+}

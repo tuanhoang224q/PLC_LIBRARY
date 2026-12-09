@@ -1,0 +1,238 @@
+{
+  "template": "tcp_client_cyclic",
+  "scan_ms": 100,
+  "invariants": [
+    "ErrorStreak >= 0",
+    "ErrorStreak <= 3",
+    "not (DrvReq and DisconnectReq)",
+    "not LinkFault or Enable"
+  ],
+  "cases": [
+    {
+      "name": "Busy khóa xung tại đúng thời điểm timer Q",
+      "steps": [
+        {
+          "scans": 8,
+          "in": {
+            "Enable": true,
+            "Connected": true,
+            "DrvBusy": true
+          },
+          "expect_each": {
+            "DrvReq": false
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvBusy": false
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "kết nối, đọc chu kỳ và chỉ chép trên Done",
+      "steps": [
+        {
+          "scans": 8,
+          "in": {
+            "Enable": true,
+            "Connected": false,
+            "DrvData": 10
+          },
+          "expect_each": {
+            "ConnReq": true,
+            "DrvReq": false,
+            "AppData": 0
+          }
+        },
+        {
+          "scans": 6,
+          "in": {
+            "Connected": true
+          },
+          "expect": {
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvBusy": true,
+            "DrvData": 11
+          },
+          "expect": {
+            "DrvReq": false,
+            "AppData": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvBusy": false,
+            "DrvDone": true,
+            "DrvData": 123
+          },
+          "expect": {
+            "AppData": 123,
+            "ErrorStreak": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": false,
+            "DrvData": 999
+          },
+          "expect": {
+            "AppData": 123
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "ConnReq": false,
+            "DisconnectReq": true,
+            "DrvReq": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ba lỗi liên tiếp, bão hòa, khôi phục Done",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "Connected": true,
+            "DrvError": true,
+            "DrvErrCode": 7
+          },
+          "expect": {
+            "ErrorStreak": 1,
+            "LastError": 7
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "ErrorStreak": 2,
+            "LinkFault": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "ErrorStreak": 3,
+            "LinkFault": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "ErrorStreak": 3,
+            "LinkFault": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": false,
+            "DrvDone": true,
+            "DrvData": 321
+          },
+          "expect": {
+            "ErrorStreak": 0,
+            "LinkFault": false,
+            "AppData": 321
+          }
+        }
+      ]
+    },
+    {
+      "name": "không đếm tín hiệu lỗi giữ mức và reset Enable",
+      "steps": [
+        {
+          "scans": 6,
+          "in": {
+            "Enable": true,
+            "Connected": true,
+            "DrvError": true
+          },
+          "expect_each": {
+            "ErrorStreak": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false,
+            "DrvError": false
+          },
+          "expect": {
+            "ErrorStreak": 0,
+            "LinkFault": false,
+            "DisconnectReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "Connected": false,
+            "DrvDone": true,
+            "DrvData": 99
+          },
+          "expect": {
+            "AppData": 99,
+            "DrvReq": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": false,
+            "Enable": false
+          },
+          "expect": {
+            "DrvReq": false
+          }
+        }
+      ]
+    }
+  ]
+}

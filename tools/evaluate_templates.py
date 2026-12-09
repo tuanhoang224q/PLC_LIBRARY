@@ -6,9 +6,9 @@ python tools/evaluate_templates.py --group G01_basic
 python tools/evaluate_templates.py --group G02_timer_counter --only traffic_light --no-report
 Software models only: no IDE import/compile, no PLC hardware.
 """
-import argparse, csv, json, pathlib, re, xml.etree.ElementTree as ET
-from ladder_ir import ROOT, validate, emit_il, emit_st, emit_xml, emit_siemens
-from evaluate_ladder import STModel, ILModel, boolean
+import argparse, csv, json, pathlib, re, math, xml.etree.ElementTree as ET
+from ladder_ir import ROOT, validate, emit_il, emit_st, emit_xml, emit_siemens, NUMERIC, check_number
+from evaluate_ladder import STModel, ILModel, boolean, f32
 
 EXPORTS = [('program.st', emit_st), ('program.fx3u.il', emit_il), ('program.plcopen.xml', emit_xml), ('siemens_lad.md', emit_siemens)]
 
@@ -18,14 +18,14 @@ class STTemplateModel(STModel):
     def __init__(self, text, data):
         super().__init__(text)
         for v in data['variables']:
-            self.values[v['name'] if v['type'] == 'BOOL' else v['name'] + '.Q'] = False
+            if v['type'] not in NUMERIC:self.values[v['name'] if v['type'] == 'BOOL' else v['name'] + '.Q'] = False
 
     def scan(self, inputs, dt=100):
         plain = []
         for line in self.lines:
             m = re.fullmatch(r'IF (.+) THEN (\w+) := (TRUE|FALSE); END_IF;', line)
             plain.append(('if', m) if m else ('line', line))
-        self.values.update(inputs)
+        self.values.update({k:f32(v) if self.types.get(k)=='REAL' else v for k,v in inputs.items()})
         for kind, item in plain:
             if kind == 'if':
                 if boolean(item[1], self.values): self.values[item[2]] = item[3] == 'TRUE'
@@ -36,31 +36,46 @@ class STTemplateModel(STModel):
         return self.values
 
 
-def run_case(data, tests, case, check, label):
+def run_case(data, tests, case, check, label, st_text=None, il_text=None):
     binding = data['bindings']['mitsubishi_fx3u']
-    st = STTemplateModel(emit_st(data), data); il = ILModel(emit_il(data))
-    inputs = {v['name']: False for v in data['variables'] if v['role'] == 'input'}
+    st = STTemplateModel(emit_st(data) if st_text is None else st_text, data); il = ILModel(emit_il(data) if il_text is None else il_text,data)
+    variables={v['name']:v for v in data['variables']}
+    inputs = {v['name']: v.get('initial',0) if v['type'] in NUMERIC else False for v in data['variables'] if v['role'] == 'input'}
     dt = tests.get('scan_ms', 100); scan_no = 0
     def il_value(name):
-        base = name.split('.')[0]; return bool(il.values.get(binding[base], False))
+        base = name.split('.')[0];typ=variables[base]['type']
+        if typ in NUMERIC:return il.read_word(binding[base],16 if typ=='INT' else 32,typ=='REAL')
+        return bool(il.values.get(binding[base], False))
     for si, step in enumerate(case['steps']):
         for k in step.get('in', {}):
             if k not in inputs: raise ValueError(f'{label}: {k} is not an input')
+            typ=variables[k]['type']; val=step['in'][k]
+            if typ in NUMERIC:check_number(val,typ)
+            elif type(val) is not bool:raise ValueError('BOOL input must be boolean')
         inputs.update(step.get('in', {}))
         n = step.get('scans', 1)
         for i in range(n):
             s = st.scan(dict(inputs), dt); il.scan({binding[k]: v for k, v in inputs.items()}, dt)
             # ST and IL models must agree on every declared symbol, every scan.
             for v in data['variables']:
-                name = v['name'] if v['type'] == 'BOOL' else v['name'] + '.Q'
-                if s[name] != il_value(name):
+                name = v['name'] if v['type'] in NUMERIC|{'BOOL'} else v['name'] + '.Q'
+                equal=math.isclose(s[name],il_value(name),rel_tol=1e-6,abs_tol=0.0) if v['type']=='REAL' else s[name]==il_value(name)
+                if not equal:
                     raise AssertionError(f'{label} step {si} scan {scan_no}: ST/IL disagree on {name}')
             for inv in tests.get('invariants', []):
                 if not boolean(inv, s): raise AssertionError(f'{label} step {si} scan {scan_no}: invariant {inv}')
             want = dict(step.get('expect_each', {}))
             if i == n - 1: want.update(step.get('expect', {}))
             for name, value in want.items():
-                if s[name] != value: raise AssertionError(f'{label} step {si} scan {scan_no}: {name}={s[name]} expected {value}')
+                typ=variables[name.split('.')[0]]['type'];tol=tests.get('tolerance',1e-4)
+                if isinstance(value,dict):
+                    if typ!='REAL':raise ValueError('Tolerance object is only valid for REAL')
+                    tol=value['tol'];value=value['value']
+                if typ=='REAL':
+                    if not isinstance(tol,(int,float)) or not math.isfinite(tol) or tol<0:raise ValueError('Invalid REAL tolerance')
+                    equal=math.isclose(s[name],value,rel_tol=0,abs_tol=tol)
+                else:equal=s[name]==value
+                if not equal: raise AssertionError(f'{label} step {si} scan {scan_no}: {name}={s[name]} expected {value}')
             scan_no += 1
     check(f'{label}', True)
     return scan_no

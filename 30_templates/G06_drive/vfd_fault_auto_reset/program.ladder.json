@@ -1,0 +1,1010 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_fault_auto_reset",
+  "title": "VFD fault latch / 3 reset attempts in 60 s",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RunCmd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RevCmd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "FreqCmd",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqCeiling",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqOut",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AutoRestart",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DrvRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FaultReset",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FaultLatched",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Lockout",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "PrevFault",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "FaultRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PendingReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WindowActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevRunCmd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartPermit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LatchedRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ManualClear",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AttemptLimit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WindowTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "ClearTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Attempts",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "RunCmd": "X002",
+      "RevCmd": "X003",
+      "DrvRunning": "X004",
+      "DrvFault": "X005",
+      "CommOK": "X006",
+      "FreqCmd": "D0",
+      "FreqCeiling": "D1",
+      "FreqOut": "D2",
+      "ResetPB": "X007",
+      "AutoRestart": "X010",
+      "DrvRun": "Y000",
+      "DrvRev": "Y001",
+      "FaultReset": "Y002",
+      "FreqRef": "D3",
+      "FaultLatched": "Y003",
+      "Lockout": "Y004",
+      "PrevFault": "M0",
+      "FaultRise": "M1",
+      "PendingReset": "M2",
+      "WindowActive": "M3",
+      "PrevRunCmd": "M4",
+      "StartPermit": "M5",
+      "LatchedRev": "M6",
+      "ManualClear": "M7",
+      "AttemptLimit": "M8",
+      "WindowTimer": "T0",
+      "ClearTimer": "T1",
+      "Attempts": "C0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Cạnh lên lỗi.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultRise",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevFault",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Xóa khóa tay chỉ khi RunCmd thấp và fault hết.",
+      "action": {
+        "kind": "coil",
+        "target": "ManualClear",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Cửa sổ 60 s tính từ lỗi đầu tiên.",
+      "action": {
+        "kind": "ton",
+        "instance": "WindowTimer",
+        "input": {
+          "op": "contact",
+          "ref": "WindowActive",
+          "negated": false
+        },
+        "preset_ms": 60000
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Hết cửa sổ: ngừng timer.",
+      "action": {
+        "kind": "coil",
+        "target": "WindowActive",
+        "condition": {
+          "op": "contact",
+          "ref": "WindowTimer.Q",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Reset tay: đóng cửa sổ.",
+      "action": {
+        "kind": "coil",
+        "target": "WindowActive",
+        "condition": {
+          "op": "contact",
+          "ref": "ManualClear",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Mở cửa sổ khi phát hiện lỗi.",
+      "action": {
+        "kind": "coil",
+        "target": "WindowActive",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WindowActive",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Khi đủ 3 reset, lỗi kế tiếp khóa.",
+      "action": {
+        "kind": "coil",
+        "target": "Lockout",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AttemptLimit",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Mở khóa bằng ResetPB khi lệnh chạy đã nhả.",
+      "action": {
+        "kind": "coil",
+        "target": "Lockout",
+        "condition": {
+          "op": "contact",
+          "ref": "ManualClear",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Ghi nhớ sự kiện lỗi để chờ reset.",
+      "action": {
+        "kind": "coil",
+        "target": "PendingReset",
+        "condition": {
+          "op": "contact",
+          "ref": "FaultRise",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Chốt fault trên cạnh hoặc mức fault.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultLatched",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvFault",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Fault đã hết liên tục 5 s; chỉ chờ trong tình trạng khỏe.",
+      "action": {
+        "kind": "ton",
+        "instance": "ClearTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultLatched",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PendingReset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lockout",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Một xung reset khi hết 5 s và còn lượt trong cửa sổ.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultReset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ClearTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PendingReset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AttemptLimit",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Lockout",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Đếm xung reset, bão hòa tại 3; reset khi hết 60 s.",
+      "action": {
+        "kind": "ctu",
+        "instance": "Attempts",
+        "count": {
+          "op": "contact",
+          "ref": "FaultReset",
+          "negated": false
+        },
+        "reset": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "WindowTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ManualClear",
+              "negated": false
+            }
+          ]
+        },
+        "preset": 3
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Chụp ngưỡng ba lần reset cho scan tiếp.",
+      "action": {
+        "kind": "coil",
+        "target": "AttemptLimit",
+        "condition": {
+          "op": "contact",
+          "ref": "Attempts.Q",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Kết thúc một chu kỳ reset, chặn lặp xung.",
+      "action": {
+        "kind": "coil",
+        "target": "PendingReset",
+        "condition": {
+          "op": "contact",
+          "ref": "FaultReset",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Giải chốt lỗi sau xung reset.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultLatched",
+        "condition": {
+          "op": "contact",
+          "ref": "FaultReset",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Sự kiện lỗi luôn hủy quyền chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPermit",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultLatched",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lockout",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Start mới khi nhả rồi bật RunCmd, lỗi đã giải.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPermit",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FaultLatched",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Lockout",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Chỉ AutoRestart mới phục hồi quyền chạy sau reset.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPermit",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultReset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AutoRestart",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lockout",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Khóa hướng khi bắt đầu phiên chạy; không đổi hướng khi đang chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "LatchedRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Hướng thuận ở lần start mới.",
+      "action": {
+        "kind": "coil",
+        "target": "LatchedRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Lệnh chạy cuối scan, chặn mọi lỗi và stop.",
+      "action": {
+        "kind": "coil",
+        "target": "DrvRun",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPermit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FaultLatched",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Lockout",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FaultReset",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Đảo chiều chỉ khi đã chọn từ phiên trước.",
+      "action": {
+        "kind": "coil",
+        "target": "DrvRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LatchedRev",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Kẹp FreqRef trong 0..FreqMax (0.01 Hz).",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "INT",
+          "value": 0
+        },
+        "in": "FreqCmd",
+        "mx": "FreqCeiling",
+        "out": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Mặc định FreqRef bằng 0 nếu Disable.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Lưu trạng thái fault cuối scan.",
+      "action": {
+        "kind": "coil",
+        "target": "PrevFault",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvFault",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Lưu lệnh chạy cuối scan.",
+      "action": {
+        "kind": "coil",
+        "target": "PrevRunCmd",
+        "condition": {
+          "op": "contact",
+          "ref": "RunCmd",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 687,
+      "page_end": 694
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1101,
+      "page_end": 1104
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 343,
+      "page_end": 360
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 831,
+      "page_end": 831
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 922,
+      "page_end": 929
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 582
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 377,
+      "page_end": 377
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "Sa bàn phần mềm, scan 100 ms, cold start không lưu.",
+    "Input driver cập nhật đầu scan, output chốt cuối scan.",
+    "Dừng và trạng thái lỗi ưu tiên mọi lệnh chạy."
+  ]
+}

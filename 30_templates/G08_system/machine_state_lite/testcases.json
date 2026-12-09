@@ -1,0 +1,2270 @@
+{
+  "template": "machine_state_lite",
+  "scan_ms": 100,
+  "invariants": [
+    "(Stopped and not Idle and not Starting and not Execute and not Stopping and not Aborted and not Held) or (Idle and not Stopped and not Starting and not Execute and not Stopping and not Aborted and not Held) or (Starting and not Stopped and not Idle and not Execute and not Stopping and not Aborted and not Held) or (Execute and not Stopped and not Idle and not Starting and not Stopping and not Aborted and not Held) or (Stopping and not Stopped and not Idle and not Starting and not Execute and not Aborted and not Held) or (Aborted and not Stopped and not Idle and not Starting and not Execute and not Stopping and not Held) or (Held and not Stopped and not Idle and not Starting and not Execute and not Stopping and not Aborted)",
+    "RunEnable == (Execute and StopOK and not Alarm)",
+    "not RunEnable or Execute",
+    "StopOK or (Aborted and not RunEnable)",
+    "not Aborted or not RunEnable",
+    "not Alarm or not RunEnable",
+    "StateCode >= 0",
+    "StateCode <= 6",
+    "not Stopped or StateCode == 0",
+    "not Idle or StateCode == 1",
+    "not Starting or StateCode == 2",
+    "not Execute or StateCode == 3",
+    "not Stopping or StateCode == 4",
+    "not Aborted or StateCode == 5",
+    "not Held or StateCode == 6",
+    "not StartTimeout or (Aborted and Alarm)",
+    "not StopTimeout or (Aborted and Alarm)"
+  ],
+  "cases": [
+    {
+      "name": "Khởi động lạnh khi StopOK FALSE vào Aborted",
+      "steps": [
+        {
+          "in": {},
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start với StopOK khỏe là Stopped",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          },
+          "scans": 3
+        }
+      ]
+    },
+    {
+      "name": "Chu trình đầy đủ Reset Start Execute Stop Done Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "Stop": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Stop": false,
+            "StopDone": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopDone": false,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold và Unhold rồi Stop từ Held",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "StartReady": true,
+            "Start": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "Hold": true,
+            "StartReady": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": true,
+            "StateCode": 6,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Hold": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": true,
+            "StateCode": 6,
+            "RunEnable": false
+          },
+          "scans": 4
+        },
+        {
+          "in": {
+            "Unhold": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "Unhold": false,
+            "Hold": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": true,
+            "StateCode": 6,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Hold": false,
+            "Stop": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopDone": true,
+            "Stop": false
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lệnh sai bị bỏ qua kể cả giữ nút nhiều scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Start": true,
+            "Stop": true,
+            "Hold": true,
+            "Unhold": true,
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          },
+          "scans": 4
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          },
+          "scans": 2
+        },
+        {
+          "in": {
+            "Stop": false,
+            "Start": false,
+            "Hold": false,
+            "Unhold": false,
+            "Clear": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Hold": true,
+            "Unhold": true,
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Hold": false,
+            "Unhold": false,
+            "Clear": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Reset": true,
+            "Hold": true,
+            "Unhold": true,
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Hold": false,
+            "Unhold": false,
+            "Clear": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop thắng Hold và Ready trong cùng scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true,
+            "Stop": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Stop": false,
+            "StopDone": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop thắng Hold trong Execute",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "Stop": true,
+            "Hold": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Stop": false,
+            "Hold": false,
+            "StopDone": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Abort từ Execute, Clear khi khỏe, không auto restart",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "Abort": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Abort": false,
+            "StartReady": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": false
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Clear": false
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK mất khi đang Execute chuyển Aborted",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": false
+          },
+          "scans": 4
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Clear": false,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không Clear được nếu mất StopOK hay còn Abort",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          },
+          "scans": 2
+        },
+        {
+          "in": {
+            "Clear": false,
+            "Abort": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Abort": false,
+            "Clear": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Starting đúng ngưỡng và Alarm tự giữ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false,
+            "Alarm": false
+          },
+          "scans": 30
+        },
+        {
+          "in": {},
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": true
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": true
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Clear": false
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Stopping đúng ngưỡng và Alarm tự giữ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "Stop": true,
+            "StartReady": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Stop": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false,
+            "Alarm": false
+          },
+          "scans": 40
+        },
+        {
+          "in": {},
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": true
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StopDone": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ready sát timeout và StopDone sát timeout",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          },
+          "scans": 30
+        },
+        {
+          "in": {
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false,
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Clear": false,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "Stop": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Stop": false,
+            "StartReady": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          },
+          "scans": 40
+        },
+        {
+          "in": {
+            "StopDone": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Abort thắng phản hồi StartReady và StopDone",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Abort": true,
+            "StartReady": true,
+            "Start": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Abort": false,
+            "Clear": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Clear": false,
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": true,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 3,
+            "RunEnable": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false,
+            "Stop": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "StopDone": true,
+            "Abort": true,
+            "Stop": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": true,
+            "Held": false,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ Start không được tự kích sau Reset và không nhận Start trong Stopped",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          },
+          "scans": 3
+        },
+        {
+          "in": {
+            "Start": false
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop từ Starting hoặc Held hợp lệ, Unhold ngoài Held bị bỏ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true,
+            "Unhold": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": true,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 1,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Unhold": false,
+            "Start": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": true,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 2,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "Stop": true
+          },
+          "expect": {
+            "Stopped": false,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": true,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 4,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Stop": false,
+            "StopDone": true
+          },
+          "expect": {
+            "Stopped": true,
+            "Idle": false,
+            "Starting": false,
+            "Execute": false,
+            "Stopping": false,
+            "Aborted": false,
+            "Held": false,
+            "StateCode": 0,
+            "RunEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset sai trong Execute, Held và Stopping",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 1,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "StateCode": 2,
+            "Starting": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "StateCode": 3,
+            "Execute": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 3,
+            "Execute": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Hold": true
+          },
+          "expect": {
+            "StateCode": 6,
+            "Held": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "Hold": false
+          },
+          "expect": {
+            "StateCode": 6,
+            "Held": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Stop": true
+          },
+          "expect": {
+            "StateCode": 4,
+            "Stopping": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "Stop": false
+          },
+          "expect": {
+            "StateCode": 4,
+            "Stopping": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "StopDone": true
+          },
+          "expect": {
+            "StateCode": 0,
+            "Stopped": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset sai trong Aborted và Clear sai trong Stopping",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 1,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "StateCode": 2,
+            "Starting": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "StateCode": 3,
+            "Execute": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false,
+            "Stop": true
+          },
+          "expect": {
+            "StateCode": 4,
+            "Stopping": true
+          }
+        },
+        {
+          "in": {
+            "Stop": false,
+            "Clear": true
+          },
+          "expect": {
+            "StateCode": 4,
+            "Stopping": true
+          }
+        },
+        {
+          "in": {
+            "Clear": false,
+            "Abort": true
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        },
+        {
+          "in": {
+            "Abort": false,
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Clear": true
+          },
+          "expect": {
+            "StateCode": 0,
+            "Stopped": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset với Abort đồng thời từ Stopped",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true,
+            "Abort": true
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Abort": false
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        },
+        {
+          "in": {
+            "Clear": true
+          },
+          "expect": {
+            "StateCode": 0,
+            "Stopped": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start với Abort đồng thời từ Idle",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 1,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true,
+            "Abort": true
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop với Abort đồng thời từ Execute",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 1,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "StateCode": 2,
+            "Starting": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "StateCode": 3,
+            "Execute": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false,
+            "Stop": true,
+            "Abort": true
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold với Abort đồng thời từ Execute",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "StateCode": 1,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "StateCode": 2,
+            "Starting": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "StateCode": 3,
+            "Execute": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false,
+            "Hold": true,
+            "Abort": true
+          },
+          "expect": {
+            "StateCode": 5,
+            "Aborted": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset và Start cùng lúc khi Idle vẫn chỉ vào Starting",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Idle": true,
+            "StateCode": 1
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true,
+            "Start": true
+          },
+          "expect": {
+            "Starting": true,
+            "Idle": false,
+            "StateCode": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Abort khi đang Held chỉ còn Aborted (S41 diệt đột biến r29)",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Reset": true
+          },
+          "expect": {
+            "Idle": true,
+            "StateCode": 1
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Start": true
+          },
+          "expect": {
+            "Starting": true
+          }
+        },
+        {
+          "in": {
+            "Start": false,
+            "StartReady": true
+          },
+          "expect": {
+            "Execute": true
+          }
+        },
+        {
+          "in": {
+            "StartReady": false,
+            "Hold": true
+          },
+          "expect": {
+            "Held": true,
+            "StateCode": 6
+          }
+        },
+        {
+          "in": {
+            "Hold": false,
+            "Abort": true
+          },
+          "expect": {
+            "Held": false,
+            "Aborted": true,
+            "StateCode": 5,
+            "RunEnable": false
+          }
+        },
+        {
+          "in": {
+            "Abort": false,
+            "Unhold": true
+          },
+          "expect": {
+            "Held": false,
+            "Aborted": true,
+            "Execute": false,
+            "StateCode": 5
+          }
+        }
+      ]
+    }
+  ]
+}

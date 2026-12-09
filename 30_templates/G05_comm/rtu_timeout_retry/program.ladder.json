@@ -1,0 +1,1047 @@
+{
+  "schema_version": "1.1",
+  "id": "rtu_timeout_retry",
+  "title": "RTU master: watchdog timeout và retry ba lần",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Ack",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvErrCode",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ReadWord",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DrvReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "CommFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DataValid",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DriverFailure",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AppTimeout",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ReqIndex",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FailureCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DriverErrorCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TimeoutCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LastErrCode",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LastFailure",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Active",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Gap",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Good",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Bad",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TimedOut",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "FailEvent",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Complete",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Recovered",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Trip",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Watchdog",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "GapTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Attempts",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Ack": "X001",
+      "DrvBusy": "X002",
+      "DrvDone": "X003",
+      "DrvError": "X004",
+      "DrvErrCode": "D0",
+      "ReadWord": "D1",
+      "DrvReq": "Y000",
+      "CommFault": "Y001",
+      "DataValid": "Y002",
+      "DriverFailure": "Y003",
+      "AppTimeout": "Y004",
+      "ReqIndex": "D2",
+      "FailureCount": "D3",
+      "DriverErrorCount": "D4",
+      "TimeoutCount": "D5",
+      "LastErrCode": "D6",
+      "LastFailure": "D7",
+      "Active": "M0",
+      "Gap": "M1",
+      "Good": "M2",
+      "Bad": "M3",
+      "TimedOut": "M4",
+      "FailEvent": "M5",
+      "Complete": "M6",
+      "Recovered": "M7",
+      "Trip": "M8",
+      "Watchdog": "T0",
+      "GapTimer": "T1",
+      "Attempts": "C0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Good",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Good",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Bad",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Bad",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Watchdog",
+      "action": {
+        "kind": "ton",
+        "instance": "Watchdog",
+        "preset_ms": 500,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "TimedOut",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "TimedOut",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Watchdog.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "DriverFailure",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DriverFailure",
+        "condition": {
+          "op": "contact",
+          "ref": "Bad",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "AppTimeout",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "AppTimeout",
+        "condition": {
+          "op": "contact",
+          "ref": "TimedOut",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "FailEvent",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "FailEvent",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Bad",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TimedOut",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Complete",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Complete",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Good",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FailEvent",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Attempts",
+      "action": {
+        "kind": "ctu",
+        "instance": "Attempts",
+        "preset": 3,
+        "count": {
+          "op": "contact",
+          "ref": "FailEvent",
+          "negated": false
+        },
+        "reset": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Good",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommFault",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Trip",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Trip",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FailEvent",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Attempts.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "CommFault",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "CommFault",
+        "condition": {
+          "op": "contact",
+          "ref": "Trip",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Recovered",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Recovered",
+        "condition": {
+          "op": "contact",
+          "ref": "Good",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Recovered",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Recovered",
+        "condition": {
+          "op": "contact",
+          "ref": "Trip",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "CommFault",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "CommFault",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Ack",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Recovered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Recovered",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Recovered",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Ack",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Recovered",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Recovered",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Recovered",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "DataValid",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "DataValid",
+        "condition": {
+          "op": "contact",
+          "ref": "Good",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "DataValid",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid",
+        "condition": {
+          "op": "contact",
+          "ref": "FailEvent",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "DataValid",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "DataValid",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "FailureCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "FailureCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "FailureCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FailEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "FailureCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "DriverErrorCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "DriverErrorCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "DriverErrorCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Bad",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "DriverErrorCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "TimeoutCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "TimeoutCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "TimeoutCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "TimedOut",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TimeoutCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "LastErrCode",
+      "action": {
+        "kind": "move",
+        "src": "DrvErrCode",
+        "dst": "LastErrCode",
+        "condition": {
+          "op": "contact",
+          "ref": "Bad",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "LastErrCode",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "LastErrCode",
+        "condition": {
+          "op": "contact",
+          "ref": "TimedOut",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "LastFailure",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "LastFailure",
+        "condition": {
+          "op": "contact",
+          "ref": "Bad",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "LastFailure",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "dst": "LastFailure",
+        "condition": {
+          "op": "contact",
+          "ref": "TimedOut",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Active",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Active",
+        "condition": {
+          "op": "contact",
+          "ref": "Complete",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "GapTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "GapTimer",
+        "preset_ms": 200,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Gap",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Gap",
+        "condition": {
+          "op": "contact",
+          "ref": "GapTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Gap",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Gap",
+        "condition": {
+          "op": "contact",
+          "ref": "Complete",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Active",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Active",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Gap",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvBusy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Active",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Active",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Gap",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Gap",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "ReqIndex",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "ReqIndex",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "DrvReq",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvReq",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "85a91e278b26",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "doc_id": "85a91e278b26",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 47,
+      "page_end": 48
+    },
+    {
+      "doc_id": "2276624772d5",
+      "page_start": 726,
+      "page_end": 729
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1113,
+      "page_end": 1115
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 540,
+      "page_end": 540
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1070,
+      "page_end": 1076
+    }
+  ],
+  "assumptions": [
+    "Sa bàn phần mềm, không giao tiếp thiết bị thật.",
+    "Driver duy nhất, Req giữ mức khi Active, Done/Error một scan.",
+    "Scan mô phỏng 100 ms, cold start không lưu trạng thái."
+  ]
+}

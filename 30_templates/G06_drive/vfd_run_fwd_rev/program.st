@@ -1,0 +1,68 @@
+(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)
+PROGRAM vfd_run_fwd_rev
+VAR
+    Enable : BOOL := FALSE;
+    StopOK : BOOL := FALSE;
+    StartFwd : BOOL := FALSE;
+    StartRev : BOOL := FALSE;
+    StopPB : BOOL := FALSE;
+    ResetPB : BOOL := FALSE;
+    DrvRunning : BOOL := FALSE;
+    DrvFault : BOOL := FALSE;
+    CommOK : BOOL := FALSE;
+    SpeedHz : REAL := REAL#0.0;
+    FreqOut : INT := INT#0;
+    DrvRun : BOOL := FALSE;
+    DrvRev : BOOL := FALSE;
+    FreqRef : INT := INT#0;
+    FaultReset : BOOL := FALSE;
+    Always : BOOL := FALSE;
+    Healthy : BOOL := FALSE;
+    FwdEdge : BOOL := FALSE;
+    RevEdge : BOOL := FALSE;
+    ResetEdge : BOOL := FALSE;
+    PrevFwd : BOOL := FALSE;
+    PrevRev : BOOL := FALSE;
+    PrevReset : BOOL := FALSE;
+    RunFwd : BOOL := FALSE;
+    RunRev : BOOL := FALSE;
+    PendingFwd : BOOL := FALSE;
+    PendingRev : BOOL := FALSE;
+    SwitchReq : BOOL := FALSE;
+    ZeroSpeed : BOOL := FALSE;
+    SpeedSafe : REAL := REAL#0.0;
+    SpeedScaled : REAL := REAL#0.0;
+    WaitZero : TON;
+END_VAR
+Always := (Enable OR NOT Enable);
+Healthy := (Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT StopPB);
+FwdEdge := (StartFwd AND NOT PrevFwd);
+RevEdge := (StartRev AND NOT PrevRev);
+ResetEdge := (ResetPB AND NOT PrevReset);
+PrevFwd := StartFwd;
+PrevRev := StartRev;
+PrevReset := ResetPB;
+IF Always THEN SpeedSafe := SpeedHz; END_IF;
+IF (SpeedSafe < REAL#0.0) THEN SpeedSafe := REAL#0.0; END_IF;
+IF (SpeedSafe > REAL#50.0) THEN SpeedSafe := REAL#50.0; END_IF;
+IF Always THEN SpeedScaled := (SpeedSafe * REAL#100.0); END_IF;
+IF Always THEN FreqRef := DINT_TO_INT(TRUNC(SpeedScaled)); END_IF;
+ZeroSpeed := (FreqOut <= INT#50);
+SwitchReq := (Healthy AND ((RunFwd AND RevEdge) OR (RunRev AND FwdEdge)));
+IF NOT Healthy THEN PendingRev := FALSE; END_IF;
+IF NOT Healthy THEN PendingFwd := FALSE; END_IF;
+IF (Healthy AND RunFwd AND RevEdge) THEN PendingRev := TRUE; END_IF;
+IF (Healthy AND RunRev AND FwdEdge) THEN PendingFwd := TRUE; END_IF;
+IF (NOT Healthy OR SwitchReq OR PendingRev) THEN RunFwd := FALSE; END_IF;
+IF (NOT Healthy OR SwitchReq OR PendingFwd) THEN RunRev := FALSE; END_IF;
+IF (Healthy AND FwdEdge AND NOT RevEdge AND NOT RunRev AND NOT PendingRev AND NOT PendingFwd AND ZeroSpeed) THEN RunFwd := TRUE; END_IF;
+IF (Healthy AND RevEdge AND NOT FwdEdge AND NOT RunFwd AND NOT PendingFwd AND NOT PendingRev AND ZeroSpeed) THEN RunRev := TRUE; END_IF;
+WaitZero(IN := (Healthy AND NOT RunFwd AND NOT RunRev AND ZeroSpeed AND (PendingFwd OR PendingRev)), PT := T#1000ms);
+IF (Healthy AND PendingFwd AND WaitZero.Q) THEN RunFwd := TRUE; END_IF;
+IF (Healthy AND PendingRev AND WaitZero.Q) THEN RunRev := TRUE; END_IF;
+IF WaitZero.Q THEN PendingFwd := FALSE; END_IF;
+IF WaitZero.Q THEN PendingRev := FALSE; END_IF;
+DrvRun := (Healthy AND (RunFwd OR RunRev));
+DrvRev := (DrvRun AND RunRev);
+FaultReset := (ResetEdge AND NOT DrvRun AND StopOK AND CommOK AND NOT StopPB);
+END_PROGRAM

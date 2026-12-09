@@ -1,0 +1,2910 @@
+{
+  "template": "tank_heat_mix",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa step; expect_each kiểm từng scan, mỗi case cold start. Các kỳ vọng được thiết kế từ bảng bước và thời gian, không lấy từ mô hình.",
+  "invariants": [
+    "(Idle OR Fill OR Heat OR Hold OR Drain)",
+    "NOT (Idle AND Fill)",
+    "NOT (Idle AND Heat)",
+    "NOT (Idle AND Hold)",
+    "NOT (Idle AND Drain)",
+    "NOT (Fill AND Heat)",
+    "NOT (Fill AND Hold)",
+    "NOT (Fill AND Drain)",
+    "NOT (Heat AND Hold)",
+    "NOT (Heat AND Drain)",
+    "NOT (Hold AND Drain)",
+    "NOT (ValveFill AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (Heater AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (Mixer AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (ValveDrain AND (NOT StopOK OR Alarm OR ResetPB))",
+    "NOT (Mixer AND NOT LevelLow)",
+    "NOT (ValveFill AND ValveDrain)",
+    "NOT (Heater AND (NOT LevelMid OR NOT Mixer OR NOT OverTempOK))"
+  ],
+  "cases": [
+    {
+      "name": "Chu trình đầy đủ và biên timer chính xác",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 150,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "HoldTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": true,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "HoldTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Low chưa đủ điều kiện kết thúc nạp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Fill và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false,
+            "TempReached": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Heat và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false,
+            "TempReached": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Hold và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false,
+            "TempReached": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Drain và khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 150,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "HoldTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": true,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "HoldTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": false,
+            "TempReached": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop đồng thời Start từ Idle",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Fill chốt lỗi và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false,
+            "FillTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true,
+            "FillTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Heat chốt lỗi và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 600,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "HeatTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true,
+            "HeatTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout Drain chốt lỗi và Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 150,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false,
+            "HoldTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": true,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "HoldTimer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": true,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false,
+            "DrainTimer.Q": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true,
+            "DrainTimer.Q": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ HighHighOK tại Fill",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "HighHighOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "HighHighOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ OverloadOK tại Heat",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ OverTempOK tại Heat",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "OverTempOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverTempOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ OverTempOK tại Hold",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "OverTempOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverTempOK": true,
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất mức khi xử lý",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mức mâu thuẫn và lỗi ưu tiên Reset",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true,
+            "LevelHigh": true,
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "LevelLow": false,
+            "LevelMid": false,
+            "LevelHigh": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset giữa chuỗi không khởi động lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến đến đúng hạn nạp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 300,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop đúng hạn timer xử lý",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 150,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhiệt đạt đúng hạn 60 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 600,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất mức giữa nhưng Low còn TRUE",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "LevelMid": false,
+            "LevelHigh": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ nhiệt không bật lại Heater khi nhiệt giảm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "HighHighOK": true,
+            "OverTempOK": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": true,
+            "Heat": false,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": true,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "LevelLow": true,
+            "LevelMid": true,
+            "LevelHigh": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": true,
+            "Hold": false,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": true,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "TempReached": false
+          },
+          "scans": 150,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": true,
+            "Drain": false,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": true,
+            "ValveDrain": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "Fill": false,
+            "Heat": false,
+            "Hold": false,
+            "Drain": true,
+            "ValveFill": false,
+            "Heater": false,
+            "Mixer": false,
+            "ValveDrain": true,
+            "Alarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

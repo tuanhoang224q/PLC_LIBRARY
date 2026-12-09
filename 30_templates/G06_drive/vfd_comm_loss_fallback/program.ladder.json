@@ -1,0 +1,664 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_comm_loss_fallback",
+  "title": "VFD communication loss stop and restart interlock",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RunCmd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RevCmd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "FreqCmd",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqCeiling",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqOut",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DrvRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DrvRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FaultReset",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CommLoss",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "CommAlarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "PrevRunCmd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartPermit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LatchedRev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WasRunning",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LossWatch",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "LossTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "RunCmd": "X002",
+      "RevCmd": "X003",
+      "DrvRunning": "X004",
+      "DrvFault": "X005",
+      "CommOK": "X006",
+      "FreqCmd": "D0",
+      "FreqCeiling": "D1",
+      "FreqOut": "D2",
+      "DrvRun": "Y000",
+      "DrvRev": "Y001",
+      "FaultReset": "Y002",
+      "FreqRef": "D3",
+      "CommLoss": "Y003",
+      "CommAlarm": "Y004",
+      "PrevRunCmd": "M0",
+      "StartPermit": "M1",
+      "LatchedRev": "M2",
+      "WasRunning": "M3",
+      "LossWatch": "M4",
+      "LossTimer": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Bắt đầu theo cạnh lệnh khi mọi bảo vệ khỏe.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPermit",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Chặn chạy ngay khi mất liên lạc, fault, stop hoặc disable.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPermit",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Chốt chiều ngược khi start từ trạng thái dừng.",
+      "action": {
+        "kind": "coil",
+        "target": "LatchedRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Chốt chiều thuận khi start từ trạng thái dừng.",
+      "action": {
+        "kind": "coil",
+        "target": "LatchedRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevRunCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RevCmd",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Ghi nhận mất liên lạc trong phiên vừa chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "LossWatch",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "WasRunning",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Dừng quan sát khi liên lạc hồi phục.",
+      "action": {
+        "kind": "coil",
+        "target": "LossWatch",
+        "condition": {
+          "op": "contact",
+          "ref": "CommOK",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Trễ báo động 1 s khi mất link trong lúc chạy.",
+      "action": {
+        "kind": "ton",
+        "instance": "LossTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "WasRunning",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LossWatch",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "preset_ms": 1000
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Chốt báo mất truyền thông sau trễ.",
+      "action": {
+        "kind": "coil",
+        "target": "CommLoss",
+        "condition": {
+          "op": "contact",
+          "ref": "LossTimer.Q",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Đã hồi phục liên lạc, xóa cờ sự kiện nhưng vẫn cần Start mới.",
+      "action": {
+        "kind": "coil",
+        "target": "CommLoss",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Báo động gắn với mất link đang bị chốt.",
+      "action": {
+        "kind": "coil",
+        "target": "CommAlarm",
+        "condition": {
+          "op": "contact",
+          "ref": "CommLoss",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Lệnh chạy cấp cho adapter.",
+      "action": {
+        "kind": "coil",
+        "target": "DrvRun",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPermit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommLoss",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Hướng chỉ hiệu lực cùng lệnh chạy.",
+      "action": {
+        "kind": "coil",
+        "target": "DrvRev",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LatchedRev",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Mẫu không tự phát reset lỗi biến tần.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultReset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Kẹp FreqRef trong 0..FreqMax (0.01 Hz).",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "INT",
+          "value": 0
+        },
+        "in": "FreqCmd",
+        "mx": "FreqCeiling",
+        "out": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Mặc định FreqRef bằng 0 nếu Disable.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Ghi nhớ run cho watchdog scan kế.",
+      "action": {
+        "kind": "coil",
+        "target": "WasRunning",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvRun",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Ghi nhớ RunCmd để yêu cầu cạnh Start mới.",
+      "action": {
+        "kind": "coil",
+        "target": "PrevRunCmd",
+        "condition": {
+          "op": "contact",
+          "ref": "RunCmd",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 687,
+      "page_end": 694
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 1101,
+      "page_end": 1104
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 343,
+      "page_end": 360
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 831,
+      "page_end": 831
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 922,
+      "page_end": 929
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 582
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 377,
+      "page_end": 377
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "Sa bàn phần mềm, scan 100 ms, cold start không lưu.",
+    "Input driver cập nhật đầu scan, output chốt cuối scan.",
+    "Dừng và trạng thái lỗi ưu tiên mọi lệnh chạy."
+  ]
+}

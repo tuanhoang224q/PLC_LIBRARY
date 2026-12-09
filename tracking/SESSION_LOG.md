@@ -448,3 +448,176 @@
 - Điểm cần người duyệt: quạt off_delay_fan tự chạy lại khi bảo vệ hồi phục mà Heater còn bật; one_shot_toggle chưa lọc dội; sequential_start cho băng tải phía sau tiếp tục chạy khi băng tải phía trước quá tải; TON đạt Q ở scan P/100+1 trong mô hình.
 - Giới hạn: software_checked, chỉ ánh xạ FX3U, chưa IDE/PLC thật. Đèn giao thông chỉ cho học tập/sa bàn.
 - Tiếp theo: GĐ 6.3 tuần tự (state machine, trộn bồn, máy rửa). Hoặc GĐ 8.1 get_template khi đã có 16 mẫu.
+
+
+## S35 – 2026-12-09 – GĐ 6.3 mẫu tuần tự (4 luồng Codex)
+
+- Đầu phiên: ingest đăng ký 1 tài liệu mới `00_raw/04_OMRON/SYSMAC CP Series CP1E CPU Unit Software USER'S MANUAL.pdf` (NEW, chưa extract/classify/index; nhiều khả năng là W480 cho bảng vùng nhớ CP1E). Registry còn 1 dòng mất file: 20_TEXTBOOKS/Lessons_In_Industrial_Instrumentation.pdf – chờ người dùng xác nhận.
+- Người dùng yêu cầu 4 luồng Codex, mỗi luồng 2 mẫu trong `30_templates/G03_sequence/`. Luồng A xong hẳn; B, C, D bị dừng vì hết hạn mức Codex ở cuối việc. B, C đã ghi đủ bàn giao; D thiếu notes/readme_rows – Claude chạy script kiểm tra của D (PASS, 9/9 đột biến) và viết phần còn thiếu.
+- 8 mẫu: step_sequence (Idle→S1..S4, CycleMode, timeout 10 s), selective_branch (rẽ nhánh chọn lọc A/B, chốt lựa chọn khi chuyển bước), tank_mixing, tank_heat_mix (Heater ⇒ LevelMid AND Mixer), washing_machine (thuận/nghịch 3 vòng CTU K3, DoorLock), car_wash (cổng 4 hành trình), pneumatic_sequence (A+ B+ B− A−, van 2 cuộn), drilling_station (kẹp/khoan/dwell/nâng, mất kẹp thì nâng phục hồi, CTU K3).
+- Bước dựng bằng bit one-hot SET/RST; README mỗi mẫu có mục ánh xạ sang FX3U STL, FX5 SFC, S7-1500 GRAPH, CODESYS SFC.
+- Kết quả: evaluate_templates G03 332 kiểm tra đạt; toàn bộ 24 mẫu 650 đạt; evaluate_ladder GĐ4 107 đạt; XSD 8/8 (tracking/template_xml_validation_g03.json). Đột biến do Codex thử: A 6/6, B và C mỗi luồng 8/8, D 9/9 – tất cả bị test bắt. Export ổn định.
+- Claude đối chiếu 9/16 nhóm trang nguồn với văn bản PDF: 42ccf0ec3a21 tr.106, 760–762, 764, 766, 773–774, 790–791; 63b123cc9026 tr.4; fed04eaddbee tr.11; 51d7829ad405 tr.7 – khớp.
+- templates_done.csv +8 dòng g03_*. Review: tracking/s35_review_sample.json (kèm notes từng luồng). Đã xoá tracking/_parallel.
+- Điểm cần người duyệt: Stop dừng ngay (không tự hoàn tất/về gốc) ở mẫu khí nén/khoan/rửa xe – cần quy trình homing riêng; bồn không tự xả khi Stop; Start giữ TRUE lúc cấp nguồn được xem là cạnh; one-hot chỉ đảm bảo ở cuối scan; khoá chéo dự phòng chưa kiểm được bằng đột biến vì one-hot che lỗi (đề xuất fault-injection cho evaluate_templates).
+- Giới hạn: software_checked, chỉ ánh xạ FX3U, chưa IDE/PLC thật. Máy giặt/rửa xe/trạm khoan là ví dụ học tập.
+- Ghi chú công cụ: PowerShell máy này chặn script, chạy XSD bằng `powershell -ExecutionPolicy Bypass -File ...`. Codex có giới hạn sử dụng – 4 luồng có thể chạm hạn mức giữa chừng.
+- Tiếp theo: GĐ 6.4 Analog (cần mở rộng Ladder-IR: so sánh/số học/MOV) hoặc vùng nhớ CP1E sau khi extract tài liệu mới.
+- Bổ sung S35 (sau khi Codex khôi phục hạn mức): Codex rà soát chỉ đọc luồng D. Sửa lỗi drilling_station mất chi tiết khi nâng phục hồi vẫn nâng (Abort thêm StepRecover AND NOT PartPresent); sửa giữ Reset khi đang chạy làm treo bước (Enabled bỏ NOT ResetPB, Go1 thêm NOT ResetPB) ở drilling_station và pneumatic_sequence; khôi phục README nhóm G03 bị rỗng do lỗi script gộp. Thêm 4 case hồi quy; đã xác nhận các case này bắt được logic cũ. Còn mở: vài case biên trong phục hồi/CountResetPB (xem s35_review_sample.json).
+
+
+## S36 – 2026-12-09 – Mở rộng Ladder-IR analog_v1 (chuẩn bị GĐ 6.4)
+
+- Luồng Codex INFRA: profile analog_v1, schema 1.1. ladder_ir.py có validator, bốn exporter (ST CODESYS, FX3U IL, PLCopen XML, mô tả Siemens). evaluate_ladder/evaluate_templates có mô hình scan số. Thêm ANALOG_V1_NOTES.md và 3 ví dụ conformance analog_scale_int, analog_compare_alarm, analog_real_math. core_scan_v1 giữ nguyên: 108/108 file export cũ giống từng byte.
+- Phiên bị tắt giữa chừng sau khi INFRA xong. Phần khép phiên làm lại bằng 4 luồng rà soát. GPT-6 Pro hỏng khi nén ngữ cảnh và hết lưu lượng; chuyển sang GPT-6 Sol xhigh. Gặp giới hạn 5 lượt trình duyệt cùng lúc của cầu nối.
+  - A1/A2/B: đối chiếu 42ccf0ec3a21 tr.90–95, 133–134, 158–160, 251–282, 338–339, 489, 492, 507–510, 519–520, 656–657, 663–665, 827, 867 và 2858fe1bb0a9 tr.92, 268–269. Không có sai lệch chắc chắn.
+  - C: audit 64 kiểm tra, 61 đạt, 3 lỗi. D: ghi lại báo cáo, XSD 30/30.
+- Claude sửa 3 lỗi:
+  - Mô hình ST đặt tên hằng `__literal_N` có thể che biến cùng tên. Nay tự tránh trùng.
+  - Hơn 226 so sánh REAL trong một rung làm hết bit M tạm. Validator nay từ chối, đã ghi giới hạn vào SPEC/NOTES.
+  - ST và IL dùng chung quotient(), nên lỗi chia DINT lớn không bị phát hiện. Thêm oracle Fraction và expect DQuot cho ±2^31/−3. Đã xác nhận đột biến cũ nay bị bắt.
+- Kết quả: evaluate_ladder 151 đạt, G01–G03 654 đạt / 24 mẫu, analog conformance 52 đạt. XSD 6 + 6 + 10 + 8. Không có lỗi mã hoá.
+- Claude đối chiếu 42ccf0ec3a21 tr.90, 91, 280, 489, 519, 520, 663, 867 với PDF: khớp.
+- Còn mở: truncate/rounded INT/DINT (tr.519–520 mâu thuẫn), biên DINT bảo thủ, bit DECMP/LIMIT do mất bố cục bảng, D7000+ không được là file register. Mức software_checked, chưa IDE/PLC.
+- Review: tracking/s36_review_sample.json (gộp notes INFRA và báo cáo các luồng). Đã xoá tracking/_parallel.
+- Tiếp theo: GĐ 6.4 viết mẫu analog (scale 4–20 mA, lọc, ngưỡng có trễ, PID) theo ANALOG_V1_NOTES. Hoặc extract tài liệu Omron CP1E mới.
+
+
+## S37 – 2026-12-09 – GĐ 6.4 mẫu analog (5 luồng Codex)
+
+- Đầu phiên: `60_index/library.db` không có trên máy, dựng lại bằng `index_library.py --session S37 --rebuild` (514 tài liệu, 65.680 đoạn). Người dùng chọn giữ dòng registry Lessons_In_Industrial_Instrumentation.pdf (PDF không còn, text 22256a8f4e25 vẫn dùng được).
+- 5 luồng Codex (GPT-6 Sol xhigh qua cầu nối, khởi động cách nhau 15 s vì giới hạn 5 lượt trình duyệt). C, D, E bị ngắt ở bước trả lời cuối do 600 s không phản hồi, nhưng đã ghi đủ file bàn giao.
+- 9 mẫu trong 30_templates/G04_analog/ (profile analog_v1):
+  - A: scale_4_20ma (FX5 board 0..3200 → 0..10 bar, ngoài dải giữ giá trị cuối), scale_int_permille (DINT 0..1000, chặn chia 0).
+  - B: low_pass_filter (IIR, Ts 300 ms), moving_average_4 (4 REAL dịch, Ready qua CTU).
+  - C: threshold_alarm_hysteresis (trễ 2 s, deadband, Ack, đèn chớp), high_high_trip (Trip tự giữ, Reset khi đã dưới ngưỡng trừ trễ).
+  - D: level_onoff_control (bơm theo mức, Auto/Manual, DryRun/Overload), temperature_onoff (SP ± Band/2, kẹp SP, quá nhiệt tự giữ).
+  - E: pi_controller (PI rời rạc, kẹp I, Manual tracking, Ts 200 ms; so sánh FNC88 và PID_Compact).
+- Kết quả Claude chạy lại: validate 9/9; evaluate_templates G04 163 đạt, toàn bộ G01–G04 817 đạt / 33 mẫu; evaluate_ladder 151; XSD 9/9 (tracking/template_xml_validation_g04.json); export lại 9/9 giống từng byte; đột biến 55/55 bị bắt (A 10, B 10, C 13, D 15, E 7). Không có lỗi mã hoá.
+- Claude đối chiếu nguồn: 0c230f03bb59 tr.98, 42ccf0ec3a21 tr.100 và 478, 6ea6d6739f2f tr.787, 8a53125452ab tr.245, 2858fe1bb0a9 tr.268 khớp. Sửa trích dẫn 22256a8f4e25 tr.439 (mạch lọc LR điện) thành tr.1296–1298 (18.4 Damping adjustments) ở low_pass_filter và moving_average_4.
+- README nhóm G04 do Claude viết; templates_done.csv thêm 9 dòng g04_*. Review: tracking/s37_review_sample.json. Đã xoá tracking/_parallel.
+- Điểm cần người duyệt:
+  - Dải giá trị thô/module là giả định; cần bit chẩn đoán module thật.
+  - Ts hiệu dụng khác nhau giữa lọc và PI.
+  - PI: ManualOut ngoài dải làm chuyển sang Auto bị nhảy.
+  - scale_4_20ma giữ giá trị cuối khi lỗi cảm biến.
+  - Trip phần mềm mất khi cold start; cần bảo vệ phần cứng.
+- Giới hạn: software_checked, chưa IDE/PLC thật. Vượt hạn mức 5–8 mẫu một mẫu (9 mẫu).
+- Tiếp theo: GĐ 6.5 Truyền thông Modbus (cần mở rộng Ladder-IR hoặc mẫu chỉ ST), hoặc GĐ 8.1 get_template (đã có 33 mẫu), hoặc extract tài liệu Omron CP1E mới.
+
+
+
+## S38 – 2026-12-09 – GĐ 6.5 mẫu truyền thông Modbus (5 luồng Codex)
+
+- Đầu phiên: status.py chỉ còn cảnh báo đã biết (dòng registry Lessons_In_Industrial_Instrumentation.pdf, người dùng chọn giữ ở S37). Cầu nối Codex chạy ở cổng 17841.
+- Thiết kế: Ladder-IR không có lệnh truyền thông. Mẫu mô hình tầng ứng dụng quanh driver Modbus trừu tượng: input DrvDone/DrvError/DrvBusy/mã lỗi/dữ liệu, output DrvReq/chỉ số/dữ liệu ghi. Mỗi mẫu có thêm `vendor_comm.md` viết tay, ánh xạ sang FX3U/FX5 ADPRW, FB MODBUS/TCP FX5, S7-1200 MB_MASTER/MB_CLIENT/MB_SERVER/MB_SLAVE, S7-200 SMART, có doc_id + trang. CODESYS chưa có manual Modbus trong kho.
+- 5 luồng Codex (GPT-6 Sol xhigh, khởi động cách 15 s). D bị ngắt ở câu trả lời cuối (600 s), đã ghi đủ bàn giao.
+- 8 mẫu trong 30_templates/G05_comm/ (profile analog_v1):
+  - A: rtu_master_poll_cycle, rtu_timeout_retry.
+  - B: tcp_client_cyclic, comm_heartbeat.
+  - C: slave_command_handshake, slave_setpoint_status.
+  - D: meter_dint_word_order.
+  - E: comm_error_diagnostics.
+- Kết quả Claude chạy lại:
+  - validate 8/8; evaluate_templates G05 đạt 168 kiểm tra, toàn bộ 41 mẫu đạt 985; evaluate_ladder 151.
+  - XSD 8/8 (tracking/template_xml_validation_g05.json); export lại 8/8 giống từng byte.
+  - Đột biến 35/35 bị bắt (A 8, B 8, C 8, D 6, E 5). Không có lỗi mã hoá.
+- Claude đối chiếu nguồn và thấy khớp:
+  - 2858fe1bb0a9 tr.1053–1058 và 1070–1077: DONE/ERROR một scan; RETRIES→80C8; tr.1076 80C8.
+  - 31932c6bc71b tr.1113–1115: d2 3 bit.
+  - 2276624772d5 tr.726–727: Ver.2.40, cấm chung cổng.
+  - f80d0d7132fd tr.47–48; 59d55abddfe3 tr.865–866; e01b21f7169d tr.528; 475b34cc120d tr.71–76.
+- Sửa khi gộp: dòng templates_done của C và D để program.st ở cột codesys, đã đổi thành program.plcopen.xml. README nhóm G05 do Claude viết; templates_done.csv thêm 8 dòng g05_*. Review: tracking/s38_review_sample.json. Đã xoá tracking/_parallel.
+- Điểm cần người duyệt:
+  - Hợp đồng driver không đồng nhất: rtu_* giữ Req ở mức, các mẫu khác phát xung. Adapter thật phải tạo Done/Error một scan.
+  - FX3U-485ADP-MB và cách giữ cờ ADPRW cần kiểm.
+  - Watchdog ứng dụng phải tính cùng RESP_TO/RETRIES.
+  - meter giả định DINT có dấu.
+  - CmdCode/CmdSeq phải được ghi nguyên tử.
+  - Chưa stress bão hoà 32767.
+- Giới hạn: software_checked, chưa thử driver thật/IDE/PLC/mạng.
+- Tiếp theo: GĐ 6.6 Biến tần (nên tái dùng driver trừu tượng G05), hoặc GĐ 8.1 get_template (đã có 41 mẫu), hoặc extract tài liệu Omron CP1E.
+
+
+## S39 – 2026-12-09 – GĐ 6.6 mẫu biến tần (5 luồng Codex)
+
+- Thiết kế: tái dùng cách G05. Mẫu là tầng ứng dụng quanh adapter VFD trừu tượng: output DrvRun/DrvRev/FreqRef (INT 0,01 Hz)/FaultReset ở mức, input DrvRunning/DrvFault/FreqOut/CommOK (+StatusWord, dòng) cập nhật đầu scan. `vendor_drive.md` viết tay ánh xạ sang Mitsubishi FR (IVCK/IVDR/IVRD/IVWR/IVBWR/IVMC, mã H6F/H70/H74/H7A/HFA/HED), Siemens G120 (USS_Drive_Control S7-1200, USS_CTRL S7-200 SMART), Veichi (VC MODRW), Inovance MD800 (Easy320 GE20-485/CAN).
+- 5 luồng Codex (GPT-6 Sol xhigh). A bị ngắt ở câu trả lời cuối ("ChatGPT is waiting for plugin permission") nhưng đã bàn giao đủ; C reconnect + nén ngữ cảnh một lần rồi hoàn tất.
+- 8 mẫu trong 30_templates/G06_drive/:
+  - A: vfd_run_fwd_rev, vfd_status_monitor.
+  - B: vfd_control_word_builder, vfd_status_word_decode.
+  - C: vfd_fault_auto_reset, vfd_comm_loss_fallback.
+  - D: vfd_preset_speed_select.
+  - E: vfd_setpoint_ramp.
+- Kết quả Claude chạy lại: validate 8/8; evaluate_templates G06 177 kiểm tra, toàn bộ 49 mẫu 1162; evaluate_ladder 151; XSD 8/8 (tracking/template_xml_validation_g06.json); export lại 8/8 giống từng byte; đột biến 42/42 (A 10, B 10, C 9, D 5, E 8). Không lỗi "?" hay BOM.
+- Claude đối chiếu nguồn 6/6 khớp: 42ccf0ec3a21 tr.689 IVDR; 59d55abddfe3 tr.349 H6F/H7A; 2858fe1bb0a9 tr.923 USS_Drive_Control; e01b21f7169d tr.580 USS_CTRL; 8d9225e42bea tr.200 MODRW; 40ed6fcc29a3 tr.39 MD800. Ghi chú luồng E trích tr.370 (thực là Grounding) – chỉ ở notes, không vào mẫu.
+- Không bịa thanh ghi: địa chỉ/bit/scale Veichi, Inovance, G120 ghi "cần manual biến tần – chưa có trong kho"; trọng số control/status word là ví dụ mô phỏng.
+- Gộp: README nhóm G06 do Claude viết; templates_done.csv +8 dòng g06_* (cột codesys đúng); review tracking/s39_review_sample.json; xoá tracking/_parallel. Sửa thêm 4 README G04 và 2 README G06 còn trỏ vào `tracking/_parallel/...` → trỏ file review sNN.
+- Điểm cần người duyệt: chính sách AutoRestart (mặc định FALSE); manual đúng model FR (HFA/HED/H7A/H70); manual G120/Veichi/MD800; giới hạn mô phỏng 300 Hz, 100 Hz/s, 10 A; đảo chiều cần chờ dừng thật.
+- Thống kê tiến độ (theo số phiên dự kiến GOAL_MAP, tổng ≈49,5): xong ≈34,9 (≈70,5%), còn ≈29,5% (~15 phiên). Chặn: manual Inovance PLC, DL405, extract Omron W480, manual biến tần.
+- Giới hạn: software_checked, chưa IDE/PLC/biến tần thật.
+- Tiếp theo: GĐ 6.7 Motion (PLCopen MC_*, phát xung), hoặc GĐ 8.1 get_template (đã có 49 mẫu).
+
+
+## S40 – 2026-12-09 – GĐ 6.7 mẫu motion (5 luồng Codex, 2 vòng)
+
+- Thiết kế: trục trừu tượng kiểu PLCopen. Output AxEnable (mức), Ax*Exec giữ tới Done/Error/Aborted rồi hạ ≥1 scan, AxTargetPos/AxVelocity DINT 0,01 mm. Input AxPowered/AxHomed/AxStandstill/AxBusy/AxDone/AxError/AxAborted/AxActPos/LimitPos/NegOK. `vendor_motion.md` viết tay: PLCopen/SoftMotion (adac5d8d5f77), FX3U/FX5 DSZR/ZRN/PLSV/DRVI/DRVA (42ccf0ec3a21 tr.549–563, 31932c6bc71b 13.1), S7-1200 MC_* PTO (2858fe1bb0a9 tr.531–540), Veichi VC/VC5 (8d9225e42bea tr.240–243, 55c9c3ae219d), Inovance cần manual.
+- 8 mẫu trong 30_templates/G07_motion/:
+  - A: axis_power_reset, axis_jog_manual.
+  - B: axis_home_sequence, axis_move_absolute_handshake.
+  - C: axis_soft_limits_guard, axis_stop_halt.
+  - D: pulse_axis_scaling.
+  - E: two_axis_pick_place.
+- Vòng 1: các luồng báo đột biến tự chọn 100%. Claude đo bằng đột biến hệ thống (bỏ từng contact trên coil phát lệnh) chỉ bắt 2/8–6/26; luồng E báo 6/6 nhưng thực ra mọi "caught" là crash FileNotFoundError của harness. Luồng B bị ngắt (còn 1 đột biến lọt, thiếu notes) → chạy bù B2.
+- Vòng 2: mỗi luồng diệt đột biến lọt bằng test/invariant hoặc ghi lý do tương đương (rung trên RESET bit cho phép trước rung output). Kết quả cuối: power_reset 3/10, jog 4/8, home 5/10, move_abs 5/10, soft_limits 16/25, stop_halt 8/23, pulse 6/9, pick_place 23/26; MỌI đột biến còn lọt có lý do tương đương (Claude kiểm 2 lý do với rung thật). Luồng B sửa lỗi logic thật: mất LimitPos/NegOK khi đang home không huỷ Active.
+- Công cụ mới `tools/mutate_templates.py --group <G>` (đột biến hệ thống, dùng cho các gói sau).
+- Kết quả Claude chạy lại: validate 8/8; evaluate G07 246, toàn bộ 57 mẫu 1408; evaluate_ladder 151; XSD 8/8 (tracking/template_xml_validation_g07.json); export lại 8/8 giống từng byte; không BOM; sửa 1 tên testcase mất dấu.
+- Đối chiếu nguồn 7/7 khớp: 42ccf0ec3a21 tr.556 ZRN, 562 DRVA; 31932c6bc71b tr.1057 DRVA; 2858fe1bb0a9 tr.536 MC_Home/MC_Halt; adac5d8d5f77 tr.31 MC_Stop; 8d9225e42bea tr.243 DRVA; 55c9c3ae219d tr.43 MC_Power. M8029/M8329 chỉ nêu kèm yêu cầu xác minh, không gán chân xung/số xung/mm.
+- Gộp: README nhóm G07; templates_done.csv +8 dòng g07_*; review tracking/s40_review_sample.json; xoá tracking/_parallel.
+- Điểm cần người duyệt: tham số mô phỏng (watchdog, jog, giới hạn mềm, ZSafe); cờ hoàn tất FX theo CPU; Inovance motion manual; chưa IDE/servo thật.
+- Tiếp theo: GĐ 6.8 Hệ thống (alarm, Auto/Manual, recipe, đếm giờ chạy). Nên chạy `tools/mutate_templates.py` cho G05/G06 cũ (chưa đo đột biến hệ thống).
+
+
+## S41 – 2026-12-09 – GĐ 6.8 mẫu hệ thống (5 luồng Codex, 2 vòng)
+
+- Đầu phiên: status.py chỉ còn cảnh báo đã biết (dòng registry Lessons_In_Industrial_Instrumentation.pdf). Cầu nối Codex ở cổng 17841, model gpt-6-sol xhigh.
+- 9 mẫu trong 30_templates/G08_system/:
+  - A: alarm_latch_ack, alarm_first_out.
+  - B: auto_manual_mode, machine_state_lite.
+  - C: recipe_select_load, recipe_edit_validate.
+  - D: runtime_hour_meter, start_count_maintenance.
+  - E: pump_duty_standby.
+- Profile không có retentive: giờ chạy, số lần khởi động và recipe dùng cổng Restore* hoặc initial. vendor_system.md viết tay, dẫn vùng latch/retentive: FX3U D latch, S7-1200 retentive, IEC VAR RETAIN, Veichi Saving Range. Recipe không có mảng nên dựng bằng EQ + MOVE.
+- Công cụ: sửa mutate_templates.py (coil một contact gây KeyError 'children'). Thêm cờ `--all`: đột biến coil set/reset, move, math, bỏ cả compare. Chế độ mặc định giữ nguyên, G07 đo lại không đổi.
+- Đột biến hệ thống `--all`:
+  - Vòng 1 Claude đo 185/287.
+  - Vòng 2: C2 xong. A2/D2 bị ngắt nhưng đã diệt phần lớn. Claude tự phân tích B, E và phần còn lại của A.
+  - Kết quả cuối: first_out 30/34, latch_ack 29/33, auto_manual 41/73, machine_state 46/50, pump 23/35, recipe_edit 17/18, recipe_select 3/3, hour_meter 8/8, start_count 33/33. Mọi đột biến lọt có lý do tương đương theo số rung, phần lớn là lớp chặn trùng có chủ ý.
+- Claude sửa:
+  - Thêm ca Abort khi Held (machine_state_lite).
+  - Thêm ca bật đồng thời hai Pref khi đang chạy (pump_duty_standby).
+  - Sửa 7 tên ca lỗi mã hoá "?" do B2 ghi.
+  - Bỏ trỏ `_parallel` ở README recipe.
+  - Tự viết dòng templates_done của B (luồng B không để lại notes).
+- Kết quả Claude chạy lại: validate 9/9; evaluate G08 339, toàn bộ 66 mẫu 1747; evaluate_ladder 151; XSD 9/9 (tracking/template_xml_validation_g08.json); export lại 9/9 giống từng byte; không BOM, không "?".
+- Đối chiếu nguồn 13/13 khớp:
+  - 42ccf0ec3a21 tr.97 S900–S999, 135 D latch pin, 216 SET/RST, 259 BMOV, 334 ANS.
+  - 31932c6bc71b tr.55 OUT, 152 SD62.
+  - 2858fe1bb0a9 tr.81 retentive, 197 RS/SR.
+  - 63b123cc9026 tr.12 ARRAY/STRUCT, 15 RETAIN.
+  - 8d9225e42bea tr.29 Saving Range, 261 ANS.
+- Sự cố cầu nối:
+  - A/B/D/E vòng 1 và A2/B2/D2 bị ngắt (no activity 600 s / plugin permission).
+  - E2 hỏng khi nén ngữ cảnh.
+  - B3/E3 bị "Selected model is at capacity".
+  - Sản phẩm trên đĩa vẫn dùng được.
+- Gộp: README nhóm G08; templates_done.csv +9 dòng g08_*; review tracking/s41_review_sample.json; xoá tracking/_parallel.
+- Điểm cần người duyệt:
+  - Tham số mô phỏng.
+  - Adapter lưu/khôi phục và tuổi thọ ghi EEPROM/flash (chưa có nguồn).
+  - PackML chỉ là khái niệm (chuẩn không có trong kho).
+  - Cửa sổ khởi động cố định, không trượt.
+  - recipe_edit có thêm mã lỗi 6 và 7.
+- Thống kê tiến độ (tổng ≈49,5 phiên): xong ≈36,9 (≈74,5%), còn ≈25,5% (~13 phiên).
+- Giới hạn: software_checked, chưa IDE/PLC thật.
+- Tiếp theo: GĐ 6.9–6.10 dự án mẫu tổng hợp, hoặc GĐ 8.1 get_template (đã có 66 mẫu). Nên chạy `mutate_templates.py --all` cho G05/G06/G07.

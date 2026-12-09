@@ -1,0 +1,1191 @@
+{
+  "schema_version": "1.1",
+  "id": "comm_error_diagnostics",
+  "title": "Chẩn đoán lỗi driver Modbus chuẩn hóa",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrvDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DrvError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ErrClass",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AlarmN",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 3
+    },
+    {
+      "name": "TotalErrors",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ExceptionCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TimeoutCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FrameCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ConfigCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "UnknownCount",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ConsecErr",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LastErrClass",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ClampedN",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CommAlarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ConfigAlarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ErrorPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DonePrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ErrorRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "DoneRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "CountEvent",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "SuccessEvent",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "IsException",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "IsTimeout",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "IsFrame",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "IsConfig",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "IsUnknown",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "DrvDone": "X001",
+      "DrvError": "X002",
+      "ResetPB": "X003",
+      "ErrClass": "D0",
+      "AlarmN": "D1",
+      "TotalErrors": "D2",
+      "ExceptionCount": "D3",
+      "TimeoutCount": "D4",
+      "FrameCount": "D5",
+      "ConfigCount": "D6",
+      "UnknownCount": "D7",
+      "ConsecErr": "D8",
+      "LastErrClass": "D9",
+      "ClampedN": "D10",
+      "CommAlarm": "Y004",
+      "ConfigAlarm": "Y005",
+      "ErrorPrev": "M6",
+      "DonePrev": "M7",
+      "ResetPrev": "M8",
+      "ErrorRise": "M9",
+      "DoneRise": "M10",
+      "ResetRise": "M11",
+      "CountEvent": "M12",
+      "SuccessEvent": "M13",
+      "IsException": "M14",
+      "IsTimeout": "M15",
+      "IsFrame": "M16",
+      "IsConfig": "M17",
+      "IsUnknown": "M18"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "ResetRise",
+      "action": {
+        "kind": "coil",
+        "target": "ResetRise",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "ResetPrev",
+      "action": {
+        "kind": "coil",
+        "target": "ResetPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "ErrorRise",
+      "action": {
+        "kind": "coil",
+        "target": "ErrorRise",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ErrorPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "DoneRise",
+      "action": {
+        "kind": "coil",
+        "target": "DoneRise",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DonePrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "ErrorPrev",
+      "action": {
+        "kind": "coil",
+        "target": "ErrorPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvError",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "DonePrev",
+      "action": {
+        "kind": "coil",
+        "target": "DonePrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvDone",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "CountEvent",
+      "action": {
+        "kind": "coil",
+        "target": "CountEvent",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetRise",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ErrorRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "SuccessEvent",
+      "action": {
+        "kind": "coil",
+        "target": "SuccessEvent",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetRise",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "DoneRise",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "ClampedN",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "ClampedN",
+        "condition": {
+          "op": "compare",
+          "operator": "LT",
+          "in1": "AlarmN",
+          "in2": {
+            "type": "INT",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "ClampedN",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 10
+        },
+        "dst": "ClampedN",
+        "condition": {
+          "op": "compare",
+          "operator": "GT",
+          "in1": "AlarmN",
+          "in2": {
+            "type": "INT",
+            "value": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "ClampedN",
+      "action": {
+        "kind": "move",
+        "src": "AlarmN",
+        "dst": "ClampedN",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "AlarmN",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "AlarmN",
+              "in2": {
+                "type": "INT",
+                "value": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "IsException",
+      "action": {
+        "kind": "coil",
+        "target": "IsException",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "ErrClass",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "ErrClass",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "IsTimeout",
+      "action": {
+        "kind": "coil",
+        "target": "IsTimeout",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrClass",
+              "in2": {
+                "type": "INT",
+                "value": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "IsFrame",
+      "action": {
+        "kind": "coil",
+        "target": "IsFrame",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrClass",
+              "in2": {
+                "type": "INT",
+                "value": 11
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "IsConfig",
+      "action": {
+        "kind": "coil",
+        "target": "IsConfig",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrClass",
+              "in2": {
+                "type": "INT",
+                "value": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "IsUnknown",
+      "action": {
+        "kind": "coil",
+        "target": "IsUnknown",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "IsException",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "IsTimeout",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "IsFrame",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "IsConfig",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Tăng bão hòa TotalErrors",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "TotalErrors",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "TotalErrors",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TotalErrors",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Tăng bão hòa ExceptionCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "ExceptionCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "ExceptionCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsException",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ExceptionCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Tăng bão hòa TimeoutCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "TimeoutCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "TimeoutCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsTimeout",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TimeoutCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Tăng bão hòa FrameCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "FrameCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "FrameCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsFrame",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "FrameCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Tăng bão hòa ConfigCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "ConfigCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "ConfigCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsConfig",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ConfigCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Tăng bão hòa UnknownCount",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "UnknownCount",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "UnknownCount",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsUnknown",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "UnknownCount",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Tăng bão hòa ConsecErr",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "ConsecErr",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "ConsecErr",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ConsecErr",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "LastErrClass",
+      "action": {
+        "kind": "move",
+        "src": "ErrClass",
+        "dst": "LastErrClass",
+        "condition": {
+          "op": "contact",
+          "ref": "CountEvent",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "ConsecErr",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ConsecErr",
+        "condition": {
+          "op": "contact",
+          "ref": "SuccessEvent",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "CommAlarm",
+      "action": {
+        "kind": "coil",
+        "target": "CommAlarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "CountEvent",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "ConsecErr",
+              "in2": "ClampedN"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "CommAlarm",
+      "action": {
+        "kind": "coil",
+        "target": "CommAlarm",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "SuccessEvent",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "ConfigAlarm",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigAlarm",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "IsConfig",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Reset cạnh lên xóa TotalErrors",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "TotalErrors",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Reset cạnh lên xóa ExceptionCount",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ExceptionCount",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Reset cạnh lên xóa TimeoutCount",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "TimeoutCount",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Reset cạnh lên xóa FrameCount",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "FrameCount",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Reset cạnh lên xóa ConfigCount",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ConfigCount",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Reset cạnh lên xóa UnknownCount",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "UnknownCount",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Reset cạnh lên xóa ConsecErr",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ConsecErr",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Reset cạnh lên xóa LastErrClass",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "LastErrClass",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "CommAlarm",
+      "action": {
+        "kind": "coil",
+        "target": "CommAlarm",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "ConfigAlarm",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigAlarm",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "ResetRise",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 47,
+      "page_end": 48
+    },
+    {
+      "doc_id": "2276624772d5",
+      "page_start": 726,
+      "page_end": 729
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 865,
+      "page_end": 866
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1053,
+      "page_end": 1054
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1073,
+      "page_end": 1078
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 528,
+      "page_end": 528
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    }
+  ],
+  "assumptions": [
+    "Mô phỏng tầng ứng dụng, driver chuẩn hóa ErrClass trước khi gọi mẫu.",
+    "DrvError và DrvDone kéo dài một scan và độc quyền; nếu cùng TRUE thì Done ưu tiên.",
+    "ResetPB cạnh lên ưu tiên, Enable FALSE bỏ qua sự kiện mới nhưng cập nhật bộ nhớ cạnh.",
+    "Bộ đếm INT bão hòa 32767, ConfigAlarm chốt đến ResetPB."
+  ]
+}

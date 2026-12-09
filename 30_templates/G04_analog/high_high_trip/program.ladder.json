@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.1",
+  "id": "high_high_trip",
+  "title": "Trip mức rất cao tự giữ và khoá đầu ra",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RunCmd",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SensorFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "PV",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "HighHigh",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 90
+    },
+    {
+      "name": "Hyst",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 5
+    },
+    {
+      "name": "ResetBelow",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Trip",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "PumpRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "RunCmd": "X001",
+      "Reset": "X002",
+      "SensorFault": "X003",
+      "PV": "D0",
+      "HighHigh": "D2",
+      "Hyst": "D4",
+      "ResetBelow": "D6",
+      "Trip": "Y000",
+      "PumpRun": "Y001"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Ngưỡng reset an toàn",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "HighHigh",
+        "in2": "Hyst",
+        "out": "ResetBelow",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Reset có điều kiện",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Trip",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "PV",
+              "in2": "ResetBelow"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Lỗi cảm biến hoặc quá cao thắng Reset",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Trip",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "PV",
+                  "in2": "HighHigh"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Trip cắt lệnh bơm trong cùng scan",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PumpRun",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunCmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Trip",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SensorFault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 102
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 489
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "0c230f03bb59",
+      "page_start": 98,
+      "page_end": 98
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "Ví dụ nội bộ học tập/sa bàn, software_checked; chưa kiểm chứng IDE hoặc PLC.",
+    "PV là giá trị REAL đã scale từ module analog theo cấu hình thiết bị thực.",
+    "High/Low/Hyst cần cấu hình nhất quán bởi ứng dụng; không kiểm tra tham số cấu hình trong profile.",
+    "Cold start không lưu, scan kiểm thử 100 ms."
+  ]
+}

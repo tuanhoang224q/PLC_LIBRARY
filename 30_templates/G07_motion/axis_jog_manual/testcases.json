@@ -1,0 +1,531 @@
+{
+  "template": "axis_jog_manual",
+  "scan_ms": 100,
+  "invariants": [
+    "not (AxJogFwd and AxJogRev)",
+    "not AxJogFwd or (Enable and StopOK and Manual and AxPowered and not AxError and LimitPosOK and not JogRevBtn)",
+    "not AxJogRev or (Enable and StopOK and Manual and AxPowered and not AxError and LimitNegOK and not JogFwdBtn)",
+    "not AxJogFwd or (not AxHomed or AxActPos < SoftMax)",
+    "not AxJogRev or (not AxHomed or AxActPos > SoftMin)",
+    "AxVelocity >= 0",
+    "AxVelocity <= 2000",
+    "not (AxMoveAbsExec or AxMoveRelExec or AxVelExec or AxHomeExec)",
+    "not AxJogFwd or (JogAllowed and not Alarm and JogFwdBtn)",
+    "not AxJogRev or (JogAllowed and not Alarm and JogRevBtn)"
+  ],
+  "cases": [
+    {
+      "name": "Jog thuận chậm nhanh và nhả",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -1000,
+            "SoftMax": 1000,
+            "JogSlow": 200,
+            "JogFast": 5000,
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogFwd": true,
+            "AxVelocity": 200
+          }
+        },
+        {
+          "in": {
+            "FastSelect": true
+          },
+          "expect": {
+            "AxJogFwd": true,
+            "AxVelocity": 2000
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false
+          },
+          "expect": {
+            "AxJogFwd": false,
+            "AxVelocity": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hai nút khóa chéo và cần nhả",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -1000,
+            "SoftMax": 1000,
+            "JogSlow": 100,
+            "JogFwdBtn": true,
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogFwd": false,
+            "AxJogRev": false
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": false
+          },
+          "expect": {
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogRev": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limit cứng và biên mềm",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": false,
+            "LimitNegOK": true,
+            "SoftMin": 0,
+            "SoftMax": 100,
+            "AxHomed": true,
+            "AxActPos": 100,
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false,
+            "AxActPos": 0
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogRev": false
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": false,
+            "AxActPos": 50
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogRev": true
+          }
+        },
+        {
+          "in": {
+            "LimitNegOK": false
+          },
+          "expect": {
+            "AxJogRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng và hồi phục không tự jog",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -100,
+            "SoftMax": 100,
+            "JogSlow": -5,
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogFwd": true,
+            "AxVelocity": 1
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "AxJogFwd": false,
+            "AxVelocity": 0
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogFwd": true
+          }
+        },
+        {
+          "in": {
+            "AxError": true
+          },
+          "expect": {
+            "AxJogFwd": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "AxError": false,
+            "Ack": true
+          },
+          "expect": {
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": true,
+            "Ack": false
+          },
+          "expect": {
+            "AxJogFwd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog jog 60s",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": 0,
+            "SoftMax": 100,
+            "JogFwdBtn": true,
+            "JogSlow": 100
+          },
+          "scans": 605,
+          "expect": {
+            "Alarm": true,
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chưa homed có giới hạn cứng",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": 0,
+            "SoftMax": 100,
+            "AxActPos": 200,
+            "AxHomed": false,
+            "JogRevBtn": true,
+            "JogSlow": 100
+          },
+          "expect": {
+            "AxJogRev": true
+          }
+        },
+        {
+          "in": {
+            "Manual": false
+          },
+          "expect": {
+            "AxJogRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đang jog chạm giới hạn và biên mềm",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "AxHomed": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": 0,
+            "SoftMax": 100,
+            "AxActPos": 50,
+            "JogFwdBtn": true,
+            "JogSlow": 100
+          },
+          "expect": {
+            "AxJogFwd": true
+          }
+        },
+        {
+          "in": {
+            "LimitPosOK": false
+          },
+          "expect": {
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false,
+            "LimitPosOK": true
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogFwd": true
+          }
+        },
+        {
+          "in": {
+            "AxActPos": 100
+          },
+          "expect": {
+            "AxJogFwd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhấn chiều ngược khi jog thuận đang chạy",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -100,
+            "SoftMax": 100,
+            "JogSlow": 100,
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogFwd": true,
+            "AxJogRev": false
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogFwd": false,
+            "AxJogRev": false,
+            "AxVelocity": 0
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": false
+          },
+          "expect": {
+            "AxJogFwd": false,
+            "AxJogRev": false
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": false
+          },
+          "expect": {
+            "AxJogRev": false
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogRev": true,
+            "AxJogFwd": false
+          }
+        },
+        {
+          "in": {
+            "JogFwdBtn": true
+          },
+          "expect": {
+            "AxJogRev": false,
+            "AxJogFwd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alarm lỗi trục khi jog nghịch giữ nút",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -100,
+            "SoftMax": 100,
+            "JogSlow": 100,
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogRev": true
+          }
+        },
+        {
+          "in": {
+            "AxError": true
+          },
+          "expect": {
+            "AxJogRev": false,
+            "Alarm": true,
+            "AxVelocity": 0
+          }
+        },
+        {
+          "in": {
+            "AxError": false
+          },
+          "expect": {
+            "AxJogRev": false,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": false,
+            "Ack": true
+          },
+          "expect": {
+            "AxJogRev": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "JogRevBtn": true
+          },
+          "expect": {
+            "AxJogRev": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog jog nghịch 60s hạ lệnh cùng scan",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "Manual": true,
+            "AxPowered": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "SoftMin": -100,
+            "SoftMax": 100,
+            "JogRevBtn": true,
+            "JogSlow": 100
+          },
+          "scans": 605,
+          "expect": {
+            "Alarm": true,
+            "AxJogRev": false,
+            "AxVelocity": 0
+          }
+        },
+        {
+          "in": {
+            "JogRevBtn": false,
+            "Ack": true
+          },
+          "expect": {
+            "Alarm": false,
+            "AxJogRev": false
+          }
+        }
+      ]
+    }
+  ]
+}

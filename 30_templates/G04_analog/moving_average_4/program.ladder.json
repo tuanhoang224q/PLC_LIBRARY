@@ -1,0 +1,491 @@
+{
+  "schema_version": "1.1",
+  "id": "moving_average_4",
+  "title": "Trung bình trượt bốn mẫu REAL",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SignalValid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "X",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Avg",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Ready",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "S0",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "S1",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "S2",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "S3",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Pair01",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Pair23",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Sum4",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TimerDone",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SamplePulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SampleTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "SampleCount",
+      "type": "CTU",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Reset": "X001",
+      "SignalValid": "X002",
+      "X": "D0",
+      "Avg": "D2",
+      "Ready": "Y000",
+      "S0": "D4",
+      "S1": "D6",
+      "S2": "D8",
+      "S3": "D10",
+      "Pair01": "D12",
+      "Pair23": "D14",
+      "Sum4": "D16",
+      "TimerDone": "M0",
+      "SamplePulse": "M1",
+      "SampleTimer": "T0",
+      "SampleCount": "C0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "TON 100 ms, tự reset một scan sau khi Q lên.",
+      "action": {
+        "kind": "ton",
+        "instance": "SampleTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SignalValid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "TimerDone",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 100
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Lưu Q của TON cho scan tiếp theo.",
+      "action": {
+        "kind": "coil",
+        "target": "TimerDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SampleTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Xung lấy mẫu một scan.",
+      "action": {
+        "kind": "coil",
+        "target": "SamplePulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SignalValid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SampleTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "CTU đếm cạnh xung, đạt 4 mới Ready.",
+      "action": {
+        "kind": "ctu",
+        "instance": "SampleCount",
+        "count": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        },
+        "reset": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        },
+        "preset": 4
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Dịch S3 := S2 theo thứ tự rung.",
+      "action": {
+        "kind": "move",
+        "src": "S2",
+        "dst": "S3",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Dịch S2 := S1 theo thứ tự rung.",
+      "action": {
+        "kind": "move",
+        "src": "S1",
+        "dst": "S2",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Dịch S1 := S0 theo thứ tự rung.",
+      "action": {
+        "kind": "move",
+        "src": "S0",
+        "dst": "S1",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Dịch S0 := X theo thứ tự rung.",
+      "action": {
+        "kind": "move",
+        "src": "X",
+        "dst": "S0",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Reset S0 về 0.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "S0",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Reset S1 về 0.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "S1",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Reset S2 về 0.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "S2",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Reset S3 về 0.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "S3",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Cộng hai mẫu mới.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "S0",
+        "in2": "S1",
+        "out": "Pair01",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Cộng hai mẫu cũ.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "S2",
+        "in2": "S3",
+        "out": "Pair23",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Tổng cửa sổ bốn mẫu.",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "Pair01",
+        "in2": "Pair23",
+        "out": "Sum4",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Chia hằng 4.0 khác 0.",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Sum4",
+        "in2": {
+          "type": "REAL",
+          "value": 4.0
+        },
+        "out": "Avg",
+        "condition": {
+          "op": "contact",
+          "ref": "SamplePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Reset Avg về 0.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "Avg",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Ready sau bốn cạnh lên, reset bởi CTU.",
+      "action": {
+        "kind": "coil",
+        "target": "Ready",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SampleCount.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 101
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "0c230f03bb59",
+      "page_start": 98,
+      "page_end": 98
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 1296,
+      "page_end": 1298
+    }
+  ],
+  "assumptions": [
+    "Mô hình scan 100 ms, TON preset 100 ms với một scan reset, Ts hiệu dụng 300 ms.",
+    "X là REAL kỹ thuật đã chuẩn hóa bên ngoài mẫu, SignalValid từ tiền xử lý raw/đứt dây.",
+    "S0..S3 ban đầu 0, Avg tính với số 0 cho mẫu chưa đủ; Ready chỉ sau xung thứ tư.",
+    "Mỗi xung dịch S3 <- S2, S2 <- S1, S1 <- S0, S0 <- X theo đúng thứ tự rung.",
+    "DIV chỉ dùng hằng 4.0 khác 0; logic thiết kế nội bộ, software_checked."
+  ]
+}

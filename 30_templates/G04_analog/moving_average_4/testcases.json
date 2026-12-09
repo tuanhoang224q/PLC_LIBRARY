@@ -1,0 +1,248 @@
+{
+  "template": "moving_average_4",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "Ready = SampleCount.Q"
+  ],
+  "cases": [
+    {
+      "name": "thứ tự 4 mẫu và trượt cửa sổ",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": 4.0
+          },
+          "expect": {
+            "Avg": 0.0,
+            "Ready": false
+          }
+        },
+        {
+          "expect": {
+            "S0": 4.0,
+            "S1": 0.0,
+            "Avg": 1.0,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "X": 8.0
+          },
+          "scans": 2,
+          "expect_each": {
+            "Avg": 1.0
+          }
+        },
+        {
+          "expect": {
+            "S0": 8.0,
+            "S1": 4.0,
+            "Avg": 3.0,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "X": 12.0
+          },
+          "scans": 2,
+          "expect_each": {
+            "Avg": 3.0
+          }
+        },
+        {
+          "expect": {
+            "S0": 12.0,
+            "S1": 8.0,
+            "S2": 4.0,
+            "Avg": 6.0,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "X": 16.0
+          },
+          "scans": 2,
+          "expect_each": {
+            "Avg": 6.0
+          }
+        },
+        {
+          "expect": {
+            "S0": 16.0,
+            "S1": 12.0,
+            "S2": 8.0,
+            "S3": 4.0,
+            "Avg": 10.0,
+            "Ready": true
+          }
+        },
+        {
+          "in": {
+            "X": 20.0
+          },
+          "scans": 2,
+          "expect_each": {
+            "Avg": 10.0
+          }
+        },
+        {
+          "expect": {
+            "S0": 20.0,
+            "S1": 16.0,
+            "S2": 12.0,
+            "S3": 8.0,
+            "Avg": 14.0,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "disable giữ giá trị, reset bộ đếm và cửa sổ",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": -8.0
+          },
+          "scans": 2,
+          "expect": {
+            "Avg": -2.0,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "X": 100.0
+          },
+          "scans": 5,
+          "expect_each": {
+            "Avg": -2.0,
+            "Ready": false,
+            "SamplePulse": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Avg": 0.0,
+            "S0": 0.0,
+            "S1": 0.0,
+            "Ready": false
+          }
+        },
+        {
+          "in": {
+            "Reset": false,
+            "Enable": true,
+            "X": 20.0
+          },
+          "scans": 2,
+          "expect": {
+            "Avg": 5.0,
+            "Ready": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "mẫu âm và hằng số",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": -4.0
+          },
+          "scans": 2,
+          "expect": {
+            "Avg": -1.0
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "Avg": -2.0
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "Avg": -3.0
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "Avg": -4.0,
+            "Ready": true
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "Avg": -4.0,
+            "Ready": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "đứt dây và quá dải do tiền xử lý báo lỗi",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "SignalValid": true,
+            "X": 0.0
+          },
+          "scans": 2,
+          "expect": {
+            "Avg": 0.0
+          }
+        },
+        {
+          "in": {
+            "SignalValid": false,
+            "X": -100.0
+          },
+          "scans": 5,
+          "expect_each": {
+            "Avg": 0.0,
+            "SamplePulse": false
+          }
+        },
+        {
+          "in": {
+            "X": 9999.0
+          },
+          "scans": 2,
+          "expect_each": {
+            "Avg": 0.0
+          }
+        },
+        {
+          "in": {
+            "SignalValid": true,
+            "X": 100.0
+          },
+          "scans": 2,
+          "expect": {
+            "Avg": 25.0,
+            "Ready": false
+          }
+        }
+      ]
+    }
+  ]
+}

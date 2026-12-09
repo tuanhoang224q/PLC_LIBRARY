@@ -1,0 +1,732 @@
+{
+  "template": "pulse_axis_scaling",
+  "scan_ms": 100,
+  "invariants": [
+    "not AxEnable or (Enable and StopOK and not AxError and not Alarm and not ConfigFault)",
+    "not (PulseExec and not Enable)",
+    "not (PulseExec and not StopOK)",
+    "not (PulseExec and AxError)",
+    "not (PulseExec and not AxHomed)",
+    "not (PulseExec and ConfigFault)",
+    "not (PulseExec and Alarm)",
+    "not (PulseExec and PulseError)",
+    "not (PulseExec and PulseAborted)",
+    "not (PulseExec and not DirectionOK)",
+    "not (PulseExec and not Active)",
+    "not (PulseExec and not AxEnable)",
+    "PulseHz >= 0",
+    "PulseHz <= 100000",
+    "TargetPulses >= -999999",
+    "TargetPulses <= 999999"
+  ],
+  "cases": [
+    {
+      "name": "Đổi đơn vị và hoàn tất giữ Done theo Execute",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true,
+            "TargetPulses": 4000,
+            "PulseHz": 1500,
+            "ActMm": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulseBusy": true,
+            "AxStandstill": false,
+            "AxActPulses": 2000
+          },
+          "expect": {
+            "ActMm": 500,
+            "PulseExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulseDone": true,
+            "PulseBusy": false,
+            "AxStandstill": true,
+            "AxActPulses": 4000
+          },
+          "expect": {
+            "PulseExec": false,
+            "MoveDone": true,
+            "ActMm": 1000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": false,
+            "PulseDone": false
+          },
+          "expect": {
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop giữa chừng và không tự chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false,
+            "AxStandstill": false
+          },
+          "expect": {
+            "PulseExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true,
+            "AxStandstill": true
+          },
+          "expect": {
+            "PulseExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Adapter Error và chốt alarm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulseError": true
+          },
+          "expect": {
+            "PulseExec": false,
+            "Alarm": true,
+            "AxEnable": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulseError": false,
+            "Start": false
+          },
+          "expect": {
+            "PulseExec": false,
+            "Alarm": true,
+            "AxEnable": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Alarm": false,
+            "AxEnable": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "ResetPB": false,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true,
+            "AxEnable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aborted chốt lỗi",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulseAborted": true
+          },
+          "expect": {
+            "PulseExec": false,
+            "Alarm": true,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watchdog 5 giây",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true
+          }
+        },
+        {
+          "scans": 52,
+          "in": {
+            "PulseBusy": true,
+            "AxStandstill": false
+          },
+          "expect": {
+            "PulseExec": false,
+            "Alarm": true,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Homing và hành trình",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxHomed": false,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": false,
+            "AxHomed": true,
+            "LimitPosOK": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giới hạn âm và biên mềm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "TargetMm": -10000,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true,
+            "TargetPulses": -20000,
+            "PulseHz": 1500
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cấu hình divisor zero",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LeadMm": 0,
+            "Start": true
+          },
+          "expect": {
+            "ConfigFault": true,
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cấu hình vượt miền nhân",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulsesPerRev": 10001,
+            "Start": true
+          },
+          "expect": {
+            "ConfigFault": true,
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vượt giới hạn xung DRVA",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "PulsesPerRev": 10000,
+            "LeadMm": 1,
+            "TargetMm": 100000,
+            "Start": true
+          },
+          "expect": {
+            "ConfigFault": true,
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable không cho phép",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": false,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "AxError khóa phát",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "AxError": true,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": false,
+            "AxEnable": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chặn chiều âm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "LimitNegOK": false,
+            "TargetMm": -1000,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "SoftMin SoftMax không hợp lệ",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "SoftMin": 100,
+            "SoftMax": -100,
+            "Start": true
+          },
+          "expect": {
+            "ConfigFault": true,
+            "PulseExec": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tần số nhỏ kẹp tối thiểu",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "VelMmS": 1,
+            "PulsesPerRev": 1,
+            "LeadMm": 1000,
+            "MaxPulseHz": 100,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true,
+            "PulseHz": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tần số trần kẹp",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "AxHomed": true,
+            "AxStandstill": true,
+            "LimitPosOK": true,
+            "LimitNegOK": true,
+            "PulsesPerRev": 2000,
+            "LeadMm": 500,
+            "TargetMm": 1000,
+            "VelMmS": 500,
+            "MaxPulseHz": 1500,
+            "SoftMin": -5000,
+            "SoftMax": 5000,
+            "AxActPulses": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "MaxPulseHz": 200,
+            "Start": true
+          },
+          "expect": {
+            "PulseExec": true,
+            "PulseHz": 200
+          }
+        }
+      ]
+    }
+  ]
+}

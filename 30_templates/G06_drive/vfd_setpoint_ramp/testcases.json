@@ -1,0 +1,513 @@
+{
+    "template":  "vfd_setpoint_ramp",
+    "scan_ms":  100,
+    "tolerance":  0.001,
+    "invariants":  [
+                       "RampOut \u003e= 0.0",
+                       "RampOut \u003c= 300.0",
+                       "FreqRef \u003e= 0",
+                       "FreqRef \u003c= 30000",
+                       "NOT (DrvRun AND DrvFault)",
+                       "NOT (DrvRun AND NOT CommOK)",
+                       "NOT (DrvRun AND NOT StopOK)",
+                       "NOT (DrvRun AND NOT Enable)",
+                       "NOT (FaultReset AND DrvRun)",
+                       "NOT (DrvRun AND DrvRev)",
+                       "NOT (NOT Healthy AND DrvRun)",
+                       "NOT (NOT Healthy AND RampOut \u003e 0.0)"
+                   ],
+    "cases":  [
+                  {
+                      "name":  "Khởi động và dốc 0.3 Hz mỗi nhịp",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  1.0,
+                                                   "DecelRate":  2.0,
+                                                   "SetpointHz":  10.0,
+                                                   "FreqMax":  50.0,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               },
+                                        "expect":  {
+                                                       "Arm":  true,
+                                                       "DrvRun":  false,
+                                                       "RampOut":  0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  true,
+                                                       "RampOut":  0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "expect":  {
+                                                       "SamplePulse":  true,
+                                                       "RampOut":  0.3,
+                                                       "FreqRef":  30
+                                                   }
+                                    },
+                                    {
+                                        "scans":  2,
+                                        "expect_each":  {
+                                                            "RampOut":  0.3,
+                                                            "SamplePulse":  false
+                                                        }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "expect":  {
+                                                       "RampOut":  0.6,
+                                                       "FreqRef":  60
+                                                   }
+                                    },
+                                    {
+                                        "scans":  3,
+                                        "expect":  {
+                                                       "RampOut":  0.9
+                                                   }
+                                    }
+                                ]
+                  },
+                  {
+                      "name":  "Stop chốt và dốc giảm ngay cả khi nhả nút",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  1.0,
+                                                   "DecelRate":  2.0,
+                                                   "SetpointHz":  10.0,
+                                                   "FreqMax":  50.0,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true,
+                                                   "AccelRate":  10.0
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "expect":  {
+                                                       "RampOut":  3.0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  3,
+                                        "expect":  {
+                                                       "RampOut":  6.0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StopReq":  true
+                                               },
+                                        "expect":  {
+                                                       "Stopping":  true,
+                                                       "DrvRun":  true,
+                                                       "RampOut":  6.0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  2,
+                                        "in":  {
+                                                   "StopReq":  false
+                                               },
+                                        "expect":  {
+                                                       "Stopping":  true,
+                                                       "RampOut":  5.4,
+                                                       "DrvRun":  true
+                                                   }
+                                    },
+                                    {
+                                        "scans":  33,
+                                        "expect":  {
+                                                       "RampOut":  0.0,
+                                                       "DrvRun":  false,
+                                                       "Active":  false
+                                                   }
+                                    },
+                                    {
+                                        "scans":  4,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               },
+                                        "expect_each":  {
+                                                            "DrvRun":  false,
+                                                            "RampOut":  0.0
+                                                        }
+                                    }
+                                ]
+                  },
+                  {
+                      "name":  "Fault cắt coast và không tự restart",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  1.0,
+                                                   "DecelRate":  2.0,
+                                                   "SetpointHz":  10.0,
+                                                   "FreqMax":  50.0,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               }
+                                    },
+                                    {
+                                        "scans":  4,
+                                        "expect":  {
+                                                       "DrvRun":  true
+                                                   }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "DrvFault":  true
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  false,
+                                                       "RampOut":  0.0,
+                                                       "FreqRef":  0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  5,
+                                        "in":  {
+                                                   "DrvFault":  false
+                                               },
+                                        "expect_each":  {
+                                                            "DrvRun":  false,
+                                                            "FreqRef":  0
+                                                        }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  false
+                                               },
+                                        "expect":  {
+                                                       "Arm":  true
+                                                   }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  true
+                                                   }
+                                    }
+                                ]
+                  },
+                  {
+                      "name":  "Mất truyền thông và phục hồi khi Start vẫn giữ",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  1.0,
+                                                   "DecelRate":  2.0,
+                                                   "SetpointHz":  10.0,
+                                                   "FreqMax":  50.0,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               }
+                                    },
+                                    {
+                                        "scans":  3
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "CommOK":  false
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  false,
+                                                       "RampOut":  0,
+                                                       "FreqRef":  0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  5,
+                                        "in":  {
+                                                   "CommOK":  true
+                                               },
+                                        "expect_each":  {
+                                                            "DrvRun":  false
+                                                        }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  true
+                                                   }
+                                    }
+                                ]
+                  },
+                  {
+                      "name":  "StopOK hoặc Enable FALSE coast và không tự chạy",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  1.0,
+                                                   "DecelRate":  2.0,
+                                                   "SetpointHz":  10.0,
+                                                   "FreqMax":  50.0,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               }
+                                    },
+                                    {
+                                        "scans":  3
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StopOK":  false
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  false,
+                                                       "RampOut":  0,
+                                                       "FreqRef":  0
+                                                   }
+                                    },
+                                    {
+                                        "scans":  3,
+                                        "in":  {
+                                                   "StopOK":  true
+                                               },
+                                        "expect_each":  {
+                                                            "DrvRun":  false
+                                                        }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  false
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  false
+                                                   }
+                                    },
+                                    {
+                                        "scans":  2,
+                                        "in":  {
+                                                   "Enable":  true
+                                               },
+                                        "expect_each":  {
+                                                            "DrvRun":  false
+                                                        }
+                                    }
+                                ]
+                  },
+                  {
+                      "name":  "Kẹp setpoint và FreqMax, tỉ lệ cắt về 0",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  100.0,
+                                                   "DecelRate":  2.0,
+                                                   "SetpointHz":  999.0,
+                                                   "FreqMax":  1.005,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "expect":  {
+                                                       "RampOut":  1.005,
+                                                       "FreqRef":  100
+                                                   }
+                                    },
+                                    {
+                                        "scans":  3,
+                                        "in":  {
+                                                   "SetpointHz":  -100.0
+                                               },
+                                        "expect":  {
+                                                       "RampOut":  0.405,
+                                                       "FreqRef":  40
+                                                   }
+                                    },
+                                    {
+                                        "scans":  3,
+                                        "in":  {
+                                                   "FreqMax":  500.0,
+                                                   "SetpointHz":  999.0
+                                               },
+                                        "expect":  {
+                                                       "RampOut":  30.405,
+                                                       "FreqRef":  3040
+                                                   }
+                                    },
+                                    {
+                                        "scans":  27,
+                                        "expect":  {
+                                                       "RampOut":  300.0,
+                                                       "FreqRef":  30000
+                                                   }
+                                    }
+                                ]
+                  },
+                  {
+                      "name":  "Biên rate âm và reset chỉ khi không chạy",
+                      "steps":  [
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "Enable":  true,
+                                                   "StopOK":  true,
+                                                   "CommOK":  true,
+                                                   "DrvFault":  false,
+                                                   "StartReq":  false,
+                                                   "StopReq":  false,
+                                                   "ResetReq":  false,
+                                                   "AccelRate":  -1.0,
+                                                   "DecelRate":  -1.0,
+                                                   "SetpointHz":  10.0,
+                                                   "FreqMax":  50.0,
+                                                   "FreqOut":  0,
+                                                   "DrvRunning":  false
+                                               }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  true,
+                                                   "ResetReq":  true
+                                               },
+                                        "expect":  {
+                                                       "FaultReset":  false
+                                                   }
+                                    },
+                                    {
+                                        "scans":  4,
+                                        "expect_each":  {
+                                                            "RampOut":  0.0,
+                                                            "DrvRun":  true
+                                                        }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StopReq":  true
+                                               },
+                                        "expect":  {
+                                                       "Stopping":  true
+                                                   }
+                                    },
+                                    {
+                                        "scans":  2,
+                                        "in":  {
+                                                   "ResetReq":  false
+                                               },
+                                        "expect":  {
+                                                       "DrvRun":  false
+                                                   }
+                                    },
+                                    {
+                                        "scans":  1,
+                                        "in":  {
+                                                   "StartReq":  false,
+                                                   "ResetReq":  true
+                                               },
+                                        "expect":  {
+                                                       "FaultReset":  true,
+                                                       "DrvRun":  false
+                                                   }
+                                    }
+                                ]
+                  }
+              ]
+}

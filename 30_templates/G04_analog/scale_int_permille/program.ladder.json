@@ -1,0 +1,389 @@
+{
+  "schema_version": "1.1",
+  "id": "scale_int_permille",
+  "title": "scale_int_permille",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RawMin",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RawMax",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 3200
+    },
+    {
+      "name": "ConfigFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RawWide",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MinWide",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MaxWide",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 3200
+    },
+    {
+      "name": "Delta",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Span",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 3200
+    },
+    {
+      "name": "Numerator",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Quotient",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Permille",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Raw": "D0",
+      "RawMin": "D1",
+      "RawMax": "D2",
+      "ConfigFault": "Y000",
+      "RawWide": "D4",
+      "MinWide": "D6",
+      "MaxWide": "D8",
+      "Delta": "D10",
+      "Span": "D12",
+      "Numerator": "D14",
+      "Quotient": "D16",
+      "Permille": "D18"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Cấu hình min/max sai",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigFault",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "RawMax",
+              "in2": "RawMin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Xóa lỗi cấu hình hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigFault",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "RawMax",
+              "in2": "RawMin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Nâng Raw lên DINT",
+      "action": {
+        "kind": "convert",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "operator": "INT_TO_DINT",
+        "src": "Raw",
+        "dst": "RawWide"
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Nâng RawMin lên DINT",
+      "action": {
+        "kind": "convert",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "operator": "INT_TO_DINT",
+        "src": "RawMin",
+        "dst": "MinWide"
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Nâng RawMax lên DINT",
+      "action": {
+        "kind": "convert",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "operator": "INT_TO_DINT",
+        "src": "RawMax",
+        "dst": "MaxWide"
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Hiệu raw",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "operator": "SUB",
+        "in1": "RawWide",
+        "in2": "MinWide",
+        "out": "Delta"
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Dải raw",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        },
+        "operator": "SUB",
+        "in1": "MaxWide",
+        "in2": "MinWide",
+        "out": "Span"
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Nhân trước bằng DINT tránh tràn INT",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "Span",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "operator": "MUL",
+        "in1": "Delta",
+        "in2": {
+          "type": "DINT",
+          "value": 1000
+        },
+        "out": "Numerator"
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Chia chỉ khi Span khác 0 và dương",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "Span",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "operator": "DIV",
+        "in1": "Numerator",
+        "in2": "Span",
+        "out": "Quotient"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Giới hạn phần nghìn",
+      "action": {
+        "kind": "limit",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigFault",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "Span",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "in": "Quotient",
+        "mx": {
+          "type": "DINT",
+          "value": 1000
+        },
+        "out": "Permille"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 787,
+      "page_end": 787
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 520
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "RawMin=0, RawMax=3200 tương ứng board FX5 4-20 mA; FX3U D0..D2 là giá trị do tầng thu thập cung cấp.",
+    "RawMin, RawMax là input để thử cấu hình. Chỉ tính khi RawMax > RawMin và Span DINT != 0; cấu hình sai báo ConfigFault và giữ Permille.",
+    "INT_TO_DINT trước SUB/MUL; phép chia nguyên cắt phần lẻ về 0, rồi LIMIT 0..1000.",
+    "Enable FALSE giữ ConfigFault và Permille; scan lý tưởng 100 ms."
+  ]
+}

@@ -200,3 +200,40 @@ Giao tiếp với người dùng bằng **tiếng Việt**.
 - 10 mẫu trong `30_templates/G02_timer_counter/` (đọc README nhóm). Kiểm tra: `python tools/evaluate_templates.py --group G02_timer_counter` và `evaluate_ladder_xml.ps1 -Folder 30_templates\G02_timer_counter -Expected 10 -ReportPath tracking\template_xml_validation_g02.json`.
 - Luồng song song dùng `evaluate_templates.py --only <id...> --no-report`. Cạnh lên dựng bằng bit nhớ scan trước; trễ tắt dựng bằng TON. Đèn giao thông chỉ cho học tập/sa bàn.
 - Codex có thể từ chối đề tài nghe "nhạy cảm" (đèn giao thông): ghi rõ bối cảnh học tập và giới hạn an toàn trong prompt.
+
+## GĐ 6.3 – S35 mẫu tuần tự
+- 8 mẫu trong `30_templates/G03_sequence/` (đọc README nhóm). Kiểm tra: `python tools/evaluate_templates.py --group G03_sequence` và `powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G03_sequence -Expected 8 -ReportPath tracking\template_xml_validation_g03.json`.
+- Bước dựng bằng bit one-hot SET bước sau/RST bước hiện tại, có Idle, timeout bước → Alarm tự giữ. GĐ 6.4 Analog cần mở rộng Ladder-IR (so sánh/số học) trước.
+- Tài liệu Omron CP1E Software User's Manual mới ở trạng thái NEW; extract → classify → index trước khi làm bảng vùng nhớ CP1E.
+
+## Ladder-IR analog_v1 – S36 (hạ tầng cho GĐ 6.4)
+- Schema 1.1, `"profile":"analog_v1"`: INT/DINT/REAL, compare, move, math, convert, LIMIT. Đọc `20_structured/schemas/ANALOG_V1_NOTES.md` trước khi viết mẫu analog. Ba ví dụ `30_templates/00_conformance/analog_*` là kiểm tra hạ tầng, không tính mẫu GĐ 6.4.
+- FX3U: vùng tạm D7000–D7999, M7000–M7679 dành cho exporter; tối đa 226 so sánh REAL mỗi rung. REAL→INT/DINT cắt về 0 (manual tr.519–520 tự mâu thuẫn, cần kiểm trên PLC). Không dùng REAL EQ/NE; mọi DIV phải có EN chặn mẫu số 0.
+- Kiểm tra: `evaluate_ladder.py` (151), `evaluate_templates.py --group 00_conformance --only analog_scale_int analog_compare_alarm analog_real_math`. Review ở tracking/s36_review_sample.json.
+- Codex qua cầu nối codex-chatgpt-web chế độ Automation: `-m chatgpt-web/gpt-6-sol -c model_reasoning_effort=xhigh`. Tối đa 5 lượt trình duyệt cùng lúc; luồng dài có thể hỏng khi nén ngữ cảnh, nên chia phạm vi nhỏ và ghi kết quả dần.
+
+## GĐ 6.4 – S37 mẫu analog
+- 9 mẫu trong `30_templates/G04_analog/` (đọc README nhóm). Kiểm tra: `python tools/evaluate_templates.py --group G04_analog` và `powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G04_analog -Expected 9 -ReportPath tracking\template_xml_validation_g04.json`.
+- Dải giá trị thô là giả định từng mẫu (vd FX5 analog board 4–20 mA → 0..3200). Nhịp lấy mẫu dựng bằng TON tự reset; Ts hiệu dụng ghi trong README mẫu. PI là mẫu học; thiết bị thật dùng FNC88/PID_Compact.
+- `60_index/library.db` đã dựng lại ở S37 (không có trong Git). Sandbox Codex không đọc được DB: đưa sẵn doc_id + trang trong prompt, hoặc cho Codex đọc `10_processed/text/<nhóm>/<doc_id>.md` (dấu `<!-- page: N -->`).
+
+
+## GĐ 6.5 – S38 mẫu Modbus
+- 8 mẫu trong `30_templates/G05_comm/` (đọc README nhóm). Ladder-IR không có lệnh truyền thông: mẫu là tầng ứng dụng quanh driver trừu tượng (Drv* input/output); `vendor_comm.md` viết tay (không do exporter sinh) ánh xạ sang ADPRW/MB_MASTER/MB_CLIENT/MB_SERVER… có doc_id + trang. Hợp đồng Req mức/xung khác nhau từng mẫu.
+- Kiểm tra: `python tools/evaluate_templates.py --group G05_comm` và `powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G05_comm -Expected 8 -ReportPath tracking\template_xml_validation_g05.json`. CODESYS Modbus chưa có nguồn trong kho.
+- Khi gộp templates_done_rows của Codex, kiểm cột codesys là program.plcopen.xml.
+
+## GĐ 6.6 – S39 mẫu biến tần
+- 8 mẫu trong `30_templates/G06_drive/` (đọc README nhóm). Adapter VFD trừu tượng (DrvRun/DrvRev/FreqRef 0,01 Hz/FaultReset ↔ DrvRunning/DrvFault/FreqOut/CommOK); `vendor_drive.md` viết tay ánh xạ FR IVDR/IVCK, USS_Drive_Control/USS_CTRL, VC MODRW, MD800.
+- Bit/thanh ghi/scale Veichi, Inovance, G120 chưa có manual biến tần trong kho; trọng số control/status word trong mẫu chỉ là mô phỏng. Kiểm tra: `python tools/evaluate_templates.py --group G06_drive` và `evaluate_ladder_xml.ps1 -Folder 30_templates\G06_drive -Expected 8 -ReportPath tracking\template_xml_validation_g06.json`.
+- README mẫu không được trỏ vào `tracking/_parallel/` (bị xoá sau gộp); trỏ `tracking/sNN_review_sample.json`.
+
+## GĐ 6.7 – S40 mẫu motion
+- 8 mẫu trong `30_templates/G07_motion/` (đọc README nhóm). Trục trừu tượng kiểu PLCopen (Ax*Exec giữ tới Done/Error/Aborted, hạ ≥1 scan); `vendor_motion.md` viết tay ánh xạ MC_*/SoftMotion, FX DSZR/ZRN/PLSV/DRVI/DRVA, S7-1200 PTO, Veichi VC/VC5. Inovance motion chưa có manual.
+- Kiểm tra: `python tools/evaluate_templates.py --group G07_motion`, XSD `-Folder 30_templates\G07_motion -Expected 8 -ReportPath tracking\template_xml_validation_g07.json`, và **`python tools/mutate_templates.py --group G07_motion`** (bỏ từng contact trên coil phát lệnh; mọi đột biến lọt phải có lý do tương đương trong review).
+- Không tin số đột biến Codex tự báo: luồng có thể tự chọn đột biến dễ, hoặc harness crash được đếm là "caught". Luôn tự đo bằng mutate_templates.py.
+
+## GĐ 6.8 – S41 mẫu hệ thống
+- 9 mẫu trong `30_templates/G08_system/` (đọc README nhóm): alarm, first-out, Off/Manual/Auto, máy trạng thái rút gọn, recipe nạp/sửa, giờ chạy, đếm khởi động, luân phiên bơm. Profile không retentive: giá trị cần giữ đi qua cổng Restore* + vùng latch/retentive mô tả trong `vendor_system.md`.
+- Kiểm tra: `python tools/evaluate_templates.py --group G08_system`, XSD `-Folder 30_templates\G08_system -Expected 9 -ReportPath tracking\template_xml_validation_g08.json`, và **`python tools/mutate_templates.py --group G08_system --all --targets ".*"`** (`--all` đột biến cả coil set/reset, move, math, bỏ cả compare). Lý do tương đương ở tracking/s41_review_sample.json.
+- Cầu nối ChatGPT hay ngắt luồng ("no activity 600 s", "model at capacity"): sản phẩm trên đĩa vẫn dùng được; yêu cầu luồng ghi notes ngay đầu và sau mỗi lô nhỏ.

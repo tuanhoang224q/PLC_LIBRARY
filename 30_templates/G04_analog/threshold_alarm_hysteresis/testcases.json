@@ -1,0 +1,259 @@
+{
+  "template": "threshold_alarm_hysteresis",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not (AlarmHigh and AlarmLow)",
+    "not AlarmLamp or AlarmHigh or AlarmLow"
+  ],
+  "cases": [
+    {
+      "name": "cao xác nhận, hysteresis, Ack và reset",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "PV": 80,
+            "High": 80,
+            "Low": 20,
+            "Hyst": 5
+          },
+          "scans": 3,
+          "expect_each": {
+            "AlarmHigh": false,
+            "HighRelease": {
+              "value": 75.0,
+              "tol": 0.0001
+            },
+            "LowRelease": {
+              "value": 25.0,
+              "tol": 0.0001
+            }
+          }
+        },
+        {
+          "in": {
+            "PV": 81
+          },
+          "scans": 20,
+          "expect": {
+            "AlarmHigh": false
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "AlarmHigh": true,
+            "AlarmUnacked": true
+          }
+        },
+        {
+          "in": {
+            "PV": 77
+          },
+          "scans": 3,
+          "expect_each": {
+            "AlarmHigh": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect_each": {
+            "AlarmUnacked": false,
+            "AlarmLamp": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "PV": 74
+          },
+          "expect_each": {
+            "AlarmHigh": false,
+            "AlarmLamp": false
+          }
+        },
+        {
+          "in": {
+            "PV": 81
+          },
+          "scans": 23,
+          "expect": {
+            "AlarmHigh": true,
+            "AlarmUnacked": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "thấp xác nhận, giới hạn nhả",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "PV": 20,
+            "High": 80,
+            "Low": 20,
+            "Hyst": 5
+          },
+          "scans": 23,
+          "expect_each": {
+            "AlarmLow": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "PV": 19,
+            "High": 80,
+            "Low": 20,
+            "Hyst": 5
+          },
+          "scans": 22,
+          "expect": {
+            "AlarmLow": true,
+            "AlarmUnacked": true
+          }
+        },
+        {
+          "in": {
+            "PV": 25
+          },
+          "scans": 3,
+          "expect_each": {
+            "AlarmLow": true
+          }
+        },
+        {
+          "in": {
+            "PV": 26
+          },
+          "expect_each": {
+            "AlarmLow": false
+          }
+        },
+        {
+          "in": {
+            "PV": -100
+          },
+          "scans": 22,
+          "expect": {
+            "AlarmLow": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ngắt Enable không kích timer, giữ alarm",
+      "steps": [
+        {
+          "in": {
+            "Enable": false,
+            "PV": 100
+          },
+          "scans": 35,
+          "expect_each": {
+            "AlarmHigh": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 22,
+          "expect": {
+            "AlarmHigh": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "PV": 0
+          },
+          "scans": 4,
+          "expect_each": {
+            "AlarmHigh": true
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "expect_each": {
+            "AlarmHigh": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ngắt quãng trễ phải đếm lại",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "PV": 81
+          },
+          "scans": 10,
+          "expect_each": {
+            "AlarmHigh": false
+          }
+        },
+        {
+          "in": {
+            "PV": 79
+          },
+          "scans": 2,
+          "expect_each": {
+            "AlarmHigh": false
+          }
+        },
+        {
+          "in": {
+            "PV": 81
+          },
+          "scans": 12,
+          "expect_each": {
+            "AlarmHigh": false
+          }
+        },
+        {
+          "scans": 11,
+          "expect": {
+            "AlarmHigh": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "đèn nháy khi chưa Ack",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "PV": 81
+          },
+          "scans": 22,
+          "expect": {
+            "AlarmUnacked": true
+          }
+        },
+        {
+          "scans": 8
+        },
+        {
+          "scans": 6
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "expect_each": {
+            "AlarmLamp": true
+          }
+        }
+      ]
+    }
+  ]
+}

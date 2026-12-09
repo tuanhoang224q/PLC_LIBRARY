@@ -1,0 +1,326 @@
+{
+  "template": "vfd_comm_loss_fallback",
+  "scan_ms": 100,
+  "invariants": [
+    "not DrvRun or (Enable and StopOK and CommOK and not DrvFault and not CommLoss)",
+    "not (DrvRun and not CommOK)",
+    "not DrvRev or DrvRun",
+    "not CommAlarm or CommLoss",
+    "FreqRef >= 0",
+    "FreqRef <= FreqCeiling",
+    "not FaultReset"
+  ],
+  "cases": [
+    {
+      "name": "Chạy, stop, disable và Start lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "FreqCeiling": 5000,
+            "FreqCmd": 1500,
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất link 1 s đang chạy, dừng tức thời, alarm sau trễ, hồi phục cần cạnh Start",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "FreqCeiling": 5000
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "CommOK": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "CommLoss": false
+          }
+        },
+        {
+          "scans": 9,
+          "expect": {
+            "DrvRun": false,
+            "CommLoss": false
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "CommLoss": true,
+            "CommAlarm": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "CommOK": true
+          },
+          "expect": {
+            "DrvRun": false,
+            "CommLoss": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          },
+          "expect": {
+            "CommLoss": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "CommAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất link khi chưa chạy không báo CommLoss",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": false,
+            "FreqCeiling": 5000,
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 20,
+          "expect": {
+            "CommLoss": false,
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "CommOK": true,
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi biến tần chặn run, không tự khởi động khi hết lỗi",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "FreqCeiling": 5000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": false
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tần số kẹp và chốt hướng phiên chạy",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "RevCmd": true,
+            "FreqCeiling": 5000,
+            "FreqCmd": -20
+          },
+          "expect": {
+            "FreqRef": 0,
+            "DrvRev": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RevCmd": false,
+            "FreqCmd": 8000
+          },
+          "expect": {
+            "FreqRef": 5000,
+            "DrvRev": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          },
+          "expect": {
+            "DrvRev": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRev": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Heartbeat chập chờn trước 1 s không phát alarm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "FreqCeiling": 5000
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "CommOK": false
+          },
+          "expect": {
+            "CommLoss": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "CommOK": true
+          },
+          "expect": {
+            "CommLoss": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    }
+  ]
+}

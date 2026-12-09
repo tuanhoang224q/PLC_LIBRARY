@@ -1,0 +1,62 @@
+(* CODESYS Standard profile; symbolic I/O; cold nonretentive startup. *)
+PROGRAM vfd_fault_auto_reset
+VAR
+    Enable : BOOL := FALSE;
+    StopOK : BOOL := FALSE;
+    RunCmd : BOOL := FALSE;
+    RevCmd : BOOL := FALSE;
+    DrvRunning : BOOL := FALSE;
+    DrvFault : BOOL := FALSE;
+    CommOK : BOOL := FALSE;
+    FreqCmd : INT := INT#0;
+    FreqCeiling : INT := INT#0;
+    FreqOut : INT := INT#0;
+    ResetPB : BOOL := FALSE;
+    AutoRestart : BOOL := FALSE;
+    DrvRun : BOOL := FALSE;
+    DrvRev : BOOL := FALSE;
+    FaultReset : BOOL := FALSE;
+    FreqRef : INT := INT#0;
+    FaultLatched : BOOL := FALSE;
+    Lockout : BOOL := FALSE;
+    PrevFault : BOOL := FALSE;
+    FaultRise : BOOL := FALSE;
+    PendingReset : BOOL := FALSE;
+    WindowActive : BOOL := FALSE;
+    PrevRunCmd : BOOL := FALSE;
+    StartPermit : BOOL := FALSE;
+    LatchedRev : BOOL := FALSE;
+    ManualClear : BOOL := FALSE;
+    AttemptLimit : BOOL := FALSE;
+    WindowTimer : TON;
+    ClearTimer : TON;
+    Attempts : CTU;
+END_VAR
+FaultRise := (DrvFault AND NOT PrevFault);
+ManualClear := (ResetPB AND NOT RunCmd AND NOT DrvFault AND CommOK);
+WindowTimer(IN := WindowActive, PT := T#60000ms);
+IF WindowTimer.Q THEN WindowActive := FALSE; END_IF;
+IF ManualClear THEN WindowActive := FALSE; END_IF;
+IF (FaultRise AND NOT WindowActive) THEN WindowActive := TRUE; END_IF;
+IF (FaultRise AND AttemptLimit) THEN Lockout := TRUE; END_IF;
+IF ManualClear THEN Lockout := FALSE; END_IF;
+IF FaultRise THEN PendingReset := TRUE; END_IF;
+IF DrvFault THEN FaultLatched := TRUE; END_IF;
+ClearTimer(IN := (FaultLatched AND PendingReset AND NOT DrvFault AND CommOK AND NOT Lockout AND Enable AND StopOK), PT := T#5000ms);
+FaultReset := (ClearTimer.Q AND PendingReset AND NOT AttemptLimit AND NOT Lockout AND NOT DrvFault AND NOT DrvRun AND CommOK);
+Attempts(CU := FaultReset, RESET := (WindowTimer.Q OR ManualClear), PV := WORD#3);
+AttemptLimit := Attempts.Q;
+IF FaultReset THEN PendingReset := FALSE; END_IF;
+IF FaultReset THEN FaultLatched := FALSE; END_IF;
+IF (DrvFault OR FaultLatched OR Lockout OR NOT CommOK OR NOT StopOK OR NOT Enable OR NOT RunCmd) THEN StartPermit := FALSE; END_IF;
+IF (RunCmd AND NOT PrevRunCmd AND Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT FaultLatched AND NOT Lockout) THEN StartPermit := TRUE; END_IF;
+IF (FaultReset AND AutoRestart AND RunCmd AND Enable AND StopOK AND CommOK AND NOT Lockout) THEN StartPermit := TRUE; END_IF;
+IF (RunCmd AND NOT PrevRunCmd AND RevCmd AND NOT DrvRunning) THEN LatchedRev := TRUE; END_IF;
+IF (RunCmd AND NOT PrevRunCmd AND NOT RevCmd AND NOT DrvRunning) THEN LatchedRev := FALSE; END_IF;
+DrvRun := (StartPermit AND RunCmd AND Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT FaultLatched AND NOT Lockout AND NOT FaultReset);
+DrvRev := (DrvRun AND LatchedRev);
+IF Enable THEN FreqRef := LIMIT(INT#0, FreqCmd, FreqCeiling); END_IF;
+IF NOT Enable THEN FreqRef := INT#0; END_IF;
+PrevFault := DrvFault;
+PrevRunCmd := RunCmd;
+END_PROGRAM

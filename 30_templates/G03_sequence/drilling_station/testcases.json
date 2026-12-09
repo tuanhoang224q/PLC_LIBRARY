@@ -1,0 +1,2810 @@
+{
+  "template": "drilling_station",
+  "scan_ms": 100,
+  "note": "Cold start mỗi case; input giữ nguyên nếu không ghi. expect_each kiểm mọi scan. Timer bắt đầu scan sau khi vào bước; TRUE đầu là t=0.",
+  "invariants": [
+    "(Idle OR StepClamp OR StepDown OR StepDwell OR StepUp OR StepRelease OR StepDone OR StepRecover)",
+    "NOT (Idle AND StepClamp)",
+    "NOT (Idle AND StepDown)",
+    "NOT (Idle AND StepDwell)",
+    "NOT (Idle AND StepUp)",
+    "NOT (Idle AND StepRelease)",
+    "NOT (Idle AND StepDone)",
+    "NOT (Idle AND StepRecover)",
+    "NOT (StepClamp AND StepDown)",
+    "NOT (StepClamp AND StepDwell)",
+    "NOT (StepClamp AND StepUp)",
+    "NOT (StepClamp AND StepRelease)",
+    "NOT (StepClamp AND StepDone)",
+    "NOT (StepClamp AND StepRecover)",
+    "NOT (StepDown AND StepDwell)",
+    "NOT (StepDown AND StepUp)",
+    "NOT (StepDown AND StepRelease)",
+    "NOT (StepDown AND StepDone)",
+    "NOT (StepDown AND StepRecover)",
+    "NOT (StepDwell AND StepUp)",
+    "NOT (StepDwell AND StepRelease)",
+    "NOT (StepDwell AND StepDone)",
+    "NOT (StepDwell AND StepRecover)",
+    "NOT (StepUp AND StepRelease)",
+    "NOT (StepUp AND StepDone)",
+    "NOT (StepUp AND StepRecover)",
+    "NOT (StepRelease AND StepDone)",
+    "NOT (StepRelease AND StepRecover)",
+    "NOT (StepDone AND StepRecover)",
+    "NOT (DrillDown AND DrillUp)",
+    "NOT (DrillDown AND (NOT Clamp OR NOT ClampedSensor OR NOT DrillMotor))",
+    "NOT (Alarm AND DrillMotor)",
+    "NOT (Alarm AND DrillDown)",
+    "NOT (Clamp AND (NOT StopOK OR NOT OverloadOK))",
+    "NOT (DrillMotor AND (NOT StopOK OR NOT OverloadOK))",
+    "NOT (DrillDown AND (NOT StopOK OR NOT OverloadOK))",
+    "NOT (DrillUp AND (NOT StopOK OR NOT OverloadOK))"
+  ],
+  "cases": [
+    {
+      "name": "Chu trình đầy đủ, dwell đúng 1 s, Done chỉ đếm một lần",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDone": true,
+            "Done": true,
+            "CountPulse": true,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": false,
+            "BatchFull": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở StepClamp và không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở StepDown và không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở StepDwell và không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở StepUp và không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở StepRelease và không tự chạy lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 8 s tại StepClamp; Reset rồi Start mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 80,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 8 s tại StepDown; Reset rồi Start mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 80,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 8 s tại StepUp; Reset rồi Start mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 80,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 8 s tại StepRelease; Reset rồi Start mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 80,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất kẹp tại StepDown nâng phục hồi và giữ Alarm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất kẹp tại StepDwell nâng phục hồi và giữ Alarm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất kẹp tại StepUp nâng phục hồi và giữ Alarm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nâng phục hồi không tới đỉnh hết 8 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 80,
+          "expect_each": {
+            "StepRecover": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ưu tiên cả nâng phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất OverloadOK khi hạ mũi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất PartPresent khi hạ mũi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "PartPresent": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất chi tiết và kẹp cùng scan không nâng phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ Start, thiếu chi tiết và thiếu vị trí đỉnh",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "PartPresent": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "TopPosition": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đỉnh và đáy cùng TRUE, reset không vượt lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": true,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến kẹp đúng scan timeout vẫn báo lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 80,
+          "expect_each": {
+            "StepClamp": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bốn sản phẩm: Q ở sản phẩm 3, bão hoà 3, reset giữa chạy bị chặn, reset Idle được",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "PartPresent": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false,
+            "CountResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true,
+            "CountResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": true,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": false,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "PartPresent": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false,
+            "CountResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true,
+            "CountResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": true,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": false,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "PartPresent": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false,
+            "CountResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true,
+            "CountResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": true,
+            "BatchFull": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": false,
+            "BatchFull": true
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "BatchFull": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "PartPresent": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false,
+            "CountResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true,
+            "CountResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": true,
+            "BatchFull": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": false,
+            "BatchFull": true
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "BatchFull": true
+          }
+        },
+        {
+          "in": {
+            "CountResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {
+            "CountResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "BatchFull": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop tại Done không tạo thêm sản phẩm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillDown": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillUp": false,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false,
+            "TopPosition": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRelease": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDone": true,
+            "Done": true,
+            "CountPulse": true,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Done": true,
+            "CountPulse": false,
+            "BatchFull": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Done": false,
+            "CountPulse": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất chi tiết khi đang nâng phục hồi: huỷ về Idle, giữ Alarm, không tự nâng lại (S35 rà soát)",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDwell": true
+          }
+        },
+        {
+          "in": {
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepRecover": true,
+            "Alarm": true,
+            "DrillUp": true
+          }
+        },
+        {
+          "in": {
+            "PartPresent": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StepRecover": false,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "PartPresent": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ Reset khi đang chạy không treo dwell; chu trình đi tiếp sang nâng (S35 rà soát)",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ClampedSensor": true,
+            "TopPosition": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true,
+            "DrillMotor": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepDown": true,
+            "DrillDown": true
+          }
+        },
+        {
+          "in": {
+            "DepthReached": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "StepDwell": true,
+            "DrillMotor": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "DepthReached": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepUp": true,
+            "DrillUp": true,
+            "DrillDown": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset và Start cùng lúc ở Idle không khởi động (S35 rà soát)",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "PartPresent": true,
+            "TopPosition": true,
+            "DepthReached": false,
+            "ClampedSensor": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "ResetPB": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Idle": true,
+            "StepClamp": false,
+            "Clamp": false,
+            "DrillMotor": false,
+            "DrillDown": false,
+            "DrillUp": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepClamp": true,
+            "Clamp": true
+          }
+        }
+      ]
+    }
+  ]
+}

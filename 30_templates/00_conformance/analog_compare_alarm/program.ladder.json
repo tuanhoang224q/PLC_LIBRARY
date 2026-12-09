@@ -1,0 +1,483 @@
+{
+  "schema_version": "1.1",
+  "id": "analog_compare_alarm",
+  "title": "analog_compare_alarm",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Level",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Count",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "GT",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "GE",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "LT",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "LE",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "EQ",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "NE",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Clamp",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Timed",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Done",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Level": "D0",
+      "Count": "D2",
+      "Raw": "D4",
+      "GT": "Y000",
+      "GE": "Y001",
+      "LT": "Y002",
+      "LE": "Y003",
+      "EQ": "Y004",
+      "NE": "Y005",
+      "Clamp": "D6",
+      "Timed": "T0",
+      "Done": "Y006"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Conformance 1",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "GT",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Level",
+                  "in2": {
+                    "type": "REAL",
+                    "value": 100.0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Count",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 100
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Conformance 2",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "GE",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "GE",
+                  "in1": "Level",
+                  "in2": {
+                    "type": "REAL",
+                    "value": 100.0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GE",
+                  "in1": "Count",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 100
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Conformance 3",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "LT",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Level",
+                  "in2": {
+                    "type": "REAL",
+                    "value": 100.0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Count",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 100
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Conformance 4",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "LE",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LE",
+                  "in1": "Level",
+                  "in2": {
+                    "type": "REAL",
+                    "value": 100.0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "LE",
+                  "in1": "Count",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 100
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Conformance 5",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "EQ",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 100
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Conformance 6",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "NE",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 100
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Conformance 7",
+      "action": {
+        "kind": "move",
+        "src": "Level",
+        "dst": "Clamp",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Conformance 8",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0
+        },
+        "dst": "Clamp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Clamp",
+              "in2": {
+                "type": "REAL",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Conformance 9",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 100
+        },
+        "dst": "Clamp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Clamp",
+              "in2": {
+                "type": "REAL",
+                "value": 100
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Conformance 10",
+      "action": {
+        "kind": "ton",
+        "instance": "Timed",
+        "preset_ms": 100,
+        "input": {
+          "op": "compare",
+          "operator": "GE",
+          "in1": "Level",
+          "in2": {
+            "type": "REAL",
+            "value": 100
+          }
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Conformance 11",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Done",
+        "condition": {
+          "op": "contact",
+          "ref": "Timed.Q",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 338,
+      "page_end": 339
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 520
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 665
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 827,
+      "page_end": 827
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 867,
+      "page_end": 867
+    }
+  ],
+  "assumptions": [
+    "Software checked only; no IDE or PLC test.",
+    "Raw INT inputs are synthetic module readings, example scale 0..4000, not a universal module range.",
+    "Division EN requires nonzero divisor. REAL conversion inputs must fit the target range.",
+    "Reserve D7000..7999 as ordinary data registers (no file-register allocation) and M7000..7679; cold start initialises writable tags on M8002."
+  ]
+}

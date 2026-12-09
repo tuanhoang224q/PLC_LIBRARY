@@ -1,0 +1,742 @@
+{
+  "schema_version": "1.1",
+  "id": "runtime_hour_meter",
+  "title": "Đếm giờ chạy và bảo trì động cơ",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "MotorRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ServiceAck",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AckAuthorized",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RestoreReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RestoreHours",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RestoreSinceService",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ServiceInterval",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RestoreSeconds",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Hours",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "HoursSinceService",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Seconds",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Minutes",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ServiceDue",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ConfigFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RestoreFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Initialized",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RestoreActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Tick",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Rollover",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AckPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevServiceAck",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SecondTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Gán RestoreActive",
+      "action": {
+        "kind": "coil",
+        "target": "RestoreActive",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RestoreReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Gán RestoreFault",
+      "action": {
+        "kind": "coil",
+        "target": "RestoreFault",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RestoreActive",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "RestoreHours",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "RestoreSinceService",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "RestoreSeconds",
+                  "in2": {
+                    "type": "INT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "RestoreSeconds",
+                  "in2": {
+                    "type": "INT",
+                    "value": 3599
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Giới hạn dữ liệu khôi phục Hours",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "in": "RestoreHours",
+        "mx": {
+          "type": "DINT",
+          "value": 2147483647
+        },
+        "out": "Hours",
+        "condition": {
+          "op": "contact",
+          "ref": "RestoreActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Giới hạn dữ liệu khôi phục HoursSinceService",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "in": "RestoreSinceService",
+        "mx": {
+          "type": "DINT",
+          "value": 2147483647
+        },
+        "out": "HoursSinceService",
+        "condition": {
+          "op": "contact",
+          "ref": "RestoreActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Giới hạn dữ liệu khôi phục Seconds",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "INT",
+          "value": 0
+        },
+        "in": "RestoreSeconds",
+        "mx": {
+          "type": "INT",
+          "value": 3599
+        },
+        "out": "Seconds",
+        "condition": {
+          "op": "contact",
+          "ref": "RestoreActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Gán ConfigFault",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigFault",
+        "mode": "normal",
+        "condition": {
+          "op": "compare",
+          "operator": "LE",
+          "in1": "ServiceInterval",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "TON SecondTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "SecondTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MotorRunning",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Tick",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 1000
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Gán Tick",
+      "action": {
+        "kind": "coil",
+        "target": "Tick",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SecondTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MotorRunning",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Gán Rollover",
+      "action": {
+        "kind": "coil",
+        "target": "Rollover",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Tick",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Seconds",
+              "in2": {
+                "type": "INT",
+                "value": 3599
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Tính Seconds",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "Seconds",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "Seconds",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Tick",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Rollover",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Chép Seconds",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "Seconds",
+        "condition": {
+          "op": "contact",
+          "ref": "Rollover",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Tính Hours",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "Hours",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "Hours",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Rollover",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Hours",
+              "in2": {
+                "type": "DINT",
+                "value": 2147483647
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Tính HoursSinceService",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "HoursSinceService",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "HoursSinceService",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Rollover",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "HoursSinceService",
+              "in2": {
+                "type": "DINT",
+                "value": 2147483647
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Gán AckPulse",
+      "action": {
+        "kind": "coil",
+        "target": "AckPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ServiceAck",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevServiceAck",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AckAuthorized",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Chép HoursSinceService",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "DINT",
+          "value": 0
+        },
+        "dst": "HoursSinceService",
+        "condition": {
+          "op": "contact",
+          "ref": "AckPulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Tính phút từ giây, DIV 60 chỉ bật khi đồng bộ xong",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "Seconds",
+        "in2": {
+          "type": "INT",
+          "value": 60
+        },
+        "out": "Minutes",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RestoreActive",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Gán ServiceDue",
+      "action": {
+        "kind": "coil",
+        "target": "ServiceDue",
+        "mode": "normal",
+        "condition": {
+          "op": "compare",
+          "operator": "GE",
+          "in1": "HoursSinceService",
+          "in2": "ServiceInterval"
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Gán PrevServiceAck",
+      "action": {
+        "kind": "coil",
+        "target": "PrevServiceAck",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ServiceAck",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Gán Initialized",
+      "action": {
+        "kind": "coil",
+        "target": "Initialized",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Initialized",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "MotorRunning": "X000",
+      "ServiceAck": "X001",
+      "AckAuthorized": "X002",
+      "RestoreReq": "X003",
+      "RestoreHours": "D0",
+      "RestoreSinceService": "D2",
+      "ServiceInterval": "D4",
+      "RestoreSeconds": "D6",
+      "Hours": "D10",
+      "HoursSinceService": "D12",
+      "Seconds": "D14",
+      "Minutes": "D15",
+      "ServiceDue": "Y000",
+      "ConfigFault": "Y001",
+      "RestoreFault": "Y002",
+      "Initialized": "M0",
+      "RestoreActive": "M1",
+      "Tick": "M2",
+      "Rollover": "M3",
+      "AckPulse": "M4",
+      "PrevServiceAck": "M5",
+      "SecondTimer": "T0"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 45,
+      "page_end": 46
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 91
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 101
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 276
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 280,
+      "page_end": 282
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 657
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 663,
+      "page_end": 665
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 139
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 62,
+      "page_end": 64
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 82
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 15,
+      "page_end": 17
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 28,
+      "page_end": 31
+    }
+  ],
+  "assumptions": [
+    "Scan thử nghiệm 100 ms; TON 1 s tự reset cần một scan hạ Q nên chu kỳ đếm xấp xỉ 1,2 s trong mô hình.",
+    "Adapter chỉ phát RestoreReq trong scan đầu và chuyển ba giá trị khôi phục từ kho lưu ngoại vi.",
+    "RestoreHours và RestoreSinceService thuộc 0..2147483647, RestoreSeconds thuộc 0..3599; giá trị sai được kẹp và bật RestoreFault.",
+    "ServiceInterval là ngưỡng giờ DINT dương; AckAuthorized do tầng phân quyền cung cấp."
+  ]
+}

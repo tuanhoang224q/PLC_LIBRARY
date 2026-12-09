@@ -1,0 +1,305 @@
+{
+  "template": "vfd_control_word_builder",
+  "scan_ms": 100,
+  "invariants": [
+    "not (DrvRun and DrvFault)",
+    "not (DrvRun and not CommOK)",
+    "not (DrvRun and not StopOK)",
+    "not (DrvRun and not Enable)",
+    "not (DrvRun and Off2Req)",
+    "not (DrvRun and Off3Req)",
+    "not (FaultReset and DrvRun)",
+    "not (FaultReset and RunReq)",
+    "FreqRef >= 0",
+    "FreqRef <= 5000",
+    "CtrlWord >= 0",
+    "CtrlWord <= 63"
+  ],
+  "cases": [
+    {
+      "name": "start stop and deliberate restart",
+      "steps": [
+        {
+          "in": {
+            "Always": true,
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "FreqCmd": 3000,
+            "FreqMax": 4000
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "CtrlWord": 14,
+            "FreqRef": 0
+          }
+        },
+        {
+          "in": {
+            "RunReq": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "CtrlWord": 15,
+            "FreqRef": 3000
+          }
+        },
+        {
+          "in": {
+            "RunReq": true,
+            "FreqCmd": 7000
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 4000
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "CtrlWord": 0,
+            "FreqRef": 0
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "RunReq": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "RunReq": true,
+            "RevReq": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": true,
+            "CtrlWord": 47
+          }
+        }
+      ]
+    },
+    {
+      "name": "fault comm loss and no restart",
+      "steps": [
+        {
+          "in": {
+            "Always": true,
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunReq": true,
+            "FreqMax": 5000
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "DrvFault": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "DrvFault": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "RunReq": false,
+            "ResetReq": true
+          },
+          "scans": 1,
+          "expect": {
+            "FaultReset": true,
+            "DrvRun": false,
+            "CtrlWord": 30
+          }
+        },
+        {
+          "in": {
+            "ResetReq": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "FaultReset": false
+          }
+        },
+        {
+          "in": {
+            "CommOK": false,
+            "RunReq": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "CtrlWord": 0
+          }
+        },
+        {
+          "in": {
+            "CommOK": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "off priorities enable and frequency boundaries",
+      "steps": [
+        {
+          "in": {
+            "Always": true,
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunReq": true,
+            "FreqMax": -200,
+            "FreqCmd": -1
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 0
+          }
+        },
+        {
+          "in": {
+            "Off2Req": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "CtrlWord": 4
+          }
+        },
+        {
+          "in": {
+            "Off2Req": false,
+            "Off3Req": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "CtrlWord": 2
+          }
+        },
+        {
+          "in": {
+            "Off3Req": false,
+            "Enable": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "CtrlWord": 0
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "FreqMax": 6000,
+            "FreqCmd": 6000
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "direction change forces stop and rearm",
+      "steps": [
+        {
+          "in": {
+            "Always": true,
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunReq": true,
+            "FreqCmd": 1500,
+            "FreqMax": 2000
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": false
+          }
+        },
+        {
+          "in": {
+            "RevReq": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "DrvRev": false,
+            "FreqRef": 0
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "RunReq": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "RunReq": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": true
+          }
+        }
+      ]
+    }
+  ]
+}

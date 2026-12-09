@@ -1,0 +1,433 @@
+{
+  "template": "comm_error_diagnostics",
+  "scan_ms": 100,
+  "invariants": [
+    "TotalErrors >= 0",
+    "TotalErrors <= 32767",
+    "ExceptionCount >= 0",
+    "ExceptionCount <= TotalErrors",
+    "TimeoutCount <= TotalErrors",
+    "FrameCount <= TotalErrors",
+    "ConfigCount <= TotalErrors",
+    "UnknownCount <= TotalErrors",
+    "ConsecErr >= 0",
+    "ConsecErr <= TotalErrors",
+    "ConsecErr <= 32767",
+    "ClampedN >= 1",
+    "ClampedN <= 10",
+    "not CommAlarm or ConsecErr >= ClampedN"
+  ],
+  "cases": [
+    {
+      "name": "Exception, giữ Error nhiều scan, Done phục hồi và tái phát",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "AlarmN": 2,
+            "DrvError": true,
+            "ErrClass": 1
+          },
+          "scans": 1,
+          "expect": {
+            "TotalErrors": 1,
+            "ExceptionCount": 1,
+            "ConsecErr": 1,
+            "LastErrClass": 1,
+            "CommAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 6,
+          "expect_each": {
+            "TotalErrors": 1,
+            "ConsecErr": 1
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 4
+          },
+          "scans": 1,
+          "expect": {
+            "ExceptionCount": 2,
+            "ConsecErr": 2,
+            "CommAlarm": true
+          }
+        },
+        {
+          "in": {
+            "DrvError": false,
+            "DrvDone": true
+          },
+          "scans": 1,
+          "expect": {
+            "ConsecErr": 0,
+            "CommAlarm": false,
+            "ExceptionCount": 2
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "ConsecErr": 0,
+            "TotalErrors": 2
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 2
+          },
+          "scans": 1,
+          "expect": {
+            "ConsecErr": 1,
+            "CommAlarm": false,
+            "ExceptionCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "timeout, CRC, cấu hình tức thời, lỗi khác",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "AlarmN": 10,
+            "DrvError": true,
+            "ErrClass": 10
+          },
+          "scans": 1,
+          "expect": {
+            "TimeoutCount": 1,
+            "ConsecErr": 1
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 11
+          },
+          "scans": 1,
+          "expect": {
+            "FrameCount": 1,
+            "ConsecErr": 2
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 20
+          },
+          "scans": 1,
+          "expect": {
+            "ConfigCount": 1,
+            "ConfigAlarm": true,
+            "CommAlarm": false
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 77
+          },
+          "scans": 1,
+          "expect": {
+            "UnknownCount": 1,
+            "TotalErrors": 4,
+            "LastErrClass": 77
+          }
+        },
+        {
+          "in": {
+            "DrvError": false,
+            "DrvDone": true
+          },
+          "scans": 1,
+          "expect": {
+            "ConsecErr": 0,
+            "ConfigAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "kẹp N thấp/cao và reset cạnh lên ưu tiên",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "AlarmN": 0,
+            "DrvError": true,
+            "ErrClass": 3
+          },
+          "scans": 1,
+          "expect": {
+            "ClampedN": 1,
+            "CommAlarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "TotalErrors": 0,
+            "ConsecErr": 0,
+            "CommAlarm": false,
+            "LastErrClass": 0
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect_each": {
+            "TotalErrors": 0
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "AlarmN": 99,
+            "DrvError": true,
+            "ErrClass": 2
+          },
+          "scans": 1,
+          "expect": {
+            "ClampedN": 10,
+            "ConsecErr": 1,
+            "CommAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disable bỏ qua sự kiện và không replay khi bật lại",
+      "steps": [
+        {
+          "in": {
+            "Enable": false,
+            "DrvError": true,
+            "ErrClass": 20,
+            "AlarmN": -5
+          },
+          "scans": 8,
+          "expect_each": {
+            "ConfigAlarm": false,
+            "TotalErrors": 0,
+            "ClampedN": 1
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 1,
+          "expect": {
+            "TotalErrors": 0,
+            "ConfigAlarm": false
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 20
+          },
+          "scans": 1,
+          "expect": {
+            "TotalErrors": 1,
+            "ConfigAlarm": true,
+            "CommAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "DrvDone": true,
+            "DrvError": false
+          },
+          "scans": 1,
+          "expect": {
+            "ConsecErr": 1,
+            "CommAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 1,
+          "expect": {
+            "ConsecErr": 1
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvDone": true
+          },
+          "scans": 1,
+          "expect": {
+            "ConsecErr": 0,
+            "CommAlarm": false,
+            "ConfigAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Done ưu tiên đồng thời Error",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "DrvError": true,
+            "DrvDone": true,
+            "ErrClass": 3
+          },
+          "scans": 1,
+          "expect": {
+            "TotalErrors": 0,
+            "ConsecErr": 0
+          }
+        },
+        {
+          "in": {
+            "DrvDone": false,
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 0
+          },
+          "scans": 1,
+          "expect": {
+            "UnknownCount": 1,
+            "LastErrClass": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tất cả exception 01 đến 04 và N biên 10",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "AlarmN": 10,
+            "DrvError": true,
+            "ErrClass": 1
+          },
+          "scans": 1,
+          "expect": {
+            "ExceptionCount": 1
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 2
+          },
+          "scans": 1,
+          "expect": {
+            "ExceptionCount": 2
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 3
+          },
+          "scans": 1,
+          "expect": {
+            "ExceptionCount": 3
+          }
+        },
+        {
+          "in": {
+            "DrvError": false
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "DrvError": true,
+            "ErrClass": 4
+          },
+          "scans": 1,
+          "expect": {
+            "ExceptionCount": 4,
+            "CommAlarm": false
+          }
+        }
+      ]
+    }
+  ]
+}

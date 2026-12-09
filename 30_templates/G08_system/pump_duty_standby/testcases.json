@@ -1,0 +1,1304 @@
+{
+  "template": "pump_duty_standby",
+  "scan_ms": 100,
+  "invariants": [
+    "not Pump1Cmd or (DemandRun and StopOK and RequestActive and not Lock1 and Desired1)",
+    "not Pump2Cmd or (DemandRun and StopOK and RequestActive and not Lock2 and Desired2)",
+    "not (Pump1Cmd and Pump2Cmd) or HighDemand",
+    "not (Pump1NewStart and Pump2NewStart)",
+    "not Pump1NewStart or (StartReady and StaggerHold)",
+    "not Pump2NewStart or (StartReady and StaggerHold)",
+    "not StaggerGap or not StartReady",
+    "not (StaggerHold and StartReady) or Pump1NewStart or Pump2NewStart",
+    "Alarm1 == Lock1",
+    "Alarm2 == Lock2",
+    "AllPumpsFailed == (Lock1 and Lock2)",
+    "PrefConflict == (Pref1 and Pref2)",
+    "not PrefConflict or (not Pump1Cmd and not Pump2Cmd)",
+    "StopOK or (not Pump1Cmd and not Pump2Cmd)",
+    "not Fault1 or (Lock1 and not Pump1Cmd)",
+    "not Fault2 or (Lock2 and not Pump2Cmd)",
+    "not Pump1Cmd or not Lock1",
+    "not Pump2Cmd or not Lock2",
+    "not Pump1NewStart or Pump1Cmd",
+    "not Pump2NewStart or Pump2Cmd",
+    "not (Pump1Cmd and Pump2Cmd) or (not Lock1 and not Lock2)"
+  ],
+  "cases": [
+    {
+      "name": "Cold start không yêu cầu và StopOK mất",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm1": false,
+            "Alarm2": false,
+            "AllPumpsFailed": false,
+            "NextDuty2": false,
+            "StartReady": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Running1": true,
+            "Running2": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto bắt đầu P1 rồi P2 rồi P1",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "ActiveDuty2": false,
+            "NextDuty2": true,
+            "Pump1NewStart": true
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "ActiveDuty2": true,
+            "NextDuty2": false
+          }
+        },
+        {
+          "in": {
+            "Running2": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "ActiveDuty2": false,
+            "NextDuty2": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhu cầu cao Auto P1 rồi P2 sau 5 giây",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "HighDemand": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "StaggerHold": true
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 45,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 5,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 5,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "Running2": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhu cầu cao Pref2 P2 khởi động trước",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "HighDemand": true,
+            "Pref2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "ActiveDuty2": true
+          }
+        },
+        {
+          "in": {
+            "Running2": true
+          },
+          "scans": 45,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "scans": 10,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "HighDemand": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhu cầu cao tăng sau khi duty đã chạy lâu",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "HighDemand": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "HighDemand": false
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "HighDemand": true,
+            "Running2": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pref1 cố định qua nhiều chu kỳ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Pref1": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "NextDuty2": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "ActiveDuty2": false,
+            "NextDuty2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pref2 cố định và không đổi lượt Auto",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Pref2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "NextDuty2": false
+          }
+        },
+        {
+          "in": {
+            "Running2": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "ActiveDuty2": true,
+            "NextDuty2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hai Pref đồng thời cấm chạy đến yêu cầu mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Pref1": true,
+            "Pref2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "PrefConflict": true,
+            "RequestActive": false
+          }
+        },
+        {
+          "in": {
+            "Pref2": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "PrefConflict": false,
+            "RequestActive": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK ưu tiên và không tự chạy lại khi chỉ nhả Stop",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "RequestActive": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "RequestActive": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true,
+            "Running2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "ActiveDuty2": true
+          }
+        },
+        {
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi ngoại P1 sau khi chạy lâu chuyển P2 cùng scan",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Fault1": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Lock1": true,
+            "Alarm1": true,
+            "ActiveDuty2": true
+          }
+        },
+        {
+          "in": {
+            "Fault1": false,
+            "Running2": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "HighDemand": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Lock1": false,
+            "Alarm1": false,
+            "ActiveDuty2": true
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi ngoại P2 chuyển P1 ngay ở chế độ Pref2",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Pref2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "Running2": true
+          },
+          "scans": 60,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "Fault2": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Lock2": true,
+            "Alarm2": true,
+            "ActiveDuty2": false
+          }
+        },
+        {
+          "in": {
+            "Fault2": false,
+            "Running1": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fault P1 quá sớm chuyển quyền ngay nhưng giữ đủ trễ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Fault1": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "ActiveDuty2": true,
+            "Alarm1": true,
+            "StartReady": false
+          }
+        },
+        {
+          "in": {
+            "Fault1": false,
+            "Running2": true
+          },
+          "scans": 40,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm1": true
+          }
+        },
+        {
+          "scans": 20,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Alarm1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thiếu feedback P1 đúng hạn sẽ khóa và chuyển P2",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 26,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm1": false
+          }
+        },
+        {
+          "scans": 10,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm1": true,
+            "Lock1": true,
+            "ActiveDuty2": true
+          }
+        },
+        {
+          "in": {
+            "Running2": true
+          },
+          "scans": 24,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Alarm1": true,
+            "Lock1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thiếu feedback P2 đúng hạn sẽ khóa và chuyển P1",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Pref2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "scans": 26,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true,
+            "Alarm2": false
+          }
+        },
+        {
+          "scans": 10,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm2": true,
+            "Lock2": true,
+            "ActiveDuty2": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 24,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": true,
+            "Lock2": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cả hai Fault tạo AllPumpsFailed và Reset chỉ khi đã hết lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Fault1": true,
+            "Fault2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm1": true,
+            "Alarm2": true,
+            "AllPumpsFailed": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "AllPumpsFailed": true
+          }
+        },
+        {
+          "in": {
+            "Fault1": false,
+            "Fault2": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "AllPumpsFailed": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "AllPumpsFailed": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false,
+            "Alarm2": false,
+            "AllPumpsFailed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset giữ mức không xóa lỗi khi Fault vừa hết",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "Fault1": true
+          },
+          "expect": {
+            "Alarm1": true,
+            "Pump1Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": true,
+            "Lock1": true
+          }
+        },
+        {
+          "in": {
+            "Fault1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm1": true,
+            "Lock1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": false
+          },
+          "expect": {
+            "Alarm1": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false,
+            "Lock1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hai bơm liên tiếp thiếu feedback thành AllPumpsFailed",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 110,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm1": true,
+            "Alarm2": true,
+            "AllPumpsFailed": true,
+            "Lock1": true,
+            "Lock2": true
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false,
+            "Running1": true,
+            "Running2": true
+          },
+          "scans": 5,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Alarm1": false,
+            "Alarm2": false,
+            "AllPumpsFailed": false,
+            "Lock1": false,
+            "Lock2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng cả hai từ chế độ nhu cầu cao",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "HighDemand": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true,
+            "Running2": true
+          },
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "RequestActive": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demand nhấp nháy nhanh không khởi động bơm thứ hai quá sớm",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": false
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true,
+            "Running2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "ActiveDuty2": true,
+            "StartReady": false
+          }
+        },
+        {
+          "scans": 40,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 20,
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ngõ feedback cao khi chưa có yêu cầu không gây lệnh chạy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Running1": true,
+            "Running2": true,
+            "HighDemand": true
+          },
+          "scans": 70,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "Alarm1": false,
+            "Alarm2": false
+          }
+        },
+        {
+          "in": {
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fault trên standby của phiên Auto không cắt duty còn khỏe",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true,
+            "Fault2": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Lock2": true,
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "HighDemand": true
+          },
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Fault2": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi đồng thời sau chế độ hai bơm đang chạy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "HighDemand": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true,
+            "Running2": true
+          },
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "Fault1": true,
+            "Fault2": true
+          },
+          "expect": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false,
+            "AllPumpsFailed": true,
+            "Alarm1": true,
+            "Alarm2": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhu cầu cao không tự kích bơm vừa Reset khi thiếu hồi tiếp trong 3 giây",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true,
+            "HighDemand": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Running1": true,
+            "Running2": true
+          },
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        },
+        {
+          "in": {
+            "Fault2": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Fault2": false
+          },
+          "scans": 2,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": true
+          }
+        },
+        {
+          "in": {
+            "Reset": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false,
+            "Alarm2": false
+          }
+        },
+        {
+          "scans": 60,
+          "expect": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bật đồng thời hai Pref khi đang chạy hủy phiên (S41 diệt đột biến r21)",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "DemandRun": true
+          },
+          "expect": {
+            "Pump1Cmd": true,
+            "RequestActive": true
+          }
+        },
+        {
+          "in": {
+            "Running1": true
+          },
+          "scans": 5,
+          "expect_each": {
+            "Pump1Cmd": true,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Pref1": true,
+            "Pref2": true
+          },
+          "expect": {
+            "PrefConflict": true,
+            "RequestActive": false,
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        },
+        {
+          "in": {
+            "Pref2": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Pump1Cmd": false,
+            "Pump2Cmd": false
+          }
+        }
+      ]
+    }
+  ]
+}

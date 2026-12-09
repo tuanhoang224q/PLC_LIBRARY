@@ -1,0 +1,449 @@
+{
+  "schema_version": "1.1",
+  "id": "low_pass_filter",
+  "title": "Lọc thông thấp IIR bậc một theo xung TON",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SignalValid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "X",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "AlphaRequest",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.5
+    },
+    {
+      "name": "Y",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Alpha",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.5
+    },
+    {
+      "name": "Delta",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WeightedDelta",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Initialized",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "InitNow",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TimerDone",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SamplePulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SampleTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Reset": "X001",
+      "SignalValid": "X002",
+      "X": "D0",
+      "AlphaRequest": "D2",
+      "Y": "D4",
+      "Alpha": "D6",
+      "Delta": "D8",
+      "WeightedDelta": "D10",
+      "Initialized": "M0",
+      "InitNow": "M1",
+      "TimerDone": "M2",
+      "SamplePulse": "M3",
+      "SampleTimer": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "TON 100 ms, tự reset một scan sau khi Q lên.",
+      "action": {
+        "kind": "ton",
+        "instance": "SampleTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SignalValid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "TimerDone",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 100
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Lưu Q của TON cho scan tiếp theo.",
+      "action": {
+        "kind": "coil",
+        "target": "TimerDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SampleTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Xung lấy mẫu một scan.",
+      "action": {
+        "kind": "coil",
+        "target": "SamplePulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SignalValid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "SampleTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Reset hoặc chưa khởi tạo.",
+      "action": {
+        "kind": "coil",
+        "target": "InitNow",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Khởi tạo lại Y bằng X khi chất lượng tín hiệu tốt.",
+      "action": {
+        "kind": "move",
+        "src": "X",
+        "dst": "Y",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "InitNow",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SignalValid",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Chép hệ số cài đặt vào Alpha nội bộ.",
+      "action": {
+        "kind": "move",
+        "src": "AlphaRequest",
+        "dst": "Alpha",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Delta = X - Y khi xung và Alpha hợp lệ.",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "X",
+        "in2": "Y",
+        "out": "Delta",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "InitNow",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Alpha",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Alpha",
+              "in2": {
+                "type": "REAL",
+                "value": 1.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Alpha * Delta.",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "Alpha",
+        "in2": "Delta",
+        "out": "WeightedDelta",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "InitNow",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Alpha",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Alpha",
+              "in2": {
+                "type": "REAL",
+                "value": 1.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Y = Y + Alpha * (X - Y).",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "Y",
+        "in2": "WeightedDelta",
+        "out": "Y",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "InitNow",
+              "negated": true
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Alpha",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Alpha",
+              "in2": {
+                "type": "REAL",
+                "value": 1.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Đánh dấu đã khởi tạo khi tín hiệu hợp lệ.",
+      "action": {
+        "kind": "coil",
+        "target": "Initialized",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "InitNow",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SignalValid",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 101
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "0c230f03bb59",
+      "page_start": 98,
+      "page_end": 98
+    },
+    {
+      "doc_id": "22256a8f4e25",
+      "page_start": 1296,
+      "page_end": 1298
+    }
+  ],
+  "assumptions": [
+    "Mô hình scan 100 ms, TON preset 100 ms có một scan tự reset, Ts hiệu dụng 300 ms.",
+    "X là REAL kỹ thuật đã chuẩn hóa ngoài IR, SignalValid từ tiền xử lý raw và đứt dây.",
+    "Alpha nội bộ khởi tạo 0.5, sao chép AlphaRequest trước khi dùng; chỉ nhận 0 < Alpha <= 1.",
+    "Reset hoặc cold start nạp Y = X, ưu tiên hơn xung lọc.",
+    "Logic ứng dụng nội bộ, software_checked; chưa import IDE hoặc chạy PLC."
+  ]
+}

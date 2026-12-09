@@ -1,0 +1,425 @@
+{
+  "template": "vfd_run_fwd_rev",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not (DrvRun and DrvFault)",
+    "not DrvRun or Enable",
+    "not DrvRun or StopOK",
+    "not DrvRun or CommOK",
+    "not DrvRun or not StopPB",
+    "not DrvRev or DrvRun",
+    "not (RunFwd and RunRev)",
+    "not FaultReset or not DrvRun",
+    "FreqRef >= 0",
+    "FreqRef <= 5000"
+  ],
+  "cases": [
+    {
+      "name": "thuận và dừng",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": false,
+            "FreqRef": 2500
+          }
+        },
+        {
+          "in": {
+            "StartFwd": false,
+            "FreqOut": 2500
+          },
+          "scans": 3,
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "StopPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "StopPB": false,
+            "FreqOut": 0
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "đảo chiều chờ dừng và 1 giây",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "StartFwd": false,
+            "FreqOut": 2500
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartRev": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "StartRev": false,
+            "FreqOut": 80
+          },
+          "scans": 15,
+          "expect_each": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "FreqOut": 0
+          },
+          "scans": 10,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "lỗi và phục hồi không tự chạy",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "DrvFault": true,
+            "StartFwd": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "DrvFault": false
+          },
+          "scans": 12,
+          "expect_each": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "mất truyền thông rồi hồi phục",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartRev": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": true
+          }
+        },
+        {
+          "in": {
+            "CommOK": false,
+            "StartRev": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "CommOK": true
+          },
+          "scans": 15,
+          "expect_each": {
+            "DrvRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "biên setpoint và bảo vệ",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": -5.0,
+            "FreqOut": 0
+          },
+          "scans": 1,
+          "expect": {
+            "FreqRef": 0
+          }
+        },
+        {
+          "in": {
+            "SpeedHz": 60.0
+          },
+          "scans": 1,
+          "expect": {
+            "FreqRef": 5000
+          }
+        },
+        {
+          "in": {
+            "StartFwd": true,
+            "Enable": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "StartFwd": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "reset chỉ lúc không chạy",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "FaultReset": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "FaultReset": false
+          }
+        },
+        {
+          "in": {
+            "StartFwd": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "FaultReset": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "hai nút Start đồng thời bị chặn",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartFwd": true,
+            "StartRev": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "StartFwd": false,
+            "StartRev": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "giữ Start qua lỗi không tự khởi động",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "SpeedHz": 25.0,
+            "FreqOut": 0
+          },
+          "scans": 1
+        },
+        {
+          "in": {
+            "StartFwd": true
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "in": {
+            "CommOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "in": {
+            "CommOK": true
+          },
+          "scans": 20,
+          "expect_each": {
+            "DrvRun": false
+          }
+        }
+      ]
+    }
+  ]
+}

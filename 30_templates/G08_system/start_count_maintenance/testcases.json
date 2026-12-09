@@ -1,0 +1,1037 @@
+{
+  "template": "start_count_maintenance",
+  "scan_ms": 60000,
+  "invariants": [
+    "TotalStarts >= 0",
+    "StartsSinceService >= 0",
+    "WindowStarts >= 0",
+    "WindowStarts <= 32767",
+    "not StartEdge or (MotorRunning and Initialized)",
+    "not StartPermit or (StopOK and OverloadOK and not StartInhibit and not Alarm and not ConfigFault and not RestoreFault)",
+    "not StartInhibit or WindowOpen",
+    "not StartInhibit or WindowStarts >= MaxStartsPerHour",
+    "not ServiceAckPulse or (ServiceAck and AckAuthorized)",
+    "not FaultAckPulse or (FaultAck and AckAuthorized)",
+    "not ServiceDue or StartsSinceService >= ServiceStartInterval",
+    "not WindowDone or WindowHalf2.Q"
+  ],
+  "cases": [
+    {
+      "name": "Cold start và bỏ qua restore muộn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "MotorRunning": true
+          },
+          "expect": {
+            "TotalStarts": 0,
+            "StartEdge": false,
+            "StartPermit": false,
+            "WindowOpen": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": true,
+            "RestoreTotal": 1200,
+            "RestoreSinceService": 77,
+            "RestoreWindowStarts": 4
+          },
+          "expect": {
+            "TotalStarts": 0,
+            "StartsSinceService": 0,
+            "WindowStarts": 0,
+            "StartPermit": true
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "MotorRunning": false
+          },
+          "expect": {
+            "TotalStarts": 0,
+            "WindowOpen": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Một cạnh chạy tăng một lần và giữ mức không lặp",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          },
+          "expect": {
+            "TotalStarts": 0,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "TotalStarts": 1,
+            "WindowStarts": 1,
+            "StartsSinceService": 1,
+            "StartPermit": true,
+            "WindowOpen": true
+          }
+        },
+        {
+          "scans": 5,
+          "expect": {
+            "TotalStarts": 1,
+            "WindowStarts": 1,
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "expect": {
+            "TotalStarts": 2,
+            "WindowStarts": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sáu lần hợp lệ và lần thứ bảy báo vượt ngưỡng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "expect": {
+            "TotalStarts": 6,
+            "WindowStarts": 6,
+            "StartInhibit": true,
+            "StartPermit": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "expect": {
+            "TotalStarts": 7,
+            "WindowStarts": 7,
+            "StartInhibit": true,
+            "Alarm": true,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đếm tổng và cảnh báo bảo trì ở ngưỡng bằng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 3
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false
+          },
+          "expect": {
+            "StartEdge": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "StartEdge": true
+          }
+        },
+        {
+          "expect": {
+            "TotalStarts": 3,
+            "StartsSinceService": 3,
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true,
+            "AckAuthorized": false
+          },
+          "expect": {
+            "ServiceDue": true,
+            "StartsSinceService": 3
+          }
+        },
+        {
+          "in": {
+            "AckAuthorized": true
+          },
+          "expect": {
+            "StartsSinceService": 3
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": false
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true
+          },
+          "expect": {
+            "StartsSinceService": 0,
+            "ServiceDue": false,
+            "ServiceAckPulse": true
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "StartsSinceService": 0,
+            "ServiceAckPulse": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop và overload ưu tiên phép khởi động",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          },
+          "expect": {
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "Alarm": true,
+            "TotalStarts": 1,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false,
+            "FaultAck": true,
+            "AckAuthorized": true
+          },
+          "expect": {
+            "Alarm": true,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "FaultAck": false
+          },
+          "expect": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "FaultAck": true
+          },
+          "expect": {
+            "Alarm": false,
+            "StartPermit": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "expect": {
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "Alarm": true,
+            "TotalStarts": 2,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ack lỗi chỉ khi an toàn, không chạy và có quyền",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true,
+            "StopOK": false
+          },
+          "expect": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": false,
+            "StopOK": true,
+            "FaultAck": true,
+            "AckAuthorized": false
+          },
+          "expect": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "AckAuthorized": true
+          },
+          "expect": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "FaultAck": false
+          }
+        },
+        {
+          "in": {
+            "FaultAck": true
+          },
+          "expect": {
+            "Alarm": false,
+            "StartPermit": true
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "Alarm": false,
+            "FaultAckPulse": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khôi phục bộ đếm, nạp cửa sổ bảo thủ và khóa ngay",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreTotal": 54321,
+            "RestoreSinceService": 9,
+            "RestoreWindowStarts": 6
+          },
+          "expect": {
+            "TotalStarts": 54321,
+            "StartsSinceService": 9,
+            "WindowStarts": 6,
+            "StartInhibit": true,
+            "StartPermit": false,
+            "RestoreFault": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false
+          },
+          "expect": {
+            "WindowOpen": true,
+            "StartInhibit": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "TotalStarts": 54322,
+            "WindowStarts": 7,
+            "Alarm": true,
+            "ServiceDue": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Số âm restore được kẹp và khóa lỗi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreTotal": -5,
+            "RestoreSinceService": -1,
+            "RestoreWindowStarts": -2
+          },
+          "expect": {
+            "TotalStarts": 0,
+            "StartsSinceService": 0,
+            "WindowStarts": 0,
+            "RestoreFault": true,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "FaultAck": true,
+            "AckAuthorized": true
+          },
+          "expect": {
+            "RestoreFault": true,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bão hòa DINT và INT khi cạnh chạy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 32767,
+            "ServiceStartInterval": 2147483647,
+            "RestoreReq": true,
+            "RestoreTotal": 2147483647,
+            "RestoreSinceService": 2147483647,
+            "RestoreWindowStarts": 32767
+          },
+          "expect": {
+            "TotalStarts": 2147483647,
+            "StartsSinceService": 2147483647,
+            "WindowStarts": 32767,
+            "ServiceDue": true,
+            "StartInhibit": true
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "MotorRunning": true
+          },
+          "expect": {
+            "TotalStarts": 2147483647,
+            "StartsSinceService": 2147483647,
+            "WindowStarts": 32767,
+            "Alarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ngưỡng cấu hình không hợp lệ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 0,
+            "ServiceStartInterval": 0
+          },
+          "expect": {
+            "ConfigFault": true,
+            "StartPermit": false,
+            "ServiceDue": true
+          }
+        },
+        {
+          "in": {
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          },
+          "expect": {
+            "ConfigFault": false,
+            "StartPermit": true,
+            "ServiceDue": false
+          }
+        },
+        {
+          "in": {
+            "ServiceStartInterval": -1
+          },
+          "expect": {
+            "ConfigFault": true,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cửa sổ hết hạn tự mở khóa khi đã có sáu lần",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreWindowStarts": 6
+          },
+          "expect": {
+            "StartInhibit": true,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false
+          },
+          "expect": {
+            "WindowOpen": true
+          }
+        },
+        {
+          "scans": 60,
+          "expect": {
+            "WindowStarts": 0,
+            "WindowOpen": false,
+            "StartInhibit": false,
+            "StartPermit": true,
+            "WindowDone": true
+          }
+        },
+        {
+          "expect": {
+            "WindowDone": false,
+            "StartPermit": true
+          }
+        },
+        {
+          "in": {
+            "MotorRunning": true
+          },
+          "expect": {
+            "WindowStarts": 1,
+            "StartInhibit": false,
+            "StartPermit": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khởi tạo với Ack giữ cao không xóa số liệu",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreSinceService": 7,
+            "ServiceAck": true,
+            "AckAuthorized": true,
+            "FaultAck": true
+          },
+          "expect": {
+            "StartsSinceService": 7,
+            "ServiceAckPulse": false,
+            "FaultAckPulse": false
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false
+          },
+          "expect": {
+            "StartsSinceService": 7,
+            "ServiceAckPulse": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không nhấn Ack dù đã có quyền",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreSinceService": 7
+          }
+        },
+        {
+          "in": {
+            "RestoreReq": false,
+            "AckAuthorized": true
+          },
+          "expect": {
+            "StartsSinceService": 7,
+            "ServiceAckPulse": false
+          }
+        },
+        {
+          "in": {
+            "ServiceAck": true
+          },
+          "expect": {
+            "StartsSinceService": 0,
+            "ServiceAckPulse": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop hạ khi chưa phát lệnh chạy phải hủy cấp phép",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          },
+          "expect": {
+            "StartPermit": false
+          }
+        },
+        {
+          "expect": {
+            "StartPermit": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "StartPermit": false,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "StartPermit": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "expect": {
+            "StartPermit": false,
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chỉ RestoreTotal âm gây lỗi và chặn Ack khi động cơ thử chạy",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreTotal": -1,
+            "RestoreSinceService": 0,
+            "RestoreWindowStarts": 0
+          },
+          "expect": {
+            "RestoreFault": true,
+            "TotalStarts": 0,
+            "StartsSinceService": 0,
+            "WindowStarts": 0,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {"RestoreReq": false, "MotorRunning": true},
+          "expect": {"Alarm": true, "StartEdge": true, "RestoreFault": true}
+        },
+        {
+          "in": {"MotorRunning": false, "FaultAck": true, "AckAuthorized": true},
+          "expect": {
+            "FaultAckPulse": true,
+            "Alarm": true,
+            "RestoreFault": true,
+            "StartInhibit": false,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chỉ RestoreSinceService âm gây lỗi khôi phục",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreTotal": 5,
+            "RestoreSinceService": -1,
+            "RestoreWindowStarts": 0
+          },
+          "expect": {
+            "RestoreFault": true,
+            "TotalStarts": 5,
+            "StartsSinceService": 0,
+            "WindowStarts": 0,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chỉ RestoreWindowStarts âm gây lỗi khôi phục",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreTotal": 5,
+            "RestoreSinceService": 2,
+            "RestoreWindowStarts": -1
+          },
+          "expect": {
+            "RestoreFault": true,
+            "TotalStarts": 5,
+            "StartsSinceService": 2,
+            "WindowStarts": 0,
+            "StartPermit": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lỗi cấu hình gây Alarm và chặn Ack cho đến khi sửa ngưỡng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 0
+          },
+          "expect": {"ConfigFault": true, "StartPermit": false}
+        },
+        {
+          "in": {"MotorRunning": true},
+          "expect": {"Alarm": true, "StartEdge": true, "StartInhibit": false}
+        },
+        {
+          "in": {"MotorRunning": false, "FaultAck": true, "AckAuthorized": true},
+          "expect": {
+            "FaultAckPulse": true,
+            "ConfigFault": true,
+            "Alarm": true,
+            "StartInhibit": false,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {"FaultAck": false, "ServiceStartInterval": 10},
+          "expect": {"ConfigFault": false, "Alarm": true}
+        },
+        {
+          "in": {"FaultAck": true},
+          "expect": {"Alarm": false, "StartPermit": true}
+        }
+      ]
+    },
+    {
+      "name": "Overload chưa khỏe phải giữ Alarm dù có Ack hợp lệ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": false,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          },
+          "expect": {"StartPermit": false}
+        },
+        {
+          "in": {"MotorRunning": true},
+          "expect": {"Alarm": true}
+        },
+        {
+          "in": {"MotorRunning": false, "FaultAck": true, "AckAuthorized": true},
+          "expect": {"Alarm": true, "StartInhibit": false, "StartPermit": false}
+        },
+        {
+          "in": {"OverloadOK": true, "FaultAck": false},
+          "expect": {"Alarm": true}
+        },
+        {
+          "in": {"FaultAck": true},
+          "expect": {"Alarm": false, "StartPermit": true}
+        }
+      ]
+    },
+    {
+      "name": "Động cơ còn chạy phải giữ Alarm dù đã nhấn Ack",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10
+          },
+          "expect": {"StartPermit": false}
+        },
+        {
+          "in": {"MotorRunning": true},
+          "expect": {"Alarm": true}
+        },
+        {
+          "in": {"StopOK": true, "FaultAck": true, "AckAuthorized": true},
+          "expect": {"Alarm": true, "FaultAckPulse": true, "StartPermit": false}
+        },
+        {
+          "in": {"MotorRunning": false, "FaultAck": false},
+          "expect": {"Alarm": true}
+        },
+        {
+          "in": {"FaultAck": true},
+          "expect": {"Alarm": false, "StartPermit": true}
+        }
+      ]
+    },
+    {
+      "name": "Cửa sổ còn khóa phải giữ Alarm dù đã nhấn Ack",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "MaxStartsPerHour": 6,
+            "ServiceStartInterval": 10,
+            "RestoreReq": true,
+            "RestoreWindowStarts": 6
+          },
+          "expect": {"StartInhibit": true, "StartPermit": false}
+        },
+        {
+          "in": {"RestoreReq": false, "MotorRunning": true},
+          "expect": {"Alarm": true, "StartInhibit": true}
+        },
+        {
+          "in": {"MotorRunning": false, "FaultAck": true, "AckAuthorized": true},
+          "expect": {"Alarm": true, "StartInhibit": true, "StartPermit": false}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1270 @@
+{
+  "schema_version": "1.0",
+  "id": "tank_heat_mix",
+  "title": "Gia nhiệt và khuấy bồn",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "HighHighOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelLow",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelMid",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "LevelHigh",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverTempOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TempReached",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ValveFill",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Heater",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Mixer",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "ValveDrain",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Permit",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Abort",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Idle",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Fill",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Heat",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Hold",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Drain",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Tr0",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Tr1",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Tr2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Tr3",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "Tr4",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "FillTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "HeatTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "HoldTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "DrainTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "ResetPB": "X001",
+      "StopOK": "X002",
+      "OverloadOK": "X003",
+      "HighHighOK": "X004",
+      "LevelLow": "X005",
+      "LevelMid": "X006",
+      "LevelHigh": "X007",
+      "OverTempOK": "X010",
+      "TempReached": "X011",
+      "ValveFill": "Y000",
+      "Heater": "Y001",
+      "Mixer": "Y002",
+      "ValveDrain": "Y003",
+      "Alarm": "Y004",
+      "StartPulse": "M0",
+      "StartPrev": "M1",
+      "Fault": "M2",
+      "Permit": "M3",
+      "Abort": "M4",
+      "Idle": "M5",
+      "Fill": "M6",
+      "Heat": "M7",
+      "Hold": "M8",
+      "Drain": "M9",
+      "Tr0": "M10",
+      "Tr1": "M11",
+      "Tr2": "M12",
+      "Tr3": "M13",
+      "Tr4": "M14",
+      "FillTimer": "T0",
+      "HeatTimer": "T1",
+      "HoldTimer": "T2",
+      "DrainTimer": "T3"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Khởi tạo Idle khi chưa có bước; cold start mọi bit FALSE.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Fill",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Heat",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Hold",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Drain",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Tạo cạnh lên Start bằng bit nhớ scan trước.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartPB",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Lưu Start kể cả khi dừng/lỗi/reset để không tự khởi động lại.",
+      "action": {
+        "kind": "coil",
+        "target": "StartPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "TON FillTimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "action": {
+        "kind": "ton",
+        "instance": "FillTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Fill",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelHigh",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        },
+        "preset_ms": 30000
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "TON HeatTimer 60000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "action": {
+        "kind": "ton",
+        "instance": "HeatTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Heat",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "TempReached",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        },
+        "preset_ms": 60000
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "TON HoldTimer 15000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "action": {
+        "kind": "ton",
+        "instance": "HoldTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Hold",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 15000
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "TON DrainTimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "action": {
+        "kind": "ton",
+        "instance": "DrainTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Drain",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelLow",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "preset_ms": 30000
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Phát hiện bảo vệ, cảm biến mức mâu thuẫn, mất mức khi xử lý và timeout.",
+      "action": {
+        "kind": "coil",
+        "target": "Fault",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "HighHighOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": true
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LevelHigh",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelMid",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "LevelMid",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelLow",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "OverTempOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "FillTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HeatTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrainTimer.Q",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "parallel",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Heat",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Hold",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "contact",
+                  "ref": "LevelMid",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Alarm tự giữ; lỗi đang tồn tại thắng Reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": false
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Alarm",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ResetPB",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Cho phép chuỗi; dừng, Alarm và Reset ưu tiên Start.",
+      "action": {
+        "kind": "coil",
+        "target": "Permit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Huỷ chuỗi và trở về Idle, không xả tự động.",
+      "action": {
+        "kind": "coil",
+        "target": "Abort",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ResetPB",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Chụp chuyển tiếp Idle → Fill trước mọi cập nhật bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Tr0",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Idle",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartPulse",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Chụp chuyển tiếp Fill → Heat trước mọi cập nhật bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Tr1",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LevelHigh",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Chụp chuyển tiếp Heat → Hold trước mọi cập nhật bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Tr2",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Heat",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TempReached",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Chụp chuyển tiếp Hold → Drain trước mọi cập nhật bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Tr3",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Hold",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "HoldTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Chụp chuyển tiếp Drain → Idle trước mọi cập nhật bước.",
+      "action": {
+        "kind": "coil",
+        "target": "Tr4",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Drain",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LevelLow",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "SET bước sau Fill.",
+      "action": {
+        "kind": "coil",
+        "target": "Fill",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr0",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "RST bước cũ Idle; dùng bit chuyển tiếp đã chụp.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr0",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "SET bước sau Heat.",
+      "action": {
+        "kind": "coil",
+        "target": "Heat",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr1",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "RST bước cũ Fill; dùng bit chuyển tiếp đã chụp.",
+      "action": {
+        "kind": "coil",
+        "target": "Fill",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr1",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "SET bước sau Hold.",
+      "action": {
+        "kind": "coil",
+        "target": "Hold",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr2",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "RST bước cũ Heat; dùng bit chuyển tiếp đã chụp.",
+      "action": {
+        "kind": "coil",
+        "target": "Heat",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr2",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "SET bước sau Drain.",
+      "action": {
+        "kind": "coil",
+        "target": "Drain",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr3",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "RST bước cũ Hold; dùng bit chuyển tiếp đã chụp.",
+      "action": {
+        "kind": "coil",
+        "target": "Hold",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr3",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "SET bước sau Idle.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr4",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "RST bước cũ Drain; dùng bit chuyển tiếp đã chụp.",
+      "action": {
+        "kind": "coil",
+        "target": "Drain",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Tr4",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Huỷ bước Fill khi dừng/lỗi/reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Fill",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Huỷ bước Heat khi dừng/lỗi/reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Heat",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Huỷ bước Hold khi dừng/lỗi/reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Hold",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Huỷ bước Drain khi dừng/lỗi/reset.",
+      "action": {
+        "kind": "coil",
+        "target": "Drain",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Dừng/lỗi/reset ưu tiên cuối cùng trên trạng thái.",
+      "action": {
+        "kind": "coil",
+        "target": "Idle",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Abort",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Van nạp khoá chéo van xả, đóng ngay khi đầy.",
+      "action": {
+        "kind": "coil",
+        "target": "ValveFill",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fill",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "LevelHigh",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ValveDrain",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Khuấy trong gia nhiệt/giữ nhiệt, chỉ khi có chất lỏng.",
+      "action": {
+        "kind": "coil",
+        "target": "Mixer",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Heat",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "Hold",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "contact",
+              "ref": "LevelLow",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Gia nhiệt có mức chống khô và lệnh khuấy; bảo vệ quá nhiệt.",
+      "action": {
+        "kind": "coil",
+        "target": "Heater",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Heat",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TempReached",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "LevelMid",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Mixer",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverTempOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Van xả khoá chéo van nạp.",
+      "action": {
+        "kind": "coil",
+        "target": "ValveDrain",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Permit",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Drain",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ValveFill",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 97,
+      "page_end": 98,
+      "note": "State relay và chuyển bước; không phải công thức trộn bồn."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 100,
+      "note": "Timer thường, cơ sở thời gian FX3U."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 102,
+      "page_end": 102,
+      "note": "Preset K và sai số thời gian theo scan."
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 762,
+      "page_end": 765,
+      "note": "Gán bước/điều kiện, khởi tạo S0, STL và RET."
+    },
+    {
+      "doc_id": "51d7829ad405",
+      "page_start": 7,
+      "page_end": 7,
+      "note": "FX5 hỗ trợ SFC biểu diễn bước và điều kiện thực thi."
+    },
+    {
+      "doc_id": "fed04eaddbee",
+      "page_start": 11,
+      "page_end": 11,
+      "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+    }
+  ],
+  "assumptions": [
+    "Thiết kế ứng dụng nội bộ cho học tập/sa bàn; software_checked, chưa IDE/PLC thật.",
+    "StopOK/OverloadOK/HighHighOK/OverTempOK (nếu có) TRUE khi khoẻ. Stop hoặc lỗi đóng mọi van, dừng khuấy/gia nhiệt; không tự xả vì chưa xác nhận đường thu hồi an toàn.",
+    "E-Stop phải là mạch an toàn cứng độc lập; khoá chéo cứng van nạp/xả và bảo vệ nhiệt/mức/contactors theo thiết kế tủ.",
+    "Mức có thứ tự Low <= Mid <= High theo độ cao; High TRUE kéo theo Mid/Low TRUE. Mức mâu thuẫn gây Alarm. Mất mức khi khuấy/gia nhiệt gây Alarm.",
+    "Reset huỷ chuỗi, chỉ xoá Alarm khi nguyên nhân hết; lỗi hiện hữu thắng Reset. Start giữ qua lỗi/reset không tạo cạnh mới. Cold start Start TRUE được coi là cạnh mới; cần quy trình chống tự khởi động ngoài mẫu nếu yêu cầu.",
+    "Mọi biến không lưu. One-hot được kiểm ở cuối scan sau SET/RST, không khẳng định giữa hai rung; không có task/ngắt đọc bước trung gian.",
+    "Timer cố định, scan mô hình 100 ms. Timer gọi trước chuyển bước nên bắt đầu ở scan sau khi vào bước, TRUE đầu tiên ET=0; Q sau P/100 khoảng scan. Cảm biến đích đến đúng hạn ưu tiên thành công vì ngắt timer chờ; Stop/bảo vệ vẫn thắng.",
+    "Timeout nạp và xả 30 s mỗi bước; gia nhiệt 60 s, giữ nhiệt 15 s không điều khiển PID.",
+    "Output chỉ là lệnh, chưa có phản hồi van/contactor; địa chỉ FX3U ví dụ bát phân. Không chẩn đoán được cảm biến kẹt ở trạng thái hợp lý."
+  ]
+}

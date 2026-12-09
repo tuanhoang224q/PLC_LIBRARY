@@ -1,0 +1,926 @@
+{
+  "session": "S36",
+  "date": "2026-12-09",
+  "scope": "Ladder-IR analog_v1 (schema 1.1) - kiểm tra chéo trước GĐ 6.4",
+  "codex_model": "S36 INFRA: Codex (cấu hình cũ); rà soát: GPT-6 Pro (lần 1, hỏng khi nén ngữ cảnh) rồi GPT-6 Sol xhigh qua cầu nối codex-chatgpt-web",
+  "lanes": {
+    "INFRA": {
+      "notes_md": "# S36 INFRA — analog_v1\n\nĐã bổ sung profile analog_v1, schema 1.1, validator, bốn exporter và mô hình ST/IL. Giữ nguyên core_scan_v1 1.0. Không sửa mẫu G01–G03, CLAUDE.md, GOAL_MAP, SESSION_LOG hoặc templates_done.csv. Những thay đổi sẵn có trong các file tracking/nhóm G03 được giữ nguyên.\n\nTài liệu cho bốn luồng tiếp theo: [ANALOG_V1_NOTES.md](../../../20_structured/schemas/ANALOG_V1_NOTES.md). Đặc tả và nguồn chi tiết nằm ở LADDER_IR_SPEC.md, CONVERSION_RULES.md cùng thư mục schema. API compare/math/convert dùng trường **operator**; các JSON ví dụ trong NOTES là hợp đồng để viết mẫu.\n\n## Quyết định\n\n- INT/DINT/REAL + initial mặc định 0; literal có kiểu, không implicit cast, không ghi input; nhiều numeric writer theo thứ tự rung. EN FALSE giữ đích. BOOL coil vẫn giữ mọi ràng buộc core.\n- REAL→INT/DINT **truncate toward zero**. FX INT/DINT; ST V3 `DINT_TO_INT(TRUNC(x))` / `TRUNC(x)`. Trang 519 nói cắt phần thập phân; bảng M8021 trang 520 cũng nói cắt, dù bullet “rounded” trên trang 520 gây mơ hồ. CODESYS REAL_TO_INT làm tròn nên không dùng. Input conversion phải nằm trong miền bảo thủ ghi ở NOTES; ngoài miền mô hình báo lỗi, không giả lập wrap sai hành vi FX.\n- REAL compare dùng DECMP, base M là greater, M+1 equal, M+2 less. Chạy lại trước rung tiêu thụ; GE/LE OR bit equal. Không dùng LDD để so sánh số thực. REAL EQ/NE bị validator từ chối.\n- LIMIT/DLIMIT FNC256 có trên FX3U, chỉ INT/DINT. Thứ tự FX **MN MX IN OUT**, khác ST LIMIT(MN, IN, MX). REAL clamp dùng compare+move. Không mở TON.ET hoặc CTU.CV.\n- MUL/DMUL tạo 32/64 bit và DIV/DDIV tạo thương+dư 32/64 bit trong scratch, rồi MOV/DMOV phần kết quả về out. Đây là wrap theo kiểu IR và không ghi đè biến kế bên. DIV MIN/-1 được hạ thành nhánh MOV MIN vì native FX báo overflow.\n- Đã đối chiếu bảng thiết bị: scratch D7000–D7999; M7000–M7677 cho compare, M7678 cho ngoại lệ DIV, M7679 cho EN. **M7680–M7999 không hợp lệ như M thường trên FX3U.** Validator cấm biến người dùng vào vùng scratch. D scratch không được cấu hình file register. Writable BOOL/numeric được khởi tạo bằng M8002; M8000 dùng cho bước chuẩn bị vô điều kiện.\n- Mô hình ST đọc văn bản và declaration; mô hình IL đọc opcode, từng word D, bao gồm word cao, tích đầy đủ và số dư. REAL float32 bằng struct; đối chiếu ST/IL relative 1e-6, BOOL/nguyên chính xác. Expected REAL dùng absolute tolerance mặc định 1e-4 hoặc `{value,tol}`. Invariant dùng AST whitelist không eval.\n- PLCopen có block số/convert, inVariable/outVariable, EN/ENO, thứ tự thực thi; compare chạy không EN rồi AND với nhánh vào để không giữ kết quả TRUE cũ. Math nguyên nâng LINT rồi thu hẹp như ST. Siemens mô tả CMP/MOVE/arithmetic/CONVERT/TRUNC và NORM_X/SCALE_X.\n\n## Nguồn đã kiểm\n\n`42ccf0ec3a21`, số trang PDF 1-based:\n\n| Trang | Nội dung |\n|---|---|\n| 90–95, 133–134 | Giới hạn M/D, latch, cặp word, file register |\n| 158–160 | Binary32, miền normal và literal K/E |\n| 185–193, 201–204 | LD/LDI/AND/ANI/OR/ORI, OUT/SET/RST, ANB/ORB (core kế thừa) |\n| 251–253 | MOV/DMOV |\n| 273–276 | ADD/DADD, SUB/DSUB |\n| 277–279 | MUL/DMUL, 2/4 word đích |\n| 280–282 | DIV/DDIV, thương+dư, dấu, chia 0/overflow |\n| 338–339 | FLT/DFLT |\n| 489; 492 | DECMP; DEMOV |\n| 507–510 | DEADD/DESUB/DEMUL/DEDIV |\n| 519–520 | INT/DINT, truncation, carry ngoài miền |\n| 656–657 | LD/LDD compare |\n| 663–665 | LIMIT/DLIMIT |\n| 827; 867 | M8000 RUN và M8002 initial pulse |\n\nĐối chiếu thêm text PDF gốc ở trang 489, 519, 520 vì Markdown mất đồ thị/bảng flag. Siemens `2858fe1bb0a9` trang 92, 268–269: NORM_X/SCALE_X. Đã đọc trực tiếp CODESYS chính thức ngày 2026-12-09: [TRUNC](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_trunc.html), [REAL_TO](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_real_to.html).\n\n## Kết quả cuối\n\nCác lệnh Python chạy với PYTHONIOENCODING=utf-8, PYTHONDONTWRITEBYTECODE=1. Dùng `--no-report` để tránh ghi đè báo cáo tracking ngoài phạm vi; logic kiểm tra và giao diện cũ vẫn giữ nguyên, chỉ thêm tùy chọn này vào evaluate_ladder.\n\n| Kiểm tra | Kết quả |\n|---|---|\n| `python tools/evaluate_templates.py --no-report` | **654 PASS**, 24 mẫu G01–G03 |\n| Core suite trên ba fixture cũ trong thư mục cô lập | **107 PASS**, giữ đủ kiểm tra gốc |\n| `python tools/evaluate_ladder.py --no-report` | **140 PASS**, sáu ví dụ (gồm ba analog) |\n| evaluate_templates với ba analog conformance | **52 PASS**, bốn test case; đối chiếu mọi biến mọi scan |\n| `python tracking/_parallel/INFRA/verify.py` | **286 PASS**, gồm 10 đột biến bị phát hiện |\n| evaluate_ladder_xml.ps1 `-Expected 6` | **6/6 XSD PASS** TC6 2.01 |\n| Hash export core | **27/27 chương trình, 108/108 file byte-identical** |\n| Hash file core gốc sau chạy | **108/108 không đổi** |\n| Quét `[0-9A-Za-z]\\?[0-9A-Za-z]` | Không có chuỗi lỗi dấu trong file nguồn/tài liệu/ví dụ đã sửa |\n| `git diff --check` | PASS |\n\nHash được lưu **trước sửa mã** trong baseline_hashes.json. verify.py export lại vào INFRA/reexport (không ghi vào mẫu gốc), đối chiếu SHA-256 byte thực tế cả bản sinh lại lẫn file gốc. “27 bản export” ở yêu cầu được kiểm cả bốn định dạng mỗi chương trình, tức 108 file. verification.json lưu tên từng phép kiểm; xml_validation.json lưu kết quả XSD. INFRA/core_regression chứa bản sao ba fixture cũ cho suite 107; không phải mẫu mới.\n\nBa ví dụ `analog_scale_int`, `analog_compare_alarm`, `analog_real_math` phủ mọi math, năm convert, sáu compare, EN hold, dấu, wrap, initial, nhiều writer, timer kế thừa và LIMIT. `evaluate_templates` chịu trách nhiệm **scan analog**, không gộp các ví dụ này vào số mẫu GĐ 6.4. build_examples.py tái tạo đúng ba ví dụ này.\n\nĐột biến bị bắt bằng **ST/IL disagree**, không chỉ lỗi cú pháp: ADD→SUB nguyên; DEADD→DESUB; đảo bit DECMP; lệch địa chỉ cặp D; DMOV→MOV mất mở rộng dấu; DIV→MUL; FLT→DFLT sai độ rộng; DMOV ghi đè word kế bên; bỏ EN; thay truncation bằng round trong mô hình IL. Các phép kiểm độc lập còn kiểm tích 32/64 bit, thương+dư âm, chia 0 ở cả ST/IL, comparator matrix 16/32/REAL, literal/initial/hold và MIN/-1. Validator negatives phủ lệch kiểu, REAL EQ/NE, input write, chồng cặp cả hai thứ tự khai báo, core compare, vùng tạm, fraction integer, unknown operand, convert sai kiểu; AST từ chối hàm/attribute tùy ý.\n\n## Giới hạn\n\nSoftware_checked, chưa target_tested: chưa import/build GX Works, CODESYS, TIA hoặc chạy PLC. XML qua XSD không chứng minh binding/overload/EN của từng IDE; cần build và đối chiếu target. Chỉ finite normal REAL và zero; không NaN/Inf, subnormal/underflow, overflow REAL. Conversion ngoài dải và chia 0 là lỗi mô hình; README mẫu phải có EN bảo vệ. Không timer elapsed operand, REAL LIMIT native, pulse arithmetic, multitask, warm restart, xử lý module I/O hoặc auto-range raw. Vùng scratch cần dành riêng và kiểm cấu hình file register trên dự án đích.\n",
+      "verification": {
+        "passed": 286,
+        "mutations_killed": 10,
+        "core_programs": 27,
+        "core_export_files": 108,
+        "checks": [
+          "baseline_analog_scale_int",
+          "baseline_analog_real_math",
+          "baseline_analog_compare_alarm",
+          "mutation_integer ADD to SUB",
+          "mutation_REAL ADD to SUB",
+          "mutation_comparison direction",
+          "mutation_pair address shift",
+          "mutation_narrow sign extension move",
+          "mutation_wrong arithmetic DIV to MUL",
+          "mutation_wrong input conversion width",
+          "mutation_overwrite adjacent word",
+          "mutation_ignore EN",
+          "mutation_round_instead_of_truncate",
+          "reject_mixed_types",
+          "reject_REAL_EQ",
+          "reject_REAL_NE",
+          "reject_input_write",
+          "reject_pair_overlap",
+          "reject_pair_overlap_reverse_declaration",
+          "reject_core_compare",
+          "reject_scratch",
+          "reject_integer_fraction",
+          "reject_unknown_operand",
+          "reject_wrong_convert",
+          "safe_AST___import__(\"os\")",
+          "safe_AST_Level.__class__",
+          "safe_AST_[x for x in []]",
+          "safe_AST_abs(Level)",
+          "safe_AST_Level ** 2 > 1",
+          "wide_MUL",
+          "wide_DMUL",
+          "remainder_DIV",
+          "remainder_DDIV",
+          "zero_DIV",
+          "zero_DDIV",
+          "zero_DEDIV",
+          "compare_INT_GT",
+          "compare_INT_GE",
+          "compare_INT_LT",
+          "compare_INT_LE",
+          "compare_INT_EQ",
+          "compare_INT_NE",
+          "compare_DINT_GT",
+          "compare_DINT_GE",
+          "compare_DINT_LT",
+          "compare_DINT_LE",
+          "compare_DINT_EQ",
+          "compare_DINT_NE",
+          "compare_REAL_GT",
+          "compare_REAL_GE",
+          "compare_REAL_LT",
+          "compare_REAL_LE",
+          "move_literal_INT_-32768",
+          "move_literal_INT_-1",
+          "move_literal_INT_0",
+          "move_literal_INT_32767",
+          "move_literal_DINT_-2147483648",
+          "move_literal_DINT_-1",
+          "move_literal_DINT_0",
+          "move_literal_DINT_2147483647",
+          "move_literal_REAL_-3.75",
+          "move_literal_REAL_0.1",
+          "move_literal_REAL_1e+20",
+          "move_literal_REAL_1e-20",
+          "MIN_DIV_minus_one_INT",
+          "MIN_DIV_minus_one_DINT",
+          "ST_zero_INT",
+          "ST_zero_DINT",
+          "ST_zero_REAL",
+          "hash_reexport_30_templates\\00_conformance\\count_three\\program.st",
+          "hash_original_30_templates\\00_conformance\\count_three\\program.st",
+          "hash_reexport_30_templates\\00_conformance\\count_three\\program.fx3u.il",
+          "hash_original_30_templates\\00_conformance\\count_three\\program.fx3u.il",
+          "hash_reexport_30_templates\\00_conformance\\count_three\\program.plcopen.xml",
+          "hash_original_30_templates\\00_conformance\\count_three\\program.plcopen.xml",
+          "hash_reexport_30_templates\\00_conformance\\count_three\\siemens_lad.md",
+          "hash_original_30_templates\\00_conformance\\count_three\\siemens_lad.md",
+          "hash_reexport_30_templates\\00_conformance\\on_delay\\program.st",
+          "hash_original_30_templates\\00_conformance\\on_delay\\program.st",
+          "hash_reexport_30_templates\\00_conformance\\on_delay\\program.fx3u.il",
+          "hash_original_30_templates\\00_conformance\\on_delay\\program.fx3u.il",
+          "hash_reexport_30_templates\\00_conformance\\on_delay\\program.plcopen.xml",
+          "hash_original_30_templates\\00_conformance\\on_delay\\program.plcopen.xml",
+          "hash_reexport_30_templates\\00_conformance\\on_delay\\siemens_lad.md",
+          "hash_original_30_templates\\00_conformance\\on_delay\\siemens_lad.md",
+          "hash_reexport_30_templates\\00_conformance\\start_stop\\program.st",
+          "hash_original_30_templates\\00_conformance\\start_stop\\program.st",
+          "hash_reexport_30_templates\\00_conformance\\start_stop\\program.fx3u.il",
+          "hash_original_30_templates\\00_conformance\\start_stop\\program.fx3u.il",
+          "hash_reexport_30_templates\\00_conformance\\start_stop\\program.plcopen.xml",
+          "hash_original_30_templates\\00_conformance\\start_stop\\program.plcopen.xml",
+          "hash_reexport_30_templates\\00_conformance\\start_stop\\siemens_lad.md",
+          "hash_original_30_templates\\00_conformance\\start_stop\\siemens_lad.md",
+          "hash_reexport_30_templates\\G01_basic\\blink\\program.st",
+          "hash_original_30_templates\\G01_basic\\blink\\program.st",
+          "hash_reexport_30_templates\\G01_basic\\blink\\program.fx3u.il",
+          "hash_original_30_templates\\G01_basic\\blink\\program.fx3u.il",
+          "hash_reexport_30_templates\\G01_basic\\blink\\program.plcopen.xml",
+          "hash_original_30_templates\\G01_basic\\blink\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G01_basic\\blink\\siemens_lad.md",
+          "hash_original_30_templates\\G01_basic\\blink\\siemens_lad.md",
+          "hash_reexport_30_templates\\G01_basic\\forward_reverse\\program.st",
+          "hash_original_30_templates\\G01_basic\\forward_reverse\\program.st",
+          "hash_reexport_30_templates\\G01_basic\\forward_reverse\\program.fx3u.il",
+          "hash_original_30_templates\\G01_basic\\forward_reverse\\program.fx3u.il",
+          "hash_reexport_30_templates\\G01_basic\\forward_reverse\\program.plcopen.xml",
+          "hash_original_30_templates\\G01_basic\\forward_reverse\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G01_basic\\forward_reverse\\siemens_lad.md",
+          "hash_original_30_templates\\G01_basic\\forward_reverse\\siemens_lad.md",
+          "hash_reexport_30_templates\\G01_basic\\jog_run\\program.st",
+          "hash_original_30_templates\\G01_basic\\jog_run\\program.st",
+          "hash_reexport_30_templates\\G01_basic\\jog_run\\program.fx3u.il",
+          "hash_original_30_templates\\G01_basic\\jog_run\\program.fx3u.il",
+          "hash_reexport_30_templates\\G01_basic\\jog_run\\program.plcopen.xml",
+          "hash_original_30_templates\\G01_basic\\jog_run\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G01_basic\\jog_run\\siemens_lad.md",
+          "hash_original_30_templates\\G01_basic\\jog_run\\siemens_lad.md",
+          "hash_reexport_30_templates\\G01_basic\\latch_set_reset\\program.st",
+          "hash_original_30_templates\\G01_basic\\latch_set_reset\\program.st",
+          "hash_reexport_30_templates\\G01_basic\\latch_set_reset\\program.fx3u.il",
+          "hash_original_30_templates\\G01_basic\\latch_set_reset\\program.fx3u.il",
+          "hash_reexport_30_templates\\G01_basic\\latch_set_reset\\program.plcopen.xml",
+          "hash_original_30_templates\\G01_basic\\latch_set_reset\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G01_basic\\latch_set_reset\\siemens_lad.md",
+          "hash_original_30_templates\\G01_basic\\latch_set_reset\\siemens_lad.md",
+          "hash_reexport_30_templates\\G01_basic\\motor_start_stop\\program.st",
+          "hash_original_30_templates\\G01_basic\\motor_start_stop\\program.st",
+          "hash_reexport_30_templates\\G01_basic\\motor_start_stop\\program.fx3u.il",
+          "hash_original_30_templates\\G01_basic\\motor_start_stop\\program.fx3u.il",
+          "hash_reexport_30_templates\\G01_basic\\motor_start_stop\\program.plcopen.xml",
+          "hash_original_30_templates\\G01_basic\\motor_start_stop\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G01_basic\\motor_start_stop\\siemens_lad.md",
+          "hash_original_30_templates\\G01_basic\\motor_start_stop\\siemens_lad.md",
+          "hash_reexport_30_templates\\G01_basic\\star_delta\\program.st",
+          "hash_original_30_templates\\G01_basic\\star_delta\\program.st",
+          "hash_reexport_30_templates\\G01_basic\\star_delta\\program.fx3u.il",
+          "hash_original_30_templates\\G01_basic\\star_delta\\program.fx3u.il",
+          "hash_reexport_30_templates\\G01_basic\\star_delta\\program.plcopen.xml",
+          "hash_original_30_templates\\G01_basic\\star_delta\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G01_basic\\star_delta\\siemens_lad.md",
+          "hash_original_30_templates\\G01_basic\\star_delta\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\box_pallet_counter\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\box_pallet_counter\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\box_pallet_counter\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\box_pallet_counter\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\box_pallet_counter\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\box_pallet_counter\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\box_pallet_counter\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\box_pallet_counter\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\interval_lubrication\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\interval_lubrication\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\interval_lubrication\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\interval_lubrication\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\interval_lubrication\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\interval_lubrication\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\interval_lubrication\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\interval_lubrication\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\jam_watchdog\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\jam_watchdog\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\jam_watchdog\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\jam_watchdog\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\jam_watchdog\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\jam_watchdog\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\jam_watchdog\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\jam_watchdog\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\off_delay_fan\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\off_delay_fan\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\off_delay_fan\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\off_delay_fan\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\off_delay_fan\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\off_delay_fan\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\off_delay_fan\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\off_delay_fan\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\one_shot_toggle\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\one_shot_toggle\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\one_shot_toggle\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\one_shot_toggle\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\one_shot_toggle\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\one_shot_toggle\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\one_shot_toggle\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\one_shot_toggle\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\product_counter\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\product_counter\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\product_counter\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\product_counter\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\product_counter\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\product_counter\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\product_counter\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\product_counter\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_start\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_start\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_start\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_start\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_start\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_start\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_start\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_start\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_stop\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_stop\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_stop\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_stop\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_stop\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_stop\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\sequential_stop\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\sequential_stop\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_crossroad\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_crossroad\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_crossroad\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_crossroad\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_crossroad\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_crossroad\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_crossroad\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_crossroad\\siemens_lad.md",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_light\\program.st",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_light\\program.st",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_light\\program.fx3u.il",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_light\\program.fx3u.il",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_light\\program.plcopen.xml",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_light\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G02_timer_counter\\traffic_light\\siemens_lad.md",
+          "hash_original_30_templates\\G02_timer_counter\\traffic_light\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\car_wash\\program.st",
+          "hash_original_30_templates\\G03_sequence\\car_wash\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\car_wash\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\car_wash\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\car_wash\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\car_wash\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\car_wash\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\car_wash\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\drilling_station\\program.st",
+          "hash_original_30_templates\\G03_sequence\\drilling_station\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\drilling_station\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\drilling_station\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\drilling_station\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\drilling_station\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\drilling_station\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\drilling_station\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\pneumatic_sequence\\program.st",
+          "hash_original_30_templates\\G03_sequence\\pneumatic_sequence\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\pneumatic_sequence\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\pneumatic_sequence\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\pneumatic_sequence\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\pneumatic_sequence\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\pneumatic_sequence\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\pneumatic_sequence\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\selective_branch\\program.st",
+          "hash_original_30_templates\\G03_sequence\\selective_branch\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\selective_branch\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\selective_branch\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\selective_branch\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\selective_branch\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\selective_branch\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\selective_branch\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\step_sequence\\program.st",
+          "hash_original_30_templates\\G03_sequence\\step_sequence\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\step_sequence\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\step_sequence\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\step_sequence\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\step_sequence\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\step_sequence\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\step_sequence\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\tank_heat_mix\\program.st",
+          "hash_original_30_templates\\G03_sequence\\tank_heat_mix\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\tank_heat_mix\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\tank_heat_mix\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\tank_heat_mix\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\tank_heat_mix\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\tank_heat_mix\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\tank_heat_mix\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\tank_mixing\\program.st",
+          "hash_original_30_templates\\G03_sequence\\tank_mixing\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\tank_mixing\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\tank_mixing\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\tank_mixing\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\tank_mixing\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\tank_mixing\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\tank_mixing\\siemens_lad.md",
+          "hash_reexport_30_templates\\G03_sequence\\washing_machine\\program.st",
+          "hash_original_30_templates\\G03_sequence\\washing_machine\\program.st",
+          "hash_reexport_30_templates\\G03_sequence\\washing_machine\\program.fx3u.il",
+          "hash_original_30_templates\\G03_sequence\\washing_machine\\program.fx3u.il",
+          "hash_reexport_30_templates\\G03_sequence\\washing_machine\\program.plcopen.xml",
+          "hash_original_30_templates\\G03_sequence\\washing_machine\\program.plcopen.xml",
+          "hash_reexport_30_templates\\G03_sequence\\washing_machine\\siemens_lad.md",
+          "hash_original_30_templates\\G03_sequence\\washing_machine\\siemens_lad.md",
+          "original_107"
+        ]
+      },
+      "xml_validation": {
+        "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+        "schema": "PLCopen TC6 2.01",
+        "ide_import_tested": false,
+        "results": [
+          {
+            "passed": true,
+            "example": "analog_compare_alarm"
+          },
+          {
+            "passed": true,
+            "example": "analog_real_math"
+          },
+          {
+            "passed": true,
+            "example": "analog_scale_int"
+          },
+          {
+            "passed": true,
+            "example": "count_three"
+          },
+          {
+            "passed": true,
+            "example": "on_delay"
+          },
+          {
+            "passed": true,
+            "example": "start_stop"
+          }
+        ],
+        "passed": 6
+      }
+    },
+    "A1": {
+      "report_md": "# S36 A1 - Doi chieu manual FX3U (42ccf0ec3a21)\n\nDoc PDF theo trang 1-based bang PyMuPDF fitz. Doi chieu INFRA/notes.md, ANALOG_V1_NOTES.md, LADDER_IR_SPEC.md, CONVERSION_RULES.md va tools/ladder_ir.py.\n\n| Nhom trang PDF | Ket qua | Trich ngan (<=25 tu/trich) | Doi chieu |\n| --- | --- | --- | --- |\n| 90-95 | Khop (cao) | tr.90 \"M1024 to M7679\"; tr.95 \"M8000 to M8511\" | M thuong FX3U ket thuc M7679. **M7680-M7999 khong hop le nhu M thuong**. M8000+ la special. |\n| 90-95 | Khop co dieu kien (cao) | tr.91 \"D1000 and later can be set as file registers in units of 500 points.\" | D7000-D7999 la D hop le neu khong cau hinh file register. Manual khong chung minh parameter cua du an dich. |\n| 90-95 | Khop (cao) | tr.90 \"Latched (battery backed) type [fixed]\"; tr.91 \"Data register (32 bits when used in pair form)\" | M7000-M7679 va D7000-D7999 nam trong dai latch co dinh; scratch co the dung neu co tinh den state luu va tranh xung dot. |\n| 133-134 | Khop (cao) | tr.134 \"a data register with a smaller device number handles low-order bits.\" | DINT/REAL chiem Dn/Dn+1, word thap truoc. Chan duoc khuyen nghi, khong bat buoc; validator kiem word cao. |\n| 133-134 | Khop co dieu kien (cao) | tr.133 \"D1000 and later can be used as file registers in units of 500 points\" | Can giu D scratch la data register, kiem tra parameter file register PLC. |\n| 158-160 | Khop (cao) | tr.158 \"use a pair of data registers having consecutive device numbers.\"; tr.160 \"K (decimal), H (hexadecimal) or E (floating point).\" | Float binary32 dung 2 D, literal K integer/E REAL. |\n| 158-160 | Khop trong pham vi (cao) | tr.160 \"0 and 1.0 × 2−126 to 1.0 × 2128.\" | Mien REAL profile la 0 hoac finite normal, loai subnormal/overflow. Khong suy dien day du ngu nghia moi opcode. |\n\n## Doi chieu code va tai lieu\n\n- INFRA/notes.md:14, ANALOG_V1_NOTES.md:11-13, LADDER_IR_SPEC.md:68, CONVERSION_RULES.md:102 phu hop gioi han M/D va dieu kien file register (PDF tr.90-91, 133).\n- tools/ladder_ir.py:63-79,124-150 cap phat scratch D7000-D7999, M7000-M7677, M7678 cho DIV overflow, M7679 cho EN. Tat ca thuoc dai dia chi FX3U (tr.90-91).\n- tools/ladder_ir.py:175-191 chan binding nguoi dung vao scratch, kiem tra Dn+1 cho DINT/REAL (tr.134). tools/ladder_ir.py:107-114 khoi tao writable bang M8002; nguyen ly first-scan M8002 chua duoc xac minh boi nhom trang nay.\n- tools/ladder_ir.py:22-28,39-42,81-90 xu ly float32 va xuat K/E. PDF tr.158-160 xac nhan dinh dang/gioi han/literal. Chua build GX Works de xac minh thuc thi tat ca opcode.\n- Quy tac latch va init trong ANALOG_V1_NOTES.md:52 va CONVERSION_RULES.md:102 tuong thich voi latch mac dinh, voi dieu kien cold-start nhu profile.\n\n## Ket luan\n\nKhong co sai le duoc chung minh truc tiep trong nhom trang duoc giao. Hai dieu kien can xac minh tren project dich la (1) D7000-D7999 khong duoc cau hinh file register va (2) vung M/D scratch khong bi logic khac su dung. Muc chac chan cao cho dia chi, cap word, literal; trung binh cho thuc thi IL target do chua build IDE/PLC.\n",
+      "result": {
+        "checked": [
+          {
+            "pages": "42ccf0ec3a21 tr.90-95",
+            "status": "khop",
+            "confidence": "high",
+            "topic": "M0-M7679, M7680-M7999, latch, D"
+          },
+          {
+            "pages": "42ccf0ec3a21 tr.133-134",
+            "status": "khop_co_dieu_kien",
+            "confidence": "high",
+            "topic": "word 32 bit, file register"
+          },
+          {
+            "pages": "42ccf0ec3a21 tr.158-160",
+            "status": "khop_trong_pham_vi",
+            "confidence": "high",
+            "topic": "binary32, K/E"
+          },
+          {
+            "status": "khop_trong_pham_vi",
+            "lines": "22-28,63-90,107-114,124-150,175-191",
+            "confidence": "medium",
+            "file": "tools/ladder_ir.py",
+            "topic": "exporter FX3U va model rang buoc"
+          },
+          {
+            "confidence": "high",
+            "status": "khop_co_dieu_kien",
+            "file": "INFRA/notes.md; ANALOG_V1_NOTES.md; LADDER_IR_SPEC.md; CONVERSION_RULES.md",
+            "topic": "M/D, latch, file register, float"
+          }
+        ],
+        "issues": [],
+        "lane": "S36_A1"
+      }
+    },
+    "A2": {
+      "report_md": "# S36 A2 - Đối chiếu FX3U\n\nNguồn `42ccf0ec3a21`, trang PDF 1-based. Đọc bằng PyMuPDF. Đã đối chiếu `ANALOG_V1_NOTES.md`, `INFRA/notes.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md` và `tools/ladder_ir.py` dòng 69-152.\n\n| Nhóm trang | Kết luận | Trích PDF (<=25 từ) | Nhận xét |\n| --- | --- | --- | --- |\n| 251-253 MOV/DMOV | Khớp, chắc chắn cao | \"While the command input is OFF, the transfer destination does not change.\" (tr.251) | MOV 1 word, DMOV 2 word; EN OFF giữ đích. Exporter dòng 112-114, 128-130,150 chép theo kiểu INT/DINT. Tr.253 khuyên DMOV để chuyển kết quả MUL 32 bit đầy đủ; IR INT cố ý chỉ lấy word thấp. |\n| 273-276 ADD/DADD, SUB/DSUB | Khớp, chắc chắn cao | \"Flag (zero, borrow or carry)\" (tr.274) | 16/32 bit có dấu; wrap minh họa ở tr.274,276. M8020 zero, M8021 borrow, M8022 carry. Exporter dòng 138-151 dùng đúng lệnh. Profile không dùng flags. |\n| 277-279 MUL/DMUL | Khớp, chắc chắn cao | \"four word devices\" (tr.278) | MUL ghi 2 word, DMUL ghi 4 word; exporter dòng 140-150 cấp scratch 4 word và chép phần thấp bằng MOV/DMOV, tránh ghi đè biến kế bên. |\n| 280-282 DIV/DDIV | Khớp, chắc chắn cao | \"The remainder is negative when the dividend is negative.\" (tr.281) | DIV ghi thương D và dư D+1; DDIV ghi thương 2 word, dư 2 word. Ví dụ 36/(-5)=-7 dư 1 (tr.280) xác nhận thương cắt về 0. Exporter dòng 140-150 dùng scratch và chép thương. |\n\nNgoại lệ: tr.281-282 quy định chia 0 gây operation error, MIN/-1 overflow và carry M8306. Exporter dòng 142-149 tách MIN/-1 để trả MIN theo wrap IR. Chia 0 vẫn cần EN bảo vệ. **Khớp, chắc chắn cao.**\n\nTr.274,276 cho phép nguồn trùng đích ADD/SUB và mô tả continuous operation mỗi scan. **Khớp, chắc chắn cao.**\n\nWrap trong tr.274,276 chủ yếu trình bày bằng sơ đồ/flags; việc thu hẹp LINT trên backend ST/XML cần kiểm chứng IDE đích. **Mơ hồ liên nền tảng, chắc chắn trung bình.**\n\nKhông phát hiện lỗi có bằng chứng trong bốn nhóm. Chưa chạy IDE hoặc PLC thực tế.",
+      "result": {
+        "checked": [
+          {
+            "pages": "251-253",
+            "status": "khớp",
+            "evidence": "42ccf0ec3a21 tr.251-253; tools/ladder_ir.py dòng 112-114,128-130,150",
+            "confidence": "high",
+            "topic": "MOV/DMOV"
+          },
+          {
+            "pages": "273-276",
+            "status": "khớp",
+            "evidence": "42ccf0ec3a21 tr.273-276; tools/ladder_ir.py dòng 138-151",
+            "confidence": "high",
+            "topic": "ADD/DADD, SUB/DSUB, flags, wrap"
+          },
+          {
+            "pages": "277-279",
+            "status": "khớp",
+            "evidence": "42ccf0ec3a21 tr.277-279; tools/ladder_ir.py dòng 140-150",
+            "confidence": "high",
+            "topic": "MUL/DMUL, 2/4 word"
+          },
+          {
+            "pages": "280-282",
+            "status": "khớp",
+            "evidence": "42ccf0ec3a21 tr.280-282; tools/ladder_ir.py dòng 142-150",
+            "confidence": "high",
+            "topic": "DIV/DDIV, thương/dư, dấu, chia 0, MIN/-1"
+          }
+        ],
+        "issues": [],
+        "lane": "S36_A2"
+      }
+    },
+    "B": {
+      "report_md": "# S36_B - Đối chiếu nguồn analog_v1\n\nĐối chiếu `_review/source_text.json` với `ANALOG_V1_NOTES.md`, `INFRA/notes.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`, ba `siemens_lad.md` và `tools/ladder_ir.py` dòng 81-151. Trang PDF 1-based. Chưa chạy PLC/IDE. Chắc chắn cao khi nguồn viết rõ, trung bình nếu sơ đồ mất bố cục trong text.\n\n| Trang | Kết quả | Bằng chứng PDF và đối chiếu | Chắc chắn |\n| --- | --- | --- | --- |\n| 42ccf0ec3a21 tr.338-339 | Khớp | `FLT` INT16 và `DFLT` DINT32 thành REAL hai D; \"converts a binary integer into a binary floating point\". Code 133-136. | Cao |\n| 42ccf0ec3a21 tr.489 | Khớp, có mơ hồ bố cục | `DECMP` xuất M greater, M+1 equal, M+2 less; \"larger, same or smaller\" và \"three consecutive bit devices\". Code 96-101. Dấu so sánh bị mất vị trí trong text sơ đồ. | Trung bình |\n| 42ccf0ec3a21 tr.492 | Khớp | `DEMOV` chuyển REAL hai word, có hằng E; \"transfers binary floating point data\". Code 84-88, 128-130. | Cao |\n| 42ccf0ec3a21 tr.507-510 | Khớp | `DEADD/DESUB/DEMUL/DEDIV` là cộng/trừ/nhân/chia REAL. Tr.507: \"executes addition of two binary floating point data\". Code 137-151. | Cao |\n| 42ccf0ec3a21 tr.519-520 | Mơ hồ | Tr.519: \"The decimal part is cut.\" Tr.520: \"Values after the decimal point are rounded.\" Nhưng bảng M8021: \"conversion result is cut in the decimal part\". Chọn truncate có cơ sở nhưng nguồn tự mâu thuẫn. | Cao về mâu thuẫn, trung bình về hành vi |\n| 42ccf0ec3a21 tr.520 | Khớp bảng, cần kiểm target | M8022 nêu INT -32768..32767 và DINT -2147483583..2147483583, đúng con số các docs ghi. \"The operation result is not reflected\" khi overflow. Cận DINT khác miền signed32 phổ biến. | Cao về trích dẫn, trung bình về target |\n| 42ccf0ec3a21 tr.656-657 | Khớp | Có LD=, LD>, LD<, LD<>, LD<=, LD>= và biến thể LDD. Tr.657: \"Make sure to execute the 32-bit operation\". Code 95-96. | Cao |\n| 42ccf0ec3a21 tr.663-665 | Khớp, có mơ hồ bảng | FNC256 `LIMIT/DLIMIT`, thứ tự S1=min, S2=max, S3=input, D=output, dùng INT16/DINT32. \"Lower limit value ≤ Input value ≤ Upper limit value\". Code 124-131 sinh `mn mx in out`. Tài liệu bao gồm FX3U, nhưng text bảng applicability mất vị trí các dấu. | Trung bình-cao |\n| 42ccf0ec3a21 tr.827,867 | Khớp | M8000 RUN monitor, M8002 initial pulse một scan. Tr.867: \"Always ON while the PLC is in RUN mode.\" Code 107-114 và 88/98. | Cao |\n| 2858fe1bb0a9 tr.92,268-269 | Khớp, có điều kiện | Current 0..27648, voltage -27648..27648 tùy module. `NORM_X=(VALUE-MIN)/(MAX-MIN)`, `SCALE_X=VALUE*(MAX-MIN)+MIN`. Tr.268: \"VALUE should be restricted to ( 0.0 <= VALUE <= 1.0 )\". Ngoài miền có thể ngoại suy ENO TRUE khi OUT hợp lệ, MAX<=MIN là lỗi ENO FALSE. Ba `siemens_lad.md` chỉ mô tả network, chưa chạy TIA. | Cao |\n\n## Kết luận\n\nKhông phát hiện sai ánh xạ có chứng cứ chắc chắn cao. `INT/DINT` ở tr.519-520 là mâu thuẫn ngay trong manual, nên hành vi truncate cần xác nhận bằng CPU/GX Works nếu dùng ở trường hợp phân số. Dải DINT bảo thủ chép đúng bảng M8022 nhưng cần kiểm tra sát biên trên target. Thứ tự bit `DECMP` và bảng hỗ trợ `LIMIT` có mức chắc chắn trung bình do cấu trúc đồ họa không còn trong trích text.\n",
+      "result": {
+        "lane": "S36_B",
+        "checked": [
+          "42ccf0ec3a21 tr.338-339 FLT/DFLT: khớp",
+          "42ccf0ec3a21 tr.489 DECMP: khớp, thứ tự bit chắc chắn trung bình từ text",
+          "42ccf0ec3a21 tr.492 DEMOV: khớp",
+          "42ccf0ec3a21 tr.507-510 DEADD/DESUB/DEMUL/DEDIV: khớp",
+          "42ccf0ec3a21 tr.519-520 INT/DINT: mơ hồ rounding, cận bảng khớp",
+          "42ccf0ec3a21 tr.656-657 LD/LDD: khớp",
+          "42ccf0ec3a21 tr.663-665 LIMIT/DLIMIT: khớp, applicability cần xem bảng",
+          "42ccf0ec3a21 tr.827,867 M8000/M8002: khớp",
+          "2858fe1bb0a9 tr.92,268-269 NORM_X/SCALE_X: khớp",
+          "ANALOG_V1_NOTES.md; INFRA/notes.md; LADDER_IR_SPEC.md; CONVERSION_RULES.md; tools/ladder_ir.py dòng 81-151; ba siemens_lad.md"
+        ],
+        "issues": [
+          {
+            "severity": "medium",
+            "file": "20_structured/schemas/CONVERSION_RULES.md",
+            "detail": "Truncate toward zero có cơ sở ở tr.519 và M8021, song tr.520 ghi rounded. Chắc chắn cao về mâu thuẫn, trung bình về hành vi CPU.",
+            "evidence": "42ccf0ec3a21 tr.519-520; CONVERSION_RULES.md dòng 90"
+          },
+          {
+            "severity": "low",
+            "file": "tracking/_parallel/INFRA/notes.md",
+            "detail": "Thứ tự DECMP M greater/M+1 equal/M+2 less có độ chắc chắn trung bình vì trích text mất vị trí dấu trong sơ đồ.",
+            "evidence": "42ccf0ec3a21 tr.489; INFRA/notes.md dòng 11; tools/ladder_ir.py dòng 98-101"
+          }
+        ]
+      }
+    },
+    "C": {
+      "report_md": "# S36 C - ket qua kiem tra bo sung\n\nDa doc `audit_results.json` (64 muc, 61 PASS, 2 REPRODUCED, 1 SURVIVED). Khong chay lai audit. Cac nhan dinh duoi day la kiem tra ma nguon va ket qua da luu, chua xac nhan tren PLC thuc.\n\n| Muc | Ket qua | Muc do | Do chac chan | Bang chung |\n| --- | --- | --- | --- | --- |\n| literal_symbol_collision_scan | Symbol `__literal_0` bi placeholder literal che khuất trong ST model, lam Flag FALSE trong khi IL TRUE | medium | cao | `tools/evaluate_ladder.py:30-39`, `tools/evaluate_templates.py:58-64`, fixture `tracking/_parallel/S36_C/fixtures/literal_symbol_collision.json`; audit step 0 scan 0 |\n| scratch_export_227 | 227 compare REAL can 681 bit M tam, vuot vung M7000..M7677 (678 bit) | medium | cao | `tools/ladder_ir.py:74-79,97-101,116`; audit `Analog scratch exhausted` |\n| common_mode_large_division_mutation | Thieu oracle doc lap cho phep chia DINT lon co dau, nen loi chia lam tron xuong o ca hai model lot qua | medium (khoang trong kiem thu) | cao | `tools/evaluate_ladder.py:22-24,63-65`, `tools/evaluate_templates.py:58-78`, `tracking/_parallel/S36_C/audit.py:254-268` |\n\n## De xuat sua va hoi quy\n\n1. `literal_symbol_collision_scan`: trong `safe_expression`, cap phat ten tam khong trung symbol da khai bao. Thay `key='__literal_'+str(len(literals))` bang:\n\n   ```python\n   key = f'__literal_{len(literals)}'\n   while key in values or key in literals:\n       key += '_'\n   ```\n\n   Them ca dung `__literal_0` la INT input = 7, so sanh `GT __literal_0 INT#0`, ky vong `Flag=True` tren ST va IL. Them ca nhieu literal va symbol `__literal_0_` de tranh va cham tiep.\n\n2. `scratch_export_227`: `AnalogILExporter.condition()` cap 3 bit M cho moi REAL compare, khong thu hoi trong mot rung. Co the tai su dung mot bo 3 bit sau khi ket qua compare da duoc ket hop vao stack logic, hoac hien thuc boolean intermediate de giai phong scratch theo vong doi. Mau huong sua:\n\n   ```python\n   # Sau khi ket hop ket qua compare vao boolean accumulator:\n   # free_temp_m(compare_base, width=3)\n   # alloc() uu tien free-list co vong doi da ket thuc.\n   ```\n\n   Day la phac thao thiet ke, khong phai patch san dung vi phai xac minh cac nhanh series/parallel, ANB/ORB va thu tu DECMP. Hoi quy 226 va 227 compare REAL cung rung, cac nhanh long nhau, ket qua IL qua nhieu scan va khong ghi de bit M dang duoc tham chieu. Neu chua mo rong allocator, thong bao ro gioi han 226 compare REAL cho tung rung.\n\n3. `common_mode_large_division_mutation`: hai model ST/IL cung goi `quotient` nen so sanh cheo khong phat hien loi chung. Bo sung oracle bang `fractions.Fraction` rieng cho expected cua test, vi du:\n\n   ```python\n   from fractions import Fraction\n   expected = int(Fraction(2147483647, -3))  # -715827882\n   assert st['Out'] == expected\n   assert il_value('Out') == expected\n   ```\n\n   Hoi quy DINT DIV cac cap `(2147483647,-3)`, `(-2147483647,3)`, `(-2147483648,-1)` (wrap), chia cho 0 khi enable FALSE/TRUE. Mutation `x // y` voi `abs(x)>2**24` phai bi bat. Chua co bang chung ham `quotient` san xuat sai.\n\n## Ra nhanh 2 diem ngoai audit\n\n| Diem | Ket qua doc ma | Bang chung | Do chac chan |\n| --- | --- | --- | --- |\n| PLCopen XML compare | PASS theo cau truc code: compare tao block khong pin EN, sau do block AND ghep `inputs` voi `compare.OUT` | `tools/ladder_ir.py:314-321,334-339` | cao ve ma nguon, chua thu import IDE |\n| ST exporter | PASS: `REAL_TO_INT` phat `DINT_TO_INT(TRUNC(src))`; LIMIT truyen `mn`, `in`, `mx` | `tools/ladder_ir.py:49-57` | cao |\n\nPham vi chi doc ma nguon, fixture va ket qua audit cu. Khong sua ma repo, khong chay lai audit.\n",
+      "result": {
+        "lane": "S36_C",
+        "checked": [
+          "audit_results.json: 64 checks, 61 PASS, 2 REPRODUCED, 1 SURVIVED",
+          "literal_symbol_collision_scan",
+          "scratch_export_227",
+          "common_mode_large_division_mutation",
+          "PLCopen XML compare unconditional then AND",
+          "ST DINT_TO_INT(TRUNC(x)) and LIMIT(MN,IN,MX)"
+        ],
+        "issues": [
+          {
+            "severity": "medium",
+            "file": "tools/evaluate_ladder.py:30-39",
+            "detail": "high confidence: temporary __literal_0 shadows declared input __literal_0 in ST evaluator; propose collision-free temporary names and regression scan using input 7.",
+            "evidence": "tools/evaluate_ladder.py:32,38; tracking/_parallel/S36_C/fixtures/literal_symbol_collision.json; audit step 0 scan 0 ST/IL disagree on Flag"
+          },
+          {
+            "severity": "medium",
+            "file": "tools/ladder_ir.py:74-79,97-101",
+            "detail": "high confidence: 227 REAL comparisons require 681 scratch M bits, exceeding 678-bit M7000..M7677 capacity; propose lifetime-aware reuse or documented limit and 226/227 boundary tests.",
+            "evidence": "tools/ladder_ir.py:76,97; tracking/_parallel/S36_C/audit.py:232-240; Analog scratch exhausted"
+          },
+          {
+            "severity": "medium",
+            "file": "tools/evaluate_templates.py:58-78",
+            "detail": "high confidence test gap: ST and IL models share quotient, allowing a common floor-division mutation to survive; add independent Fraction-based expected results, especially 2147483647/-3.",
+            "evidence": "tools/evaluate_ladder.py:22-24,65; tracking/_parallel/S36_C/audit.py:254-268; correct -715827882 vs mutated -715827883"
+          }
+        ]
+      },
+      "audit_non_pass": [
+        {
+          "name": "literal_symbol_collision_scan",
+          "status": "REPRODUCED",
+          "detail": {
+            "exception": "AssertionError",
+            "message": "literal_symbol_collision_scan step 0 scan 0: ST/IL disagree on Flag",
+            "direct_expression_result": false
+          }
+        },
+        {
+          "name": "scratch_export_227",
+          "status": "REPRODUCED",
+          "detail": {
+            "exception": "ValueError",
+            "message": "Analog scratch exhausted"
+          }
+        },
+        {
+          "name": "common_mode_large_division_mutation",
+          "status": "SURVIVED",
+          "detail": {
+            "input": [
+              2147483647,
+              -3
+            ],
+            "correct": -715827882,
+            "mutated_both_models": -715827883,
+            "existing_analog_cases": 4,
+            "mutation_scope": "in memory only, restored after test"
+          }
+        }
+      ],
+      "audit_pass_count": 61,
+      "audit_total": 64
+    },
+    "D": {
+      "report_md": "# S36 - Báo cáo luồng D\n\nNgày 09/12/2026. Đã chạy lại đầy đủ bảy bước, sáu lệnh validation có ghi báo cáo và đều trả exit code 0. Python dùng `PYTHONIOENCODING=utf-8`, `PYTHONDONTWRITEBYTECODE=1`.\n\nBáo cáo S36_D đã tồn tại khi bắt đầu. Bản trước được giữ trong [rerun_20261209T112138/prior_report.md](rerun_20261209T112138/prior_report.md) và [rerun_20261209T112138/prior_result.json](rerun_20261209T112138/prior_result.json). Bằng chứng mới ở [rerun_20261209T112138/](rerun_20261209T112138/).\n\n## Kết quả\n\n| Kiểm tra | Mốc cũ đã lưu | Trước lượt xác nhận | Sau chạy | Bằng chứng mới |\n|---|---|---|---|---|\n| Templates G01-G03 | 654 PASS, 24 mẫu | 654 PASS, 24 mẫu | 654 PASS, 24 mẫu, 260 ca, 31.047 scan | [Bước 1](rerun_20261209T112138/01_evaluate_templates.json) |\n| Ladder conformance | 107 PASS, 3 ví dụ | 140 PASS, 6 ví dụ | 140 PASS, 6 ví dụ | [Bước 2](rerun_20261209T112138/02_evaluate_ladder.json) |\n| XSD conformance | 3 PASS | 6 PASS | 6/6 PASS | [Bước 3](rerun_20261209T112138/03_xsd_conformance.json) |\n| XSD G01 | 6 PASS | 6 PASS | 6/6 PASS | [G01](rerun_20261209T112138/04_xsd_g01.json) |\n| XSD G02 | 10 PASS | 10 PASS | 10/10 PASS | [G02](rerun_20261209T112138/04_xsd_g02.json) |\n| XSD G03 | 8 PASS | 8 PASS | 8/8 PASS | [G03](rerun_20261209T112138/04_xsd_g03.json) |\n| SHA-256 export analog | 12 file | 12 hash gốc được lưu | 12/12 trùng từng byte | [Bước 5](rerun_20261209T112138/05_export_hashes.json) |\n| Quét mã hóa | 0 dòng khớp trong báo cáo trước | Pattern `[0-9A-Za-z]\\?[0-9A-Za-z]` | 31 file, 0 dòng khớp, 0 lỗi đọc UTF-8 | [Bước 7](rerun_20261209T112138/07_encoding_scan.json) |\n\nMốc cũ lấy từ [baseline_reports/](baseline_reports/). Chênh lệch lịch sử là Ladder 107 -> 140 phép kiểm, 3 -> 6 ví dụ và XSD conformance 3 -> 6 XML. Lượt xác nhận này giữ nguyên các số liệu đã cập nhật.\n\nXSD đạt tổng cộng 30/30 file theo PLCopen TC6 2.01. SHA-256 của XSD là `591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F`.\n\nXSD conformance dùng `-Folder 30_templates\\00_conformance -Expected 6 -ReportPath tracking\\ladder_xml_validation.json`. G01, G02, G03 dùng Expected lần lượt 6, 10, 8 và ReportPath đúng yêu cầu. Các log ghi đầy đủ lệnh và thời điểm bắt đầu/kết thúc.\n\n## Export analog\n\n| Ví dụ | Định dạng so sánh | Kết quả |\n|---|---|---|\n| analog_scale_int | ST, FX3U IL, PLCopen XML, Siemens LAD | 4/4 hash trùng |\n| analog_compare_alarm | ST, FX3U IL, PLCopen XML, Siemens LAD | 4/4 hash trùng |\n| analog_real_math | ST, FX3U IL, PLCopen XML, Siemens LAD | 4/4 hash trùng |\n\nĐã dùng CLI `python tools/ladder_ir.py export ... --out tracking/_parallel/S36_D/rerun_20261209T112138/reexport/<ví dụ>`. Mười hai file gốc giữ nguyên SHA-256 so với đầu lượt. [Chi tiết hai phía](rerun_20261209T112138/05_export_hashes.json).\n\n## Phạm vi thay đổi\n\nCửa sổ đối chiếu là 2026-12-09T11:21:38.383481+07:00 tới 2026-12-09T11:23:26.709670+07:00. Snapshot bao gồm file cấp gốc và toàn bộ `20_structured/`, `30_templates/`, `tools/`, `tracking/`, loại thư mục riêng S36_D khỏi phép so. Đã đọc thành công 2,313 file ở đầu lượt và 2,315 file ở cuối lượt.\n\n`git diff --stat` trước/sau đều có 14 file, 1.881 dòng thêm, 46 dòng xóa. Đây là diff đã tồn tại ở đầu lượt xác nhận. [Diff trước](rerun_20261209T112138/git_before_diff_stat.txt), [diff sau](rerun_20261209T112138/git_after_diff_stat.txt).\n\n| File luồng D ghi lại ngoài thư mục riêng | Kết quả đối chiếu |\n|---|---|\n| tracking/template_validation.json | Đã ghi lại, SHA-256 trùng đầu lượt |\n| tracking/ladder_validation.json | Đã ghi lại, SHA-256 trùng đầu lượt |\n| tracking/ladder_xml_validation.json | Đã ghi lại, SHA-256 trùng đầu lượt |\n| tracking/template_xml_validation.json | Đã ghi lại, SHA-256 trùng đầu lượt |\n| tracking/template_xml_validation_g02.json | Đã ghi lại, SHA-256 trùng đầu lượt |\n| tracking/template_xml_validation_g03.json | Đã ghi lại, SHA-256 trùng đầu lượt |\n\nLuồng D chỉ ghi sáu báo cáo được phép bên ngoài thư mục riêng. Cả 2.087 file trong ba cây nguồn `20_structured/`, `30_templates/`, `tools/`, năm file được bảo vệ và 135 file INFRA giữ nguyên SHA-256.\n\nTrong cùng cửa sổ đo, ba PNG trong `S36_B/_review/` đổi nội dung và hai file xuất hiện trong `S36_C/`. Audit ghi riêng từng đường dẫn và hash trước/sau của các thay đổi đồng thời trong workspace dùng chung. Số thay đổi ngoài phạm vi báo cáo và các thư mục song song là 0. [Audit phạm vi](rerun_20261209T112138/06_change_audit.json).\n\n## Vấn đề có bằng chứng\n\n| Mức | Phát hiện | Bằng chứng | Mức chắc chắn |\n|---|---|---|---|\n| low | Script XSD mặc định Expected=3, conformance hiện có 6 XML, nên gọi mặc định sẽ trượt kiểm số lượng. Lượt thực thi dùng Expected=6 và đạt 6/6. | `tools/evaluate_ladder_xml.ps1` dòng 2, 9, 17 và [log sáu XML](rerun_20261209T112138/03_xsd_conformance.json) | Cao, đối chiếu mã và số XML. Kết luận về lệnh mặc định dựa trên mã nguồn. |\n\n## Ghi chú thực thi\n\nBáo cáo Ladder giữ `session: S06` do nhãn cố định ở `tools/evaluate_ladder.py` dòng 296. Log mới ghi thời điểm chạy thực tế.\n\nLượt dò file ban đầu gặp `CommandNotFoundException` khi gọi `rg`, đã dùng `pathlib`. Các lệnh Git trả exit code 0 và ghi cảnh báo `Permission denied` khi đọc `C:/Users/PKT/.config/git/ignore`; stdout/stderr được lưu trong snapshot.\n\nQuét dùng `grep -rnP -f` với pattern nguyên văn trong file. Mẫu kiểm chứng `ab`, `a?b`, `123` chỉ khớp `a?b`. Quét thực tế trả exit code 1, stdout/stderr rỗng, tương ứng 0 dòng khớp. Python re xác nhận cùng kết quả. Số chỗ cần loại vì URL hoặc cú pháp hợp lệ là 0. [Log quét](rerun_20261209T112138/07_encoding_scan.json).\n\nMức xác nhận là `software_checked`. Scan mặc định bao phủ G01-G03 và ba fixture core. Analog được kiểm schema, tham chiếu trang, export và XSD. Import/build GX Works, CODESYS, TIA và PLC thực tế chưa được kiểm thử. [Đối chiếu cuối](rerun_20261209T112138/final_verification.json).\n",
+      "result": {
+        "lane": "S36_D",
+        "status": "PASS_WITH_NOTES",
+        "date": "2026-12-09",
+        "confidence": "high",
+        "validation_level": "software_checked",
+        "checked": [
+          {
+            "check": "evaluate_templates",
+            "status": "PASS",
+            "historical_before": {
+              "checks_passed": 654,
+              "templates": 24
+            },
+            "before": {
+              "checks_passed": 654,
+              "templates": 24,
+              "cases": 260,
+              "scans": 31047
+            },
+            "after": {
+              "checks_passed": 654,
+              "templates": 24,
+              "cases": 260,
+              "scans": 31047
+            },
+            "exit_code": 0,
+            "command": [
+              "python",
+              "tools/evaluate_templates.py"
+            ],
+            "started_at": "2026-12-09T11:21:53.835015+07:00",
+            "finished_at": "2026-12-09T11:22:47.672245+07:00",
+            "report": "tracking/template_validation.json",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/01_evaluate_templates.json"
+          },
+          {
+            "check": "evaluate_ladder",
+            "status": "PASS",
+            "historical_before": {
+              "checks_passed": 107,
+              "examples": 3
+            },
+            "before": {
+              "checks_passed": 140,
+              "session": "S06",
+              "examples": 6
+            },
+            "after": {
+              "checks_passed": 140,
+              "session": "S06",
+              "examples": 6
+            },
+            "exit_code": 0,
+            "command": [
+              "python",
+              "tools/evaluate_ladder.py"
+            ],
+            "started_at": "2026-12-09T11:22:47.680625+07:00",
+            "finished_at": "2026-12-09T11:22:48.870442+07:00",
+            "report": "tracking/ladder_validation.json",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/02_evaluate_ladder.json"
+          },
+          {
+            "check": "xsd_conformance",
+            "status": "PASS",
+            "historical_before": {
+              "passed": 3
+            },
+            "before": {
+              "passed": 6,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 6
+            },
+            "after": {
+              "passed": 6,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 6
+            },
+            "exit_code": 0,
+            "command": [
+              "powershell",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "tools/evaluate_ladder_xml.ps1",
+              "-Folder",
+              "30_templates\\00_conformance",
+              "-Expected",
+              "6",
+              "-ReportPath",
+              "tracking\\ladder_xml_validation.json"
+            ],
+            "started_at": "2026-12-09T11:22:48.871863+07:00",
+            "finished_at": "2026-12-09T11:22:50.894297+07:00",
+            "report": "tracking/ladder_xml_validation.json",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/03_xsd_conformance.json"
+          },
+          {
+            "check": "xsd_g01",
+            "status": "PASS",
+            "historical_before": {
+              "passed": 6
+            },
+            "before": {
+              "passed": 6,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 6
+            },
+            "after": {
+              "passed": 6,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 6
+            },
+            "exit_code": 0,
+            "command": [
+              "powershell",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "tools/evaluate_ladder_xml.ps1",
+              "-Folder",
+              "30_templates\\G01_basic",
+              "-Expected",
+              "6",
+              "-ReportPath",
+              "tracking\\template_xml_validation.json"
+            ],
+            "started_at": "2026-12-09T11:22:50.895244+07:00",
+            "finished_at": "2026-12-09T11:22:52.650604+07:00",
+            "report": "tracking/template_xml_validation.json",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/04_xsd_g01.json"
+          },
+          {
+            "check": "xsd_g02",
+            "status": "PASS",
+            "historical_before": {
+              "passed": 10
+            },
+            "before": {
+              "passed": 10,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 10
+            },
+            "after": {
+              "passed": 10,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 10
+            },
+            "exit_code": 0,
+            "command": [
+              "powershell",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "tools/evaluate_ladder_xml.ps1",
+              "-Folder",
+              "30_templates\\G02_timer_counter",
+              "-Expected",
+              "10",
+              "-ReportPath",
+              "tracking\\template_xml_validation_g02.json"
+            ],
+            "started_at": "2026-12-09T11:22:52.651656+07:00",
+            "finished_at": "2026-12-09T11:22:54.393590+07:00",
+            "report": "tracking/template_xml_validation_g02.json",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/04_xsd_g02.json"
+          },
+          {
+            "check": "xsd_g03",
+            "status": "PASS",
+            "historical_before": {
+              "passed": 8
+            },
+            "before": {
+              "passed": 8,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 8
+            },
+            "after": {
+              "passed": 8,
+              "schema": "PLCopen TC6 2.01",
+              "xsd_sha256": "591B92BA65018A77C32AB9E606ABF27BD810CB1F7761D972A85689531C51E20F",
+              "results": 8
+            },
+            "exit_code": 0,
+            "command": [
+              "powershell",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "tools/evaluate_ladder_xml.ps1",
+              "-Folder",
+              "30_templates\\G03_sequence",
+              "-Expected",
+              "8",
+              "-ReportPath",
+              "tracking\\template_xml_validation_g03.json"
+            ],
+            "started_at": "2026-12-09T11:22:54.394319+07:00",
+            "finished_at": "2026-12-09T11:22:56.017260+07:00",
+            "report": "tracking/template_xml_validation_g03.json",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/04_xsd_g03.json"
+          },
+          {
+            "check": "analog_reexport_sha256",
+            "status": "PASS",
+            "examples": [
+              "analog_scale_int",
+              "analog_compare_alarm",
+              "analog_real_math"
+            ],
+            "formats": [
+              "program.st",
+              "program.fx3u.il",
+              "program.plcopen.xml",
+              "siemens_lad.md"
+            ],
+            "matched": 12,
+            "total": 12,
+            "differences": [],
+            "originals_unchanged": true,
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/05_export_hashes.json; tools/ladder_ir.py dòng 405-416"
+          },
+          {
+            "check": "git_diff_and_write_scope",
+            "status": "PASS",
+            "baseline_dirty": true,
+            "files_before": 2313,
+            "files_after": 2315,
+            "tracked_diff_before": {
+              "files": 14,
+              "insertions": 1881,
+              "deletions": 46
+            },
+            "tracked_diff_after": {
+              "files": 14,
+              "insertions": 1881,
+              "deletions": 46
+            },
+            "report_content_changes_this_run": [],
+            "regenerated_byte_identical_reports": [
+              "tracking/ladder_validation.json",
+              "tracking/ladder_xml_validation.json",
+              "tracking/template_validation.json",
+              "tracking/template_xml_validation.json",
+              "tracking/template_xml_validation_g02.json",
+              "tracking/template_xml_validation_g03.json"
+            ],
+            "parallel_changes": [
+              {
+                "file": "tracking/_parallel/S36_B/_review/2858fe1bb0a9_268.png",
+                "change": "modified",
+                "before_sha256": "58db93e92a5eaaacb0da3284483a0749b7259761cc582836ce261a6066917f7d",
+                "after_sha256": "f1ad97ceb313ebf060043ea4e231a7f16e02f35d368b3b512e37a98986cc861e"
+              },
+              {
+                "file": "tracking/_parallel/S36_B/_review/2858fe1bb0a9_269.png",
+                "change": "modified",
+                "before_sha256": "5a518469282a5e126e4d5cfbf21fe1b87883472dc8948b705b33b9fe8d4521ad",
+                "after_sha256": "56d44b7dfb9ede135dc7a4130bda6e6c3f1c307dfb337a1b1381d490ccc8bdef"
+              },
+              {
+                "file": "tracking/_parallel/S36_B/_review/2858fe1bb0a9_92.png",
+                "change": "modified",
+                "before_sha256": "5010f7a5f52f6ea5ecd0f4cbcc7d20fb03122e7a9982088382e2d5ba22d80576",
+                "after_sha256": "9fb7918e10946e5849e4a39c08995483f574d3431c74716b943ee2a50f4bceda"
+              },
+              {
+                "file": "tracking/_parallel/S36_C/reviewed.diff",
+                "change": "added",
+                "before_sha256": null,
+                "after_sha256": "0a9a16a9205038ba8abf327c30bacc928f5577c70fe58dd2bef6729f20cb96f4"
+              },
+              {
+                "file": "tracking/_parallel/S36_C/source_hashes.json",
+                "change": "added",
+                "before_sha256": null,
+                "after_sha256": "e0c2d6fecac63e4f0c2091216bf14886b0695b99fff3d47be417429ffc2c9d26"
+              }
+            ],
+            "unexpected_changes": [],
+            "source_files_unchanged": 2087,
+            "infra_files_unchanged": 135,
+            "protected_files_unchanged": true,
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/06_change_audit.json; tracking/_parallel/S36_D/rerun_20261209T112138/git_after_diff_stat.txt"
+          },
+          {
+            "check": "encoding_scan",
+            "status": "PASS",
+            "pattern": "[0-9A-Za-z]\\?[0-9A-Za-z]",
+            "files_scanned": 31,
+            "raw_match_lines": 0,
+            "legitimate_exclusions": 0,
+            "decode_errors": 0,
+            "engines": [
+              "GNU grep PCRE via -f",
+              "Python re"
+            ],
+            "grep_exit_code": 1,
+            "control_passed": true,
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/07_encoding_scan.json"
+          }
+        ],
+        "issues": [
+          {
+            "severity": "low",
+            "file": "tools/evaluate_ladder_xml.ps1",
+            "detail": "Mặc định Expected=3 trong khi thư mục conformance có 6 XML. Gọi mặc định sẽ trượt điều kiện đếm. Lượt thực thi dùng -Expected 6 theo yêu cầu và đạt 6/6 PASS.",
+            "evidence": "tools/evaluate_ladder_xml.ps1 dòng 2 ($Expected = 3), dòng 9 (duyệt XML), dòng 17 (kiểm số lượng); tracking/_parallel/S36_D/rerun_20261209T112138/03_xsd_conformance.json liệt kê 6 XML",
+            "confidence": "high",
+            "certainty": "Cao, đối chiếu trực tiếp mã nguồn và số XML. Kết luận về lệnh mặc định dựa trên mã, lệnh chạy thực tế có -Expected 6."
+          }
+        ],
+        "historical_baseline_note": "Bản lưu trước lần chạy đầu ghi Ladder 107 PASS/3 ví dụ và XSD conformance 3 PASS. Đầu lượt xác nhận hiện tại đã là 140 PASS/6 ví dụ và 6 XSD. Lượt hiện tại giữ các số liệu này.",
+        "observations": [
+          {
+            "detail": "Báo cáo Ladder có session S06 do nhãn cố định trong công cụ. Log mới ghi thời điểm chạy thực tế.",
+            "evidence": "tools/evaluate_ladder.py dòng 296; tracking/_parallel/S36_D/rerun_20261209T112138/02_evaluate_ladder.json"
+          },
+          {
+            "detail": "Lượt dò file ban đầu gặp CommandNotFoundException khi gọi rg. Đã dùng pathlib để tìm và đọc file.",
+            "evidence": "Kết quả codex_exec chunk 9c6a36, rg: The term rg is not recognized as the name of a cmdlet, function, script file, or operable program."
+          },
+          {
+            "detail": "Dùng grep -rnP -f để truyền nguyên văn pattern. Mẫu kiểm chứng ab, a?b, 123 chỉ khớp a?b. Python re xác nhận cùng kết quả trên 31 file.",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/07_encoding_scan.json"
+          },
+          {
+            "detail": "Git trả exit code 0 và có cảnh báo Permission denied khi đọc C:/Users/PKT/.config/git/ignore. Đã giữ stdout/stderr trong snapshot.",
+            "evidence": "tracking/_parallel/S36_D/rerun_20261209T112138/before.json và after.json, trường git"
+          }
+        ],
+        "coverage_note": "Scan mặc định bao phủ G01-G03 và ba fixture core. Analog được kiểm schema, tham chiếu trang, export và XSD. Import/build IDE và PLC thực tế chưa được kiểm thử.",
+        "target_tested": false,
+        "environment": {
+          "PYTHONIOENCODING": "utf-8",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "audit_window": {
+          "before": "2026-12-09T11:21:38.383481+07:00",
+          "after": "2026-12-09T11:23:26.709670+07:00"
+        },
+        "evidence_directory": "tracking/_parallel/S36_D/rerun_20261209T112138",
+        "previous_report_copy": "tracking/_parallel/S36_D/rerun_20261209T112138/prior_report.md",
+        "previous_result_copy": "tracking/_parallel/S36_D/rerun_20261209T112138/prior_result.json",
+        "report": "tracking/_parallel/S36_D/report.md",
+        "final_verification": "tracking/_parallel/S36_D/rerun_20261209T112138/final_verification.json"
+      }
+    }
+  },
+  "claude_spot_check": {
+    "doc_id": "42ccf0ec3a21",
+    "pages": [
+      90,
+      91,
+      280,
+      489,
+      519,
+      520,
+      663,
+      867
+    ],
+    "result": "khớp văn bản PDF; tr.519 \"The decimal part is cut\", tr.520 vừa \"rounded\" vừa M8021 \"cut\" (manual tự mâu thuẫn, profile chọn truncate); tr.520 dải -2,147,483,583..2,147,483,583"
+  },
+  "fixes": [
+    {
+      "issue": "literal_symbol_collision",
+      "file": "tools/evaluate_ladder.py",
+      "fix": "safe_expression sinh tên hằng tạm không trùng symbol đã khai báo",
+      "regression": "evaluate_ladder check literal_placeholder_no_shadow"
+    },
+    {
+      "issue": "scratch_export_227",
+      "file": "tools/ladder_ir.py",
+      "fix": "validator từ chối >226 so sánh REAL/rung (MAX_REAL_COMPARES_PER_RUNG), thông báo lỗi exporter rõ hơn; ghi giới hạn vào LADDER_IR_SPEC/ANALOG_V1_NOTES",
+      "regression": "real_compare_scratch_226_ok + reject_real_compare_scratch_227"
+    },
+    {
+      "issue": "common_mode_large_division_mutation",
+      "file": "tools/evaluate_ladder.py, 30_templates/00_conformance/analog_real_math/testcases.json",
+      "fix": "oracle độc lập Fraction cho quotient() + expect DQuot khi D=2147483647 và -2147483648 (chia -3)",
+      "regression": "đột biến x//y cho |x|>2^24 nay bị bắt ở cả testcase và quotient_oracle"
+    }
+  ],
+  "results_after_fix": {
+    "evaluate_ladder": 151,
+    "evaluate_templates_G01_G03": 654,
+    "analog_conformance": 52,
+    "xsd": {
+      "00_conformance": 6,
+      "G01": 6,
+      "G02": 10,
+      "G03": 8
+    }
+  },
+  "open_items": [
+    "INT/DINT truncate vs rounded (tr.519-520) cần xác nhận GX Works/PLC",
+    "Biên DINT bảo thủ cần thử sát biên trên target",
+    "Thứ tự bit DECMP và bảng applicability LIMIT: text mất bố cục, mức chắc chắn trung bình",
+    "D7000-D7999 không được cấu hình file register trên dự án đích",
+    "Chưa import/build IDE, chưa chạy PLC (software_checked)"
+  ]
+}

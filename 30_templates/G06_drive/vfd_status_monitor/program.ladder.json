@@ -1,0 +1,802 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_status_monitor",
+  "title": "Giám sát tần số, dòng và cảnh báo VFD",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "FreqOut",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CurrentOut",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Ack",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "FreqOutHz",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CurrentAmp",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AtSpeed",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "StallAlarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "OverCurrentWarn",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Always",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "FreqOutD",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqRefD",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Diff",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AbsDiff",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "FreqRefReal",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StallLimit",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StallCondition",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "OverCondition",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AckEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevAck",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AtSpeedTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "StallTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "CurrentTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "CommOK": "X002",
+      "DrvRunning": "X003",
+      "DrvFault": "X004",
+      "FreqOut": "D0",
+      "CurrentOut": "D1",
+      "FreqRef": "D2",
+      "Ack": "X005",
+      "FreqOutHz": "D4",
+      "CurrentAmp": "D6",
+      "AtSpeed": "Y000",
+      "StallAlarm": "Y001",
+      "OverCurrentWarn": "Y002",
+      "Always": "M0",
+      "Healthy": "M1",
+      "FreqOutD": "D8",
+      "FreqRefD": "D10",
+      "Diff": "D12",
+      "AbsDiff": "D14",
+      "FreqRefReal": "D16",
+      "StallLimit": "D18",
+      "StallCondition": "M2",
+      "OverCondition": "M3",
+      "AckEdge": "M4",
+      "PrevAck": "M5",
+      "AtSpeedTimer": "T0",
+      "StallTimer": "T1",
+      "CurrentTimer": "T2"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Always",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Always",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Healthy",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Healthy",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "INT_TO_REAL",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "FreqOut",
+        "dst": "FreqOutHz",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "FreqOutHz DIV",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "FreqOutHz",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "FreqOutHz",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "INT_TO_REAL",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "CurrentOut",
+        "dst": "CurrentAmp",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "CurrentAmp DIV",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "CurrentAmp",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "CurrentAmp",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "INT_TO_DINT",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_DINT",
+        "src": "FreqOut",
+        "dst": "FreqOutD",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "INT_TO_DINT",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_DINT",
+        "src": "FreqRef",
+        "dst": "FreqRefD",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Diff SUB",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "FreqOutD",
+        "in2": "FreqRefD",
+        "out": "Diff",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "AbsDiff := Diff",
+      "action": {
+        "kind": "move",
+        "src": "Diff",
+        "dst": "AbsDiff",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "AbsDiff SUB",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": {
+          "type": "DINT",
+          "value": 0
+        },
+        "in2": "Diff",
+        "out": "AbsDiff",
+        "condition": {
+          "op": "compare",
+          "operator": "LT",
+          "in1": "Diff",
+          "in2": {
+            "type": "DINT",
+            "value": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "AtSpeedTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "AtSpeedTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "AbsDiff",
+              "in2": {
+                "type": "DINT",
+                "value": 50
+              }
+            }
+          ]
+        },
+        "preset_ms": 1000
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "AtSpeed",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "AtSpeed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "AtSpeedTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "INT_TO_REAL",
+      "action": {
+        "kind": "convert",
+        "operator": "INT_TO_REAL",
+        "src": "FreqRef",
+        "dst": "FreqRefReal",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "FreqRefReal DIV",
+      "action": {
+        "kind": "math",
+        "operator": "DIV",
+        "in1": "FreqRefReal",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "FreqRefReal",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "StallLimit MUL",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "FreqRefReal",
+        "in2": {
+          "type": "REAL",
+          "value": 0.2
+        },
+        "out": "StallLimit",
+        "condition": {
+          "op": "contact",
+          "ref": "Always",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "StallCondition",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "StallCondition",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "FreqRef",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "FreqOutHz",
+              "in2": "StallLimit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "StallTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "StallTimer",
+        "input": {
+          "op": "contact",
+          "ref": "StallCondition",
+          "negated": false
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "OverCondition",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "OverCondition",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRunning",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "CurrentOut",
+              "in2": {
+                "type": "INT",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "CurrentTimer",
+      "action": {
+        "kind": "ton",
+        "instance": "CurrentTimer",
+        "input": {
+          "op": "contact",
+          "ref": "OverCondition",
+          "negated": false
+        },
+        "preset_ms": 2000
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "AckEdge",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "AckEdge",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Ack",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevAck",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "PrevAck",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "PrevAck",
+        "condition": {
+          "op": "contact",
+          "ref": "Ack",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "StallAlarm",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "StallAlarm",
+        "condition": {
+          "op": "contact",
+          "ref": "StallTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "StallAlarm",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "StallAlarm",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AckEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StallCondition",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "OverCurrentWarn",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "OverCurrentWarn",
+        "condition": {
+          "op": "contact",
+          "ref": "CurrentTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "OverCurrentWarn",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "OverCurrentWarn",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "AckEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverCondition",
+              "negated": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 687,
+      "page_end": 698
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 349,
+      "page_end": 353
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 922,
+      "page_end": 925
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 581
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "Sa bàn phần mềm; adapter VFD cập nhật ảnh đầu scan và nhận lệnh cuối scan.",
+    "100 ms/scan; cold-start không lưu trạng thái; StopOK và CommOK TRUE khi khoẻ.",
+    "Driver giám sát phản hồi liên tục và bỏ run khi mất truyền thông."
+  ]
+}

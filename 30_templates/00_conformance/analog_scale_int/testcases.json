@@ -1,0 +1,106 @@
+{
+  "template": "analog_scale_int",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "Guard = 1234",
+    "Clamped >= 0",
+    "Clamped <= 4000"
+  ],
+  "cases": [
+    {
+      "name": "scale and hold",
+      "steps": [
+        {
+          "expect_each": {
+            "Scale": 7,
+            "Quot": 12,
+            "Guard": 1234
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 2000,
+            "Divisor": 3
+          },
+          "expect_each": {
+            "Wide": 2000,
+            "Scale": 50,
+            "Quot": 666,
+            "Prod": 3392,
+            "Clamped": 2000
+          }
+        },
+        {
+          "in": {
+            "Raw": 4000
+          },
+          "expect_each": {
+            "Scale": 100
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "Raw": 0,
+            "Divisor": 0
+          },
+          "scans": 2,
+          "expect_each": {
+            "Scale": 100,
+            "Quot": 1333
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "expect_each": {
+            "Scale": 0,
+            "Quot": 1333
+          }
+        }
+      ]
+    },
+    {
+      "name": "signed truncation and wrap",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": -7,
+            "Divisor": 3
+          },
+          "expect_each": {
+            "Wide": -7,
+            "Quot": -2,
+            "Clamped": 0
+          }
+        },
+        {
+          "in": {
+            "Raw": 32767,
+            "Divisor": -3
+          },
+          "expect_each": {
+            "Sum": -32768,
+            "Diff": 32766,
+            "Quot": -10922,
+            "Clamped": 4000
+          }
+        },
+        {
+          "in": {
+            "Raw": -32768,
+            "Divisor": -1
+          },
+          "expect_each": {
+            "Quot": -32768,
+            "Diff": 32767
+          }
+        }
+      ]
+    }
+  ]
+}

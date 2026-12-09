@@ -1,0 +1,341 @@
+{
+ "session": "S38",
+ "date": "2026-12-09",
+ "phase": "GĐ 6.5 Truyền thông Modbus",
+ "codex": "5 luồng, chatgpt-web/gpt-6-sol xhigh qua cầu nối codex-chatgpt-web. D bị ngắt ở câu trả lời cuối (600 s) nhưng đã ghi đủ bàn giao.",
+ "design": "Ladder-IR không có lệnh truyền thông: mẫu mô hình tầng ứng dụng quanh driver Modbus trừu tượng (input Done/Error/Busy/dữ liệu, output Req); vendor_comm.md viết tay ánh xạ sang lệnh thật.",
+ "lanes": {
+  "A": {
+   "templates": [
+    "rtu_master_poll_cycle",
+    "rtu_timeout_retry"
+   ],
+   "notes_md": "# S38 - Luồng A - G05 Modbus RTU master\n\n## Phạm vi bàn giao\n\n- `rtu_master_poll_cycle`: scheduler 3 request trên một driver RTU, luân phiên 1 -> 2 -> 3 -> 1, TON nghỉ 200 ms, validity riêng cho từng slot.\n- `rtu_timeout_retry`: watchdog 500 ms, CTU 3 lần thử tổng cộng, CommFault latch, Ack chỉ có hiệu lực sau một Done tốt kế tiếp; sau trip vẫn thăm dò để hỗ trợ phục hồi.\n- Mức `software_checked` cho học tập/sa bàn, không thử CPU hoặc IDE thật.\n\n## Nguồn đã tự đọc (số trang PDF 1-based)\n\n| doc_id | Trang | Nội dung dùng |\n|---|---|---|\n| `85a91e278b26` | 7-8, 10, 13 | RTU broadcast không phản hồi, turnaround, t3.5 và điều kiện inter-frame |\n| `f80d0d7132fd` | 47-48 | Exception response khác timeout và bảng exception |\n| `2276624772d5` | 726-729 | FX3U ADPRW, chân và function 03/04/06, giới hạn firmware |\n| `31932c6bc71b` | 1113-1115 | FX5 ADPRW 6/8 operands, d2 trạng thái 3 bit |\n| `59d55abddfe3` | 540 | FX5 RTU CRC và function 03/04/06 |\n| `2858fe1bb0a9` | 1070-1076 | MB_COMM_LOAD, MB_MASTER, các chân, lifecycle và STATUS |\n| `42ccf0ec3a21` | qua `20_structured/schemas/CONVERSION_RULES.md` | Ánh xạ timer/CTU/compare/move nền Ladder-IR; đã đọc quy tắc chuyển đổi |\n\nTài liệu `ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`, mẫu G04 threshold và README G02 đã được đối chiếu trước khi tạo chương trình. Không mở database `60_index/library.db`.\n\n## Quyết định và hợp đồng driver\n\n`DrvReq` là mức giữ TRUE trong khi `Active`. Driver phát Done hoặc Error một scan, có Busy và thực thi một request tại một thời điểm. Driver latch chỉ số và dữ liệu khi Req lên cạnh, chỉ nhận request mới sau Req xuống và Busy FALSE, phải hỗ trợ abort sau Enable OFF. Cấu hình slave/function/address và kiểm CRC thuộc adapter. `DrvDone`/`DrvError` không đồng thời trong hợp đồng; nếu cùng TRUE, rung ưu tiên Error. `ReqIndex` 1..3 ở mẫu poll và cố định 1 ở mẫu retry. `DataValid_n` chỉ phản ánh lần Done/Error gần nhất của slot, mất hiệu lực khi Enable FALSE. Retry có `DataValid` tương tự.\n\nTON 200 ms là nghỉ ứng dụng ở scan 100 ms, **không thay** t3.5 trong bộ truyền nối tiếp. Timeout 500 ms là watchdog tầng ứng dụng giả định driver hoàn tất trước giới hạn này. Khi port thật đã cấu hình timeout/retry nội bộ, cần đồng bộ ngân sách thời gian và số lần thử. CTU bão hòa 3, CommFault chốt sau lỗi thứ ba. Bộ đếm lỗi INT bão hòa 32767. Ack sớm không xóa CommFault. Enable tắt bỏ Req, dừng timer và trả poll về slot 1, vẫn giữ CommFault ở mẫu retry.\n\n## Kiểm thử\n\n| Mẫu | Validate | Export | Evaluate | XSD | Đột biến |\n|---|---|---|---|---|---|\n| `rtu_master_poll_cycle` | VALID | EXPORTED | PASS | 1/1 | 4/4 bắt được |\n| `rtu_timeout_retry` | VALID | EXPORTED | PASS | 1/1 | 4/4 bắt được |\n\nHai mẫu kết hợp có **41 checks** trong `evaluate_templates.py --group G05_comm --only rtu_master_poll_cycle rtu_timeout_retry --no-report`. Kết quả đột biến chi tiết và scan đầu tiên bắt lỗi trong `mutations.json`. XSD chi tiết ở `xsd_rtu_master_poll_cycle.json` và `xsd_rtu_timeout_retry.json`. Mỗi template có file nguồn IR, testcase, README, vendor_comm và bốn file exporter.\n\n## Điểm cần người duyệt\n\n- Cần kiểm mapping module `FX3U-485ADP-MB` theo model CPU, chân trạng thái/giữ cờ ADPRW thực tế và phiên bản firmware; manual đã đọc xác nhận ADPRW nhưng chưa xác nhận riêng module này.\n- Cần kiểm bit thứ tự trạng thái d2 của FX5, cấu hình port/channel và trạng thái khi abort.\n- Cần kiểm kiểu/chân và lifecycle MB_COMM_LOAD theo version, ghép `STATUS` WORD sang `DrvErrCode` INT, đảm bảo `RETRIES` nội bộ không nhân số lượt thử.\n- CODESYS chưa có manual Modbus trong kho; tên FB/chân và triển khai adapter cần xác minh.\n- Chưa chạy build/import PLCopen trên IDE hãng hay thử timing trên phần cứng. Không dùng ví dụ này để điều khiển thiết bị thật.\n",
+   "readme_rows": "| Mẫu | Chức năng | Driver/hãng | Bất biến chính |\n|---|---|---|---|\n| [rtu_master_poll_cycle](rtu_master_poll_cycle/README.md) | Poll 3 slot RTU vòng tròn với TON nghỉ 200 ms và DataValid riêng | Một driver; FX3U ADPRW, FX5 ADPRW, S7-1200 MB_MASTER | Chỉ một request; Req tắt khi Disable; slot 1..3; lỗi không đánh dấu valid |\n| [rtu_timeout_retry](rtu_timeout_retry/README.md) | Watchdog 500 ms, tối đa 3 lần thử, chốt lỗi và thăm dò phục hồi | Một driver; FX3U ADPRW, FX5 ADPRW, S7-1200 MB_MASTER | Req tắt khi Disable; lỗi chốt đến Ack sau Done tốt; timeout và driver error riêng |\n",
+   "mutations": {
+    "mutations": [
+     {
+      "template": "rtu_master_poll_cycle",
+      "mutation": 1,
+      "caught": true,
+      "evidence": "mut_1_case_0 step 4 scan 9: DrvReq=False expected True"
+     },
+     {
+      "template": "rtu_master_poll_cycle",
+      "mutation": 2,
+      "caught": true,
+      "evidence": "mut_2_case_0 step 2 scan 4: ReqIndex=3 expected 2"
+     },
+     {
+      "template": "rtu_master_poll_cycle",
+      "mutation": 3,
+      "caught": true,
+      "evidence": "mut_3_case_0 step 2 scan 4: DataValid_1=False expected True"
+     },
+     {
+      "template": "rtu_master_poll_cycle",
+      "mutation": 4,
+      "caught": true,
+      "evidence": "mut_4_case_0 step 0 scan 0: DrvReq=False expected True"
+     },
+     {
+      "template": "rtu_timeout_retry",
+      "mutation": 1,
+      "caught": true,
+      "evidence": "mut_1_case_1 step 2 scan 6: AppTimeout=False expected True"
+     },
+     {
+      "template": "rtu_timeout_retry",
+      "mutation": 2,
+      "caught": true,
+      "evidence": "mut_2_case_0 step 5 scan 13: CommFault=False expected True"
+     },
+     {
+      "template": "rtu_timeout_retry",
+      "mutation": 3,
+      "caught": true,
+      "evidence": "mut_3_case_0 step 6 scan 18: CommFault=False expected True"
+     },
+     {
+      "template": "rtu_timeout_retry",
+      "mutation": 4,
+      "caught": true,
+      "evidence": "mut_4_case_0 step 1 scan 1: FailureCount=0 expected 1"
+     }
+    ],
+    "caught": 8,
+    "total": 8
+   }
+  },
+  "B": {
+   "templates": [
+    "tcp_client_cyclic",
+    "comm_heartbeat"
+   ],
+   "notes_md": "# Bàn giao S38 - GĐ 6.5 - luồng B\n\n## Phạm vi\n\n- `tcp_client_cyclic`: client Modbus TCP, TON 500 ms, kết nối/ngắt, khóa Busy, snapshot Done, ba lỗi liên tiếp gây LinkFault.\n- `comm_heartbeat`: phát heartbeat INT theo TON 1 s với wrap 1000, lấy mẫu đối tác khi Done và phát LinkLost/SafeStateReq khi 3 s không đổi.\n- Mỗi mẫu có JSON nguồn, testcase, README, vendor_comm và bốn file xuất tự động. Chỉ ghi hai thư mục mẫu thuộc luồng B và `tracking/_parallel/S38_B`.\n\n## Nguồn đã mở và đối chiếu\n\n| doc_id | Trang PDF 1-based đã xem | Nội dung xác nhận |\n|---|---|---|\n| `2858fe1bb0a9` | 1053–1058 | MB_CLIENT REQ/DISCONNECT, chân, DONE/ERROR một scan, FC03 và FC06, DB buffer, Connected, timeout STATUS 80C8 |\n| `475b34cc120d` | 71–76 | FX5 ModbusTcp_ClientRead, các chân và phạm vi 1–125 word, mở/đóng i_bEN, hoàn tất, lỗi và phục hồi do người lập trình |\n| `065d71170475` | 10–12 | TCP connection management, khuyến nghị giữ kết nối và port 502 |\n| `42ccf0ec3a21` | 251 (đã mở nguồn gốc) | MOV sao chép word và EN tắt giữ giá trị đích |\n\nĐã đọc `ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`, JSON/testcase G04 `threshold_alarm_hysteresis` và README G02. Không sử dụng `library.db`.\n\n## Quyết định thiết kế và driver\n\n- Profile analog_v1 1.1, một scan 100 ms; các biến BOOL driver ở input/output và dữ liệu 16-bit ở INT. Không giả lập lệnh Modbus trong IR.\n- Driver bắt `DrvReq` xung một scan, `DrvBusy` khi đang chạy; `DrvDone`/`DrvError` có hiệu lực đúng một scan, loại trừ nhau. Tối đa một transaction Modbus đang thực hiện. Snapshot chỉ được chép trên Done. Timeout cấp driver quy thành Error.\n- TCP dùng `ConnReq` giữ mức theo Enable, `DisconnectReq` giữ mức theo NOT Enable; driver cung cấp `Connected`. Timer 500 ms có một scan nhả TON. Chuỗi lỗi được chặn trên 3, Done và Enable-off xóa lỗi.\n- Heartbeat dùng xung chu kỳ để driver ghi TxHeartbeat rồi đọc PeerHb theo thứ tự. `PeerValid` có hiệu lực sau lần đọc thành công đầu. TON 3000 ms reset khi giá trị thay đổi. `SafeStateReq` theo LinkLost, ứng dụng bên ngoài quyết định dừng.\n- FX3U liên quan ADPRW/485ADP-MB chỉ ghi hướng tham khảo, cần kiểm chi tiết manual `2276624772d5` tr.726–729. Không khẳng định TCP trên FX3U. CODESYS Modbus **chưa có nguồn trong kho**.\n\n## Kiểm tra\n\n| Mẫu | Validate | Export | Evaluator | XSD | Đột biến |\n|---|---|---|---|---|---|\n| tcp_client_cyclic | VALID | 4 file | PASS | PASS 1/1 | 4/4 bị bắt |\n| comm_heartbeat | VALID | 4 file | PASS | PASS 1/1 | 4/4 bị bắt |\n\nLệnh evaluator `python tools/evaluate_templates.py --group G05_comm --only tcp_client_cyclic comm_heartbeat --no-report` báo **35 checks / 2 templates**. Hai báo cáo XSD là `xsd_tcp_client_cyclic.json`, `xsd_comm_heartbeat.json`. `mutations.json` ghi nguyên nhân từng mutant bị bắt, thư mục `mut/` được dọn sau kiểm tra. Chạy với `PYTHONIOENCODING=utf-8` và `PYTHONDONTWRITEBYTECODE=1`.\n\n## Cần người duyệt\n\n- Adapter theo từng PLC thật, địa chỉ mapping, IP/port, connection ID và buffer DB. Cần đối chiếu bước reset `i_bEN` FX5 gây đóng kết nối và giải pháp nối tầng driver với hợp đồng mẫu.\n- Phạm vi heartbeat khi chưa có mẫu Done ban đầu: watchdog chỉ bắt đầu sau đọc thành công đầu tiên; hệ thống phải thêm giám sát khởi tạo từ driver nếu muốn báo mất liên lạc trước thời điểm đó.\n- Logic mô phỏng có giới hạn scan 100 ms, không thay thế bản build/import IDE, network timing và thử nghiệm mục tiêu.\n",
+   "readme_rows": "| Mẫu | Chức năng | Driver/hãng | Bất biến chính |\n|---|---|---|---|\n| [tcp_client_cyclic](tcp_client_cyclic/README.md) | Đọc holding register mỗi 500 ms và bắt 3 lỗi liên tiếp | Driver Modbus TCP; S7-1200 MB_CLIENT; FX5 TCP ClientRead | `ErrorStreak` 0..3; không đồng thời đọc và ngắt; dữ liệu chỉ chép khi Done |\n| [comm_heartbeat](comm_heartbeat/README.md) | Ghi heartbeat INT và giám sát đối tác không đổi 3 s | Driver ghi/đọc tuần tự; S7-1200 MB_CLIENT; FX5 cần FB ghi | `TxHeartbeat` 0..1000; SafeStateReq khi LinkLost |\n",
+   "mutations": {
+    "total": 8,
+    "caught": 8,
+    "results": [
+     {
+      "template": "tcp_client_cyclic",
+      "mutation": "bỏ khóa Busy ở yêu cầu đọc",
+      "rung": 5,
+      "caught": true,
+      "evidence": "mut_tcp_client_cyclic_0 step 0 scan 5: DrvReq=True expected False"
+     },
+     {
+      "template": "tcp_client_cyclic",
+      "mutation": "chép AppData cả khi chưa Done",
+      "rung": 10,
+      "caught": true,
+      "evidence": "mut_tcp_client_cyclic_1 step 0 scan 0: AppData=10 expected 0"
+     },
+     {
+      "template": "tcp_client_cyclic",
+      "mutation": "báo LinkFault từ 2 lỗi",
+      "rung": 15,
+      "caught": true,
+      "evidence": "mut_tcp_client_cyclic_2 step 2 scan 2: LinkFault=True expected False"
+     },
+     {
+      "template": "tcp_client_cyclic",
+      "mutation": "không xóa ErrorStreak trên Done",
+      "rung": 13,
+      "caught": true,
+      "evidence": "mut_tcp_client_cyclic_2 step 0 scan 0: ErrorStreak=0 expected 1"
+     },
+     {
+      "template": "comm_heartbeat",
+      "mutation": "chu kỳ heartbeat đổi sang 2 giây",
+      "rung": 1,
+      "caught": true,
+      "evidence": "mut_comm_heartbeat_1 step 1 scan 24: TxHeartbeat=1 expected 2"
+     },
+     {
+      "template": "comm_heartbeat",
+      "mutation": "không cập nhật giá trị đối tác",
+      "rung": 7,
+      "caught": true,
+      "evidence": "mut_comm_heartbeat_0 step 0 scan 0: LastPeer=0 expected 1"
+     },
+     {
+      "template": "comm_heartbeat",
+      "mutation": "timeout đối tác đổi sang 4 giây",
+      "rung": 10,
+      "caught": true,
+      "evidence": "mut_comm_heartbeat_0 step 2 scan 32: LinkLost=False expected True"
+     },
+     {
+      "template": "comm_heartbeat",
+      "mutation": "cờ SafeStateReq bị đảo",
+      "rung": 12,
+      "caught": true,
+      "evidence": "mut_comm_heartbeat_0 step 0 scan 0: invariant not SafeStateReq or LinkLost"
+     }
+    ]
+   }
+  },
+  "C": {
+   "templates": [
+    "slave_command_handshake",
+    "slave_setpoint_status"
+   ],
+   "notes_md": "# S38 - GĐ 6.5 - Luồng C - bàn giao\n\n## Phạm vi\n\n- `slave_command_handshake` - SCADA ghi CmdCode/CmdSeq, chỉ xử lý khi seq mới, trả AckSeq/CmdResult, Running tự giữ, ResetFaultPulse một scan; watchdog Heartbeat/CmdSeq 3000 ms và StopOnLoss.\n- `slave_setpoint_status` - kiểm 0..1000, chỉ nhận khi Remote và Enable, giữ SP khi sai, mã hóa StatusWord bằng tổng 1/2/4/8.\n- Cả hai có `program.ladder.json`, `testcases.json`, `README.md`, `vendor_comm.md` và bốn file xuất tự động.\n\n## Nguồn đã mở trong kho (trang PDF 1-based)\n\n- `f80d0d7132fd` tr.47-48 - exception response, exception code.\n- `2858fe1bb0a9` tr.997, 1061-1063 - MB_SERVER, kết nối, HR_Start_Offset; tr.1070, 1075, 1080, 1083 - RTU và MB_SLAVE.\n- `e01b21f7169d` tr.494-495, 500, 503 - MBUS_INIT, vùng HR/VW và MBUS_SLAVE.\n- `59d55abddfe3` tr.540, 550, 866, 920-921 - RTU frame, thiết bị Modbus, timeout/exception, ghi HR.\n- Đã đọc `ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`, `CONVERSION_RULES.md`, ví dụ `threshold_alarm_hysteresis` và README nhóm G02.\n\n## Hợp đồng và quyết định\n\nInput PLC là ảnh vùng holding register do driver server cập nhật trước scan. Output được driver đưa lại vào HR sau scan. Một giao dịch được xử lý tuần tự, ảnh word ổn định trong scan. Dữ liệu từ master được giữ đến lần ghi kế tiếp. Hai ví dụ slave không phát DrvReq, không dùng Done/Error. Nếu driver vật lý có tín hiệu Done/Error, tích hợp bằng ảnh dữ liệu nhất quán sau khi giao dịch xong. Mã kết quả ứng dụng tách biệt exception protocol.\n\n`CmdSeq=0` tại cold start nên master phải đổi seq trước lệnh đầu. `CmdCode=2` được nhận dù Fault hoặc LocalStopOK FALSE, miễn Enable TRUE. `ResetFaultPulse` báo yêu cầu reset, không tự xóa input Fault. Watchdog reset bởi đổi CmdSeq hoặc Heartbeat, `StopOnLoss` quyết định dừng; không tự khởi động lại khi phục hồi. `SpReject` đánh dấu request sai hoặc không ở Remote. `StatusWord` bằng 0 khi Enable FALSE. Ranh giới setpoint là đơn vị ví dụ.\n\n## Kiểm thử\n\n- Validate 2/2 VALID, export 2/2 EXPORTED (bốn file sinh mỗi mẫu).\n- `python tools/evaluate_templates.py --group G05_comm --only slave_command_handshake slave_setpoint_status --no-report` - PASS 43 check, 2 mẫu, 7 cases.\n- PLCopen XML XSD - PASS 1/1 cho từng mẫu. Báo cáo `xsd_slave_command_handshake.json`, `xsd_slave_setpoint_status.json`.\n- Đột biến logic - 8/8 bị test bắt (4/mẫu). Chi tiết `mutations.json`. Thư mục `mut/` đã xóa.\n\n## Cần người duyệt\n\n- Tích hợp thực tế cần xác nhận tính nguyên tử cặp CmdCode/CmdSeq, địa chỉ HR, chu kỳ scan, timeout và điều kiện restart.\n- Chữ ký/chân FB theo firmware và IDE cho MB_SERVER/MB_SLAVE, MBUS_SLAVE, cấu hình slave FX5 cần kiểm. FX3U ADPRW là hướng master nên chưa có cấu hình slave FX3U được xác thực từ nguồn đã đọc.\n- CODESYS Modbus chưa có nguồn trong kho, tên FB và chân phải kiểm sau.\n- Mức `software_checked` chỉ cho scan model/export/XSD, chưa build hoặc chạy CPU hãng.\n",
+   "readme_rows": "| Mẫu | Chức năng | Driver/hãng | Bất biến chính |\n|---|---|---|---|\n| [slave_command_handshake](slave_command_handshake/README.md) | Handshake lệnh SCADA, chống lặp CmdSeq và giám sát heartbeat | S7-1200 / FX5 / S7-200 SMART | CmdSeq mới tạo một lệnh; Stop luôn được nhận; Start chỉ khi không Fault và LocalStopOK. Mất master sau 3 s, tùy StopOnLoss. |\n| [slave_setpoint_status](slave_setpoint_status/README.md) | Kiểm dải setpoint và mã hóa trạng thái cho SCADA | S7-1200 / FX5 / S7-200 SMART | SP chỉ cập nhật khi Enable và Remote và 0 <= SpRequest <= 1000. Mọi request không chấp nhận bật SpReject, giữ SpApplied cũ. |\n",
+   "mutations": {
+    "total": 8,
+    "caught": 8,
+    "results": [
+     {
+      "template": "slave_command_handshake",
+      "mutation": "start_code_wrong",
+      "detected": true,
+      "reason": "slave_command_handshake/start_code_wrong/0 step 0 scan 0: Running=False expected True"
+     },
+     {
+      "template": "slave_command_handshake",
+      "mutation": "stop_code_wrong",
+      "detected": true,
+      "reason": "slave_command_handshake/stop_code_wrong/0 step 0 scan 0: Running=False expected True"
+     },
+     {
+      "template": "slave_command_handshake",
+      "mutation": "blocked_result_wrong",
+      "detected": true,
+      "reason": "slave_command_handshake/blocked_result_wrong/1 step 0 scan 0: CmdResult=0 expected 2"
+     },
+     {
+      "template": "slave_command_handshake",
+      "mutation": "watchdog_too_slow",
+      "detected": true,
+      "reason": "slave_command_handshake/watchdog_too_slow/2 step 1 scan 32: MasterLost=False expected True"
+     },
+     {
+      "template": "slave_setpoint_status",
+      "mutation": "low_bound_wrong",
+      "detected": true,
+      "reason": "slave_setpoint_status/low_bound_wrong/0 step 0 scan 0: SpReject=True expected False"
+     },
+     {
+      "template": "slave_setpoint_status",
+      "mutation": "high_bound_wrong",
+      "detected": true,
+      "reason": "slave_setpoint_status/high_bound_wrong/0 step 1 scan 1: SpApplied=0 expected 1000"
+     },
+     {
+      "template": "slave_setpoint_status",
+      "mutation": "accept_remote_inverted",
+      "detected": true,
+      "reason": "slave_setpoint_status/accept_remote_inverted/0 step 1 scan 1: SpApplied=0 expected 1000"
+     },
+     {
+      "template": "slave_setpoint_status",
+      "mutation": "fault_bit_weight_wrong",
+      "detected": true,
+      "reason": "slave_setpoint_status/fault_bit_weight_wrong/1 step 0 scan 0: StatusWord=13 expected 11"
+     }
+    ]
+   }
+  },
+  "D": {
+   "templates": [
+    "meter_dint_word_order"
+   ],
+   "notes_md": "# S38 – GĐ 6.5 – luồng D – meter_dint_word_order\n\n## Phạm vi\n\nĐã tạo duy nhất mẫu `30_templates/G05_comm/meter_dint_word_order/`, gồm chương trình Ladder-IR `analog_v1` 1.1, test, README, `vendor_comm.md` và bốn file export chuẩn từ `tools/ladder_ir.py`. Đây là logic ứng dụng đọc đồng hồ qua **driver Modbus RTU trừu tượng**, phục vụ học tập và sa bàn.\n\n## Nguồn đã mở và đọc\n\nSố trang là marker `<!-- page: N -->` trong Markdown gốc, PDF 1-based.\n\n| doc_id | Trang | Nội dung dùng |\n|---|---|---|\n| `f80d0d7132fd` | 5–7, 11, 15–16 | Model holding register 16 bit, byte big-endian, FC03 và PDU address |\n| `2276624772d5` | 726–729 | FX3U ADPRW, FC03 và register đọc |\n| `33e7897fdc8f` | 28–29 | Ví dụ Mitsubishi ADPRW, buffer, cờ hoàn tất, ghép word; hình trích xuất thiếu một số nhãn |\n| `31932c6bc71b` | 1113–1115 | FX5 ADPRW sáu/tám toán hạng và ba bit trạng thái |\n| `475b34cc120d` | 71–76 | FX5 FB Modbus/TCP đọc, xung hoàn tất và phục hồi lỗi |\n| `2858fe1bb0a9` | 1070–1077 | MB_COMM_LOAD, MB_MASTER và chân, DONE/ERROR một scan |\n| `42ccf0ec3a21` | 251–253, 273–279, 338–339 | Chuyển word và DINT, toán học, ép kiểu |\n\nĐã đọc thêm ba schema note/rule trong `20_structured/schemas/`, mẫu G04 `threshold_alarm_hysteresis` và README nhóm G02. Không đọc database `60_index/library.db`.\n\n## Quyết định thiết kế\n\n- `DrvReq` xung một scan, driver nhận cạnh lên, chặn khi Busy/Done/Error. Driver mỗi lúc một request FC03 cho đúng hai holding register liên tiếp, chụp cả hai vào `RegHi`/`RegLo` và đưa Done hoặc Error lên một scan. Driver quản lý CRC, timeout/retry, địa chỉ, byte order từng word và tính nhất quán hai thanh ghi cùng response.\n- `DonePulse` có nhớ `DonePrev`, chỉ xử lý dữ liệu khi Enable và Done cạnh lên. `WordSwap` quyết định high/low word. INT_TO_DINT, Hi×65536, Lo âm cộng 65536 tạo DINT có dấu 32 bit, với wrap theo IR; không thao tác bit-level.\n- Bộ đếm kWh dùng `DINT_TO_REAL` và nhân 0.01, chỉ cập nhật khi Candidate được chấp nhận. Giá trị đầu tiên được nhận kể cả âm. Giá trị giảm thì bật `CounterRollback`, giữ số cũ. Các lần Done sau vẫn reset đồng hồ Stale để phản ánh độ mới của truyền thông.\n- `Stale` TRUE khi chưa có dữ liệu, Enable tắt hoặc 2 s không có Done mới. `CommFault` chốt lỗi từ driver và xóa sau Done hợp lệ. Địa chỉ/hệ số/model đồng hồ chưa có nguồn xác nhận, phải cấu hình tại adapter.\n- Scan thử 100 ms; timer 2000 ms. Cold-start không lưu. Không có giám sát reset/rollover thực của đồng hồ.\n\n## Kết quả kiểm tra\n\n| Hạng mục | Kết quả |\n|---|---|\n| `ladder_ir.py validate` | `VALID` |\n| `ladder_ir.py export` | `EXPORTED` đủ 4 file, không chỉnh tay |\n| `evaluate_templates.py --group G05_comm --only meter_dint_word_order --no-report` | PASS 26 checks, 1 mẫu, 8 case |\n| `evaluate_ladder_xml.ps1 ... -Expected 1` | XSD PASS 1/1, `xsd_meter_dint_word_order.json` |\n| Đột biến logic | 6/6 bị phát hiện, `mutations.json`; đã xóa thư mục `mut/` |\n\nCác tình huống test gồm bình thường, lỗi, timeout trước/sau ngưỡng 2 s, phục hồi, Enable OFF, Busy, Done một scan, không cập nhật khi chưa Done, WordSwap, low -1 và -32768, high âm, DINT MIN/MAX, rollback giữ giá trị cũ. Kiểm chéo mô hình ST/IL trên từng scan, invariant Req không đồng thời Busy/Done/Error.\n\n## Điểm cần người duyệt\n\n- Chọn model đồng hồ, địa chỉ PDU/slave, thứ tự hai word, ý nghĩa **signed/unsigned** của số 32 bit và hệ số kWh/count. Modbus chỉ chuẩn hóa word 16 bit; nếu thiết bị dùng UINT32 thay vì DINT có dấu, phải thay đổi mô hình.\n- Quy trình reset/wrap bộ đếm và cách xác nhận sau rollback. Đang giữ giá trị cuối không chấp nhận số giảm.\n- Thời gian poll, timeout và trạng thái Busy cụ thể theo driver để tránh lặp yêu cầu liên tục ở tầng tích hợp.\n- Xác minh bit trạng thái ADPRW FX3U/FX5, kết nối FX3U-485ADP-MB và địa chỉ buffer, tham số MB_MASTER, cấu hình thực tế trong GX Works/TIA. Hình mẫu `33e7897fdc8f` mất một số nhãn trong text, cần đối chiếu PDF gốc khi tích hợp.\n- CODESYS Modbus **chưa có nguồn trong kho**, cần chọn manual/library thực tế rồi mới viết adapter.\n\nMức xác nhận cuối `software_checked`. Chưa import/build IDE và chưa thử phần cứng.\n",
+   "readme_rows": "| Mẫu | Chức năng | Driver/hãng | Bất biến chính |\n|---|---|---|---|\n| [meter_dint_word_order](meter_dint_word_order/README.md) | Đọc 2 holding register FC03 và ghép DINT có WordSwap, scale kWh | Driver RTU trừu tượng; FX3U ADPRW, FX5 ADPRW, S7-1200 MB_MASTER; CODESYS cần nguồn | Chỉ nhận Done; rollback giữ giá trị cũ; Stale sau 2 s; một giao dịch tại một thời điểm |\n",
+   "mutations": {
+    "template": "meter_dint_word_order",
+    "mutations": [
+     {
+      "mutation": "mul_65535",
+      "caught": true,
+      "detected_by": {
+       "case": "ghép hai word và không cập nhật khi chưa Done",
+       "reason": "mul_65535 step 2 scan 4: EnergyCount=163838 expected 163840"
+      }
+     },
+     {
+      "mutation": "unsigned_low_65535",
+      "caught": true,
+      "detected_by": {
+       "case": "ghép hai word và không cập nhật khi chưa Done",
+       "reason": "unsigned_low_65535 step 2 scan 4: EnergyCount=163839 expected 163840"
+      }
+     },
+     {
+      "mutation": "swap_wrong_branch",
+      "caught": true,
+      "detected_by": {
+       "case": "ghép hai word và không cập nhật khi chưa Done",
+       "reason": "swap_wrong_branch step 2 scan 4: EnergyCount=-2147450880 expected 163840"
+      }
+     },
+     {
+      "mutation": "rollback_accept_lower",
+      "caught": true,
+      "detected_by": {
+       "case": "ghép hai word và không cập nhật khi chưa Done",
+       "reason": "rollback_accept_lower step 4 scan 6: EnergyCount=163840 expected 196612"
+      }
+     },
+     {
+      "mutation": "done_false_edge",
+      "caught": true,
+      "detected_by": {
+       "case": "ghép hai word và không cập nhật khi chưa Done",
+       "reason": "done_false_edge step 0 scan 0: Valid=True expected False"
+      }
+     },
+     {
+      "mutation": "stale_too_early",
+      "caught": true,
+      "detected_by": {
+       "case": "lỗi và timeout stale rồi phục hồi",
+       "reason": "stale_too_early step 2 scan 11: Stale=True expected False"
+      }
+     }
+    ],
+    "caught": 6,
+    "total": 6
+   }
+  },
+  "E": {
+   "templates": [
+    "comm_error_diagnostics"
+   ],
+   "notes_md": "# S38 - GĐ 6.5 - Luồng E\n\n## Phạm vi\n\nMột mẫu `comm_error_diagnostics` dưới `30_templates/G05_comm/comm_error_diagnostics/`, gồm Ladder-IR nguồn, testcases, README, vendor_comm và bốn bản export. Không đổi file ngoài phạm vi luồng E. Mục đích là mô phỏng/sa bàn học tập.\n\n## Nguồn đã trực tiếp đọc\n\n- `f80d0d7132fd` tr.47-48 - timeout so với exception, exception 01..04.\n- `2276624772d5` tr.726-729 - FX3U ADPRW, tham số và điều kiện phiên bản/cổng.\n- `59d55abddfe3` tr.865-866 - cờ/error register FX5 Modbus serial, 7010H, 7304H, 7309H, 730AH, 730DH, 730EH, 7311H và byte exception.\n- `2858fe1bb0a9` tr.979, 1053-1054, 1073-1078, 1082-1083 - S7-1200 MB_CLIENT, MB_MASTER, MB_SLAVE, STATUS và thời gian DONE/ERROR.\n- `e01b21f7169d` tr.528 - S7-200 SMART Modbus TCP exception và lỗi tham số.\n- `42ccf0ec3a21` tr.251-253 và `20_structured/schemas/CONVERSION_RULES.md` - MOVE INT, vùng địa chỉ; cùng với `ANALOG_V1_NOTES.md`, `LADDER_IR_SPEC.md`.\n- Mẫu tham khảo G04 `threshold_alarm_hysteresis` (ba file) và G02 `one_shot_toggle` cùng README nhóm G02.\n\n## Quyết định và hợp đồng\n\nDriver phát `DrvDone` / `DrvError` xung 1 scan, độc quyền, `ErrClass` ổn định trong scan Error, một request tại một thời điểm. Khi vi phạm và có Done + Error đồng thời, Done ưu tiên. Driver chuẩn hóa 0, 1..4, 10, 11, 20, khác; status 16#8xxx phải xét như WORD/UINT trước khi truyền INT đã chuẩn hóa. Lỗi cấu hình cấm retry trong lớp driver, chẩn đoán giữ ConfigAlarm đến ResetPB.\n\nNgưỡng AlarmN kẹp 1..10. CommAlarm chốt khi ConsecErr đạt ngưỡng, nhả sau Done hoặc ResetPB. ResetPB cạnh lên ưu tiên mọi sự kiện; Enable FALSE bỏ qua kết quả mới nhưng vẫn lấy mẫu bit nhớ tránh phát lại. Bộ đếm INT bão hòa 32767. Không dùng bit-level word, REAL EQ/NE hay DIV.\n\n## Kiểm tra\n\n| Kiểm tra | Kết quả |\n|---|---|\n| `ladder_ir.py validate` | VALID |\n| `ladder_ir.py export` | EXPORTED - 4 file tự sinh |\n| `evaluate_templates.py --group G05_comm --only comm_error_diagnostics --no-report` | PASS, 23 checks, 6 cases |\n| `evaluate_ladder_xml.ps1 -Folder 30_templates\\\\G05_comm\\\\comm_error_diagnostics -Expected 1` | XSD PASS 1/1; `xsd_comm_error_diagnostics.json` |\n| Đột biến logic | 5/5 bị test phát hiện; `mutations.json`; thư mục `mut/` đã xóa |\n\nCác ca phủ xung Error kéo dài, Done phục hồi, exception, timeout, CRC, cấu hình, unknown, ngưỡng thấp/cao, Enable tắt, reset cạnh lên, Done/Error đồng thời. Bất biến tính mỗi scan. Giới hạn bão hòa INT được kiểm tra bằng điều kiện rung và bất biến, **chưa chạy stress test đến giá trị 32767** do chi phí chạy đồng thời ST/IL cho 32767 sự kiện. Cần bổ sung stress test/kiểm CPU nếu dùng cho dự án thực.\n\n## Điểm cần người duyệt\n\n- Đối chiếu mã hoàn tất/timeout và cờ ADPRW FX3U theo cấu hình FX3U-485ADP-MB. Phần này ghi `cần kiểm`, không suy luận từ ENO.\n- Kiểm riêng FX5 ADPRW/TCP FB và S7-1200 MB_CLIENT STATUS exception theo phiên bản thư viện target. Bảng chỉ chuẩn hóa các mã đã đọc.\n- CODESYS Modbus **chưa có nguồn trong kho**. Cần manual FB cụ thể khi triển khai.\n- Chưa import/build GX Works, TIA Portal hoặc CODESYS, chưa kiểm trên PLC thật. Mức bàn giao `software_checked`.\n",
+   "readme_rows": "| Mẫu | Chức năng | Driver/hãng | Bất biến chính |\n|---|---|---|---|\n| [comm_error_diagnostics](comm_error_diagnostics/README.md) | Phân nhóm lỗi, đếm bão hòa, lỗi liên tiếp, alarm ngưỡng và cấu hình | Driver Modbus trừu tượng; FX3U ADPRW, FX5 RTU/TCP, S7-1200 MB_MASTER/MB_CLIENT, S7-200 SMART; CODESYS cần kiểm | Counter ≤ 32767, ConsecErr ≤ TotalErrors, CommAlarm chỉ khi ConsecErr ≥ clamp(N,1,10), reset cạnh lên ưu tiên |\n",
+   "mutations": {
+    "template": "comm_error_diagnostics",
+    "mutants": [
+     {
+      "mutation": "no_error_edge",
+      "description": "Bỏ kiểm tra ErrorPrev nên đếm lặp khi lỗi giữ nhiều scan.",
+      "caught": true,
+      "evidence": "no_error_edge:case_0 step 1 scan 1: TotalErrors=2 expected 1"
+     },
+     {
+      "mutation": "wrong_alarm_threshold",
+      "description": "Bật CommAlarm khi vượt thay vì đạt N.",
+      "caught": true,
+      "evidence": "wrong_alarm_threshold:case_0 step 3 scan 8: CommAlarm=False expected True"
+     },
+     {
+      "mutation": "no_done_clear",
+      "description": "Done không nhả CommAlarm.",
+      "caught": true,
+      "evidence": "no_done_clear:case_0 step 4 scan 9: invariant not CommAlarm or ConsecErr >= ClampedN"
+     },
+     {
+      "mutation": "wrong_timeout_group",
+      "description": "Timeout 10 bị phân loại vào unknown.",
+      "caught": true,
+      "evidence": "wrong_timeout_group:case_1 step 0 scan 0: TimeoutCount=0 expected 1"
+     },
+     {
+      "mutation": "config_alarm_from_frame",
+      "description": "Lỗi cấu hình không chốt ConfigAlarm.",
+      "caught": true,
+      "evidence": "config_alarm_from_frame:case_3 step 3 scan 10: ConfigAlarm=False expected True"
+     }
+    ],
+    "caught": 5,
+    "total": 5
+   }
+  }
+ },
+ "claude_checks": {
+  "validate": "8/8 VALID",
+  "evaluate_templates_G05": "168 passed / 8",
+  "evaluate_templates_all": "985 passed / 41",
+  "evaluate_ladder": "151",
+  "xsd": "8/8 tracking/template_xml_validation_g05.json",
+  "export_reproducible": "8/8 giống từng byte",
+  "mutations": "35/35 bị bắt (A 8, B 8, C 8, D 6, E 5)",
+  "encoding": "không có ? thay ký tự, không BOM",
+  "source_spot_check": [
+   "2858fe1bb0a9 tr.1053-1058 MB_CLIENT DONE/ERROR một scan, DISCONNECT, 80C8",
+   "2858fe1bb0a9 tr.1070-1077 MB_MASTER DONE/ERROR một scan, RETRIES→0x80C8, tr.1076 80C8 slave timeout",
+   "31932c6bc71b tr.1113-1115 FX5 ADPRW d2 chiếm 3 bit",
+   "2276624772d5 tr.726-727 ADPRW FX3U/FX3UC Ver.2.40, cấm chung cổng",
+   "f80d0d7132fd tr.47-48 exception 01-04",
+   "59d55abddfe3 tr.865-866 7304H CRC, 7309H timeout, 730AH exception, 7311H",
+   "e01b21f7169d tr.528 exception 0x01-0x04",
+   "475b34cc120d tr.71-76 ClientRead 1..125 word, i_bEN mở/đóng"
+  ],
+  "merge_fix": "Dòng templates_done của C và D để program.st ở cột codesys; đã sửa thành program.plcopen.xml."
+ },
+ "review_points": [
+  "Hợp đồng driver không đồng nhất: rtu_* giữ Req mức, tcp/heartbeat/meter phát xung; adapter thật phải tạo Done/Error 1 scan.",
+  "FX3U-485ADP-MB và cách giữ cờ ADPRW chưa có nguồn đã đọc – cần kiểm.",
+  "CODESYS Modbus chưa có manual trong kho.",
+  "Watchdog/retry ứng dụng phải tính cùng RESP_TO/RETRIES của lệnh thật.",
+  "Heartbeat chỉ giám sát sau lần đọc thành công đầu tiên.",
+  "meter: giả định DINT có dấu; thiết bị UINT32 cần đổi mô hình; rollback giữ giá trị cũ không có quy trình xác nhận reset đồng hồ.",
+  "slave: CmdCode/CmdSeq phải nguyên tử trong một giao dịch ghi; CmdSeq=0 lúc cold start.",
+  "comm_error_diagnostics: chưa stress test bão hoà 32767.",
+  "Mức software_checked, chưa IDE/PLC/mạng thật."
+ ]
+}

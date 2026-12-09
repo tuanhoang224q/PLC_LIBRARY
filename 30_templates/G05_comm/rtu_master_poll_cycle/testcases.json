@@ -1,0 +1,254 @@
+{
+  "template": "rtu_master_poll_cycle",
+  "scan_ms": 100,
+  "invariants": [
+    "not DrvReq or Enable",
+    "ReqIndex >= 0",
+    "ReqIndex <= 3",
+    "not (DataValid_1 and not Enable)",
+    "not (DataValid_2 and not Enable)",
+    "not (DataValid_3 and not Enable)"
+  ],
+  "cases": [
+    {
+      "name": "ba yêu cầu tuần tự, lỗi và phục hồi",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "Setpoint": 125
+          },
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 3,
+          "in": {
+            "DrvBusy": true
+          },
+          "expect_each": {
+            "DrvReq": true,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvBusy": false,
+            "DrvDone": true
+          },
+          "expect": {
+            "DrvReq": false,
+            "ReqIndex": 2,
+            "DataValid_1": true
+          }
+        },
+        {
+          "scans": 2,
+          "in": {
+            "DrvDone": false
+          },
+          "expect_each": {
+            "DrvReq": false,
+            "ReqIndex": 2
+          }
+        },
+        {
+          "scans": 3,
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 2
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true,
+            "DrvErrCode": 2
+          },
+          "expect": {
+            "DrvReq": false,
+            "ReqIndex": 3,
+            "DataValid_2": false
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvError": false
+          },
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 3,
+            "WriteWord": 125
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "DrvReq": false,
+            "ReqIndex": 1,
+            "DataValid_3": true
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvDone": false
+          },
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "DataValid_1": true,
+            "ReqIndex": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "disable huỷ giao dịch, bật lại từ 1",
+      "steps": [
+        {
+          "scans": 4,
+          "in": {
+            "Enable": true,
+            "DrvBusy": true
+          },
+          "expect_each": {
+            "DrvReq": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvBusy": false
+          },
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 4,
+          "in": {
+            "Enable": false,
+            "DrvDone": true
+          },
+          "expect_each": {
+            "DrvReq": false,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "DrvDone": false
+          },
+          "expect": {
+            "DrvReq": true,
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "DataValid_1": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false,
+            "DrvDone": false
+          },
+          "expect": {
+            "DataValid_1": false,
+            "DrvReq": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "biên setpoint INT âm và lỗi dữ liệu",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "Setpoint": -32768
+          },
+          "expect": {
+            "ReqIndex": 1
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "ReqIndex": 2,
+            "DataValid_1": false
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvError": false
+          },
+          "expect": {
+            "ReqIndex": 2
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvDone": true
+          },
+          "expect": {
+            "DataValid_2": true,
+            "ReqIndex": 3
+          }
+        },
+        {
+          "scans": 5,
+          "in": {
+            "DrvDone": false
+          },
+          "expect": {
+            "WriteWord": -32768,
+            "DrvReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvError": true
+          },
+          "expect": {
+            "DataValid_3": false,
+            "ReqIndex": 1
+          }
+        }
+      ]
+    }
+  ]
+}

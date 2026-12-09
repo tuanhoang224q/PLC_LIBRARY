@@ -1,0 +1,458 @@
+{
+  "schema_version": "1.1",
+  "id": "level_onoff_control",
+  "title": "Điều khiển bơm theo mức hai ngưỡng",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Raw",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Level",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StartLevel",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StopLevel",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "HighLevel",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Auto",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ManualRequest",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DryRunOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SensorOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RangeOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RawOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AutoDemand",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Pump",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "HighAlarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Raw": "D0",
+      "Level": "D2",
+      "StartLevel": "D4",
+      "StopLevel": "D6",
+      "HighLevel": "D8",
+      "Auto": "X000",
+      "ManualRequest": "X001",
+      "Enable": "X002",
+      "DryRunOK": "X003",
+      "OverloadOK": "X004",
+      "SensorOK": "X005",
+      "RangeOK": "M0",
+      "RawOK": "M1",
+      "AutoDemand": "M2",
+      "Pump": "Y000",
+      "HighAlarm": "Y001"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Validate engineering-unit inputs",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "RangeOK",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Level",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Level",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "StartLevel",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "StartLevel",
+              "in2": "StopLevel"
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "StopLevel",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "HighLevel",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "HighLevel",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Validate mode-4 raw value",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "RawOK",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Raw",
+              "in2": {
+                "type": "INT",
+                "value": 4000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Auto hysteresis: on below Start, off above Stop",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "AutoDemand",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "DryRunOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "OverloadOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "SensorOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RangeOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RawOK",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Level",
+                  "in2": "StartLevel"
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "AutoDemand",
+                      "negated": false
+                    },
+                    {
+                      "op": "compare",
+                      "operator": "LE",
+                      "in1": "Level",
+                      "in2": "StopLevel"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Pump output gated in both modes",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Pump",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Enable",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "DryRunOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "OverloadOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "SensorOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RangeOK",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RawOK",
+                  "negated": false
+                }
+              ]
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Auto",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "AutoDemand",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Auto",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "ManualRequest",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "High-level alarm, including out-of-range high",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "HighAlarm",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Level",
+              "in2": "HighLevel"
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Level",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "0c230f03bb59",
+      "page_start": 98,
+      "page_end": 98
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 489,
+      "page_end": 489
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 507,
+      "page_end": 510
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 268,
+      "page_end": 269
+    }
+  ],
+  "assumptions": [
+    "REAL Level and setpoints are percent engineering units, 0..100, mapped externally from configured FX3U-4AD mode 4, 4..20 mA raw 0..4000.",
+    "SensorOK is external sensor/wire diagnostic; analog_v1 cannot infer a broken 4..20 mA loop from a plausible REAL value.",
+    "Auto FALSE selects manual request. Every mode is inhibited by interlocks. AutoDemand clears while disabled or faulted.",
+    "Design for training only. Independent hardwired protective circuits are required."
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "template": "vfd_preset_speed_select",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not (DrvRun and DrvFault)",
+    "not (DrvRun and not CommOK)",
+    "not (DrvRun and not StopOK)",
+    "not (DrvRun and not OverloadOK)",
+    "not (DrvRun and not Enable)",
+    "not (DrvRun and not RunRequest)",
+    "not (DrvRun and ConfigFault)",
+    "not (FaultReset and RunRequest)",
+    "not (DrvRun and DrvRev)",
+    "FreqRef >= 0",
+    "FreqRef <= 30000",
+    "not (ConfigFault and FreqRef != 0)",
+    "not (SelFault and SelValid)"
+  ],
+  "cases": [
+    {
+      "name": "Chọn bốn preset và chuyển tốc độ khi chạy",
+      "steps": [
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 1000,
+            "DrvRun": false,
+            "SelFault": false
+          },
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CommOK": true,
+            "FreqMin": 10.0,
+            "FreqMax": 50.0,
+            "Preset1": 5.0,
+            "Preset2": 20.125,
+            "Preset3": 60.0,
+            "Preset4": 45.0,
+            "Sel": 1
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 1000
+          },
+          "in": {
+            "RunRequest": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 2012,
+            "DrvRun": true
+          },
+          "in": {
+            "Sel": 2
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 5000,
+            "DrvRun": true
+          },
+          "in": {
+            "Sel": 3
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 4500,
+            "DrvRun": true
+          },
+          "in": {
+            "Sel": 4
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "FreqRef": 4500,
+            "SelFault": true,
+            "DrvRun": true
+          },
+          "in": {
+            "Sel": 0
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 4500,
+            "SelFault": true
+          },
+          "in": {
+            "Sel": 5
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 2012,
+            "SelFault": false
+          },
+          "in": {
+            "Sel": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop, fault, communication và rearm",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CommOK": true,
+            "FreqMin": 10.0,
+            "FreqMax": 50.0,
+            "Preset1": 5.0,
+            "Preset2": 20.125,
+            "Preset3": 60.0,
+            "Preset4": 45.0,
+            "Sel": 1
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          },
+          "in": {
+            "RunRequest": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "StopOK": false
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "StopOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "RunRequest": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          },
+          "in": {
+            "RunRequest": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "DrvFault": true
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "DrvFault": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FaultReset": true
+          },
+          "in": {
+            "RunRequest": false,
+            "ResetReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FaultReset": false,
+            "DrvRun": true
+          },
+          "in": {
+            "RunRequest": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "CommOK": false
+          }
+        },
+        {
+          "scans": 2,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "CommOK": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enable, overload và reset chỉ khi không chạy",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CommOK": true,
+            "FreqMin": 10.0,
+            "FreqMax": 50.0,
+            "Preset1": 5.0,
+            "Preset2": 20.125,
+            "Preset3": 60.0,
+            "Preset4": 45.0,
+            "Sel": 1
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "FaultReset": false
+          },
+          "in": {
+            "RunRequest": true,
+            "ResetReq": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "OverloadOK": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "OverloadOK": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false,
+            "FaultReset": false
+          },
+          "in": {
+            "Enable": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": false
+          },
+          "in": {
+            "Enable": true
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FaultReset": true
+          },
+          "in": {
+            "RunRequest": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": true,
+            "FaultReset": false
+          },
+          "in": {
+            "RunRequest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên giới hạn và cấu hình không hợp lệ",
+      "steps": [
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 0
+          },
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "OverloadOK": true,
+            "CommOK": true,
+            "FreqMin": 0.0,
+            "FreqMax": 300.0,
+            "Preset1": 0.0,
+            "Preset2": 300.0,
+            "Preset3": -10.0,
+            "Preset4": 305.0,
+            "Sel": 1
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 30000
+          },
+          "in": {
+            "Sel": 2
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 0
+          },
+          "in": {
+            "Sel": 3
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 30000
+          },
+          "in": {
+            "Sel": 4
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FreqRef": 2000
+          },
+          "in": {
+            "FreqMax": 20.0
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "ConfigFault": true,
+            "FreqRef": 0,
+            "DrvRun": false
+          },
+          "in": {
+            "FreqMin": 30.0
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "ConfigFault": false,
+            "FreqRef": 2000
+          },
+          "in": {
+            "FreqMin": 5.0
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "ConfigFault": true,
+            "FreqRef": 0
+          },
+          "in": {
+            "FreqMax": 301.0
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "ConfigFault": true,
+            "FreqRef": 0
+          },
+          "in": {
+            "FreqMax": 20.0,
+            "FreqMin": -1.0
+          }
+        }
+      ]
+    }
+  ]
+}

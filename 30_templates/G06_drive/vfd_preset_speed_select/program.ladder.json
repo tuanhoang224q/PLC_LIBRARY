@@ -1,0 +1,770 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_preset_speed_select",
+  "title": "VFD four preset speed selection",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RunRequest",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ResetReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DrvRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FaultReset",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "SelFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ConfigFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "SelValid",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "BoundsOK",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Safe",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Armed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Sel",
+      "type": "INT",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "FreqMin",
+      "type": "REAL",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "FreqMax",
+      "type": "REAL",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "Preset1",
+      "type": "REAL",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "Preset2",
+      "type": "REAL",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "Preset3",
+      "type": "REAL",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "Preset4",
+      "type": "REAL",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "FreqOut",
+      "type": "INT",
+      "role": "input",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "output",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "SelectedHz",
+      "type": "REAL",
+      "role": "internal",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "ClampedHz",
+      "type": "REAL",
+      "role": "internal",
+      "initial": 0,
+      "retentive": false
+    },
+    {
+      "name": "HundredHz",
+      "type": "REAL",
+      "role": "internal",
+      "initial": 0,
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "RunRequest": "X003",
+      "ResetReq": "X004",
+      "DrvRunning": "X005",
+      "DrvFault": "X006",
+      "CommOK": "X007",
+      "DrvRun": "Y000",
+      "DrvRev": "Y001",
+      "FaultReset": "Y002",
+      "SelFault": "Y003",
+      "ConfigFault": "Y004",
+      "SelValid": "M0",
+      "BoundsOK": "M1",
+      "Safe": "M2",
+      "Armed": "M3",
+      "Sel": "D0",
+      "FreqMin": "D2",
+      "FreqMax": "D4",
+      "Preset1": "D6",
+      "Preset2": "D8",
+      "Preset3": "D10",
+      "Preset4": "D12",
+      "FreqOut": "D14",
+      "FreqRef": "D15",
+      "SelectedHz": "D16",
+      "ClampedHz": "D18",
+      "HundredHz": "D20"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "SelValid",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Sel",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Sel",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        },
+        "target": "SelValid",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "SelFault",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "contact",
+          "ref": "SelValid",
+          "negated": true
+        },
+        "target": "SelFault",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "BoundsOK",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "FreqMin",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "FreqMax",
+              "in2": "FreqMin"
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "FreqMax",
+              "in2": {
+                "type": "REAL",
+                "value": 300.0
+              }
+            }
+          ]
+        },
+        "target": "BoundsOK",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "ConfigFault",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "contact",
+          "ref": "BoundsOK",
+          "negated": true
+        },
+        "target": "ConfigFault",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Safe",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "BoundsOK",
+              "negated": false
+            }
+          ]
+        },
+        "target": "Safe",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Armed",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Safe",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunRequest",
+              "negated": true
+            }
+          ]
+        },
+        "target": "Armed",
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Armed",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "contact",
+          "ref": "Safe",
+          "negated": true
+        },
+        "target": "Armed",
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Accept preset 1",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SelValid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Sel",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        },
+        "src": "Preset1",
+        "dst": "SelectedHz"
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Accept preset 2",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SelValid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Sel",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        },
+        "src": "Preset2",
+        "dst": "SelectedHz"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Accept preset 3",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SelValid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Sel",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        },
+        "src": "Preset3",
+        "dst": "SelectedHz"
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Accept preset 4",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SelValid",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "Sel",
+              "in2": {
+                "type": "INT",
+                "value": 4
+              }
+            }
+          ]
+        },
+        "src": "Preset4",
+        "dst": "SelectedHz"
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "SelectedHz -> ClampedHz",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "contact",
+          "ref": "BoundsOK",
+          "negated": false
+        },
+        "src": "SelectedHz",
+        "dst": "ClampedHz"
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "FreqMin -> ClampedHz",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "BoundsOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ClampedHz",
+              "in2": "FreqMin"
+            }
+          ]
+        },
+        "src": "FreqMin",
+        "dst": "ClampedHz"
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "FreqMax -> ClampedHz",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "BoundsOK",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "ClampedHz",
+              "in2": "FreqMax"
+            }
+          ]
+        },
+        "src": "FreqMax",
+        "dst": "ClampedHz"
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Hz -> hundredths",
+      "action": {
+        "kind": "math",
+        "condition": {
+          "op": "contact",
+          "ref": "BoundsOK",
+          "negated": false
+        },
+        "operator": "MUL",
+        "in1": "ClampedHz",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "HundredHz"
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Truncate 0.01Hz",
+      "action": {
+        "kind": "convert",
+        "condition": {
+          "op": "contact",
+          "ref": "BoundsOK",
+          "negated": false
+        },
+        "operator": "REAL_TO_INT",
+        "src": "HundredHz",
+        "dst": "FreqRef"
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "{'type': 'INT', 'value': 0} -> FreqRef",
+      "action": {
+        "kind": "move",
+        "condition": {
+          "op": "contact",
+          "ref": "BoundsOK",
+          "negated": true
+        },
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "FreqRef"
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "DrvRun",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Safe",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Armed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunRequest",
+              "negated": false
+            }
+          ]
+        },
+        "target": "DrvRun",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "DrvRev",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunRequest",
+              "negated": true
+            }
+          ]
+        },
+        "target": "DrvRev",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "FaultReset",
+      "action": {
+        "kind": "coil",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RunRequest",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            }
+          ]
+        },
+        "target": "FaultReset",
+        "mode": "normal"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 689,
+      "page_end": 691
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 343,
+      "page_end": 360
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 923,
+      "page_end": 924
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 581
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "Sa bàn học tập; adapter biến tần chạy độc lập theo chu kỳ.",
+    "FreqMin/FreqMax là REAL Hz, 0 <= FreqMin <= FreqMax <= 300; tối đa 30000 ở INT.",
+    "Lệnh chạy mới cần RunRequest FALSE ít nhất một scan khi Safe TRUE.",
+    "Adapter chuẩn hóa status trước scan và nhận output cuối scan."
+  ]
+}

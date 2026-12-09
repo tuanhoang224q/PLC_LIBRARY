@@ -1,0 +1,728 @@
+{
+  "schema_version": "1.1",
+  "id": "slave_command_handshake",
+  "title": "slave command handshake",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "LocalStopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOnLoss",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CmdCode",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CmdSeq",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Heartbeat",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "MasterLost",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ResetFaultPulse",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AckSeq",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CmdResult",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "PrevSeq",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "PrevHeartbeat",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "NewCommand",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "NewHeartbeat",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Activity",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "IsStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "IsStop",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "IsReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ValidCode",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Blocked",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Invalid",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Watchdog",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "LocalStopOK": "X001",
+      "Fault": "X002",
+      "StopOnLoss": "X003",
+      "CmdCode": "D0",
+      "CmdSeq": "D1",
+      "Heartbeat": "D2",
+      "Running": "Y000",
+      "MasterLost": "Y001",
+      "ResetFaultPulse": "Y002",
+      "AckSeq": "D3",
+      "CmdResult": "D4",
+      "PrevSeq": "D5",
+      "PrevHeartbeat": "D6",
+      "NewCommand": "M0",
+      "NewHeartbeat": "M1",
+      "Activity": "M2",
+      "IsStart": "M3",
+      "IsStop": "M4",
+      "IsReset": "M5",
+      "ValidCode": "M6",
+      "StartAllowed": "M7",
+      "Blocked": "M8",
+      "Invalid": "M9",
+      "Watchdog": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "NewCommand",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "NewCommand",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "CmdSeq",
+              "in2": "PrevSeq"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "NewHeartbeat",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "NewHeartbeat",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "Heartbeat",
+              "in2": "PrevHeartbeat"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Activity",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Activity",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCommand",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "NewHeartbeat",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Watchdog",
+      "action": {
+        "kind": "ton",
+        "instance": "Watchdog",
+        "preset_ms": 3000,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Activity",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "MasterLost",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "MasterLost",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Watchdog.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "IsStart",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "IsStart",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCommand",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "CmdCode",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "IsStop",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "IsStop",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCommand",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "CmdCode",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "IsReset",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "IsReset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCommand",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "CmdCode",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "ValidCode",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ValidCode",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsStart",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "IsStop",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "IsReset",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "StartAllowed",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "StartAllowed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsStart",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "LocalStopOK",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Blocked",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Blocked",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "IsStart",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Fault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "LocalStopOK",
+                  "negated": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Invalid",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Invalid",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCommand",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ValidCode",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Running",
+      "action": {
+        "kind": "coil",
+        "mode": "set",
+        "target": "Running",
+        "condition": {
+          "op": "contact",
+          "ref": "StartAllowed",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Running",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Running",
+        "condition": {
+          "op": "contact",
+          "ref": "IsStop",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Running",
+      "action": {
+        "kind": "coil",
+        "mode": "reset",
+        "target": "Running",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "MasterLost",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOnLoss",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "ResetFaultPulse",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ResetFaultPulse",
+        "condition": {
+          "op": "contact",
+          "ref": "IsReset",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "AckSeq",
+      "action": {
+        "kind": "move",
+        "src": "CmdSeq",
+        "dst": "AckSeq",
+        "condition": {
+          "op": "contact",
+          "ref": "NewCommand",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "CmdResult",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "CmdResult",
+        "condition": {
+          "op": "contact",
+          "ref": "NewCommand",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "CmdResult",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "CmdResult",
+        "condition": {
+          "op": "contact",
+          "ref": "Invalid",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "CmdResult",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "dst": "CmdResult",
+        "condition": {
+          "op": "contact",
+          "ref": "Blocked",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "PrevSeq",
+      "action": {
+        "kind": "move",
+        "src": "CmdSeq",
+        "dst": "PrevSeq",
+        "condition": {
+          "op": "contact",
+          "ref": "NewCommand",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "PrevHeartbeat",
+      "action": {
+        "kind": "move",
+        "src": "Heartbeat",
+        "dst": "PrevHeartbeat",
+        "condition": {
+          "op": "contact",
+          "ref": "NewHeartbeat",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 47,
+      "page_end": 48
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 997,
+      "page_end": 997
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1061,
+      "page_end": 1063
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1078,
+      "page_end": 1083
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 494,
+      "page_end": 495
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 500,
+      "page_end": 503
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 540,
+      "page_end": 550
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 920,
+      "page_end": 921
+    }
+  ],
+  "assumptions": [
+    "Sa bàn học tập; tầng driver trừu tượng, kiểm tra phần mềm.",
+    "Một ảnh input Modbus nhất quán tại đầu scan; mọi output là giá trị vùng phản hồi driver.",
+    "Cold start không lưu, scan mô phỏng 100 ms."
+  ]
+}

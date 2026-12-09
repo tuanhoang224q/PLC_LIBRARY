@@ -1,0 +1,398 @@
+{
+  "template": "vfd_fault_auto_reset",
+  "scan_ms": 100,
+  "invariants": [
+    "not DrvRun or (Enable and StopOK and CommOK and not DrvFault and not FaultLatched and not Lockout)",
+    "not (DrvRun and FaultReset)",
+    "not FaultReset or (not DrvFault and CommOK and not Lockout)",
+    "not DrvRev or DrvRun",
+    "FreqRef >= 0",
+    "FreqRef <= FreqCeiling",
+    "not Lockout or not DrvRun"
+  ],
+  "cases": [
+    {
+      "name": "Start, dừng, mất Enable, phục hồi yêu cầu Start lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": false,
+            "FreqCeiling": 5000,
+            "FreqCmd": 3000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 3000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": false
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FreqRef": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fault, chờ hết fault 5 s, một reset, không tự chạy lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "FreqCeiling": 5000,
+            "FreqCmd": 6000
+          },
+          "expect": {
+            "DrvRun": true,
+            "FreqRef": 5000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          },
+          "expect": {
+            "FaultLatched": true,
+            "DrvRun": false,
+            "FaultReset": false
+          }
+        },
+        {
+          "scans": 49,
+          "in": {
+            "DrvFault": false
+          },
+          "expect_each": {
+            "FaultReset": false,
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FaultReset": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FaultReset": true,
+            "FaultLatched": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "FaultReset": false,
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "AutoRestart được cấp rõ ràng",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "AutoRestart": true,
+            "FreqCeiling": 5000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          },
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 51,
+          "in": {
+            "DrvFault": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FaultLatched": false
+          }
+        },
+        {
+          "scans": 1,
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bốn đợt fault trong 60 s vượt ba lượt reset",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "FreqCeiling": 5000,
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          }
+        },
+        {
+          "scans": 51,
+          "in": {
+            "DrvFault": false
+          },
+          "expect": {
+            "FaultLatched": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          }
+        },
+        {
+          "scans": 51,
+          "in": {
+            "DrvFault": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          }
+        },
+        {
+          "scans": 51,
+          "in": {
+            "DrvFault": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true
+          },
+          "expect": {
+            "Lockout": true,
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 51,
+          "in": {
+            "DrvFault": false
+          },
+          "expect": {
+            "Lockout": true,
+            "FaultReset": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "ResetPB": true
+          },
+          "expect": {
+            "Lockout": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất link khi fault chặn reset và chạy, cần Start lại",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "RunCmd": true,
+            "FreqCeiling": 5000
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "DrvFault": true,
+            "CommOK": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "FaultLatched": true
+          }
+        },
+        {
+          "scans": 60,
+          "in": {
+            "DrvFault": false
+          },
+          "expect": {
+            "FaultReset": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "CommOK": true
+          }
+        },
+        {
+          "scans": 51,
+          "expect": {
+            "DrvRun": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên tần số âm và vượt max, chiều được chốt",
+      "steps": [
+        {
+          "scans": 1,
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "FreqCeiling": 4500,
+            "FreqCmd": -100,
+            "RevCmd": true,
+            "RunCmd": true
+          },
+          "expect": {
+            "DrvRun": true,
+            "DrvRev": true,
+            "FreqRef": 0
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "FreqCmd": 8000,
+            "RevCmd": false
+          },
+          "expect": {
+            "DrvRev": true,
+            "FreqRef": 4500
+          }
+        },
+        {
+          "scans": 1,
+          "in": {
+            "RunCmd": false
+          },
+          "expect": {
+            "DrvRun": false,
+            "DrvRev": false
+          }
+        }
+      ]
+    }
+  ]
+}

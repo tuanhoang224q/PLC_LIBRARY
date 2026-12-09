@@ -1,0 +1,377 @@
+{
+  "template": "level_onoff_control",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not Pump or Enable",
+    "not Pump or DryRunOK",
+    "not Pump or OverloadOK",
+    "not Pump or SensorOK",
+    "not Pump or RangeOK",
+    "not Pump or RawOK",
+    "not Pump or (Auto or ManualRequest)"
+  ],
+  "cases": [
+    {
+      "name": "auto hysteresis and edges",
+      "steps": [
+        {
+          "in": {
+            "Auto": true,
+            "Enable": true,
+            "DryRunOK": true,
+            "OverloadOK": true,
+            "SensorOK": true,
+            "Level": 30,
+            "StartLevel": 30,
+            "StopLevel": 70,
+            "HighLevel": 90,
+            "ManualRequest": false,
+            "Raw": 2000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Level": 29.9
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "Level": 30
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "Level": 70
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "Level": 70.1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Level": 50
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Level": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "RangeOK": false
+          }
+        },
+        {
+          "in": {
+            "Level": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true,
+            "RangeOK": true
+          }
+        },
+        {
+          "in": {
+            "Level": 100
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "HighAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Level": 90
+          },
+          "scans": 1,
+          "expect_each": {
+            "HighAlarm": false
+          }
+        },
+        {
+          "in": {
+            "Level": 101
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "RangeOK": false,
+            "HighAlarm": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "manual and interlocks",
+      "steps": [
+        {
+          "in": {
+            "Auto": false,
+            "Enable": true,
+            "DryRunOK": true,
+            "OverloadOK": true,
+            "SensorOK": true,
+            "Level": 50,
+            "StartLevel": 30,
+            "StopLevel": 70,
+            "HighLevel": 90,
+            "ManualRequest": true,
+            "Raw": 2000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "DryRunOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "DryRunOK": true,
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true,
+            "SensorOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "SensorOK": true,
+            "Enable": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "ManualRequest": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "ManualRequest": true,
+            "Level": -0.1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Level": 50,
+            "StopLevel": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "RangeOK": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "auto resumes with fresh threshold and cold demand",
+      "steps": [
+        {
+          "in": {
+            "Auto": true,
+            "Enable": true,
+            "DryRunOK": true,
+            "OverloadOK": true,
+            "SensorOK": true,
+            "Level": 20,
+            "StartLevel": 30,
+            "StopLevel": 70,
+            "HighLevel": 90,
+            "ManualRequest": false,
+            "Raw": 2000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "Auto": false,
+            "ManualRequest": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Auto": true,
+            "Level": 50
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        },
+        {
+          "in": {
+            "Enable": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "Level": 50
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "Level": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "raw input boundaries and diagnostic",
+      "steps": [
+        {
+          "in": {
+            "Auto": true,
+            "Enable": true,
+            "DryRunOK": true,
+            "OverloadOK": true,
+            "SensorOK": true,
+            "Level": 20,
+            "StartLevel": 30,
+            "StopLevel": 70,
+            "HighLevel": 90,
+            "ManualRequest": false,
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true,
+            "RawOK": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 4000
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true,
+            "RawOK": true
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "RawOK": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 4001
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false,
+            "RawOK": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 2000,
+            "SensorOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": false
+          }
+        },
+        {
+          "in": {
+            "SensorOK": true,
+            "Level": 20
+          },
+          "scans": 1,
+          "expect_each": {
+            "Pump": true
+          }
+        }
+      ]
+    }
+  ]
+}

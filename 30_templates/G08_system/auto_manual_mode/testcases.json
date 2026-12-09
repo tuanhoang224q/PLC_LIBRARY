@@ -1,0 +1,1387 @@
+{
+  "template": "auto_manual_mode",
+  "scan_ms": 100,
+  "invariants": [
+    "(ModeOff and not ModeManual and not ModeAuto) or (ModeManual and not ModeOff and not ModeAuto) or (ModeAuto and not ModeOff and not ModeManual)",
+    "not (Motor1 and Motor2)",
+    "not (Motor1Jog and Motor1Run)",
+    "not (Motor2Jog and Motor2Run)",
+    "not Motor1 or (SafeOK and (Motor1Jog or Motor1Run) and not Motor2Jog and not Motor2Run)",
+    "not Motor2 or (SafeOK and (Motor2Jog or Motor2Run) and not Motor1Jog and not Motor1Run)",
+    "not Motor1Jog or (ModeManual and Motor1Man and not Motor2Man and SafeOK)",
+    "not Motor2Jog or (ModeManual and Motor2Man and not Motor1Man and SafeOK)",
+    "not Motor1Run or (ModeAuto and AutoCycleActive and Motor1AutoReq and not Motor2AutoReq and SafeOK)",
+    "not Motor2Run or (ModeAuto and AutoCycleActive and Motor2AutoReq and not Motor1AutoReq and SafeOK)",
+    "not AutoCycleActive or (ModeAuto and SafeOK)",
+    "not CycleStop or (ModeAuto and AutoCycleActive and SafeOK)",
+    "StopOK or (ModeOff and not ModeManual and not ModeAuto and not CycleStop and not AutoCycleActive and not Motor1 and not Motor2)",
+    "not ModeManual or not AutoCycleActive",
+    "not StopFault or (not Motor1 and not Motor2)",
+    "not Motor1 or not Alarm",
+    "not Motor2 or not Alarm"
+  ],
+  "cases": [
+    {
+      "name": "Cold start về Off và chỉ bật đầu ra trạng thái",
+      "steps": [
+        {
+          "in": {},
+          "expect": {
+            "ModeOff": true,
+            "ModeManual": false,
+            "ModeAuto": false,
+            "AutoCycleActive": false,
+            "CycleStop": false,
+            "Motor1": false,
+            "Motor2": false,
+            "StopFault": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "Motor1": false,
+            "Motor2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual jog từng cơ cấu, giữ nút và khóa chéo",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "ModeManBtn": true,
+            "Motor1Man": true
+          },
+          "expect": {
+            "ModeManual": true,
+            "Motor1": true,
+            "Motor2": false,
+            "Motor1Jog": true
+          }
+        },
+        {
+          "in": {
+            "Motor1Man": false,
+            "Motor2Man": true
+          },
+          "scans": 3,
+          "expect": {
+            "ModeManual": true,
+            "Motor1": false,
+            "Motor2": true,
+            "Motor2Jog": true
+          },
+          "expect_each": {
+            "ModeAuto": false
+          }
+        },
+        {
+          "in": {
+            "Motor1Man": true
+          },
+          "expect": {
+            "Motor1": false,
+            "Motor2": false,
+            "Motor1Jog": false,
+            "Motor2Jog": false
+          }
+        },
+        {
+          "in": {
+            "Motor1Man": false
+          },
+          "expect": {
+            "Motor1": false,
+            "Motor2": true
+          }
+        },
+        {
+          "in": {
+            "ModeManBtn": false,
+            "Motor2Man": false
+          },
+          "expect": {
+            "ModeManual": true,
+            "Motor1": false,
+            "Motor2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cấm Auto khi chưa home, phải nhả nút để nhận xung mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": false,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeAuto": false
+          }
+        },
+        {
+          "in": {
+            "AllHome": true
+          },
+          "scans": 3,
+          "expect": {
+            "ModeOff": true,
+            "ModeAuto": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "ModeOff": false,
+            "ModeManual": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alarm khóa Auto và khôi phục không tự chọn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "Alarm": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeAuto": false
+          }
+        },
+        {
+          "in": {
+            "Alarm": false
+          },
+          "scans": 2,
+          "expect": {
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "AutoStart xung, Motor1 Motor2 tự động và hoàn tất chu kỳ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1Run": true,
+            "Motor1": true,
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "Motor1AutoReq": false,
+            "Motor2AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": false,
+            "Motor2": true,
+            "Motor2Run": true
+          }
+        },
+        {
+          "in": {
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "Motor1": false,
+            "Motor2": false,
+            "Motor1Run": false,
+            "Motor2Run": false
+          }
+        },
+        {
+          "in": {
+            "CycleDone": true,
+            "Motor1AutoReq": false,
+            "Motor2AutoReq": false
+          },
+          "expect": {
+            "AutoCycleActive": false,
+            "Motor1": false,
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "CycleDone": false,
+            "Motor1AutoReq": true
+          },
+          "scans": 3,
+          "expect": {
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false
+          },
+          "expect": {
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi Auto đang chạy sang Manual chỉ sau CycleDone",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "ModeManBtn": true
+          },
+          "expect": {
+            "CycleStop": true,
+            "ModeAuto": true,
+            "ModeManual": false,
+            "AutoCycleActive": true,
+            "Motor1": true,
+            "PendingManual": true
+          }
+        },
+        {
+          "in": {
+            "ModeManBtn": false
+          },
+          "scans": 10,
+          "expect": {
+            "CycleStop": true,
+            "ModeAuto": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "CycleDone": true,
+            "Motor1AutoReq": false
+          },
+          "expect": {
+            "CycleStop": false,
+            "ModeAuto": false,
+            "ModeManual": true,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "CycleDone": false,
+            "Motor2Man": true
+          },
+          "expect": {
+            "Motor2": true,
+            "Motor1": false,
+            "ModeManual": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi Auto đang chạy sang Off, Off thắng Manual đồng thời",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor2AutoReq": true
+          },
+          "expect": {
+            "Motor2": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true,
+            "ModeManBtn": true
+          },
+          "expect": {
+            "CycleStop": true,
+            "PendingManual": false,
+            "ModeAuto": true,
+            "Motor2": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "ModeManBtn": false
+          },
+          "scans": 3,
+          "expect": {
+            "CycleStop": true,
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "CycleDone": true,
+            "Motor2AutoReq": false
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeManual": false,
+            "ModeAuto": false,
+            "CycleStop": false,
+            "AutoCycleActive": false,
+            "Motor2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ưu tiên Off trước Manual Auto, Manual trước Auto",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeOffBtn": true,
+            "ModeManBtn": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeManual": false,
+            "ModeAuto": false
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "ModeManBtn": false,
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "ModeManBtn": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeManual": true,
+            "ModeAuto": false
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true,
+            "ModeManBtn": false,
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeManual": false
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "ModeManual": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng ngay khi mất StopOK và không tự restart",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeAuto": false,
+            "ModeManual": false,
+            "CycleStop": false,
+            "AutoCycleActive": false,
+            "Motor1": false,
+            "Motor2": false,
+            "StopRequest": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect": {
+            "ModeOff": true,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": false
+          },
+          "expect": {
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alarm đang chạy xóa chạy và bắt buộc chọn lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor2AutoReq": true
+          },
+          "expect": {
+            "Motor2": true
+          }
+        },
+        {
+          "in": {
+            "Alarm": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "Motor2": false,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "Alarm": false
+          },
+          "scans": 3,
+          "expect": {
+            "ModeOff": true,
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": false
+          },
+          "expect": {
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "Motor2": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual sang Off trực tiếp và Auto không khởi chạy khi CycleDone cao",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "ModeManBtn": true,
+            "Motor1Man": true
+          },
+          "expect": {
+            "ModeManual": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "AllHome": true,
+            "ModeAutoBtn": true,
+            "Motor1Man": false,
+            "CycleDone": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true,
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "AutoCycleActive": false,
+            "Motor1": false,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "CycleDone": false
+          },
+          "expect": {
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false
+          },
+          "expect": {
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng có kiểm soát hoàn thành ngay cùng scan yêu cầu",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "ModeManBtn": true,
+            "CycleDone": true,
+            "Motor1Man": false,
+            "Motor1AutoReq": false
+          },
+          "expect": {
+            "ModeManual": true,
+            "CycleStop": false,
+            "AutoCycleActive": false,
+            "Motor1": false,
+            "ModeAuto": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout dừng có kiểm soát chốt StopFault và Ack khi Off",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "CycleStop": true,
+            "StopFault": false,
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false
+          },
+          "scans": 50,
+          "expect": {
+            "CycleStop": true,
+            "StopFault": false,
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "StopFault": true,
+            "ModeOff": true,
+            "CycleStop": false,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopFaultAck": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "StopFault": true,
+            "ModeOff": true,
+            "AutoCycleActive": false,
+            "CycleStop": false
+          }
+        },
+        {
+          "in": {
+            "StopFaultAck": true
+          },
+          "expect": {
+            "StopFault": false,
+            "ModeOff": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopFaultAck": false,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không cho Reset StopFault khi Alarm hoặc StopOK mất",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "CycleStop": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false
+          },
+          "scans": 51,
+          "expect": {}
+        },
+        {
+          "in": {
+            "Alarm": true,
+            "StopFaultAck": true
+          },
+          "expect": {
+            "StopFault": true,
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "Alarm": false,
+            "StopOK": false
+          },
+          "expect": {
+            "StopFault": true,
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "expect": {
+            "StopFault": false,
+            "ModeOff": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Off thắng Auto cùng lúc và Auto mới không được lấn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeOffBtn": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeAuto": false,
+            "ModeManual": false,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeOff": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "ModeAuto": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không jog Motor2 khi Off hoặc Auto dù giữ nút Manual",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "Motor2Man": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "Motor2Jog": false,
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "Motor2Jog": false,
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor2Jog": false,
+            "Motor2": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false,
+            "Motor2Man": false,
+            "CycleDone": true
+          },
+          "expect": {
+            "AutoCycleActive": false,
+            "Motor2": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "AllHome mất trước AutoStart thì không được khởi động",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AllHome": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false,
+            "AllHome": true
+          },
+          "expect": {
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhấn Auto lại cùng AutoStart không được phát chu kỳ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": true,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": false
+          },
+          "expect": {
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auto và AutoStart cùng cạnh không được khởi động ngay",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false,
+            "StartPermit": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": false
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": true,
+            "StartPermit": true,
+            "Motor1": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "AutoStart mới không tái cấp lệnh khi chu kỳ đang chạy hoặc chờ dừng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "StartPermit": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "StartPermit": false,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false,
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "CycleStop": true,
+            "AutoCycleActive": true,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": true,
+            "ModeOffBtn": false
+          },
+          "expect": {
+            "CycleStop": true,
+            "AutoCycleActive": true,
+            "StartPermit": false
+          }
+        },
+        {
+          "in": {
+            "CycleDone": true,
+            "Motor1AutoReq": false
+          },
+          "expect": {
+            "CycleStop": false,
+            "AutoCycleActive": false,
+            "ModeOff": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Off hoặc Manual cùng AutoStart đều chặn StartPermit",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "AutoCycleActive": false,
+            "StopRequest": false,
+            "StartPermit": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "AutoStart": false,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "ModeManBtn": true,
+            "AutoStart": true,
+            "Motor1Man": true
+          },
+          "expect": {
+            "ModeManual": true,
+            "AutoCycleActive": false,
+            "StartPermit": false,
+            "Motor1Jog": true,
+            "Motor1Run": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alarm khi CycleDone không được báo hoàn tất dừng hợp lệ",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "ModeAutoBtn": true
+          },
+          "expect": {
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeAutoBtn": false,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "AutoCycleActive": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": true
+          },
+          "expect": {
+            "CycleStop": true,
+            "ModeAuto": true
+          }
+        },
+        {
+          "in": {
+            "ModeOffBtn": false,
+            "CycleDone": true,
+            "Alarm": true
+          },
+          "expect": {
+            "StopComplete": false,
+            "ModeOff": true,
+            "AutoCycleActive": false,
+            "CycleStop": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "AutoStart tại Off và Manual không cấp StartPermit",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "AllHome": true,
+            "AutoStart": true,
+            "Motor1AutoReq": true
+          },
+          "expect": {
+            "ModeOff": true,
+            "StartPermit": false,
+            "AutoCycleActive": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "AutoStart": false,
+            "ModeManBtn": true
+          },
+          "expect": {
+            "ModeManual": true,
+            "StartPermit": false,
+            "AutoCycleActive": false
+          }
+        },
+        {
+          "in": {
+            "ModeManBtn": false,
+            "AutoStart": true,
+            "Motor1Man": true
+          },
+          "expect": {
+            "ModeManual": true,
+            "StartPermit": false,
+            "AutoCycleActive": false,
+            "Motor1Run": false,
+            "Motor1Jog": true
+          }
+        }
+      ]
+    }
+  ]
+}

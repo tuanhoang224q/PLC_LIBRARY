@@ -42,3 +42,29 @@ Chưa hỗ trợ trong bản 1.0: tiếp điểm cạnh độc lập, arithmetic
 Thay đổi làm khác ngữ nghĩa phải tăng major version và cung cấp migration. Không đổi ý nghĩa của một trường đã lưu bằng cách sửa tài liệu hướng dẫn.
 
 Nguồn nội bộ: Mitsubishi FX3 programming `doc_id=42ccf0ec3a21`, trang vật lý 96–109 (timer/counter), 185–193 (tiếp điểm/coil), 201–204 (ORB/ANB). IR là thiết kế nội bộ dựa trên các ngữ nghĩa này, không phải định dạng do Mitsubishi hay PLCopen công bố.
+
+## Bổ sung 1.1 — profile analog_v1 (S36)
+
+Đây là mở rộng **bổ sung**, không thay ngữ nghĩa core: tài liệu IR core_scan_v1 phiên bản 1.0 vẫn hợp lệ và exporter giữ nguyên byte. File analog dùng schema_version 1.1; schema phân nhánh theo profile và vẫn áp dụng toàn bộ ràng buộc 1.0 cho core. Vì không sửa ý nghĩa trường cũ, không cần tăng major hay migration 27 chương trình cũ. Không được dùng compare hoặc action số trong file core.
+
+`analog_v1` kế thừa contact, series/parallel, coil normal/set/reset, TON/CTU và hợp đồng scan của core. Bổ sung INT/DINT/REAL, role input/output/internal, initial mặc định 0, retentive=false. BOOL vẫn initial FALSE; instance vẫn khởi tạo như core. Mỗi toán hạng số là tên biến hoặc object `{type,value}`; không ép kiểu ngầm. Numeric input là ảnh module analog, dải module do từng mẫu khai báo. Các trường hợp literal/initial không hữu hạn, integer không nguyên hoặc ngoài miền kiểu đều bị từ chối.
+
+| Cấu trúc | Trường mới | Hợp đồng |
+|---|---|---|
+| compare | op="compare", operator, in1, in2 | GT/GE/LT/LE/EQ/NE, cùng kiểu; kết quả BOOL, dùng trong series/parallel |
+| move | kind="move", condition, src, dst | src và dst cùng kiểu số |
+| math | kind="math", condition, operator, in1, in2, out | ADD/SUB/MUL/DIV; ba toán hạng cùng kiểu |
+| convert | kind="convert", condition, operator, src, dst | INT_TO_REAL, DINT_TO_REAL, REAL_TO_INT, REAL_TO_DINT, INT_TO_DINT |
+| limit | kind="limit", condition, mn, in, mx, out | INT/DINT cùng kiểu; MN ≤ MX; min(MX,max(MN,IN)) |
+
+REAL EQ/NE bị từ chối vì equality chính xác không ổn định sau lượng tử float32 và không biểu diễn dung sai kỹ thuật. Dùng hai so sánh theo dải. REAL LIMIT không có lệnh FX tương ứng trong phạm vi này; dựng bằng compare+move. TON.ET và CTU.CV không được dùng làm toán hạng.
+
+`condition` là EN: FALSE không tính toán và không ghi đích; TRUE thực thi một lần mỗi scan, không dùng biến thể pulse. Nhiều numeric action ghi cùng biến được phép và theo thứ tự rung; sau cùng thắng. Đích được phép trùng nguồn. Cấm mọi ghi input. Quy tắc duplicate/mixed coil BOOL không thay đổi.
+
+INT/DINT là two's-complement 16/32 bit: kết quả toán học giữ phần thấp, gồm MUL và DIV; thương cắt về 0. FX native DIV tại MIN/-1 báo overflow, nên exporter xử lý riêng bằng nhánh trả MIN để thực hiện hợp đồng wrap. Chia 0 là lỗi runtime mô hình (cả ST lẫn IL); validator không suy diễn để chứng minh divisor khác 0. Mẫu phải chặn bằng EN và ghi rõ trong README.
+
+REAL là IEEE754 binary32, lượng tử tại input, literal, initial và mỗi phép. Phạm vi FX đã chọn chỉ gồm 0 và số normal hữu hạn; NaN/Inf, overflow, subnormal/underflow bị từ chối hoặc báo lỗi khi chạy mô hình (manual trang 158–160). REAL→nguyên cắt phần thập phân về 0, không dùng CODESYS REAL_TO_INT làm tròn. Chuyển ngoài dải đích không thuộc wrap: mẫu phải chặn và mô hình báo lỗi, với miền bảo thủ ghi trong ANALOG_V1_NOTES.
+
+INT chiếm một D; DINT/REAL chiếm Dn và Dn+1, word thấp trước. Địa chỉ đầu chẵn được khuyến nghị, không bắt buộc. Validator kiểm toàn bộ word chiếm dụng, không chỉ địa chỉ đầu. Analog dành D7000–D7999/M7000–M7679 cho exporter; biến người dùng không được chồng lên chúng. Mỗi so sánh REAL giữ 3 bit M tạm trong rung (M7000–M7677), nên một rung chứa tối đa 226 so sánh REAL; validator từ chối khi vượt (S36). M8000 và M8002 là bit hệ thống dùng trong code sinh. Thứ tự, role, Q-read-before-call và giới hạn độ sâu vẫn được kiểm tra.
+
+Các mô hình thực thi **văn bản đã xuất**, không dùng IR để tính đáp án thay exporter. IL dùng bộ nhớ word thật để thấy ghi tràn sang D kế tiếp; ST đọc declaration/biểu thức. `evaluate_templates.py` chạy scan analog qua `--group 00_conformance --only analog_scale_int analog_compare_alarm analog_real_math`; G01–G03 mặc định không đổi. Expected số nguyên chính xác; REAL có tolerance tuyệt đối, mặc định 1e-4, hoặc `{value,tol}`; đối chiếu ST/IL dùng relative tolerance 1e-6 với abs_tol=0. Invariant được diễn giải bằng AST whitelist, không eval Python. Ví dụ và giới hạn cho tác giả mẫu ở [ANALOG_V1_NOTES.md](ANALOG_V1_NOTES.md).

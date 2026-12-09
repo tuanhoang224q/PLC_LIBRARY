@@ -1,0 +1,613 @@
+{
+  "template": "recipe_select_load",
+  "scan_ms": 100,
+  "invariants": [
+    "not LoadDone or (LoadReq and LoadPulse and not MachineRunning and not RecipeFault)",
+    "not LoadAllowed or (LoadPulse and not MachineRunning and not RecipeFault)",
+    "LoadedNo >= 0",
+    "LoadedNo <= 4",
+    "ActTemp >= 0",
+    "ActTemp <= 1500",
+    "ActMixTime >= 0",
+    "ActMixTime <= 36000",
+    "ActSpeed >= 0",
+    "ActSpeed <= 5000",
+    "LoadedNo != 1 or (ActTemp == 300 and ActMixTime == 60 and ActSpeed == 800)",
+    "LoadedNo != 2 or (ActTemp == 650 and ActMixTime == 180 and ActSpeed == 1200)",
+    "LoadedNo != 3 or (ActTemp == 950 and ActMixTime == 600 and ActSpeed == 2500)",
+    "LoadedNo != 4 or (ActTemp == 1200 and ActMixTime == 1200 and ActSpeed == 4200)"
+  ],
+  "cases": [
+    {
+      "name": "Cold start không nhận yêu cầu",
+      "steps": [
+        {
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": true
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 1
+          },
+          "scans": 5,
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nạp recipe 1 và giữ yêu cầu không lặp",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": true,
+            "RecipeFault": false
+          }
+        },
+        {
+          "scans": 8,
+          "expect_each": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 4
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chuyển lần lượt 1 2 3 4",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false
+          },
+          "expect": {
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 2,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 650,
+            "ActMixTime": 180,
+            "ActSpeed": 1200,
+            "LoadedNo": 2,
+            "LoadDone": true
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 3,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 950,
+            "ActMixTime": 600,
+            "ActSpeed": 2500,
+            "LoadedNo": 3,
+            "LoadDone": true
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 4,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 1200,
+            "ActMixTime": 1200,
+            "ActSpeed": 4200,
+            "LoadedNo": 4,
+            "LoadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Máy đang chạy từ chối nạp",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2,
+            "MachineRunning": true,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": false
+          }
+        },
+        {
+          "in": {
+            "MachineRunning": false
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 650,
+            "ActMixTime": 180,
+            "ActSpeed": 1200,
+            "LoadedNo": 2,
+            "LoadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đổi recipe khi máy chạy không thay tác động",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false,
+            "MachineRunning": true,
+            "RecipeNo": 4
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "MachineRunning": false
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "RecipeNo bằng 0, sau đó sửa khi giữ LoadReq",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 0,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": true
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 1
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "LoadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "RecipeNo bằng 5 từ chối và giữ giá trị đã nạp",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 4,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 1200,
+            "ActMixTime": 1200,
+            "ActSpeed": 4200,
+            "LoadedNo": 4
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false,
+            "RecipeNo": 5
+          },
+          "expect": {
+            "ActTemp": 1200,
+            "ActMixTime": 1200,
+            "ActSpeed": 4200,
+            "LoadedNo": 4,
+            "RecipeFault": true,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 1200,
+            "ActMixTime": 1200,
+            "ActSpeed": 4200,
+            "LoadedNo": 4,
+            "RecipeFault": true,
+            "LoadDone": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biên INT âm và dương đều báo lỗi",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": -32768,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": true
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false,
+            "RecipeNo": 32767
+          },
+          "expect": {
+            "RecipeFault": true
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "RecipeNo biên hợp lệ 1 và 4",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 1,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 300,
+            "ActMixTime": 60,
+            "ActSpeed": 800,
+            "LoadedNo": 1,
+            "RecipeFault": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false,
+            "RecipeNo": 4
+          },
+          "expect": {
+            "RecipeFault": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 1200,
+            "ActMixTime": 1200,
+            "ActSpeed": 4200,
+            "LoadedNo": 4,
+            "RecipeFault": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chặn load khi đồng thời lỗi chỉ số và đang chạy",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 5,
+            "MachineRunning": true,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false,
+            "RecipeFault": true
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 2,
+            "MachineRunning": false
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 650,
+            "ActMixTime": 180,
+            "ActSpeed": 1200,
+            "LoadedNo": 2,
+            "LoadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Một xung mới sau giữ dài luôn chỉ nạp một lần",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 3,
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 950,
+            "ActMixTime": 600,
+            "ActSpeed": 2500,
+            "LoadedNo": 3,
+            "LoadDone": true
+          }
+        },
+        {
+          "scans": 25,
+          "expect_each": {
+            "ActTemp": 950,
+            "ActMixTime": 600,
+            "ActSpeed": 2500,
+            "LoadedNo": 3,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": false,
+            "RecipeNo": 2
+          },
+          "expect": {
+            "ActTemp": 950,
+            "ActMixTime": 600,
+            "ActSpeed": 2500,
+            "LoadedNo": 3,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 650,
+            "ActMixTime": 180,
+            "ActSpeed": 1200,
+            "LoadedNo": 2,
+            "LoadDone": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thay đổi RecipeNo liên tiếp khi chưa có cạnh",
+      "steps": [
+        {
+          "in": {
+            "RecipeNo": 2
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 3
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "RecipeNo": 4
+          },
+          "expect": {
+            "ActTemp": 0,
+            "ActMixTime": 0,
+            "ActSpeed": 0,
+            "LoadedNo": 0,
+            "LoadDone": false
+          }
+        },
+        {
+          "in": {
+            "LoadReq": true
+          },
+          "expect": {
+            "ActTemp": 1200,
+            "ActMixTime": 1200,
+            "ActSpeed": 4200,
+            "LoadedNo": 4,
+            "LoadDone": true
+          }
+        }
+      ]
+    }
+  ]
+}

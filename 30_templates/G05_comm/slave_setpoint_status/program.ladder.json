@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.1",
+  "id": "slave_setpoint_status",
+  "title": "slave setpoint status",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Remote",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SpRequest",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SpApplied",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StatusWord",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SpReject",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "InRange",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Accept",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RejectRange",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RejectLocal",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Remote": "X001",
+      "Running": "X002",
+      "Fault": "X003",
+      "SpRequest": "D0",
+      "SpApplied": "D1",
+      "StatusWord": "D2",
+      "SpReject": "Y000",
+      "InRange": "M0",
+      "Accept": "M1",
+      "RejectRange": "M2",
+      "RejectLocal": "M3"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "InRange",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "InRange",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "SpRequest",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "SpRequest",
+              "in2": {
+                "type": "INT",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Accept",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "Accept",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Remote",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "InRange",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "RejectRange",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "RejectRange",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Remote",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "InRange",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "RejectLocal",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "RejectLocal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Remote",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "SpReject",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "SpReject",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RejectRange",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RejectLocal",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "SpApplied",
+      "action": {
+        "kind": "move",
+        "src": "SpRequest",
+        "dst": "SpApplied",
+        "condition": {
+          "op": "contact",
+          "ref": "Accept",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "StatusWord",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "StatusWord",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Trạng thái Running trọng số 1",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "StatusWord",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "StatusWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Running",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Trạng thái Fault trọng số 2",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "StatusWord",
+        "in2": {
+          "type": "INT",
+          "value": 2
+        },
+        "out": "StatusWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Trạng thái Remote trọng số 4",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "StatusWord",
+        "in2": {
+          "type": "INT",
+          "value": 4
+        },
+        "out": "StatusWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Remote",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Trạng thái SpReject trọng số 8",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "StatusWord",
+        "in2": {
+          "type": "INT",
+          "value": 8
+        },
+        "out": "StatusWord",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SpReject",
+              "negated": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "f80d0d7132fd",
+      "page_start": 47,
+      "page_end": 48
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 997,
+      "page_end": 997
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1061,
+      "page_end": 1063
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1078,
+      "page_end": 1083
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 494,
+      "page_end": 495
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 500,
+      "page_end": 503
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 540,
+      "page_end": 550
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 920,
+      "page_end": 921
+    }
+  ],
+  "assumptions": [
+    "Sa bàn học tập; tầng driver trừu tượng, kiểm tra phần mềm.",
+    "Một ảnh input Modbus nhất quán tại đầu scan; mọi output là giá trị vùng phản hồi driver.",
+    "Cold start không lưu, scan mô phỏng 100 ms."
+  ]
+}

@@ -1,0 +1,1393 @@
+{
+  "schema_version": "1.1",
+  "id": "recipe_edit_validate",
+  "title": "Chỉnh sửa và kiểm tra ba công thức HMI",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "RecipeNo",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SaveReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ReadReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "EditEnable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "MachineRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Edit_Temp",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Edit_MixTime",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Edit_Speed",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SaveDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "SaveReject",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ErrorCode",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ReadDone",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Buffer_Temp",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Buffer_MixTime",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "Buffer_Speed",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "SavedNo",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "PrevSaveReq",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevReadReq",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SavePulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ReadPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RecipeValid",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ReadAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SaveAllowed",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "R1_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 250
+    },
+    {
+      "name": "R1_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 60
+    },
+    {
+      "name": "R1_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 700
+    },
+    {
+      "name": "R2_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 500
+    },
+    {
+      "name": "R2_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 300
+    },
+    {
+      "name": "R2_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 1800
+    },
+    {
+      "name": "R3_Temp",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 1000
+    },
+    {
+      "name": "R3_MixTime",
+      "type": "DINT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 900
+    },
+    {
+      "name": "R3_Speed",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 3500
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "RecipeNo": "D0",
+      "SaveReq": "X000",
+      "ReadReq": "X001",
+      "EditEnable": "X002",
+      "MachineRunning": "X003",
+      "Edit_Temp": "D2",
+      "Edit_MixTime": "D4",
+      "Edit_Speed": "D6",
+      "SaveDone": "Y000",
+      "SaveReject": "Y001",
+      "ErrorCode": "D8",
+      "ReadDone": "Y002",
+      "Buffer_Temp": "D10",
+      "Buffer_MixTime": "D12",
+      "Buffer_Speed": "D14",
+      "SavedNo": "D16",
+      "PrevSaveReq": "M0",
+      "PrevReadReq": "M1",
+      "SavePulse": "M2",
+      "ReadPulse": "M3",
+      "RecipeValid": "M4",
+      "ReadAllowed": "M5",
+      "SaveAllowed": "M6",
+      "R1_Temp": "D512",
+      "R1_MixTime": "D514",
+      "R1_Speed": "D516",
+      "R2_Temp": "D518",
+      "R2_MixTime": "D520",
+      "R2_Speed": "D522",
+      "R3_Temp": "D524",
+      "R3_MixTime": "D526",
+      "R3_Speed": "D528"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Phát hiện cạnh lên lưu từ HMI",
+      "action": {
+        "kind": "coil",
+        "target": "SavePulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevSaveReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Phát hiện cạnh lên đọc từ HMI",
+      "action": {
+        "kind": "coil",
+        "target": "ReadPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReadReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Kiểm tra số công thức hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "RecipeValid",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Chấp nhận đọc công thức hợp lệ, kể cả khi máy chạy",
+      "action": {
+        "kind": "coil",
+        "target": "ReadAllowed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "RecipeValid",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Đọc công thức 1 vào đệm - Temp",
+      "action": {
+        "kind": "move",
+        "src": "R1_Temp",
+        "dst": "Buffer_Temp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Đọc công thức 1 vào đệm - MixTime",
+      "action": {
+        "kind": "move",
+        "src": "R1_MixTime",
+        "dst": "Buffer_MixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Đọc công thức 1 vào đệm - Speed",
+      "action": {
+        "kind": "move",
+        "src": "R1_Speed",
+        "dst": "Buffer_Speed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Đọc công thức 2 vào đệm - Temp",
+      "action": {
+        "kind": "move",
+        "src": "R2_Temp",
+        "dst": "Buffer_Temp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Đọc công thức 2 vào đệm - MixTime",
+      "action": {
+        "kind": "move",
+        "src": "R2_MixTime",
+        "dst": "Buffer_MixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Đọc công thức 2 vào đệm - Speed",
+      "action": {
+        "kind": "move",
+        "src": "R2_Speed",
+        "dst": "Buffer_Speed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Đọc công thức 3 vào đệm - Temp",
+      "action": {
+        "kind": "move",
+        "src": "R3_Temp",
+        "dst": "Buffer_Temp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Đọc công thức 3 vào đệm - MixTime",
+      "action": {
+        "kind": "move",
+        "src": "R3_MixTime",
+        "dst": "Buffer_MixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Đọc công thức 3 vào đệm - Speed",
+      "action": {
+        "kind": "move",
+        "src": "R3_Speed",
+        "dst": "Buffer_Speed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Xóa lỗi trước khi xét một yêu cầu lưu mới",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "contact",
+          "ref": "SavePulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Lỗi 5: Máy đang chạy",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 5
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "MachineRunning",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Lỗi 4: HMI chưa cấp quyền",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 4
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "EditEnable",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Lỗi 6: Chỉ số recipe ngoài dải",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 6
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "RecipeValid",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Lỗi 7: Đọc và lưu đồng thời - ưu tiên đọc",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 7
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "contact",
+              "ref": "ReadPulse",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Lỗi 1: Nhiệt độ ngoài 0 đến 1500",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 1
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Edit_Temp",
+                  "in2": {
+                    "type": "INT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Edit_Temp",
+                  "in2": {
+                    "type": "INT",
+                    "value": 1500
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Lỗi 2: Thời gian ngoài 1 đến 36000 giây",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 2
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Edit_MixTime",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 1
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Edit_MixTime",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 36000
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Lỗi 3: Tốc độ ngoài 0 đến 5000",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 3
+        },
+        "dst": "ErrorCode",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "Edit_Speed",
+                  "in2": {
+                    "type": "INT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "GT",
+                  "in1": "Edit_Speed",
+                  "in2": {
+                    "type": "INT",
+                    "value": 5000
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Chỉ được lưu khi tất cả kiểm tra đều qua",
+      "action": {
+        "kind": "coil",
+        "target": "SaveAllowed",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Lưu Temp vào recipe 1",
+      "action": {
+        "kind": "move",
+        "src": "Edit_Temp",
+        "dst": "R1_Temp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Lưu MixTime vào recipe 1",
+      "action": {
+        "kind": "move",
+        "src": "Edit_MixTime",
+        "dst": "R1_MixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Lưu Speed vào recipe 1",
+      "action": {
+        "kind": "move",
+        "src": "Edit_Speed",
+        "dst": "R1_Speed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Lưu Temp vào recipe 2",
+      "action": {
+        "kind": "move",
+        "src": "Edit_Temp",
+        "dst": "R2_Temp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Lưu MixTime vào recipe 2",
+      "action": {
+        "kind": "move",
+        "src": "Edit_MixTime",
+        "dst": "R2_MixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Lưu Speed vào recipe 2",
+      "action": {
+        "kind": "move",
+        "src": "Edit_Speed",
+        "dst": "R2_Speed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Lưu Temp vào recipe 3",
+      "action": {
+        "kind": "move",
+        "src": "Edit_Temp",
+        "dst": "R3_Temp",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Lưu MixTime vào recipe 3",
+      "action": {
+        "kind": "move",
+        "src": "Edit_MixTime",
+        "dst": "R3_MixTime",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "Lưu Speed vào recipe 3",
+      "action": {
+        "kind": "move",
+        "src": "Edit_Speed",
+        "dst": "R3_Speed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "EQ",
+              "in1": "RecipeNo",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Ghi nhận công thức lưu thành công",
+      "action": {
+        "kind": "move",
+        "src": "RecipeNo",
+        "dst": "SavedNo",
+        "condition": {
+          "op": "contact",
+          "ref": "SaveAllowed",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "Tín hiệu hoàn tất lưu một scan",
+      "action": {
+        "kind": "coil",
+        "target": "SaveDone",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SaveAllowed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MachineRunning",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Tín hiệu từ chối một scan",
+      "action": {
+        "kind": "coil",
+        "target": "SaveReject",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "SavePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "NE",
+              "in1": "ErrorCode",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Xung phản hồi đọc thành công",
+      "action": {
+        "kind": "coil",
+        "target": "ReadDone",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ReadAllowed",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ReadReq",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Nhớ yêu cầu lưu",
+      "action": {
+        "kind": "coil",
+        "target": "PrevSaveReq",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SaveReq",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Nhớ yêu cầu đọc",
+      "action": {
+        "kind": "coil",
+        "target": "PrevReadReq",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ReadReq",
+          "negated": false
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 91,
+      "page_end": 91
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 133,
+      "page_end": 135
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 151,
+      "page_end": 151
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 258,
+      "page_end": 260
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 413,
+      "page_end": 413
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 82
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 444,
+      "page_end": 452
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 482,
+      "page_end": 484
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 12,
+      "page_end": 15
+    }
+  ],
+  "assumptions": [
+    "Chu kỳ quét 100 ms; ReadReq và SaveReq dùng cạnh lên độc lập; giữ nút không lặp.",
+    "HMI cấp EditEnable chỉ sau xác thực; PLC không tự xác thực mật khẩu.",
+    "HMI ghi Edit_* làm vùng nhập liệu; ReadReq ghi Buffer_* là đệm hiển thị. HMI sao chép Buffer_* về Edit_* trước khi chỉnh sửa và lưu.",
+    "SaveReq dùng snapshot Edit_* của scan hiện tại; không cho máy chạy, yêu cầu ReadReq đồng thời ưu tiên đọc.",
+    "Độ ưu tiên lỗi: 5 đang chạy, 4 không quyền, 6 chọn sai, 7 đọc và lưu cùng scan, 1 nhiệt độ, 2 thời gian, 3 tốc độ.",
+    "ErrorCode xóa về 0 trên cạnh SaveReq mới; SaveDone, SaveReject và ReadDone là xung một scan.",
+    "Recipe được giữ qua scan trong phiên mô phỏng và trở về initial khi cold start, không có retention qua mất nguồn."
+  ]
+}

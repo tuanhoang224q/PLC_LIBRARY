@@ -1,0 +1,1120 @@
+{
+  "schema_version": "1.1",
+  "id": "start_count_maintenance",
+  "title": "Đếm lần khởi động và cảnh báo bảo trì",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "MotorRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ServiceAck",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "FaultAck",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "AckAuthorized",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RestoreReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "RestoreTotal",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RestoreSinceService",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RestoreWindowStarts",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "MaxStartsPerHour",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ServiceStartInterval",
+      "type": "DINT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "TotalStarts",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StartsSinceService",
+      "type": "DINT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "WindowStarts",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "StartInhibit",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "StartPermit",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ServiceDue",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Alarm",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "ConfigFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "RestoreFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Initialized",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RestoreActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WindowOpen",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WindowDone",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartEdge",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ServiceAckPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "FaultAckPulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevMotorRunning",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevServiceAck",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevFaultAck",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "WindowHalf1",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "WindowHalf2",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Gán RestoreActive",
+      "action": {
+        "kind": "coil",
+        "target": "RestoreActive",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RestoreReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Gán RestoreFault",
+      "action": {
+        "kind": "coil",
+        "target": "RestoreFault",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RestoreActive",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "RestoreTotal",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "RestoreSinceService",
+                  "in2": {
+                    "type": "DINT",
+                    "value": 0
+                  }
+                },
+                {
+                  "op": "compare",
+                  "operator": "LT",
+                  "in1": "RestoreWindowStarts",
+                  "in2": {
+                    "type": "INT",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Giới hạn khôi phục TotalStarts",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "in": "RestoreTotal",
+        "mx": {
+          "type": "DINT",
+          "value": 2147483647
+        },
+        "out": "TotalStarts",
+        "condition": {
+          "op": "contact",
+          "ref": "RestoreActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Giới hạn khôi phục StartsSinceService",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "DINT",
+          "value": 0
+        },
+        "in": "RestoreSinceService",
+        "mx": {
+          "type": "DINT",
+          "value": 2147483647
+        },
+        "out": "StartsSinceService",
+        "condition": {
+          "op": "contact",
+          "ref": "RestoreActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Giới hạn khôi phục WindowStarts",
+      "action": {
+        "kind": "limit",
+        "mn": {
+          "type": "INT",
+          "value": 0
+        },
+        "in": "RestoreWindowStarts",
+        "mx": {
+          "type": "INT",
+          "value": 32767
+        },
+        "out": "WindowStarts",
+        "condition": {
+          "op": "contact",
+          "ref": "RestoreActive",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Gán WindowOpen",
+      "action": {
+        "kind": "coil",
+        "target": "WindowOpen",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RestoreActive",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "WindowStarts",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Gán ConfigFault",
+      "action": {
+        "kind": "coil",
+        "target": "ConfigFault",
+        "mode": "normal",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "MaxStartsPerHour",
+              "in2": {
+                "type": "INT",
+                "value": 0
+              }
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "ServiceStartInterval",
+              "in2": {
+                "type": "DINT",
+                "value": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Gán StartEdge",
+      "action": {
+        "kind": "coil",
+        "target": "StartEdge",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MotorRunning",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevMotorRunning",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Gán Alarm",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "StopOK",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "OverloadOK",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "StartInhibit",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "ConfigFault",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "RestoreFault",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Nửa đầu cửa sổ cố định một giờ",
+      "action": {
+        "kind": "ton",
+        "instance": "WindowHalf1",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "WindowOpen",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 1800000
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Nửa sau cửa sổ cố định một giờ",
+      "action": {
+        "kind": "ton",
+        "instance": "WindowHalf2",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "WindowOpen",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WindowHalf1.Q",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            }
+          ]
+        },
+        "preset_ms": 1800000
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Gán WindowDone",
+      "action": {
+        "kind": "coil",
+        "target": "WindowDone",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "WindowOpen",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WindowHalf2.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Chép WindowStarts",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "WindowStarts",
+        "condition": {
+          "op": "contact",
+          "ref": "WindowDone",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Gán WindowOpen",
+      "action": {
+        "kind": "coil",
+        "target": "WindowOpen",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "WindowDone",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Gán WindowOpen",
+      "action": {
+        "kind": "coil",
+        "target": "WindowOpen",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "WindowOpen",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Tăng TotalStarts có chống tràn",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "TotalStarts",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "TotalStarts",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "TotalStarts",
+              "in2": {
+                "type": "DINT",
+                "value": 2147483647
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Tăng StartsSinceService có chống tràn",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "StartsSinceService",
+        "in2": {
+          "type": "DINT",
+          "value": 1
+        },
+        "out": "StartsSinceService",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "StartsSinceService",
+              "in2": {
+                "type": "DINT",
+                "value": 2147483647
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Tăng WindowStarts có chống tràn",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "WindowStarts",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "WindowStarts",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StartEdge",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "WindowStarts",
+              "in2": {
+                "type": "INT",
+                "value": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Gán ServiceAckPulse",
+      "action": {
+        "kind": "coil",
+        "target": "ServiceAckPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ServiceAck",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevServiceAck",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AckAuthorized",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Chép StartsSinceService",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "DINT",
+          "value": 0
+        },
+        "dst": "StartsSinceService",
+        "condition": {
+          "op": "contact",
+          "ref": "ServiceAckPulse",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Gán StartInhibit",
+      "action": {
+        "kind": "coil",
+        "target": "StartInhibit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "WindowOpen",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "WindowStarts",
+              "in2": "MaxStartsPerHour"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Gán FaultAckPulse",
+      "action": {
+        "kind": "coil",
+        "target": "FaultAckPulse",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "FaultAck",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevFaultAck",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "AckAuthorized",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Gán Alarm",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "FaultAckPulse",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "MotorRunning",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StartInhibit",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RestoreFault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Gán ServiceDue",
+      "action": {
+        "kind": "coil",
+        "target": "ServiceDue",
+        "mode": "normal",
+        "condition": {
+          "op": "compare",
+          "operator": "GE",
+          "in1": "StartsSinceService",
+          "in2": "ServiceStartInterval"
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Gán StartPermit",
+      "action": {
+        "kind": "coil",
+        "target": "StartPermit",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Initialized",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartInhibit",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "ConfigFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "RestoreFault",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Alarm",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Gán PrevMotorRunning",
+      "action": {
+        "kind": "coil",
+        "target": "PrevMotorRunning",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "MotorRunning",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Gán PrevServiceAck",
+      "action": {
+        "kind": "coil",
+        "target": "PrevServiceAck",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "ServiceAck",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Gán PrevFaultAck",
+      "action": {
+        "kind": "coil",
+        "target": "PrevFaultAck",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "FaultAck",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Gán Initialized",
+      "action": {
+        "kind": "coil",
+        "target": "Initialized",
+        "mode": "set",
+        "condition": {
+          "op": "contact",
+          "ref": "Initialized",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "MotorRunning": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "ServiceAck": "X003",
+      "FaultAck": "X004",
+      "AckAuthorized": "X005",
+      "RestoreReq": "X006",
+      "RestoreTotal": "D0",
+      "RestoreSinceService": "D2",
+      "RestoreWindowStarts": "D4",
+      "MaxStartsPerHour": "D5",
+      "ServiceStartInterval": "D6",
+      "TotalStarts": "D10",
+      "StartsSinceService": "D12",
+      "WindowStarts": "D14",
+      "StartInhibit": "Y000",
+      "StartPermit": "Y001",
+      "ServiceDue": "Y002",
+      "Alarm": "Y003",
+      "ConfigFault": "Y004",
+      "RestoreFault": "Y005",
+      "Initialized": "M0",
+      "RestoreActive": "M1",
+      "WindowOpen": "M2",
+      "WindowDone": "M3",
+      "StartEdge": "M4",
+      "ServiceAckPulse": "M5",
+      "FaultAckPulse": "M6",
+      "PrevMotorRunning": "M7",
+      "PrevServiceAck": "M8",
+      "PrevFaultAck": "M9",
+      "WindowHalf1": "T0",
+      "WindowHalf2": "T1"
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 45,
+      "page_end": 46
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 91
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 100,
+      "page_end": 101
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 273,
+      "page_end": 276
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 656,
+      "page_end": 657
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 867,
+      "page_end": 867
+    },
+    {
+      "doc_id": "6ea6d6739f2f",
+      "page_start": 129,
+      "page_end": 131
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 138,
+      "page_end": 139
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 62,
+      "page_end": 64
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 82
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 15,
+      "page_end": 20
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 28,
+      "page_end": 31
+    }
+  ],
+  "assumptions": [
+    "MotorRunning là phản hồi chạy, TRUE khi động cơ đang hoạt động; StopOK và OverloadOK TRUE khi khỏe.",
+    "Cửa sổ cố định mở tại cạnh lên đầu tiên; hai TON 1800000 ms tuần tự, sai số theo scan.",
+    "StartPermit là quyền cho lệnh khởi động mới; adapter phải dùng tại thời điểm xét yêu cầu, với ngắt an toàn riêng.",
+    "RestoreReq chỉ hợp lệ ở scan lạnh đầu tiên. RestoreWindowStarts dương mở cửa sổ mới đủ một giờ, không khôi phục pha timer.",
+    "Bộ đếm DINT bão hòa ở 2147483647; WindowStarts INT bão hòa ở 32767."
+  ]
+}

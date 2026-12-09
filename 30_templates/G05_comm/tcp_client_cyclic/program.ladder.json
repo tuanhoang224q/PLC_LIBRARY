@@ -1,0 +1,529 @@
+{
+  "schema_version": "1.1",
+  "id": "tcp_client_cyclic",
+  "title": "Modbus TCP client đọc holding register chu kỳ",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Connected",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvBusy",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvDone",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvError",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ConnReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DisconnectReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DrvReq",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "LinkFault",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "CycleReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "DonePrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ErrorPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "DoneRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ErrorRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "DrvData",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DrvErrCode",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "AppData",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "LastError",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "ErrorStreak",
+      "type": "INT",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "CycleTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "Connected": "X001",
+      "DrvBusy": "X002",
+      "DrvDone": "X003",
+      "DrvError": "X004",
+      "ConnReq": "Y000",
+      "DisconnectReq": "Y001",
+      "DrvReq": "Y002",
+      "LinkFault": "Y003",
+      "CycleReset": "M0",
+      "DonePrev": "M1",
+      "ErrorPrev": "M2",
+      "DoneRise": "M3",
+      "ErrorRise": "M4",
+      "DrvData": "D0",
+      "DrvErrCode": "D1",
+      "AppData": "D2",
+      "LastError": "D3",
+      "ErrorStreak": "D4",
+      "CycleTimer": "T0"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Yêu cầu driver duy trì kết nối khi Enable",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ConnReq",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Yêu cầu driver ngắt kết nối khi tắt",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DisconnectReq",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Định kỳ 500 ms",
+      "action": {
+        "kind": "ton",
+        "instance": "CycleTimer",
+        "preset_ms": 500,
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Connected",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CycleReset",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Nhả timer một scan để tái khởi động chu kỳ",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "CycleReset",
+        "condition": {
+          "op": "contact",
+          "ref": "CycleTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "comment": "Gửi xung yêu cầu khi kết nối sẵn sàng",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DrvReq",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Connected",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvBusy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "CycleTimer.Q",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "comment": "Bắt cạnh Done bằng ảnh scan trước",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DoneRise",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvDone",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DonePrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "comment": "Bắt cạnh Error bằng ảnh scan trước",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ErrorRise",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DrvError",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ErrorPrev",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Chụp Done scan hiện tại",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "DonePrev",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvDone",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "Chụp Error scan hiện tại",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "ErrorPrev",
+        "condition": {
+          "op": "contact",
+          "ref": "DrvError",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Chỉ cập nhật dữ liệu khi Done",
+      "action": {
+        "kind": "move",
+        "src": "DrvData",
+        "dst": "AppData",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DoneRise",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Đếm lỗi liên tiếp đến tối đa 3",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "ErrorStreak",
+        "in2": {
+          "type": "INT",
+          "value": 1
+        },
+        "out": "ErrorStreak",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ErrorRise",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "ErrorStreak",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Lưu mã lỗi trừu tượng để chẩn đoán",
+      "action": {
+        "kind": "move",
+        "src": "DrvErrCode",
+        "dst": "LastError",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "ErrorRise",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Done xóa số lỗi liên tiếp",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ErrorStreak",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DoneRise",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Tắt Enable xóa chuỗi lỗi",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "ErrorStreak",
+        "condition": {
+          "op": "contact",
+          "ref": "Enable",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Báo mất liên kết sau 3 lỗi liên tiếp",
+      "action": {
+        "kind": "coil",
+        "mode": "normal",
+        "target": "LinkFault",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "ErrorStreak",
+              "in2": {
+                "type": "INT",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 1053,
+      "page_end": 1058
+    },
+    {
+      "doc_id": "475b34cc120d",
+      "page_start": 71,
+      "page_end": 76
+    },
+    {
+      "doc_id": "065d71170475",
+      "page_start": 10,
+      "page_end": 12
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 251,
+      "page_end": 253
+    }
+  ],
+  "assumptions": [
+    "Mô hình tầng ứng dụng, driver Modbus được giả lập bằng input/output.",
+    "Scan 100 ms, TON không lưu, chỉ dùng cho đào tạo.",
+    "Driver nhận xung Req một scan và trả Done/Error một scan, không đồng thời."
+  ]
+}

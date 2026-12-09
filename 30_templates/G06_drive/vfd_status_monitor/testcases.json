@@ -1,0 +1,240 @@
+{
+  "template": "vfd_status_monitor",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "not AtSpeed or Enable",
+    "not AtSpeed or StopOK",
+    "not AtSpeed or CommOK",
+    "not AtSpeed or DrvRunning",
+    "not AtSpeed or not DrvFault",
+    "not StallCondition or FreqRef > 0"
+  ],
+  "cases": [
+    {
+      "name": "scale và đạt tốc độ sau 1 giây",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "FreqOut": 2400,
+            "FreqRef": 2500,
+            "CurrentOut": 500
+          },
+          "scans": 1,
+          "expect": {
+            "FreqOutHz": 24.0,
+            "CurrentAmp": 5.0,
+            "AtSpeed": false
+          }
+        },
+        {
+          "in": {
+            "FreqOut": 2475
+          },
+          "scans": 10,
+          "expect": {
+            "AtSpeed": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "AtSpeed": true
+          }
+        },
+        {
+          "in": {
+            "FreqOut": 2200
+          },
+          "scans": 1,
+          "expect": {
+            "AtSpeed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stall quá 5 giây và Ack",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "FreqOut": 100,
+            "FreqRef": 2500,
+            "CurrentOut": 500
+          },
+          "scans": 50,
+          "expect": {
+            "StallAlarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "StallAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "scans": 1,
+          "expect": {
+            "StallAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Ack": false,
+            "FreqOut": 2400
+          },
+          "scans": 1,
+          "expect": {
+            "StallAlarm": true
+          }
+        },
+        {
+          "in": {
+            "Ack": true
+          },
+          "scans": 1,
+          "expect": {
+            "StallAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "dòng cao trễ 2 giây",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "FreqOut": 2400,
+            "FreqRef": 2500,
+            "CurrentOut": 1200
+          },
+          "scans": 20,
+          "expect": {
+            "OverCurrentWarn": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "OverCurrentWarn": true
+          }
+        },
+        {
+          "in": {
+            "CurrentOut": 500,
+            "Ack": true
+          },
+          "scans": 1,
+          "expect": {
+            "OverCurrentWarn": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "không báo stall khi ref zero",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "FreqOut": 0,
+            "FreqRef": 0,
+            "CurrentOut": 500
+          },
+          "scans": 65,
+          "expect_each": {
+            "StallAlarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "mất liên lạc và bảo vệ reset timer",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "FreqOut": 2400,
+            "FreqRef": 2500,
+            "CurrentOut": 500
+          },
+          "scans": 6
+        },
+        {
+          "in": {
+            "CommOK": false
+          },
+          "scans": 7,
+          "expect_each": {
+            "AtSpeed": false
+          }
+        },
+        {
+          "in": {
+            "CommOK": true,
+            "Enable": false
+          },
+          "scans": 10,
+          "expect_each": {
+            "AtSpeed": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": false
+          },
+          "scans": 12,
+          "expect_each": {
+            "AtSpeed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "đúng ngưỡng 0.5 Hz không AtSpeed",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "StopOK": true,
+            "CommOK": true,
+            "DrvRunning": true,
+            "FreqOut": 2450,
+            "FreqRef": 2500,
+            "CurrentOut": 500
+          },
+          "scans": 15,
+          "expect_each": {
+            "AtSpeed": false
+          }
+        }
+      ]
+    }
+  ]
+}

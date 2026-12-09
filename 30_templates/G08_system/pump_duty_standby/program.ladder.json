@@ -1,0 +1,1377 @@
+{
+  "schema_version": "1.1",
+  "id": "pump_duty_standby",
+  "title": "Luân phiên hai bơm duty và standby",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "DemandRun",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "HighDemand",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Fault1",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Fault2",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Running1",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Running2",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Reset",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Pref1",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Pref2",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "Pump1Cmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Pump2Cmd",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Alarm1",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "Alarm2",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "AllPumpsFailed",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "PrefConflict",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "StaggerHold",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StaggerGap",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "StartReady",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ResetRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Lock1",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Lock2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "DemandRise",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "NewCycle",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "AutoNewCycle",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "RequestActive",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "ActiveDuty2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "NextDuty2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Desired1",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Desired2",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Pump1NewStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Pump2NewStart",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevPump1Cmd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevPump2Cmd",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevDemand",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "PrevReset",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Feedback1Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "Feedback2Timer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    },
+    {
+      "name": "StaggerTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "DemandRun": "X000",
+      "HighDemand": "X001",
+      "StopOK": "X002",
+      "Fault1": "X003",
+      "Fault2": "X004",
+      "Running1": "X005",
+      "Running2": "X006",
+      "Reset": "X007",
+      "Pref1": "X010",
+      "Pref2": "X011",
+      "Pump1Cmd": "Y000",
+      "Pump2Cmd": "Y001",
+      "Alarm1": "Y002",
+      "Alarm2": "Y003",
+      "AllPumpsFailed": "Y004",
+      "PrefConflict": "Y005",
+      "StaggerHold": "M0",
+      "StaggerGap": "M1",
+      "StartReady": "M2",
+      "ResetRise": "M3",
+      "Lock1": "M4",
+      "Lock2": "M5",
+      "DemandRise": "M6",
+      "NewCycle": "M7",
+      "AutoNewCycle": "M8",
+      "RequestActive": "M9",
+      "ActiveDuty2": "M10",
+      "NextDuty2": "M11",
+      "Desired1": "M12",
+      "Desired2": "M13",
+      "Pump1NewStart": "M14",
+      "Pump2NewStart": "M15",
+      "PrevPump1Cmd": "M16",
+      "PrevPump2Cmd": "M17",
+      "PrevDemand": "M18",
+      "PrevReset": "M19",
+      "Feedback1Timer": "T0",
+      "Feedback2Timer": "T1",
+      "StaggerTimer": "T2"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r01",
+      "comment": "Giám sát phản hồi chạy P1 trong 3 giây",
+      "action": {
+        "kind": "ton",
+        "instance": "Feedback1Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Pump1Cmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Running1",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r02",
+      "comment": "Giám sát phản hồi chạy P2 trong 3 giây",
+      "action": {
+        "kind": "ton",
+        "instance": "Feedback2Timer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Pump2Cmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Running2",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 3000
+      }
+    },
+    {
+      "id": "r03",
+      "comment": "Khóa khởi động mới trong 5 giây",
+      "action": {
+        "kind": "ton",
+        "instance": "StaggerTimer",
+        "input": {
+          "op": "contact",
+          "ref": "StaggerHold",
+          "negated": false
+        },
+        "preset_ms": 5000
+      }
+    },
+    {
+      "id": "r04",
+      "comment": "Kết thúc thời gian chặn khởi động",
+      "action": {
+        "kind": "coil",
+        "target": "StaggerHold",
+        "condition": {
+          "op": "contact",
+          "ref": "StaggerTimer.Q",
+          "negated": false
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r05",
+      "comment": "Dành một scan đưa IN của TON về FALSE",
+      "action": {
+        "kind": "coil",
+        "target": "StaggerGap",
+        "condition": {
+          "op": "contact",
+          "ref": "StaggerTimer.Q",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r06",
+      "comment": "Kết thúc scan xóa TON",
+      "action": {
+        "kind": "coil",
+        "target": "StaggerGap",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StaggerHold",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StaggerTimer.Q",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r07",
+      "comment": "Chỉ mở cửa khởi động mới sau 5 giây và scan xóa TON",
+      "action": {
+        "kind": "coil",
+        "target": "StartReady",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StaggerHold",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StaggerGap",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r08",
+      "comment": "Phát hiện cạnh lên Reset bằng bit nhớ scan",
+      "action": {
+        "kind": "coil",
+        "target": "ResetRise",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Reset",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevReset",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r09",
+      "comment": "Reset lỗi P1 khi nguyên nhân hết",
+      "action": {
+        "kind": "coil",
+        "target": "Lock1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Feedback1Timer.Q",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Reset lỗi P2 khi nguyên nhân hết",
+      "action": {
+        "kind": "coil",
+        "target": "Lock2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Fault2",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Feedback2Timer.Q",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Khóa P1 ngay khi báo lỗi hoặc hết phản hồi",
+      "action": {
+        "kind": "coil",
+        "target": "Lock1",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Fault1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Feedback1Timer.Q",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "Khóa P2 ngay khi báo lỗi hoặc hết phản hồi",
+      "action": {
+        "kind": "coil",
+        "target": "Lock2",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Fault2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Feedback2Timer.Q",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "Chốt Alarm1 khi khóa lỗi xuất hiện",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm1",
+        "condition": {
+          "op": "contact",
+          "ref": "Lock1",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "Xóa Alarm1 sau khi khóa lỗi được xác nhận hết",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm1",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Lock1",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "Chốt Alarm2 khi khóa lỗi xuất hiện",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm2",
+        "condition": {
+          "op": "contact",
+          "ref": "Lock2",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "Xóa Alarm2 sau khi khóa lỗi được xác nhận hết",
+      "action": {
+        "kind": "coil",
+        "target": "Alarm2",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Lock2",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "Cả hai bơm đều bị khóa lỗi",
+      "action": {
+        "kind": "coil",
+        "target": "AllPumpsFailed",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Lock1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lock2",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "Cấm hai lựa chọn ưu tiên đồng thời",
+      "action": {
+        "kind": "coil",
+        "target": "PrefConflict",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Pref1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Pref2",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "Phát hiện yêu cầu mới",
+      "action": {
+        "kind": "coil",
+        "target": "DemandRise",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DemandRun",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevDemand",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "Chỉ chấp nhận chu kỳ khi liên động tốt",
+      "action": {
+        "kind": "coil",
+        "target": "NewCycle",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DemandRise",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrefConflict",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "Chu kỳ Auto dùng con trỏ luân phiên",
+      "action": {
+        "kind": "coil",
+        "target": "AutoNewCycle",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCycle",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Pref1",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "Pref2",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "Mất yêu cầu hoặc dừng hủy phiên chạy",
+      "action": {
+        "kind": "coil",
+        "target": "RequestActive",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "DemandRun",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "PrefConflict",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "Chốt phiên mới hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "RequestActive",
+        "condition": {
+          "op": "contact",
+          "ref": "NewCycle",
+          "negated": false
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "Chọn duty P2 khi Pref2 hoặc lượt Auto P2",
+      "action": {
+        "kind": "coil",
+        "target": "ActiveDuty2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCycle",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Pref2",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Pref1",
+                      "negated": true
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Pref1",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Pref2",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "NextDuty2",
+                      "negated": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "Chọn duty P1 khi Pref1 hoặc lượt Auto P1",
+      "action": {
+        "kind": "coil",
+        "target": "ActiveDuty2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "NewCycle",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Pref1",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Pref2",
+                      "negated": true
+                    }
+                  ]
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "Pref1",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Pref2",
+                      "negated": true
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "NextDuty2",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Đảo lượt Auto đúng một lần mỗi cạnh yêu cầu hợp lệ",
+      "action": {
+        "kind": "coil",
+        "target": "NextDuty2",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "NextDuty2",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "AutoNewCycle",
+                  "negated": true
+                }
+              ]
+            },
+            {
+              "op": "series",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "NextDuty2",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "AutoNewCycle",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "P1 lỗi chuyển duty sang P2 ngay",
+      "action": {
+        "kind": "coil",
+        "target": "ActiveDuty2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Lock1",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lock2",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "P2 lỗi chuyển duty sang P1 ngay",
+      "action": {
+        "kind": "coil",
+        "target": "ActiveDuty2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Lock2",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lock1",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "reset"
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "P1 được chọn duty hoặc được bổ sung lúc nhu cầu cao",
+      "action": {
+        "kind": "coil",
+        "target": "Desired1",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RequestActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lock1",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "ActiveDuty2",
+                  "negated": true
+                },
+                {
+                  "op": "contact",
+                  "ref": "HighDemand",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "P2 được chọn duty hoặc được bổ sung lúc nhu cầu cao",
+      "action": {
+        "kind": "coil",
+        "target": "Desired2",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "RequestActive",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Lock2",
+              "negated": true
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "ActiveDuty2",
+                  "negated": false
+                },
+                {
+                  "op": "contact",
+                  "ref": "HighDemand",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "P1 giữ lệnh hoặc khởi động theo duty và cửa trễ",
+      "action": {
+        "kind": "coil",
+        "target": "Pump1Cmd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Desired1",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Pump1Cmd",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "StartReady",
+                      "negated": false
+                    },
+                    {
+                      "op": "parallel",
+                      "children": [
+                        {
+                          "op": "contact",
+                          "ref": "ActiveDuty2",
+                          "negated": true
+                        },
+                        {
+                          "op": "contact",
+                          "ref": "Pump2Cmd",
+                          "negated": false
+                        },
+                        {
+                          "op": "contact",
+                          "ref": "Desired2",
+                          "negated": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "Cạnh lên lệnh P1 dùng để khóa lần khởi động kế",
+      "action": {
+        "kind": "coil",
+        "target": "Pump1NewStart",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Pump1Cmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevPump1Cmd",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "P2 giữ lệnh hoặc khởi động; loại trừ cùng scan với P1",
+      "action": {
+        "kind": "coil",
+        "target": "Pump2Cmd",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Desired2",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "contact",
+                  "ref": "Pump2Cmd",
+                  "negated": false
+                },
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "StartReady",
+                      "negated": false
+                    },
+                    {
+                      "op": "parallel",
+                      "children": [
+                        {
+                          "op": "contact",
+                          "ref": "ActiveDuty2",
+                          "negated": false
+                        },
+                        {
+                          "op": "contact",
+                          "ref": "Pump1Cmd",
+                          "negated": false
+                        },
+                        {
+                          "op": "contact",
+                          "ref": "Desired1",
+                          "negated": true
+                        }
+                      ]
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "Pump1NewStart",
+                      "negated": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "Cạnh lên lệnh P2",
+      "action": {
+        "kind": "coil",
+        "target": "Pump2NewStart",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Pump2Cmd",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "PrevPump2Cmd",
+              "negated": true
+            }
+          ]
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "Bất kỳ lệnh khởi động mới đều chốt khóa 5 giây",
+      "action": {
+        "kind": "coil",
+        "target": "StaggerHold",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Pump1NewStart",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Pump2NewStart",
+              "negated": false
+            }
+          ]
+        },
+        "mode": "set"
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "Lưu trạng thái lệnh P1 cho scan kế",
+      "action": {
+        "kind": "coil",
+        "target": "PrevPump1Cmd",
+        "condition": {
+          "op": "contact",
+          "ref": "Pump1Cmd",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Lưu trạng thái lệnh P2 cho scan kế",
+      "action": {
+        "kind": "coil",
+        "target": "PrevPump2Cmd",
+        "condition": {
+          "op": "contact",
+          "ref": "Pump2Cmd",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "Lưu yêu cầu cho scan kế",
+      "action": {
+        "kind": "coil",
+        "target": "PrevDemand",
+        "condition": {
+          "op": "contact",
+          "ref": "DemandRun",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "Lưu Reset cho scan kế",
+      "action": {
+        "kind": "coil",
+        "target": "PrevReset",
+        "condition": {
+          "op": "contact",
+          "ref": "Reset",
+          "negated": false
+        },
+        "mode": "normal"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 90,
+      "page_end": 109
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 204
+    },
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 413,
+      "page_end": 414
+    },
+    {
+      "doc_id": "31932c6bc71b",
+      "page_start": 55,
+      "page_end": 56
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 82,
+      "page_end": 82
+    },
+    {
+      "doc_id": "63b123cc9026",
+      "page_start": 40,
+      "page_end": 41
+    }
+  ],
+  "assumptions": [
+    "Simulation scan 100 ms; FeedbackTimeout 3000 ms; minimum command rising-edge stagger 5000 ms plus one TON reset scan.",
+    "Auto alternates initial P1 then P2 on each accepted DemandRun rising edge. Pref1 or Pref2 overrides only the selection for that cycle.",
+    "Both Pref inputs TRUE inhibit the request. Drop and reassert DemandRun after StopOK failure or preference conflict.",
+    "Any pump fault latches a lockout until a new Reset rising edge with external Fault cleared. Failover selection persists for the current cycle.",
+    "After fault, standby becomes the lead in the same scan. Its start waits if the common 5000 ms stagger remains active.",
+    "RunningN feedback is sampled from an external drive/starter auxiliary contact. Physical E-stop and motor protection must be independently wired."
+  ]
+}

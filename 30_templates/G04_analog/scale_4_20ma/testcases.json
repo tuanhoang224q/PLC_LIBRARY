@@ -1,0 +1,158 @@
+{
+  "template": "scale_4_20ma",
+  "scan_ms": 100,
+  "tolerance": 0.0001,
+  "invariants": [
+    "ValueEU >= 0.0",
+    "ValueEU <= 10.0"
+  ],
+  "cases": [
+    {
+      "name": "dải danh định và lỗi hai phía",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 0.0,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 800
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": {
+              "value": 2.5,
+              "tol": 1e-05
+            },
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 1600
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 5.0,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 3200
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 10.0,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Raw": 3201
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 10.0,
+            "SensorFault": true
+          }
+        },
+        {
+          "in": {
+            "Raw": -1
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 10.0,
+            "SensorFault": true
+          }
+        },
+        {
+          "in": {
+            "Raw": 400
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 1.25,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "Raw": -800
+          },
+          "scans": 3,
+          "expect_each": {
+            "ValueEU": 1.25,
+            "SensorFault": false
+          }
+        },
+        {
+          "in": {
+            "Enable": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 1.25,
+            "SensorFault": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "đứt dây giả lập và phục hồi",
+      "steps": [
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 2400
+          },
+          "scans": 1,
+          "expect_each": {
+            "ValueEU": 7.5
+          }
+        },
+        {
+          "in": {
+            "Raw": -800
+          },
+          "scans": 2,
+          "expect_each": {
+            "SensorFault": true,
+            "ValueEU": 7.5
+          }
+        },
+        {
+          "in": {
+            "Enable": false,
+            "Raw": 0
+          },
+          "scans": 1,
+          "expect_each": {
+            "SensorFault": true,
+            "ValueEU": 7.5
+          }
+        },
+        {
+          "in": {
+            "Enable": true,
+            "Raw": 3200
+          },
+          "scans": 1,
+          "expect_each": {
+            "SensorFault": false,
+            "ValueEU": 10.0
+          }
+        }
+      ]
+    }
+  ]
+}

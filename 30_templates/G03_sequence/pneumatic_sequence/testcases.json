@@ -1,0 +1,1663 @@
+{
+  "template": "pneumatic_sequence",
+  "scan_ms": 100,
+  "note": "Cold start mỗi case; input giữ nguyên nếu không ghi. expect_each kiểm mọi scan. Timer bắt đầu scan sau khi vào bước; TRUE đầu là t=0.",
+  "invariants": [
+    "(Idle OR StepAExt OR StepBExt OR StepBRet OR StepARet)",
+    "NOT (Idle AND StepAExt)",
+    "NOT (Idle AND StepBExt)",
+    "NOT (Idle AND StepBRet)",
+    "NOT (Idle AND StepARet)",
+    "NOT (StepAExt AND StepBExt)",
+    "NOT (StepAExt AND StepBRet)",
+    "NOT (StepAExt AND StepARet)",
+    "NOT (StepBExt AND StepBRet)",
+    "NOT (StepBExt AND StepARet)",
+    "NOT (StepBRet AND StepARet)",
+    "NOT (A_Ext AND A_Ret)",
+    "NOT (B_Ext AND B_Ret)",
+    "NOT (A_Ext AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+    "NOT (A_Ret AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+    "NOT (B_Ext AND (NOT StopOK OR NOT PressureOK OR Alarm))",
+    "NOT (B_Ret AND (NOT StopOK OR NOT PressureOK OR Alarm))"
+  ],
+  "cases": [
+    {
+      "name": "Chu trình đơn A+ B+ B− A−, hai cuộn B không cùng bật khi đảo",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "b1": false,
+            "b0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true,
+            "A_Ret": true,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "a1": false,
+            "a0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 4,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liên tục hai vòng rồi bỏ CycleMode ở cuối chu trình",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false,
+            "CycleMode": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "b1": false,
+            "b0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true,
+            "A_Ret": true,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "a1": false,
+            "a0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": false,
+            "A_Ret": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true
+          }
+        },
+        {
+          "in": {
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true
+          }
+        },
+        {
+          "in": {
+            "a0": true,
+            "a1": false,
+            "CycleMode": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 5,
+          "expect_each": {
+            "Idle": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở bước StepAExt và giữ Start qua phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 5 s StepAExt ngay biên 4.9/5.0 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 50,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở bước StepBExt và giữ Start qua phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 5 s StepBExt ngay biên 4.9/5.0 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 50,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở bước StepBRet và giữ Start qua phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 5 s StepBRet ngay biên 4.9/5.0 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 50,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop ở bước StepARet và giữ Start qua phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "b1": false,
+            "b0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true,
+            "A_Ret": true,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 5 s StepARet ngay biên 4.9/5.0 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "b1": false,
+            "b0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true,
+            "A_Ret": true,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 50,
+          "expect_each": {
+            "Alarm": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start giữ Start không chạy, Stop thắng Start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false,
+            "StartPB": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start thiếu gốc bị chặn và CycleMode không tự khởi động",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": false,
+            "a1": false,
+            "b0": true,
+            "b1": false,
+            "CycleMode": true
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "a0": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến mâu thuẫn a1 và Reset khi lỗi còn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": true,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "a1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến mâu thuẫn b1 và Reset khi lỗi còn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mất áp giữa B+; giữ Reset trước lỗi không tự xoá",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "PressureOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": false,
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cảm biến đích đến đúng scan timeout: lỗi thắng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 50,
+          "expect_each": {
+            "Alarm": false,
+            "StepAExt": true
+          }
+        },
+        {
+          "in": {
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Alarm": true,
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop trùng cảm biến chuyển bước",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ Reset khi đang chạy không treo chuỗi; Reset+Start ở Idle không khởi động (S35 rà soát)",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "ResetPB": true
+          },
+          "scans": 2,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "ResetPB": true,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "b1": false,
+            "b0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true,
+            "A_Ret": true
+          }
+        },
+        {
+          "in": {
+            "a1": false,
+            "a0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        }
+      ]
+    }
+  ]
+}

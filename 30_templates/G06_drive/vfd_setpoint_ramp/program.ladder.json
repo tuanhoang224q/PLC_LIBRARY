@@ -1,0 +1,1298 @@
+{
+  "schema_version": "1.1",
+  "id": "vfd_setpoint_ramp",
+  "title": "Dốc đặt tần số PLC cho VFD",
+  "profile": "analog_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "variables": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StopReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "StartReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "ResetReq",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "CommOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvFault",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "DrvRunning",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false
+    },
+    {
+      "name": "SetpointHz",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "AccelRate",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 1.0
+    },
+    {
+      "name": "DecelRate",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 1.0
+    },
+    {
+      "name": "FreqMax",
+      "type": "REAL",
+      "role": "input",
+      "retentive": false,
+      "initial": 50.0
+    },
+    {
+      "name": "FreqOut",
+      "type": "INT",
+      "role": "input",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "DrvRun",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "DrvRev",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FaultReset",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false
+    },
+    {
+      "name": "FreqRef",
+      "type": "INT",
+      "role": "output",
+      "retentive": false,
+      "initial": 0
+    },
+    {
+      "name": "RampOut",
+      "type": "REAL",
+      "role": "output",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Healthy",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Arm",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Active",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "TimerDone",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SamplePulse",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "Target",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "MaxSafe",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "AccelSafe",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "DecelSafe",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "UpStep",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "DownStep",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Delta",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Scaled",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "DownLimit",
+      "type": "REAL",
+      "role": "internal",
+      "retentive": false,
+      "initial": 0.0
+    },
+    {
+      "name": "Stopping",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false
+    },
+    {
+      "name": "SampleTimer",
+      "type": "TON",
+      "role": "instance",
+      "retentive": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "Enable": "X000",
+      "StopOK": "X001",
+      "StopReq": "X002",
+      "StartReq": "X003",
+      "ResetReq": "X004",
+      "CommOK": "X005",
+      "DrvFault": "X006",
+      "DrvRunning": "X007",
+      "SetpointHz": "D0",
+      "AccelRate": "D2",
+      "DecelRate": "D4",
+      "FreqMax": "D6",
+      "FreqOut": "D8",
+      "DrvRun": "Y000",
+      "DrvRev": "Y001",
+      "FaultReset": "Y002",
+      "FreqRef": "D9",
+      "RampOut": "D10",
+      "Healthy": "M0",
+      "Arm": "M1",
+      "Active": "M2",
+      "TimerDone": "M3",
+      "SamplePulse": "M4",
+      "Target": "D12",
+      "MaxSafe": "D14",
+      "AccelSafe": "D16",
+      "DecelSafe": "D18",
+      "UpStep": "D20",
+      "DownStep": "D22",
+      "Delta": "D24",
+      "Scaled": "D26",
+      "SampleTimer": "T0",
+      "DownLimit": "D28",
+      "Stopping": "M5"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Lỗi mất truyền thông hoặc StopOK FALSE cắt lệnh ngay.",
+      "action": {
+        "kind": "coil",
+        "target": "Healthy",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Enable",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "CommOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvFault",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Nhả Start mới cho phép chu kỳ mới.",
+      "action": {
+        "kind": "coil",
+        "target": "Arm",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartReq",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Chốt chạy khi có Start mới và khỏe.",
+      "action": {
+        "kind": "coil",
+        "target": "Active",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Arm",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StartReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Start tiêu thụ Arm, lỗi hủy Arm.",
+      "action": {
+        "kind": "coil",
+        "target": "Arm",
+        "mode": "reset",
+        "condition": {
+          "op": "parallel",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StartReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopReq",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "comment": "Chốt yêu cầu dừng mềm kể cả nút Stop đã nhả.",
+      "action": {
+        "kind": "coil",
+        "target": "Stopping",
+        "mode": "set",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "StopReq",
+              "negated": false
+            }
+          ]
+        }
+      },
+      "id": "r5"
+    },
+    {
+      "comment": "Xóa trạng thái dừng khi Active đã OFF.",
+      "action": {
+        "kind": "coil",
+        "target": "Stopping",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Active",
+          "negated": true
+        }
+      },
+      "id": "r6"
+    },
+    {
+      "id": "r7",
+      "comment": "Fault, StopOK, CommOK hoặc Enable làm reset ngay.",
+      "action": {
+        "kind": "coil",
+        "target": "Active",
+        "mode": "reset",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "comment": "Dừng mềm chỉ hạ Active khi dốc về ngưỡng.",
+      "action": {
+        "kind": "coil",
+        "target": "Active",
+        "mode": "reset",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Stopping",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "RampOut",
+              "in2": {
+                "type": "REAL",
+                "value": 0.01
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "comment": "DrvRun",
+      "action": {
+        "kind": "coil",
+        "target": "DrvRun",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "comment": "Ví dụ chỉ chạy thuận: DrvRev luôn FALSE (ghi normal ở rung sau bằng điều kiện bất khả thi).",
+      "action": {
+        "kind": "coil",
+        "target": "DrvRev",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r11",
+      "comment": "Reset chỉ khi không lệnh chạy và StartReq đã nhả.",
+      "action": {
+        "kind": "coil",
+        "target": "FaultReset",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "ResetReq",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "DrvRun",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StartReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r12",
+      "comment": "TON preset 100 ms, Q một scan rồi tự reset; Ts hiệu dụng 300 ms khi scan 100 ms.",
+      "action": {
+        "kind": "ton",
+        "instance": "SampleTimer",
+        "input": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "TimerDone",
+              "negated": true
+            }
+          ]
+        },
+        "preset_ms": 100
+      }
+    },
+    {
+      "id": "r13",
+      "comment": "TimerDone",
+      "action": {
+        "kind": "coil",
+        "target": "TimerDone",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SampleTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r14",
+      "comment": "SamplePulse",
+      "action": {
+        "kind": "coil",
+        "target": "SamplePulse",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "SampleTimer.Q",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r15",
+      "comment": "MaxSafe",
+      "action": {
+        "kind": "move",
+        "src": "FreqMax",
+        "dst": "MaxSafe",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r16",
+      "comment": "MaxSafe",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "MaxSafe",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "MaxSafe",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r17",
+      "comment": "MaxSafe",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 300.0
+        },
+        "dst": "MaxSafe",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "MaxSafe",
+              "in2": {
+                "type": "REAL",
+                "value": 300.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r18",
+      "comment": "AccelSafe",
+      "action": {
+        "kind": "move",
+        "src": "AccelRate",
+        "dst": "AccelSafe",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r19",
+      "comment": "AccelSafe",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "AccelSafe",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "AccelSafe",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r20",
+      "comment": "AccelSafe",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "dst": "AccelSafe",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "AccelSafe",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r21",
+      "comment": "DecelSafe",
+      "action": {
+        "kind": "move",
+        "src": "DecelRate",
+        "dst": "DecelSafe",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r22",
+      "comment": "DecelSafe",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.1
+        },
+        "dst": "DecelSafe",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "DecelSafe",
+              "in2": {
+                "type": "REAL",
+                "value": 0.1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r23",
+      "comment": "DecelSafe",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "dst": "DecelSafe",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "DecelSafe",
+              "in2": {
+                "type": "REAL",
+                "value": 100.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r24",
+      "comment": "UpStep",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "AccelSafe",
+        "in2": {
+          "type": "REAL",
+          "value": 0.3
+        },
+        "out": "UpStep",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r25",
+      "comment": "DownStep",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "DecelSafe",
+        "in2": {
+          "type": "REAL",
+          "value": 0.3
+        },
+        "out": "DownStep",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r26",
+      "comment": "Mặc định target 0 để dừng mềm.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "Target",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r27",
+      "comment": "Target",
+      "action": {
+        "kind": "move",
+        "src": "SetpointHz",
+        "dst": "Target",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Active",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "Stopping",
+              "negated": true
+            },
+            {
+              "op": "contact",
+              "ref": "StopReq",
+              "negated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r28",
+      "comment": "Target",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "Target",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Target",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r29",
+      "comment": "Target",
+      "action": {
+        "kind": "move",
+        "src": "MaxSafe",
+        "dst": "Target",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Target",
+              "in2": "MaxSafe"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r30",
+      "comment": "Delta",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "Target",
+        "in2": "RampOut",
+        "out": "Delta",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r31",
+      "comment": "RampOut",
+      "action": {
+        "kind": "math",
+        "operator": "ADD",
+        "in1": "RampOut",
+        "in2": "UpStep",
+        "out": "RampOut",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "Delta",
+              "in2": "UpStep"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r32",
+      "comment": "DownLimit",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "in2": "DownStep",
+        "out": "DownLimit",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r33",
+      "comment": "RampOut",
+      "action": {
+        "kind": "math",
+        "operator": "SUB",
+        "in1": "RampOut",
+        "in2": "DownStep",
+        "out": "RampOut",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "Delta",
+              "in2": "DownLimit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r34",
+      "comment": "RampOut",
+      "action": {
+        "kind": "move",
+        "src": "Target",
+        "dst": "RampOut",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "SamplePulse",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LE",
+              "in1": "Delta",
+              "in2": "UpStep"
+            },
+            {
+              "op": "compare",
+              "operator": "GE",
+              "in1": "Delta",
+              "in2": "DownLimit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r35",
+      "comment": "RampOut",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "RampOut",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "LT",
+              "in1": "RampOut",
+              "in2": {
+                "type": "REAL",
+                "value": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r36",
+      "comment": "RampOut",
+      "action": {
+        "kind": "move",
+        "src": "MaxSafe",
+        "dst": "RampOut",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "Healthy",
+              "negated": false
+            },
+            {
+              "op": "compare",
+              "operator": "GT",
+              "in1": "RampOut",
+              "in2": "MaxSafe"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r37",
+      "comment": "Trip cứng: đặt dốc 0 cùng scan.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "REAL",
+          "value": 0.0
+        },
+        "dst": "RampOut",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r38",
+      "comment": "Scaled",
+      "action": {
+        "kind": "math",
+        "operator": "MUL",
+        "in1": "RampOut",
+        "in2": {
+          "type": "REAL",
+          "value": 100.0
+        },
+        "out": "Scaled",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r39",
+      "comment": "Chuyển Hz sang 0.01 Hz, cắt về 0, giới hạn <=30000.",
+      "action": {
+        "kind": "convert",
+        "operator": "REAL_TO_INT",
+        "src": "Scaled",
+        "dst": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r40",
+      "comment": "Trip cứng đặt tham chiếu bằng 0.",
+      "action": {
+        "kind": "move",
+        "src": {
+          "type": "INT",
+          "value": 0
+        },
+        "dst": "FreqRef",
+        "condition": {
+          "op": "contact",
+          "ref": "Healthy",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 687,
+      "page_end": 698
+    },
+    {
+      "doc_id": "59d55abddfe3",
+      "page_start": 348,
+      "page_end": 353
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 922,
+      "page_end": 925
+    },
+    {
+      "doc_id": "e01b21f7169d",
+      "page_start": 580,
+      "page_end": 581
+    },
+    {
+      "doc_id": "8d9225e42bea",
+      "page_start": 200,
+      "page_end": 201
+    },
+    {
+      "doc_id": "40ed6fcc29a3",
+      "page_start": 39,
+      "page_end": 39
+    }
+  ],
+  "assumptions": [
+    "100 ms scan, TON 100 ms one-scan reset => Ts effective 300 ms.",
+    "Positive AccelRate/DecelRate clamped 0..100 Hz/s, FreqMax 0..300 Hz, input REAL finite normal/zero.",
+    "StartReq must be released while healthy to arm; StopReq is soft stop; other failures coast and clear RampOut.",
+    "Adapter mirrors status every scan and applies held run and frequency when serial update completes; no automatic restart.",
+    "Only forward direction; hardware STO independent; learning bench only."
+  ]
+}

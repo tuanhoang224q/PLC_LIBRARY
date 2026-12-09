@@ -152,12 +152,12 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 |---|---|
 | 6.1 ✅ S33 | Cơ bản: start-stop, đảo chiều, sao-tam giác, jog, tự giữ, nhấp nháy |
 | 6.2 ✅ S34 | Timer/counter ứng dụng, đèn giao thông, đếm sản phẩm |
-| 6.3 | Tuần tự: state machine, SFC/step, trộn bồn, máy rửa |
-| 6.4 | Analog: scale 4-20mA, lọc, cảnh báo ngưỡng, PID |
-| 6.5 | Truyền thông: Modbus RTU/TCP master-slave |
-| 6.6 | Biến tần: Veichi, Inovance, Mitsubishi FR, Siemens G120 |
-| 6.7 | Motion: PLCopen MC_*, phát xung, servo |
-| 6.8 | Hệ thống: alarm, Auto/Manual, recipe, đếm giờ chạy |
+| 6.3 ✅ S35 | Tuần tự: state machine, SFC/step, trộn bồn, máy rửa |
+| 6.4 ✅ S37 | Analog: scale 4-20mA, lọc, cảnh báo ngưỡng, PID |
+| 6.5 ✅ S38 | Truyền thông: Modbus RTU/TCP master-slave |
+| 6.6 ✅ S39 | Biến tần: Veichi, Inovance, Mitsubishi FR, Siemens G120 |
+| 6.7 ✅ S40 | Motion: PLCopen MC_*, phát xung, servo |
+| 6.8 ✅ S41 | Hệ thống: alarm, Auto/Manual, recipe, đếm giờ chạy |
 | 6.9–6.10 | Dự án mẫu tổng hợp (từ 21_PROJECTS, 20_TEXTBOOKS) |
 
 ### GĐ 7 – Quy tắc & bộ kiểm thử (L4) · **1 + 3–4 phiên** 🔴
@@ -209,7 +209,7 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 | 3 | ✅ Xong – 514 INDEXED / 65.680 đoạn; 20/20 câu tra cứu đạt | S05 |
 | 4 | ✅ Xong – 5 schema + 3 ví dụ ST/IR/FX3U IL/XML; kiểm tra phần mềm đạt | S06 |
 | 5 | 🟡 Đã xong 5.1, 5.2, 5.3. 5.4 Siemens: gói 1–4 xong (102 lệnh S7-1200; vùng nhớ S7-1200, S7-200 SMART; S7-1500 định tính; PID + 57 mã lỗi). 5.5 Veichi: xong (264 lệnh, soft element VC1S/VC1, 65 mã lỗi). S30–S32: Omron 320 lệnh CP1E + vùng nhớ CP1H/CP1L; Panasonic 166 lệnh FP0R + vùng nhớ FP0R; AutomationDirect 100 IBox DL405 (hết manual). Inovance thiếu manual lệnh | S07–S16, S20–S32 |
-| 6 | 🟡 6.1 xong: 6 mẫu cơ bản `30_templates/G01_basic/`. 6.2 xong: 10 mẫu timer/counter `30_templates/G02_timer_counter/` (đèn giao thông, ngã tư, đếm lô, đếm thùng/pallet, trễ tắt, nút đảo, khởi động/dừng tuần tự, giám sát kẹt, bôi trơn định kỳ). Test ST+IL, XSD đạt. Còn 6.3–6.8 | S33–S34 |
+| 6 | 🟡 6.1 xong: 6 mẫu cơ bản `30_templates/G01_basic/`. 6.2 xong: 10 mẫu timer/counter `30_templates/G02_timer_counter/` (đèn giao thông, ngã tư, đếm lô, đếm thùng/pallet, trễ tắt, nút đảo, khởi động/dừng tuần tự, giám sát kẹt, bôi trơn định kỳ). Test ST+IL, XSD đạt. 6.3 xong: 8 mẫu tuần tự `30_templates/G03_sequence/` (state machine 4 bước, rẽ nhánh chọn lọc, trộn bồn, gia nhiệt-khuấy, máy giặt, rửa xe, chuỗi xi lanh A+B+B−A−, trạm khoan). S36: mở rộng Ladder-IR profile analog_v1 (INT/DINT/REAL, so sánh, MOVE, số học, chuyển kiểu, LIMIT) + 3 ví dụ conformance analog. 6.4 xong: 9 mẫu analog `30_templates/G04_analog/` (scale 4–20 mA REAL và số nguyên, lọc bậc 1, trung bình trượt, cảnh báo ngưỡng có trễ, trip cao-cao, bơm theo mức, gia nhiệt on/off, PI). 6.5 xong: 8 mẫu Modbus `30_templates/G05_comm/` (poll RTU vòng tròn, timeout/retry, TCP client chu kỳ, heartbeat, slave handshake lệnh, slave setpoint/status word, ghép DINT 2 register, chẩn đoán lỗi) – tầng ứng dụng quanh driver trừu tượng + vendor_comm.md. 6.6 xong: 8 mẫu biến tần `30_templates/G06_drive/` (thuận/nghịch, giám sát trạng thái, dựng control word, giải mã status word, tự reset lỗi có giới hạn, mất liên lạc, chọn tốc độ preset, dốc tần số) – adapter VFD trừu tượng + vendor_drive.md; bit/thanh ghi Veichi/Inovance/G120 chờ manual biến tần. 6.7 xong: 8 mẫu motion `30_templates/G07_motion/` (power/reset, jog, home, MoveAbsolute handshake, giới hạn mềm, Stop/Halt, scale xung kiểu DRVA, tay gắp 2 trục) – trục trừu tượng kiểu PLCopen + vendor_motion.md; qua đột biến hệ thống `tools/mutate_templates.py`. 6.8 xong: 9 mẫu hệ thống `30_templates/G08_system/` (alarm tự giữ/Ack/Silence, first-out, Off/Manual/Auto dừng chu kỳ có kiểm soát, máy trạng thái kiểu PackML rút gọn, nạp recipe, sửa/kiểm recipe, đếm giờ chạy, đếm lần khởi động/chặn khởi động dày, luân phiên bơm duty/standby); đột biến `--all` (coil set/reset, move, compare), mọi đột biến lọt có lý do tương đương. Còn 6.9–6.10 | S33–S41 |
 | 7 | 🟡 7.0 xong: 44 câu, baseline literal 82% / assisted 93%; paraphrase 43%. Còn 7.1–7.4 | S18 |
 | 8 | 🟡 8.0 xong: tools/mcp_server.py (4 tool) + Skill plc-programming; 5/5 câu thử đạt. Còn 8.1–8.2 | S17 |
 | 3.1 | ✅ Agent tra bằng tiếng Anh; alias tiếng Anh 372/418 lệnh lấy từ manual; eval assisted 100% | S19 |
