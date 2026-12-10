@@ -1,0 +1,1 @@
+Task T2 đã được hoàn thành trong lượt trước. Lượt này không thực hiện thêm lệnh hoặc thay đổi tệp nào.

@@ -18,7 +18,7 @@
 
 ## Quy ước chung
 
-- Profile **không có biến retentive**. Các giá trị phải giữ qua mất nguồn (giờ chạy, số lần khởi động, recipe) được lưu và khôi phục bởi adapter qua cổng `Restore*`, hoặc bằng initial. Mỗi `vendor_system.md` dẫn vùng latch/retentive thật có doc_id + trang: FX3U D latch (42ccf0ec3a21), S7-1200 retentive memory (2858fe1bb0a9), IEC `VAR RETAIN` (63b123cc9026), Veichi Saving Range (8d9225e42bea). Tuổi thọ ghi EEPROM/flash: **chưa có nguồn trong kho**.
+- Profile **không có biến retentive**. Các giá trị phải giữ qua mất nguồn (giờ chạy, số lần khởi động, recipe) được lưu và khôi phục bởi adapter qua cổng `Restore*`, hoặc bằng initial. Mỗi `vendor_system.md` dẫn vùng latch/retentive thật có doc_id + trang: FX3U D latch (42ccf0ec3a21 tr.39–43), S7-1200 retentive memory (2858fe1bb0a9 tr.62–64, 82), IEC `VAR RETAIN` (63b123cc9026 tr.15), Veichi Saving Range (8d9225e42bea tr.29–30). Tuổi thọ ghi EEPROM/flash: **chưa có nguồn trong kho**.
 - Không có mảng hay địa chỉ gián tiếp, nên recipe dựng bằng EQ + MOVE. Cách làm theo từng hãng (BMOV/chỉ số V,Z, mảng trong DB, ARRAY OF STRUCT) nằm trong `vendor_system.md`.
 - Cạnh lên dựng bằng bit nhớ scan trước. StopOK TRUE khi khoẻ, dừng ưu tiên, sau lỗi không tự chạy lại. E-Stop và mạch an toàn là phần cứng độc lập.
 - Thời gian, ngưỡng và giới hạn là tham số mô phỏng, xem README từng mẫu.

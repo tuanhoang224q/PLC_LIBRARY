@@ -30,7 +30,7 @@ PLCopen Execute nhận cạnh lên, Done/Aborted/Error giữ kết quả theo qu
 
 | Giao diện | Lệnh native/đầu nối | Nguồn |
 |---|---|---|
-| Homing ngoài chu kỳ `Ax*HomeExec` | FX3U `DSZR`/`ZRN`; FX5 cần xác minh bản lệnh homing theo CPU | `42ccf0ec3a21` tr.550,556; FX5 xem mục positioning `31932c6bc71b` |
+| Homing ngoài chu kỳ `Ax*HomeExec` | FX3U `DSZR`/`ZRN`; FX5 cần xác minh bản lệnh homing theo CPU | `42ccf0ec3a21` tr.550,556; FX5 xem mục positioning `31932c6bc71b` tr.1018–1019 |
 | `Ax*MoveAbsExec`, `Ax*TargetPos` | `DRVA` theo target xung đã quy đổi; FX5 có biến thể `DRVA` | `42ccf0ec3a21` tr.562; `31932c6bc71b` tr.1057 |
 | MoveRel/velocity dự phòng | `DRVI`/`PLSV` | `42ccf0ec3a21` tr.558,560; `31932c6bc71b` tr.1049 |
 | `Ax*Done/Busy/Error/Aborted` | adapter quản lý trạng thái native sau lệnh, đặc biệt kết thúc xung và hủy lệnh | `42ccf0ec3a21` tr.560–563; `31932c6bc71b` tr.1049–1064 |

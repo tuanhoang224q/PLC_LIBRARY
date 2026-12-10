@@ -267,7 +267,7 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 - [x] S30: mã lỗi VC `error_codes/veichi_vc/` 65 mã (37 hệ thống Appendix E tr.375–376, 19 Modbus Appendix D tr.374, 9 bit SD105/125/145 tr.361–365). Khớp số mã với bảng nguồn. **Chốt 5.5.**
 
 ### GĐ 5.6–5.9 – S30 (5 luồng Codex song song)
-- [ ] 5.6 Inovance: kho chỉ có 2 hướng dẫn phần cứng (Easy320 40ed6fcc29a3, H3U-XA c4649808d19c, tổng 77 trang), không có bảng lệnh hay soft element. Cần tải Programming Manual H3U/Easy rồi mới làm.
+- [~] 5.6 Inovance: **BỎ QUA theo quyết định người dùng 2026-12-10** (không tải manual, không làm; không tính vào phần còn lại của GĐ 5). Ghi chú cũ: kho chỉ có 2 hướng dẫn phần cứng (Easy320 40ed6fcc29a3, H3U-XA c4649808d19c, tổng 77 trang), không có bảng lệnh hay soft element. Cần tải Programming Manual H3U/Easy rồi mới làm.
 - [x] 5.7 Omron gói 1: 56 lệnh CP1E (a06e9257be1d tr.41–68, LD → SETA/RSTA) `instructions/omron_cp1e/`; bảng vùng nhớ CP1H/CP1L `memory_maps/omron_cp1_memory.json` (54e35e85ab3a, 14 region), map_address nhận CIO/W/H/A/T/C/D/TR/IR/DR. Gói tiếp: SETB/RSTB tr.69, Sequence Control, Timer/Counter, Comparison; vùng nhớ CP1E.
 - [x] 5.8 Panasonic gói 1: 58 lệnh FP0R (cf83f16babc5 tr.38–185: chương 2–4 và so sánh 9.1–9.2) `instructions/panasonic_fp0r/`. Gói tiếp: 9.3 trở đi, chương 5–8, 10 Transfer; bảng vùng nhớ FP0R.
 - [x] 5.9 AutomationDirect gói 1: 50 IBox DL405 (a2e86730511d tr.10–119, ANSCL → NETWX) `instructions/automationdirect_dl405/` + 125 hình ladder nguồn. Gói tiếp: CTRIO tr.120; bảng V-memory DL405 cần manual khác.

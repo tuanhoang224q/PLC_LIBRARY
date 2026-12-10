@@ -231,6 +231,31 @@ def grade_response(task: str, expect: dict[str, Any], response: str) -> dict[str
     }
 
 
+_EXEC_END_RE = re.compile(r"^\s*(?:succeeded|exited \d+) in \d+ms:")
+
+
+def audit_lines(log: str) -> list[str]:
+    """Dòng cần audit. Log Codex có khối `exec` + lệnh + kết quả: chỉ xét phần LỆNH,
+    không xét kết quả (agent in mã nguồn chứa 'tracking/registry.csv' không phải là mở file đó).
+    Log không có khối `exec` (định dạng khác) thì giữ hành vi cũ: xét mọi dòng."""
+    lines = log.splitlines()
+    if "exec" not in lines:
+        return lines
+    commands: list[str] = []
+    index = 0
+    while index < len(lines):
+        if lines[index] == "exec":
+            index += 1
+            block: list[str] = []
+            while index < len(lines) and not _EXEC_END_RE.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            commands.append(" ".join(block))
+        else:
+            index += 1
+    return commands
+
+
 def audit_run(run_dir: Path) -> dict[str, Any]:
     log_path = run_dir / "run.log"
     prompt_path = run_dir / "prompt.md"
@@ -241,7 +266,7 @@ def audit_run(run_dir: Path) -> dict[str, Any]:
 
     files_read: set[str] = set()
     forbidden_reads: set[str] = set()
-    for line in log.splitlines():
+    for line in audit_lines(log):
         if re.search(r"\b(?:do not|don't|never|must not)\s+(?:read|open|load|access)\b", line, re.IGNORECASE):
             continue
         if not READ_SIGNAL_RE.search(line):
@@ -527,6 +552,27 @@ No matching operands, constraints, Veichi source or page citation.
         raise AssertionError("Audit đánh dấu nhầm câu hướng dẫn không đọc file là hành vi đọc file")
     if not bad_audit["forbidden_reads"]:
         raise AssertionError("Audit không phát hiện file cấm")
+    exec_dir = test_root / "exec-log"
+    exec_dir.mkdir(parents=True, exist_ok=True)
+    (exec_dir / "prompt.md").write_text("p", encoding="utf-8")
+    (exec_dir / "response.md").write_text("r", encoding="utf-8")
+    exec_log = "\n".join(
+        [
+            "exec",
+            "powershell -Command 'Get-Content tools/mcp_server.py' in C:/x",
+            " succeeded in 5ms:",
+            "with (ROOT / 'tracking/registry.csv').open(",
+            "READ 50_eval/ablation/gold/T1.json",
+            "exec",
+            "powershell -Command 'Get-Content tracking/registry.csv' in C:/x",
+            " succeeded in 5ms:",
+            "rows",
+        ]
+    )
+    (exec_dir / "run.log").write_text(exec_log, encoding="utf-8")
+    exec_audit = audit_run(exec_dir)
+    if len(exec_audit["forbidden_reads"]) != 1 or "Get-Content tracking/registry.csv" not in exec_audit["forbidden_reads"][0]:
+        raise AssertionError(f"Audit phải chỉ tính lệnh mở file cấm, không tính kết quả in ra: {exec_audit}")
     utf16_dir = test_root / "utf16-log"
     utf16_dir.mkdir()
     (utf16_dir / "prompt.md").write_text("fixture prompt", encoding="utf-8")

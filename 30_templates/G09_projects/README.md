@@ -8,11 +8,11 @@ Mức kiểm chứng là **software_checked**: mô hình ST + FX3U IL, XSD PLCop
 
 | Mẫu | Nguồn (doc_id) | Profile | Rung / ca | Nội dung chính |
 |---|---|---|---|---|
-| [conveyor_jam_auto_manual](conveyor_jam_auto_manual/README.md) | Project_01_Conveyor (`316d537c3afb`) | core_scan_v1 | 21 / 15 | Băng tải một vùng: Auto/Manual, giám sát kẹt bằng timeout cảm biến vào/ra, alarm chốt, đổi chế độ phải dừng rồi Start lại |
-| [tank_level_pump_valve](tank_level_pump_valve/README.md) | Project_02_Tank_Level (`f68fdb80e0e9`) | core_scan_v1 | 32 / 16 | Mức bồn bằng 4 công tắc, bơm cấp + van cấp + van xả: kiểm tra thứ tự công tắc, chống chạy khô (SupplyLowOK), timeout nạp 120 s và xả 180 s, khoá chéo bơm/van xả |
-| [motor_dol_fault_hmi](motor_dol_fault_hmi/README.md) | Project_03_Motor_Control (`aa1f01fc1069`) | analog_v1 | 29 / 18 | Khởi động trực tiếp: Local/Remote HMI, chốt lỗi E-Stop/quá tải/nhiệt, giám sát phản hồi contactor hai chiều 1 s, đếm số lần khởi động |
-| [pneumatic_pick_place_station](pneumatic_pick_place_station/README.md) | Project_04 Pick and Place (`6c11a7ce365e`) | analog_v1 | 116 / 81 | 14 bước one-hot, 10 timeout bước, khoá chéo van, Single/Auto, phân loại tốt/loại, đếm sản phẩm DINT |
-| [pump_station_pid_vfd](pump_station_pid_vfd/README.md) | Project_05 Pump Station (`9d6386c3bf57`) | analog_v1 | 44 / 19 | Một bơm VFD: scale áp suất 0..27648 → 0..16 bar, PI, dốc tần số, trip áp cao/thấp và lỗi cảm biến tự giữ, chống tự chạy |
+| [conveyor_jam_auto_manual](conveyor_jam_auto_manual/README.md) | Project_01_Conveyor (`316d537c3afb` tr.1) | core_scan_v1 | 21 / 15 | Băng tải một vùng: Auto/Manual, giám sát kẹt bằng timeout cảm biến vào/ra, alarm chốt, đổi chế độ phải dừng rồi Start lại |
+| [tank_level_pump_valve](tank_level_pump_valve/README.md) | Project_02_Tank_Level (`f68fdb80e0e9` tr.1–2) | core_scan_v1 | 32 / 16 | Mức bồn bằng 4 công tắc, bơm cấp + van cấp + van xả: kiểm tra thứ tự công tắc, chống chạy khô (SupplyLowOK), timeout nạp 120 s và xả 180 s, khoá chéo bơm/van xả |
+| [motor_dol_fault_hmi](motor_dol_fault_hmi/README.md) | Project_03_Motor_Control (`aa1f01fc1069` tr.1–2) | analog_v1 | 29 / 18 | Khởi động trực tiếp: Local/Remote HMI, chốt lỗi E-Stop/quá tải/nhiệt, giám sát phản hồi contactor hai chiều 1 s, đếm số lần khởi động |
+| [pneumatic_pick_place_station](pneumatic_pick_place_station/README.md) | Project_04 Pick and Place (`6c11a7ce365e` tr.1–8) | analog_v1 | 116 / 81 | 14 bước one-hot, 10 timeout bước, khoá chéo van, Single/Auto, phân loại tốt/loại, đếm sản phẩm DINT |
+| [pump_station_pid_vfd](pump_station_pid_vfd/README.md) | Project_05 Pump Station (`9d6386c3bf57` tr.1–12) | analog_v1 | 44 / 19 | Một bơm VFD: scale áp suất 0..27648 → 0..16 bar, PI, dốc tần số, trip áp cao/thấp và lỗi cảm biến tự giữ, chống tự chạy |
 
 ## Quy ước chung
 

@@ -1,6 +1,6 @@
 # G10_textbook_projects – Dự án mẫu từ giáo trình (GĐ 6.10, S44)
 
-5 dự án sa bàn lấy ý tưởng từ giáo trình trong `00_raw/20_TEXTBOOKS/`: PLC Handbook của AutomationDirect (`6a68d631c972`) và Lessons In Industrial Instrumentation v2.33 (`22256a8f4e25`, CC BY). Sách chỉ mô tả khái niệm và ví dụ ngắn, không có chương trình Ladder. Mỗi mẫu là thiết kế mới theo quy ước repo. Mục "Phần thiết kế thêm ngoài sách" trong README từng mẫu ghi những gì sách không nói mà thiết kế bổ sung (ngưỡng, thời gian, khoá liên động, mã lỗi).
+5 dự án sa bàn lấy ý tưởng từ giáo trình trong `00_raw/20_TEXTBOOKS/`: PLC Handbook của AutomationDirect (`6a68d631c972` tr.36–45) và Lessons In Industrial Instrumentation v2.33 (`22256a8f4e25` tr.747, 795–796, 851–857, 2533–2551; CC BY). Sách chỉ mô tả khái niệm và ví dụ ngắn, không có chương trình Ladder. Mỗi mẫu là thiết kế mới theo quy ước repo. Mục "Phần thiết kế thêm ngoài sách" trong README từng mẫu ghi những gì sách không nói mà thiết kế bổ sung (ngưỡng, thời gian, khoá liên động, mã lỗi).
 
 Mức kiểm chứng là **software_checked**: mô hình ST + FX3U IL, XSD PLCopen TC6 2.01 và đột biến hệ thống. Chưa import hay build trong GX Works/TIA/CODESYS, chưa chạy PLC thật. Không phải chương trình an toàn.
 

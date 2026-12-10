@@ -15,11 +15,11 @@ Mỗi mẫu là một chương trình Ladder-IR (`program.ladder.json`, schema 1
 | [pi_controller](pi_controller/README.md) | PI rời rạc, chống bão hoà tích phân, Manual tracking (chuyển không giật), so sánh FNC88 và PID_Compact | REAL; TON tự reset, Ts hiệu dụng 200 ms | Out luôn 0..100 %; Enable FALSE giữ Out |
 
 ## Lưu ý riêng của nhóm
-- **Dải giá trị thô là giả định của từng mẫu**, ghi trong README mẫu (vd FX5 analog board 4–20 mA → 0..3200, 6ea6d6739f2f tr.787; S7-1200 dòng điện 0..27648, 2858fe1bb0a9). Đổi module thì phải đổi hằng và test.
+- **Dải giá trị thô là giả định của từng mẫu**, ghi trong README mẫu (vd FX5 analog board 4–20 mA → 0..3200, 6ea6d6739f2f tr.787; S7-1200 dòng điện 0..27648, 2858fe1bb0a9 tr.92). Đổi module thì phải đổi hằng và test.
 - Phát hiện đứt dây bằng ngưỡng giá trị thô chỉ là lớp phần mềm. Trên PLC thật nên dùng thêm bit chẩn đoán của module.
 - **Nhịp lấy mẫu:** TON tự reset trong mô hình scan 100 ms cho chu kỳ preset + 1 hoặc 2 scan tuỳ cách dựng (lọc: 300 ms, PI: 200 ms; README mẫu ghi rõ). Hằng Alpha và KiTs được tính theo Ts hiệu dụng này; trên CPU thật nên dùng ngắt định thời hoặc đo lại chu kỳ.
 - REAL không dùng so sánh bằng; mọi phép chia có điều kiện chặn mẫu số 0; REAL → INT/DINT cắt về 0.
-- PI là mẫu học thuật toán. Trên thiết bị thật ưu tiên khối PID gốc có tự chỉnh và giới hạn: FX3U FNC88 PID (42ccf0ec3a21 tr.478–481), S7-1200 PID_Compact (8a53125452ab).
+- PI là mẫu học thuật toán. Trên thiết bị thật ưu tiên khối PID gốc có tự chỉnh và giới hạn: FX3U FNC88 PID (42ccf0ec3a21 tr.478–481), S7-1200 PID_Compact (8a53125452ab tr.245–430).
 - Trip và cảnh báo trong mẫu là logic phần mềm, bị xoá khi cold start theo profile. Bảo vệ quá nhiệt, chống tràn và chạy khô phải có thiết bị phần cứng độc lập. Các mẫu dùng cho học tập/sa bàn.
 - Logic ứng dụng là thiết kế nội bộ. Nguồn trích trong từng mẫu xác nhận lệnh, dải số module và nguyên lý.
 

@@ -38,7 +38,7 @@ ADPRW_8(EN:=ReadTrigger, s1:=Station, s2:=H03, s3:=StartAddress,
         d1:=ReadBuffer, d2:=StatusBits)
 ```
 
-Trạng thái `d2` chiếm ba bit, nên phải cấp vùng riêng rồi chuyển sang Busy/Done/Error theo trạng thái hướng dẫn `59d55abddfe3` (cần kiểm bảng cờ và phiên bản). Với TCP, `475b34cc120d` tr.71–76 mô tả FB `M+FX5UCPU-EN_ModbusTcp_ClientRead`, `i_bEN`, `i_bEnableRead`, `i_uModbusAddress`, `i_uAccessPoints`, `o_bReadComplete`, `o_bErr`, `o_uReadData`. Đây là phương án TCP khác giao diện vật lý RTU của mẫu. Theo tr.75, FB không tự phục hồi lỗi và yêu cầu logic đưa `i_bEN` xuống thấp để xóa trạng thái kết quả. Adapter phải chụp dữ liệu và tạo Done một scan.
+Trạng thái `d2` chiếm ba bit, nên phải cấp vùng riêng rồi chuyển sang Busy/Done/Error theo trạng thái hướng dẫn `59d55abddfe3` tr.553 (cần kiểm bảng cờ và phiên bản). Với TCP, `475b34cc120d` tr.71–76 mô tả FB `M+FX5UCPU-EN_ModbusTcp_ClientRead`, `i_bEN`, `i_bEnableRead`, `i_uModbusAddress`, `i_uAccessPoints`, `o_bReadComplete`, `o_bErr`, `o_uReadData`. Đây là phương án TCP khác giao diện vật lý RTU của mẫu. Theo tr.75, FB không tự phục hồi lỗi và yêu cầu logic đưa `i_bEN` xuống thấp để xóa trạng thái kết quả. Adapter phải chụp dữ liệu và tạo Done một scan.
 
 ## Siemens S7-1200 RTU
 
