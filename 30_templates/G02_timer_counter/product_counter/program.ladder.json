@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "product_counter",
-  "title": "Đếm sản phẩm theo lô 10 và dừng băng tải",
+  "title": "Count products in batches of 10 and stop the conveyor",
   "variables": [
     {
       "name": "StartPB",
@@ -103,7 +103,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Bắt cạnh Start trước khi cập nhật nhớ.",
+      "comment": "Capture the Start rising edge before updating memory.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -127,7 +127,7 @@
     },
     {
       "id": "r2",
-      "comment": "Cập nhật nhớ Start kể cả khi dừng/reset.",
+      "comment": "Update Start memory on every scan, including while stopped or resetting.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -141,7 +141,7 @@
     },
     {
       "id": "r3",
-      "comment": "Bắt cạnh cảm biến độc lập với điều kiện chạy.",
+      "comment": "Detect the sensor rising edge independently of the run condition.",
       "action": {
         "kind": "coil",
         "target": "PartPulse",
@@ -165,7 +165,7 @@
     },
     {
       "id": "r4",
-      "comment": "Cập nhật nhớ cảm biến mọi scan.",
+      "comment": "Update sensor memory on every scan.",
       "action": {
         "kind": "coil",
         "target": "PartPrev",
@@ -179,7 +179,7 @@
     },
     {
       "id": "r5",
-      "comment": "Chỉ đếm khi đang chạy từ scan trước, StopOK khỏe và không reset.",
+      "comment": "Count only when the conveyor was running in the previous scan, StopOK is healthy in the current scan, and reset is inactive.",
       "action": {
         "kind": "ctu",
         "instance": "BatchCount",
@@ -218,7 +218,7 @@
     },
     {
       "id": "r6",
-      "comment": "Báo đủ lô ngay scan đếm thứ 10.",
+      "comment": "Set the batch-complete indication on the 10th count scan.",
       "action": {
         "kind": "coil",
         "target": "BatchDone",
@@ -232,7 +232,7 @@
     },
     {
       "id": "r7",
-      "comment": "Tự giữ, Stop/reset/đủ lô ưu tiên ngắt.",
+      "comment": "Latch the run command. Stop, reset, or batch completion takes priority and de-energizes the output.",
       "action": {
         "kind": "coil",
         "target": "ConveyorRun",
@@ -280,7 +280,7 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 105,
       "page_end": 108,
-      "note": "Counter 16-bit C0–C99, đếm cạnh, bão hoà, tốc độ scan; ví dụ K10."
+      "note": "16-bit C0–C99 counter, edge counting, saturation, scan rate. Example K10."
     },
     {
       "doc_id": "42ccf0ec3a21",
@@ -292,13 +292,13 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "RST counter, ví dụ C0 K10."
+      "note": "RST counter, for example C0 K10."
     },
     {
       "doc_id": "31932c6bc71b",
       "page_start": 1378,
       "page_end": 1378,
-      "note": "FX5 R_TRIG phát xung một scan."
+      "note": "FX5 R_TRIG generates a one-scan pulse."
     },
     {
       "doc_id": "31932c6bc71b",
@@ -310,15 +310,15 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 210,
       "page_end": 211,
-      "note": "S7-1200 CTU, giới hạn tốc độ scan, instance và lưu trạng thái."
+      "note": "S7-1200 CTU, scan-rate limits, instance, and state retention."
     }
   ],
   "assumptions": [
-    "Chỉ ResetPB xóa lô; Start không xóa. Reset dừng băng tải; cần nhả rồi nhấn Start lại.",
-    "Chỉ nhận cạnh cảm biến khi ConveyorRun đã TRUE ở scan trước và StopOK hiện tại TRUE. Cạnh cùng scan Start hoặc Stop/reset bị bỏ qua; giữ sensor qua lúc chạy lại không đếm.",
-    "Stop giữ số đếm đang có; Start mới tiếp tục lô nếu chưa đủ.",
-    "Cold start không lưu; preset cố định; profile không đọc CV, không dùng cạnh độc lập hay số học.",
-    "Cảm biến phải ổn định ON/OFF đủ lâu để PLC lấy mẫu; xung ngắn hơn scan có thể mất, nhiễu có thể đếm thừa.",
-    "Địa chỉ minh họa; X/Y bát phân. Kiểm tra vùng không lưu và cấu hình I/O thật."
+    "Only ResetPB clears the batch count. Start does not clear it. Reset stops the conveyor. Release Start and press it again to restart.",
+    "Accept a sensor edge only when ConveyorRun was TRUE in the previous scan and StopOK is TRUE in the current scan. An edge in the same scan as Start or Stop/reset is ignored. Holding the sensor TRUE through a restart does not increment the count.",
+    "Stop retains the current count. A new Start resumes the batch if it is not complete.",
+    "Non-retentive at cold start. Presets are fixed. The profile does not read CV, use independent edge instructions, or perform arithmetic.",
+    "The sensor must remain stably ON/OFF long enough for the PLC to sample it. Pulses shorter than the scan may be missed, and noise may cause overcounting.",
+    "Illustrative addresses. X/Y are octal. Check the non-retentive area and actual I/O configuration."
   ]
 }

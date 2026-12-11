@@ -1,56 +1,56 @@
 # auto_manual_mode – G08_system – S41 – lane B
 
-## Mục đích và nguyên tắc
+## Purpose and principles
 
-Mẫu chọn **Off / Manual / Auto** bằng **ba nút nhấn xung** `ModeOffBtn`, `ModeManBtn`, `ModeAutoBtn` (mức TRUE khi giữ). Các bit `PrevOff`, `PrevMan`, `PrevAuto` lưu trạng thái scan trước để nhận cạnh lên. Khi nhiều nút cùng phát xung, ưu tiên **Off > Manual > Auto**. `ModeOff`, `ModeManual`, `ModeAuto` luôn one-hot, gồm cả scan khởi động lạnh.
+Template for selecting **Off / Manual / Auto** using **three pulse pushbuttons** `ModeOffBtn`, `ModeManBtn`, `ModeAutoBtn` (TRUE while held). The `PrevOff`, `PrevMan`, `PrevAuto` bits store the previous scan state for rising-edge detection. When multiple buttons pulse simultaneously, priority is **Off > Manual > Auto**. `ModeOff`, `ModeManual`, `ModeAuto` are always one-hot, including the cold-start scan.
 
-Chọn Auto cần `StopOK=TRUE`, `Alarm=FALSE`, `StopFault=FALSE`, `AllHome=TRUE`. `AutoStart` cũng là nút xung, tạo `AutoCycleActive` khi ở Auto, đã home và `CycleDone=FALSE`. Trong chu kỳ, `Motor1AutoReq`/`Motor2AutoReq` là yêu cầu mức từ bộ điều khiển chu kỳ giả lập. Cả hai cùng TRUE thì cả hai motor đều bị chặn. Trong Manual, các nút giữ `Motor1Man`/`Motor2Man` cho phép jog từng motor, hai nút đồng thời cũng bị chặn.
+Selecting Auto requires `StopOK=TRUE`, `Alarm=FALSE`, `StopFault=FALSE`, `AllHome=TRUE`. `AutoStart` is also a pulse pushbutton, setting `AutoCycleActive` when in Auto, homed and `CycleDone=FALSE`. During the cycle, `Motor1AutoReq`/`Motor2AutoReq` are level requests from the simulated cycle controller. If both are TRUE, both motors are inhibited. In Manual, holding `Motor1Man`/`Motor2Man` allows jogging each motor; pressing both simultaneously is also inhibited.
 
-Khi yêu cầu Off/Manual lúc chu kỳ Auto còn chạy, `CycleStop` được giữ TRUE để tầng điều khiển chu kỳ hoàn tất sản phẩm hiện tại. `CycleDone=TRUE` xác nhận hoàn thành và cho phép đổi chế độ. Nếu mất `StopOK`, có `Alarm` hoặc watchdog lỗi, chuyển ngay về Off, hạ `AutoCycleActive`, `CycleStop`, `Motor1`, `Motor2`. Trạng thái `StopFault` là đèn trạng thái lỗi tự giữ và chỉ xóa bằng `StopFaultAck` ở Off, khi an toàn. `ModeOff` là chỉ thị trạng thái, vẫn TRUE khi dừng khẩn theo liên động.
+When Off/Manual is requested while the Auto cycle is still running, `CycleStop` is held TRUE for the cycle control layer to finish the current product. `CycleDone=TRUE` confirms completion and allows the mode change. If `StopOK` is lost, `Alarm` occurs or the watchdog faults, immediately switch to Off and clear `AutoCycleActive`, `CycleStop`, `Motor1`, `Motor2`. The `StopFault` status is a latched fault indicator and is cleared only by `StopFaultAck` in Off when safe. `ModeOff` is a status indicator and remains TRUE during an interlocked emergency stop.
 
-## I/O và địa chỉ Mitsubishi FX3U
+## I/O and Mitsubishi FX3U addresses
 
-| Biến | Kiểu / hướng | FX3U | Ý nghĩa |
+| Variable | Type / direction | FX3U | Meaning |
 |---|---|---|---|
-| `StopOK` | BOOL input | X000 | TRUE khi mạch stop ứng dụng khỏe |
-| `Alarm` | BOOL input | X001 | TRUE khi tầng ngoài báo lỗi |
-| `AllHome` | BOOL input | X002 | TRUE khi tất cả cơ cấu ở gốc |
-| `ModeOffBtn` | BOOL input | X003 | Nút xung chọn Off |
-| `ModeManBtn` | BOOL input | X004 | Nút xung chọn Manual |
-| `ModeAutoBtn` | BOOL input | X005 | Nút xung chọn Auto |
-| `AutoStart` | BOOL input | X006 | Nút xung khởi động chu kỳ Auto |
-| `CycleDone` | BOOL input | X007 | Mức báo chu kỳ hiện tại đã hoàn tất |
-| `Motor1Man` | BOOL input | X010 | Giữ để jog motor 1 |
-| `Motor2Man` | BOOL input | X011 | Giữ để jog motor 2 |
-| `Motor1AutoReq` | BOOL input | X012 | Yêu cầu motor 1 từ chu kỳ Auto |
-| `Motor2AutoReq` | BOOL input | X013 | Yêu cầu motor 2 từ chu kỳ Auto |
-| `StopFaultAck` | BOOL input | X014 | Xác nhận xóa lỗi timeout sau khi đã Off |
-| `ModeOff` | BOOL output | Y000 | Trạng thái Off |
-| `ModeManual` | BOOL output | Y001 | Trạng thái Manual |
-| `ModeAuto` | BOOL output | Y002 | Trạng thái Auto |
-| `CycleStop` | BOOL output | Y003 | Yêu cầu kết thúc có kiểm soát |
-| `AutoCycleActive` | BOOL output | Y004 | Chu kỳ Auto đang chạy |
-| `StopFault` | BOOL output | Y005 | Cờ lỗi chờ dừng vượt thời gian |
-| `Motor1` | BOOL output | Y006 | Lệnh chạy cuối motor 1 |
-| `Motor2` | BOOL output | Y007 | Lệnh chạy cuối motor 2 |
+| `StopOK` | BOOL input | X000 | TRUE when the application stop circuit is healthy |
+| `Alarm` | BOOL input | X001 | TRUE when the external layer reports a fault |
+| `AllHome` | BOOL input | X002 | TRUE when all mechanisms are at home |
+| `ModeOffBtn` | BOOL input | X003 | Off selection pulse pushbutton |
+| `ModeManBtn` | BOOL input | X004 | Manual selection pulse pushbutton |
+| `ModeAutoBtn` | BOOL input | X005 | Auto selection pulse pushbutton |
+| `AutoStart` | BOOL input | X006 | Auto cycle start pulse pushbutton |
+| `CycleDone` | BOOL input | X007 | Level signal indicating the current cycle is complete |
+| `Motor1Man` | BOOL input | X010 | Hold to jog motor 1 |
+| `Motor2Man` | BOOL input | X011 | Hold to jog motor 2 |
+| `Motor1AutoReq` | BOOL input | X012 | Motor 1 request from the Auto cycle |
+| `Motor2AutoReq` | BOOL input | X013 | Motor 2 request from the Auto cycle |
+| `StopFaultAck` | BOOL input | X014 | Acknowledge and clear the timeout fault after switching to Off |
+| `ModeOff` | BOOL output | Y000 | Off status |
+| `ModeManual` | BOOL output | Y001 | Manual status |
+| `ModeAuto` | BOOL output | Y002 | Auto status |
+| `CycleStop` | BOOL output | Y003 | Controlled completion request |
+| `AutoCycleActive` | BOOL output | Y004 | Auto cycle running |
+| `StopFault` | BOOL output | Y005 | Stop wait timeout fault flag |
+| `Motor1` | BOOL output | Y006 | Final run command for motor 1 |
+| `Motor2` | BOOL output | Y007 | Final run command for motor 2 |
 
-Nội bộ `PrevOff`–`PrevStart` dùng M0–M3, `OffRise`–`StartRise` dùng M4–M7, `SafeOK`–`AutoReady` dùng M8–M9, `StopRequest`–`Motor2Run` dùng M10–M20, `StopWatch` dùng T0. Các bit trung gian `Motor1Jog`, `Motor2Jog`, `Motor1Run`, `Motor2Run` minh họa sự độc quyền giữa nguồn Manual và Auto. Binding đầy đủ cho mọi biến nằm trong `program.ladder.json`; X/Y là địa chỉ ví dụ cần nối lại theo sơ đồ tủ.
+Internal `PrevOff`–`PrevStart` use M0–M3, `OffRise`–`StartRise` use M4–M7, `SafeOK`–`AutoReady` use M8–M9, `StopRequest`–`Motor2Run` use M10–M20, and `StopWatch` uses T0. Intermediate bits `Motor1Jog`, `Motor2Jog`, `Motor1Run`, `Motor2Run` illustrate mutual exclusion between Manual and Auto sources. Complete Binding for all variables is in `program.ladder.json`; X/Y are example addresses that must be remapped according to the panel wiring diagram.
 
-## Tham số mô phỏng, bất biến và giới hạn
+## Simulation parameters, invariants and limitations
 
-- `scan_ms=100`; `StopWatch` là TON 5000 ms. Timeout được kiểm trên mỗi scan, dung sai thực tế phụ thuộc chu kỳ quét và timer của CPU; phải chọn lại theo thời gian chu kỳ cơ khí.
-- Mọi biến BOOL khởi tạo FALSE, `ModeOff` được tính TRUE cuối scan đầu. Không lưu chế độ, chu kỳ hay latch qua cold start. Không dùng phép toán số, chia, chuyển đổi hoặc biến REAL trong mẫu này.
-- Bất biến one-hot; không bao giờ đồng thời `Motor1` và `Motor2`; không lấy lệnh motor từ Manual và Auto cùng lúc; motor chỉ chạy khi `StopOK` khỏe và không `Alarm`/`StopFault`.
-- `StopOK=FALSE` buộc chế độ Off và các đầu ra điều khiển tải về FALSE cùng scan. Sau phục hồi liên động hoặc lỗi, cần chọn chế độ và tạo xung `AutoStart` mới, không tự phục hồi chu kỳ.
-- `CycleDone` phải do tầng chu kỳ ngoài bảo đảm theo quy trình dừng có kiểm soát. Nếu không nhận trong 5000 ms, latch `StopFault`, chuyển Off ngay. Mất an toàn luôn ưu tiên dừng ngay, kể cả đang chờ kết thúc chu kỳ.
-- `AllHome` chỉ được kiểm lúc vào Auto và lúc `AutoStart`. Việc giám sát vị trí trong chu kỳ, trình tự từng motor và xác nhận cơ cấu đã dừng thuộc tầng điều khiển khác; `Motor1AutoReq`/`Motor2AutoReq` có thể thay đổi trong chu kỳ.
-- Mẫu phục vụ học tập/sa bàn. E-Stop, khóa cửa bảo vệ, bảo vệ quá tải, STO và contactor an toàn phải dùng phần cứng độc lập. Các lệnh `Motor1`/`Motor2` chưa bao gồm trình tự ramp, phản hồi thực của biến tần hay cơ cấu.
+- `scan_ms=100`; `StopWatch` is a TON of 5000 ms. Timeout is checked on every scan; actual tolerance depends on the scan cycle and CPU timer; the setting must be adjusted to the mechanical cycle time.
+- All BOOL variables are initialized to FALSE, and `ModeOff` is evaluated as TRUE at the end of the first scan. Mode, cycle and latch states are not retained across a cold start. No arithmetic, division, conversion or REAL variables are used in this template.
+- One-hot invariant; `Motor1` and `Motor2` are never active simultaneously; motor commands are never taken from Manual and Auto at the same time; motors run only when `StopOK` is healthy and neither `Alarm` nor `StopFault` is active.
+- `StopOK=FALSE` forces Off mode and load control outputs to FALSE in the same scan. After the interlock or fault is restored, the mode must be selected and a new `AutoStart` pulse generated; the cycle does not resume automatically.
+- `CycleDone` must be guaranteed by the external cycle layer according to the controlled stop procedure. If not received within 5000 ms, latch `StopFault` and switch to Off immediately. Loss of safety always takes priority for an immediate stop, including while waiting for cycle completion.
+- `AllHome` is checked only when entering Auto and at `AutoStart`. Position monitoring during the cycle, individual motor sequencing and confirmation that mechanisms have stopped belong to another control layer; `Motor1AutoReq`/`Motor2AutoReq` may change during the cycle.
+- This template is for training/test benches. E-Stop, guard door interlocks, overload protection, STO and safety contactors must use independent hardware. The `Motor1`/`Motor2` commands do not yet include ramp sequencing or actual feedback from drives or mechanisms.
 
-## Các file và mức kiểm chứng
+## Files and verification level
 
-`program.ladder.json` là **nguồn duy nhất** cho logic. Các file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` được sinh bằng công cụ, không chỉnh tay. `vendor_system.md` ghi hướng tích hợp theo hãng cùng nguồn số trang PDF. `testcases.json` kiểm quét lạnh, cạnh nút, ưu tiên, chặn Auto, jog, yêu cầu chu kỳ, hoàn tất dừng, mất StopOK/Alarm, watchdog 5 s và xác nhận lỗi.
+`program.ladder.json` is the **single source** for the logic. The files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated by tools and are not edited manually. `vendor_system.md` documents vendor-specific integration guidance with PDF source page numbers. `testcases.json` checks cold-start scans, button edges, priority, Auto inhibition, jog, cycle requests, stop completion, loss of StopOK/Alarm, the 5 s watchdog and fault acknowledgment.
 
-Mức **software_checked** nghĩa là đã kiểm bằng công cụ repo, **chưa kiểm chứng trong IDE hãng hoặc trên PLC thực**.
+The **software_checked** level means the template has been checked using repository tools and **has not been verified in the vendor IDE or on a real PLC**.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'

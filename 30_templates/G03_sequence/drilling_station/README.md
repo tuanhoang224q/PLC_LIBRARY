@@ -1,77 +1,77 @@
-# Trạm khoan kẹp – khoan – dwell – nâng – nhả – đếm
+# Drilling station: clamp – drill – dwell – raise – release – count
 
-`drilling_station` · GĐ 6.3 · S35 luồng D · `core_scan_v1` · `software_checked`
+`drilling_station` · phase 6.3 · S35 stream D · `core_scan_v1` · `software_checked`
 
-## Dùng cho
+## Use cases
 
-Có chi tiết và Start tại vị trí đỉnh, kẹp đang nhả: kẹp → khoan xuống → dwell 1 s → nâng → tắt motor/nhả kẹp → đếm sản phẩm → Done. Lấy chi tiết ra mới về Idle.
+Workpiece present and Start at the upper position, with the clamp released: clamp → drill down → dwell 1 s → raise → turn off motor/release clamp → count product → Done. Return to Idle only after removing the workpiece.
 
-Mẫu học tập, sa bàn và điểm khởi đầu cho kỹ sư. Logic ứng dụng, xử lý Stop và phục hồi là thiết kế nội bộ; nguồn chỉ xác nhận lệnh và phương pháp lập trình.
+Template for learning, training rigs and as a starting point for engineers. Application logic, Stop handling and recovery are internal designs; sources only confirm instructions and programming methods.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ | Ý nghĩa |
+| Variable | Type | Role | FX3U example | Description |
 |---|---|---|---|---|
-| StartPB | BOOL | Input | X000 | Nút Start, dùng cạnh lên sau scan khởi tạo |
-| ResetPB | BOOL | Input | X001 | Xác nhận lỗi bằng cạnh lên; không chạy máy |
-| StopOK | BOOL | Input | X002 | TRUE khi mạch dừng khoẻ |
-| OverloadOK | BOOL | Input | X003 | TRUE khi bảo vệ motor khoẻ |
-| PartPresent | BOOL | Input | X004 | TRUE khi có chi tiết |
-| ClampedSensor | BOOL | Input | X005 | Phản hồi kẹp đạt |
-| DepthReached | BOOL | Input | X006 | Đã đạt chiều sâu |
-| TopPosition | BOOL | Input | X007 | Mũi khoan ở đỉnh |
-| CountResetPB | BOOL | Input | X010 | Reset bộ đếm riêng, chỉ Idle/Done và Start nhả |
-| Clamp | BOOL | Output | Y000 | Lệnh giữ kẹp; không thay phản hồi ClampedSensor |
-| DrillMotor | BOOL | Output | Y001 | Lệnh motor trục khoan |
-| DrillDown | BOOL | Output | Y002 | Lệnh hạ tiến dao |
-| DrillUp | BOOL | Output | Y003 | Lệnh nâng |
-| Alarm | BOOL | Output | Y004 | Lỗi tự giữ, reset có điều kiện |
-| Done | BOOL | Output | Y005 | Hoàn tất một sản phẩm, giữ đến lấy chi tiết |
-| BatchFull | BOOL | Output | Y006 | ProductCount.Q, đạt lô thử 3 sản phẩm |
-| Idle | BOOL | Nội bộ | M0 | Bước khởi tạo/chờ Start; không đồng nghĩa cơ khí đã ở gốc |
-| StepClamp | BOOL | Nội bộ | M1 | Bit bước one-hot |
-| StepDown | BOOL | Nội bộ | M2 | Bit bước one-hot |
-| StepDwell | BOOL | Nội bộ | M3 | Bit bước one-hot |
-| StepUp | BOOL | Nội bộ | M4 | Bit bước one-hot |
-| StepRelease | BOOL | Nội bộ | M5 | Bit bước one-hot |
-| StepDone | BOOL | Nội bộ | M6 | Bit bước one-hot |
-| StepRecover | BOOL | Nội bộ | M7 | Bit bước one-hot |
-| StartPulse | BOOL | Nội bộ | M8 | Xem rung ghi biến bên dưới |
-| StartPrev | BOOL | Nội bộ | M9 | Xem rung ghi biến bên dưới |
-| ResetPulse | BOOL | Nội bộ | M10 | Xem rung ghi biến bên dưới |
-| ResetPrev | BOOL | Nội bộ | M11 | Xem rung ghi biến bên dưới |
-| Healthy | BOOL | Nội bộ | M12 | Xem rung ghi biến bên dưới |
+| StartPB | BOOL | Input | X000 | Start button, use rising edge after initialization scan |
+| ResetPB | BOOL | Input | X001 | Acknowledge fault on rising edge; do not run machine |
+| StopOK | BOOL | Input | X002 | TRUE when the stop circuit is healthy |
+| OverloadOK | BOOL | Input | X003 | TRUE when motor protection is healthy |
+| PartPresent | BOOL | Input | X004 | TRUE when a part is present |
+| ClampedSensor | BOOL | Input | X005 | Clamp engaged feedback |
+| DepthReached | BOOL | Input | X006 | Target depth reached |
+| TopPosition | BOOL | Input | X007 | Drill at the top position |
+| CountResetPB | BOOL | Input | X010 | Separate counter Reset, only in Idle/Done with Start released |
+| Clamp | BOOL | Output | Y000 | Clamp hold command; does not replace ClampedSensor feedback |
+| DrillMotor | BOOL | Output | Y001 | Drill spindle motor command |
+| DrillDown | BOOL | Output | Y002 | Downward feed command |
+| DrillUp | BOOL | Output | Y003 | Raise command |
+| Alarm | BOOL | Output | Y004 | Latched fault, conditional reset |
+| Done | BOOL | Output | Y005 | One product completed, held until the part is removed |
+| BatchFull | BOOL | Output | Y006 | ProductCount.Q, trial batch of 3 products reached |
+| Idle | BOOL | Internal | M0 | Initialization/Start waiting step; does not imply the mechanism is at home |
+| StepClamp | BOOL | Internal | M1 | one-hot step bit |
+| StepDown | BOOL | Internal | M2 | one-hot step bit |
+| StepDwell | BOOL | Internal | M3 | one-hot step bit |
+| StepUp | BOOL | Internal | M4 | one-hot step bit |
+| StepRelease | BOOL | Internal | M5 | one-hot step bit |
+| StepDone | BOOL | Internal | M6 | one-hot step bit |
+| StepRecover | BOOL | Internal | M7 | one-hot step bit |
+| StartPulse | BOOL | Internal | M8 | See the rung that writes this variable below |
+| StartPrev | BOOL | Internal | M9 | See the rung that writes this variable below |
+| ResetPulse | BOOL | Internal | M10 | See the rung that writes this variable below |
+| ResetPrev | BOOL | Internal | M11 | See the rung that writes this variable below |
+| Healthy | BOOL | Internal | M12 | See the rung that writes this variable below |
 | StepClampTimer | TON | FB | T0 | 8000 ms |
 | StepDownTimer | TON | FB | T1 | 8000 ms |
 | StepUpTimer | TON | FB | T2 | 8000 ms |
 | StepReleaseTimer | TON | FB | T3 | 8000 ms |
 | StepRecoverTimer | TON | FB | T4 | 8000 ms |
 | DwellTimer | TON | FB | T5 | 1000 ms |
-| Timeout | BOOL | Nội bộ | M13 | Xem rung ghi biến bên dưới |
-| LostClamp | BOOL | Nội bộ | M14 | Xem rung ghi biến bên dưới |
-| SensorFault | BOOL | Nội bộ | M15 | Xem rung ghi biến bên dưới |
-| EnterRecovery | BOOL | Nội bộ | M16 | Xem rung ghi biến bên dưới |
-| Enabled | BOOL | Nội bộ | M17 | Xem rung ghi biến bên dưới |
-| Go1 | BOOL | Nội bộ | M18 | Xem rung ghi biến bên dưới |
-| Go2 | BOOL | Nội bộ | M19 | Xem rung ghi biến bên dưới |
-| Go3 | BOOL | Nội bộ | M20 | Xem rung ghi biến bên dưới |
-| Go4 | BOOL | Nội bộ | M21 | Xem rung ghi biến bên dưới |
-| Go5 | BOOL | Nội bộ | M22 | Xem rung ghi biến bên dưới |
-| Go6 | BOOL | Nội bộ | M23 | Xem rung ghi biến bên dưới |
-| Go7 | BOOL | Nội bộ | M24 | Xem rung ghi biến bên dưới |
-| Go8 | BOOL | Nội bộ | M25 | Xem rung ghi biến bên dưới |
-| CountPulse | BOOL | Nội bộ | M26 | Xem rung ghi biến bên dưới |
-| ProductCount | CTU | FB | C0 | CTU K3, bão hoà; không khoá chu trình |
-| Abort | BOOL | Nội bộ | M27 | Xem rung ghi biến bên dưới |
-| Initialized | BOOL | Nội bộ | M28 | Xem rung ghi biến bên dưới |
+| Timeout | BOOL | Internal | M13 | See the rung that writes this variable below |
+| LostClamp | BOOL | Internal | M14 | See the rung that writes this variable below |
+| SensorFault | BOOL | Internal | M15 | See the rung that writes this variable below |
+| EnterRecovery | BOOL | Internal | M16 | See the rung that writes this variable below |
+| Enabled | BOOL | Internal | M17 | See the rung that writes this variable below |
+| Go1 | BOOL | Internal | M18 | See the rung that writes this variable below |
+| Go2 | BOOL | Internal | M19 | See the rung that writes this variable below |
+| Go3 | BOOL | Internal | M20 | See the rung that writes this variable below |
+| Go4 | BOOL | Internal | M21 | See the rung that writes this variable below |
+| Go5 | BOOL | Internal | M22 | See the rung that writes this variable below |
+| Go6 | BOOL | Internal | M23 | See the rung that writes this variable below |
+| Go7 | BOOL | Internal | M24 | See the rung that writes this variable below |
+| Go8 | BOOL | Internal | M25 | See the rung that writes this variable below |
+| CountPulse | BOOL | Internal | M26 | See the rung that writes this variable below |
+| ProductCount | CTU | FB | C0 | CTU K3, saturating; does not inhibit the cycle |
+| Abort | BOOL | Internal | M27 | See the rung that writes this variable below |
+| Initialized | BOOL | Internal | M28 | See the rung that writes this variable below |
 
-X/Y là bát phân; M/T/C là thập phân. Địa chỉ chỉ là ví dụ, hai mẫu dùng độc lập, không ghép nguyên xi vì trùng địa chỉ. Tất cả biến không lưu.
+X/Y are octal; M/T/C are decimal. Addresses are examples only, and the two templates are used independently; do not combine them as-is because their addresses overlap. All variables are non-retentive.
 
-## Bước và chuyển tiếp
+## Steps and transitions
 
-Mọi chuyển thường cần Enabled = Healthy AND NOT Alarm. Reset chỉ chặn khởi động (Go1); giữ Reset khi đang chạy không treo bước. Chốt Go trước khi đổi bước; đầu ra tính sau toàn bộ chuyển/huỷ bước.
+All normal transitions require Enabled = Healthy AND NOT Alarm. Reset only inhibits startup (Go1); holding Reset during operation does not stall the step. Latch Go before changing steps; outputs are evaluated after all step transitions/cancellations.
 
-| Bước | Điều kiện chuyển bổ sung | Bước sau |
+| Step | Additional transition conditions | Next step |
 |---|---|---|
 | Idle | `(StartPulse AND PartPresent AND TopPosition AND NOT ClampedSensor AND NOT DepthReached)` | StepClamp |
 | StepClamp | `(ClampedSensor AND PartPresent)` | StepDown |
@@ -80,167 +80,167 @@ Mọi chuyển thường cần Enabled = Healthy AND NOT Alarm. Reset chỉ ch�
 | StepUp | `TopPosition` | StepRelease |
 | StepRelease | `NOT ClampedSensor` | StepDone |
 | StepDone | `NOT PartPresent` | Idle |
-| StepDown / StepDwell / StepUp | Mất ClampedSensor; còn PartPresent, Healthy, chưa lỗi/timeout/mâu thuẫn cảm biến | StepRecover, SET Alarm |
-| StepRecover | Healthy AND TopPosition; không cần Enabled, không phụ thuộc Alarm/ResetPB; Abort vẫn ưu tiên (mất chi tiết, quá tải, Stop, cảm biến mâu thuẫn, timeout) | Idle, Alarm vẫn giữ |
-| Mọi bước | Stop/bảo vệ không khoẻ hoặc lỗi ngắt chuỗi (xem Abort) | Idle |
+| StepDown / StepDwell / StepUp | Loss of ClampedSensor; PartPresent and Healthy remain true, with no fault/timeout/sensor conflict | StepRecover, SET Alarm |
+| StepRecover | Healthy AND TopPosition; Enabled is not required, independent of Alarm/ResetPB; Abort still takes priority (part loss, overload, Stop, sensor conflict, timeout) | Idle, Alarm remains latched |
+| All steps | Stop/protection unhealthy or sequence-aborting fault (see Abort) | Idle |
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Mô tả |
+| Rung | Action | Condition / input | Description |
 |---|---|---|---|
-| r1 | SET Idle | `NOT Initialized` | Khởi tạo bước Idle ở cold start. |
-| r2 | NORMAL StartPulse | `(StartPB AND NOT StartPrev AND Initialized)` | Chốt cạnh lên Start bằng bit nhớ scan trước. |
-| r3 | NORMAL StartPrev | `StartPB` | Cập nhật bộ nhớ Start sau khi lấy cạnh. |
-| r4 | NORMAL ResetPulse | `(ResetPB AND NOT ResetPrev AND Initialized)` | Chốt cạnh lên Reset bằng bit nhớ scan trước. |
-| r5 | NORMAL ResetPrev | `ResetPB` | Cập nhật bộ nhớ Reset sau khi lấy cạnh. |
-| r6 | NORMAL Healthy | `(StopOK AND OverloadOK)` | Cho phép khi dừng và bảo vệ đều khoẻ. |
-| r7 | TON StepClampTimer 8000 ms | `(StepClamp AND Healthy)` | TON StepClampTimer giám sát StepClamp; gọi mỗi scan, kể cả FALSE. |
-| r8 | TON StepDownTimer 8000 ms | `(StepDown AND Healthy)` | TON StepDownTimer giám sát StepDown; gọi mỗi scan, kể cả FALSE. |
-| r9 | TON StepUpTimer 8000 ms | `(StepUp AND Healthy)` | TON StepUpTimer giám sát StepUp; gọi mỗi scan, kể cả FALSE. |
-| r10 | TON StepReleaseTimer 8000 ms | `(StepRelease AND Healthy)` | TON StepReleaseTimer giám sát StepRelease; gọi mỗi scan, kể cả FALSE. |
-| r11 | TON StepRecoverTimer 8000 ms | `(StepRecover AND Healthy)` | TON StepRecoverTimer giám sát StepRecover; gọi mỗi scan, kể cả FALSE. |
-| r12 | TON DwellTimer 1000 ms | `(StepDwell AND Healthy)` | TON DwellTimer giám sát StepDwell; gọi mỗi scan, kể cả FALSE. |
-| r13 | NORMAL Timeout | `(StepClampTimer.Q OR StepDownTimer.Q OR StepUpTimer.Q OR StepReleaseTimer.Q OR StepRecoverTimer.Q)` | Gộp timeout 8 s của các bước chờ cảm biến. |
-| r14 | NORMAL LostClamp | `((StepDown OR StepDwell OR StepUp) AND NOT ClampedSensor)` | Phát hiện mất kẹp trong pha khoan/nâng. |
-| r15 | NORMAL SensorFault | `(TopPosition AND DepthReached)` | Đỉnh và đáy cùng TRUE là lỗi cảm biến. |
-| r16 | NORMAL EnterRecovery | `(LostClamp AND Healthy AND PartPresent AND NOT Alarm AND NOT Timeout AND NOT SensorFault)` | Chốt nhánh nâng phục hồi trước khi SET Alarm. |
-| r17 | RESET Alarm | `(ResetPulse AND Idle AND Healthy AND TopPosition AND NOT ClampedSensor AND NOT DepthReached AND NOT StartPB)` | Reset lỗi khi ở đỉnh, kẹp nhả, Start nhả. |
-| r18 | SET Alarm | `(Timeout OR LostClamp OR SensorFault OR NOT OverloadOK OR ((StepClamp OR StepDown OR StepDwell OR StepUp OR StepRecover) AND NOT PartPresent))` | Giữ lỗi; mất chi tiết/quá tải dừng ngay, mất kẹp có nhánh phục hồi. |
-| r19 | NORMAL Enabled | `(Healthy AND NOT Alarm)` | Cho phép chuyển bước khi khoẻ và không có lỗi (Reset giữ khi đang chạy không treo bước). |
-| r20 | NORMAL Go1 | `(Idle AND Enabled AND (StartPulse AND PartPresent AND TopPosition AND NOT ClampedSensor AND NOT DepthReached) AND NOT ResetPB)` | Chốt chuyển Idle → StepClamp. Reset đang nhấn thì không khởi động. |
-| r21 | NORMAL Go2 | `(StepClamp AND Enabled AND (ClampedSensor AND PartPresent))` | Chốt chuyển StepClamp → StepDown. |
-| r22 | NORMAL Go3 | `(StepDown AND Enabled AND DepthReached)` | Chốt chuyển StepDown → StepDwell. |
-| r23 | NORMAL Go4 | `(StepDwell AND Enabled AND DwellTimer.Q)` | Chốt chuyển StepDwell → StepUp. |
-| r24 | NORMAL Go5 | `(StepUp AND Enabled AND TopPosition)` | Chốt chuyển StepUp → StepRelease. |
-| r25 | NORMAL Go6 | `(StepRelease AND Enabled AND NOT ClampedSensor)` | Chốt chuyển StepRelease → StepDone. |
-| r26 | NORMAL Go7 | `(StepDone AND Enabled AND NOT PartPresent)` | Chốt chuyển StepDone → Idle. |
-| r27 | NORMAL Go8 | `(StepRecover AND Healthy AND TopPosition)` | Chốt chuyển StepRecover → Idle. |
-| r28 | NORMAL CountPulse | `Go6` | Chỉ đếm tại chuyển nhả kẹp thành công sang Done. |
-| r29 | CTU ProductCount PV=3 | `CU=CountPulse; RESET=(CountResetPB AND (Idle OR StepDone) AND NOT StartPB)` | CTU lô thử 3 sản phẩm, reset riêng chỉ khi Idle/Done và Start nhả. |
-| r30 | SET StepClamp | `Go1` | SET bước sau StepClamp. |
-| r31 | RESET Idle | `Go1` | RST bước trước Idle. |
-| r32 | SET StepDown | `Go2` | SET bước sau StepDown. |
-| r33 | RESET StepClamp | `Go2` | RST bước trước StepClamp. |
-| r34 | SET StepDwell | `Go3` | SET bước sau StepDwell. |
-| r35 | RESET StepDown | `Go3` | RST bước trước StepDown. |
-| r36 | SET StepUp | `Go4` | SET bước sau StepUp. |
-| r37 | RESET StepDwell | `Go4` | RST bước trước StepDwell. |
-| r38 | SET StepRelease | `Go5` | SET bước sau StepRelease. |
-| r39 | RESET StepUp | `Go5` | RST bước trước StepUp. |
-| r40 | SET StepDone | `Go6` | SET bước sau StepDone. |
-| r41 | RESET StepRelease | `Go6` | RST bước trước StepRelease. |
-| r42 | SET Idle | `Go7` | SET bước sau Idle. |
-| r43 | RESET StepDone | `Go7` | RST bước trước StepDone. |
-| r44 | SET Idle | `Go8` | SET bước sau Idle. |
-| r45 | RESET StepRecover | `Go8` | RST bước trước StepRecover. |
-| r46 | SET StepRecover | `EnterRecovery` | SET bước nâng phục hồi khi mất kẹp. |
-| r47 | RESET Idle | `EnterRecovery` | Huỷ Idle khi vào phục hồi. |
-| r48 | RESET StepClamp | `EnterRecovery` | Huỷ StepClamp khi vào phục hồi. |
-| r49 | RESET StepDown | `EnterRecovery` | Huỷ StepDown khi vào phục hồi. |
-| r50 | RESET StepDwell | `EnterRecovery` | Huỷ StepDwell khi vào phục hồi. |
-| r51 | RESET StepUp | `EnterRecovery` | Huỷ StepUp khi vào phục hồi. |
-| r52 | RESET StepRelease | `EnterRecovery` | Huỷ StepRelease khi vào phục hồi. |
-| r53 | RESET StepDone | `EnterRecovery` | Huỷ StepDone khi vào phục hồi. |
-| r54 | NORMAL Abort | `(NOT Healthy OR Timeout OR SensorFault OR (Alarm AND NOT EnterRecovery AND NOT StepRecover) OR (StepRecover AND NOT PartPresent))` | Dừng/lỗi ưu tiên sau mọi chuyển bước; mất chi tiết khi đang nâng phục hồi cũng huỷ. |
-| r55 | SET Idle | `Abort` | Trở về Idle khi Abort. |
-| r56 | RESET StepClamp | `Abort` | Huỷ bước StepClamp khi Abort. |
-| r57 | RESET StepDown | `Abort` | Huỷ bước StepDown khi Abort. |
-| r58 | RESET StepDwell | `Abort` | Huỷ bước StepDwell khi Abort. |
-| r59 | RESET StepUp | `Abort` | Huỷ bước StepUp khi Abort. |
-| r60 | RESET StepRelease | `Abort` | Huỷ bước StepRelease khi Abort. |
-| r61 | RESET StepDone | `Abort` | Huỷ bước StepDone khi Abort. |
-| r62 | RESET StepRecover | `Abort` | Huỷ bước StepRecover khi Abort. |
-| r63 | NORMAL Clamp | `(Healthy AND NOT Alarm AND (StepClamp OR StepDown OR StepDwell OR StepUp))` | Giữ kẹp trong chu trình khoan bình thường. |
-| r64 | NORMAL DrillMotor | `(Healthy AND NOT Alarm AND ClampedSensor AND (StepDown OR StepDwell OR StepUp))` | Motor chạy trong khoan/dwell/nâng thường; mất kẹp tắt ngay. |
-| r65 | NORMAL DrillDown | `(Healthy AND NOT Alarm AND StepDown AND Clamp AND ClampedSensor AND DrillMotor AND NOT DrillUp)` | Hạ mũi chỉ khi kẹp xác nhận, motor ON và khoá chéo Up. |
-| r66 | NORMAL DrillUp | `(Healthy AND ((StepUp AND NOT Alarm) OR (StepRecover AND NOT TopPosition)) AND NOT DrillDown)` | Nâng thường hoặc phục hồi, khoá chéo Down; có thể chờ một scan đảo chiều. |
-| r67 | NORMAL Done | `StepDone` | Báo Done giữ đến khi lấy chi tiết ra. |
-| r68 | NORMAL BatchFull | `ProductCount.Q` | Báo đạt 3 sản phẩm; không khoá chạy, CV bão hoà 3. |
-| r69 | NORMAL Initialized | `(Initialized OR NOT Initialized)` | Đánh dấu đã qua scan khởi tạo. |
+| r1 | SET Idle | `NOT Initialized` | Initialize the Idle step at cold start. |
+| r2 | NORMAL StartPulse | `(StartPB AND NOT StartPrev AND Initialized)` | Capture the Start rising edge using the previous scan memory bit. |
+| r3 | NORMAL StartPrev | `StartPB` | Update Start memory after edge detection. |
+| r4 | NORMAL ResetPulse | `(ResetPB AND NOT ResetPrev AND Initialized)` | Capture the Reset rising edge using the previous scan memory bit. |
+| r5 | NORMAL ResetPrev | `ResetPB` | Update Reset memory after edge detection. |
+| r6 | NORMAL Healthy | `(StopOK AND OverloadOK)` | Enable when both stop and protection circuits are healthy. |
+| r7 | TON StepClampTimer 8000 ms | `(StepClamp AND Healthy)` | TON StepClampTimer monitors StepClamp; call every scan, including when FALSE. |
+| r8 | TON StepDownTimer 8000 ms | `(StepDown AND Healthy)` | TON StepDownTimer monitors StepDown; call every scan, including when FALSE. |
+| r9 | TON StepUpTimer 8000 ms | `(StepUp AND Healthy)` | TON StepUpTimer monitors StepUp; call every scan, including when FALSE. |
+| r10 | TON StepReleaseTimer 8000 ms | `(StepRelease AND Healthy)` | TON StepReleaseTimer monitors StepRelease; call every scan, including FALSE. |
+| r11 | TON StepRecoverTimer 8000 ms | `(StepRecover AND Healthy)` | TON StepRecoverTimer monitors StepRecover; call every scan, including FALSE. |
+| r12 | TON DwellTimer 1000 ms | `(StepDwell AND Healthy)` | TON DwellTimer monitors StepDwell; call every scan, including FALSE. |
+| r13 | NORMAL Timeout | `(StepClampTimer.Q OR StepDownTimer.Q OR StepUpTimer.Q OR StepReleaseTimer.Q OR StepRecoverTimer.Q)` | Combine the 8 s timeouts of the sensor-wait steps. |
+| r14 | NORMAL LostClamp | `((StepDown OR StepDwell OR StepUp) AND NOT ClampedSensor)` | Detect loss of clamping during the drilling/raising phase. |
+| r15 | NORMAL SensorFault | `(TopPosition AND DepthReached)` | Top and bottom both TRUE indicate a sensor fault. |
+| r16 | NORMAL EnterRecovery | `(LostClamp AND Healthy AND PartPresent AND NOT Alarm AND NOT Timeout AND NOT SensorFault)` | Latch the recovery raising branch before SET Alarm. |
+| r17 | RESET Alarm | `(ResetPulse AND Idle AND Healthy AND TopPosition AND NOT ClampedSensor AND NOT DepthReached AND NOT StartPB)` | Reset the fault at the top position, with the clamp released and Start released. |
+| r18 | SET Alarm | `(Timeout OR LostClamp OR SensorFault OR NOT OverloadOK OR ((StepClamp OR StepDown OR StepDwell OR StepUp OR StepRecover) AND NOT PartPresent))` | Latch the fault; loss of the part/overload stops operation immediately, while loss of clamping has a recovery branch. |
+| r19 | NORMAL Enabled | `(Healthy AND NOT Alarm)` | Allow step transitions when healthy and fault-free (holding Reset during operation does not stall the step). |
+| r20 | NORMAL Go1 | `(Idle AND Enabled AND (StartPulse AND PartPresent AND TopPosition AND NOT ClampedSensor AND NOT DepthReached) AND NOT ResetPB)` | Latch the Idle → StepClamp transition. Do not start while Reset is pressed. |
+| r21 | NORMAL Go2 | `(StepClamp AND Enabled AND (ClampedSensor AND PartPresent))` | Latch the StepClamp → StepDown transition. |
+| r22 | NORMAL Go3 | `(StepDown AND Enabled AND DepthReached)` | Latch the StepDown → StepDwell transition. |
+| r23 | NORMAL Go4 | `(StepDwell AND Enabled AND DwellTimer.Q)` | Latch the StepDwell → StepUp transition. |
+| r24 | NORMAL Go5 | `(StepUp AND Enabled AND TopPosition)` | Latch the StepUp → StepRelease transition. |
+| r25 | NORMAL Go6 | `(StepRelease AND Enabled AND NOT ClampedSensor)` | Latch the StepRelease → StepDone transition. |
+| r26 | NORMAL Go7 | `(StepDone AND Enabled AND NOT PartPresent)` | Latch the StepDone → Idle transition. |
+| r27 | NORMAL Go8 | `(StepRecover AND Healthy AND TopPosition)` | Latch the StepRecover → Idle transition. |
+| r28 | NORMAL CountPulse | `Go6` | Count only on a successful clamp-release transition to Done. |
+| r29 | CTU ProductCount PV=3 | `CU=CountPulse; RESET=(CountResetPB AND (Idle OR StepDone) AND NOT StartPB)` | CTU for a trial batch of 3 products, with separate reset only in Idle/Done and with Start released. |
+| r30 | SET StepClamp | `Go1` | SET the next step StepClamp. |
+| r31 | RESET Idle | `Go1` | RST the previous step Idle. |
+| r32 | SET StepDown | `Go2` | SET the next step StepDown. |
+| r33 | RESET StepClamp | `Go2` | RST the previous step StepClamp. |
+| r34 | SET StepDwell | `Go3` | SET the next step StepDwell. |
+| r35 | RESET StepDown | `Go3` | RST the previous step StepDown. |
+| r36 | SET StepUp | `Go4` | SET the next step StepUp. |
+| r37 | RESET StepDwell | `Go4` | RST the previous step StepDwell. |
+| r38 | SET StepRelease | `Go5` | SET the next step StepRelease. |
+| r39 | RESET StepUp | `Go5` | RST the previous step StepUp. |
+| r40 | SET StepDone | `Go6` | SET the next step StepDone. |
+| r41 | RESET StepRelease | `Go6` | RST the previous step StepRelease. |
+| r42 | SET Idle | `Go7` | SET the next step Idle. |
+| r43 | RESET StepDone | `Go7` | RST the previous step StepDone. |
+| r44 | SET Idle | `Go8` | SET the next step Idle. |
+| r45 | RESET StepRecover | `Go8` | RST the previous step StepRecover. |
+| r46 | SET StepRecover | `EnterRecovery` | SET the recovery raising step on loss of clamping. |
+| r47 | RESET Idle | `EnterRecovery` | Cancel Idle when entering recovery. |
+| r48 | RESET StepClamp | `EnterRecovery` | Cancel StepClamp when entering recovery. |
+| r49 | RESET StepDown | `EnterRecovery` | Cancel StepDown when entering recovery. |
+| r50 | RESET StepDwell | `EnterRecovery` | Cancel StepDwell when entering recovery. |
+| r51 | RESET StepUp | `EnterRecovery` | Cancel StepUp when entering recovery. |
+| r52 | RESET StepRelease | `EnterRecovery` | Cancel StepRelease when entering recovery. |
+| r53 | RESET StepDone | `EnterRecovery` | Cancel StepDone when entering recovery. |
+| r54 | NORMAL Abort | `(NOT Healthy OR Timeout OR SensorFault OR (Alarm AND NOT EnterRecovery AND NOT StepRecover) OR (StepRecover AND NOT PartPresent))` | Stop/fault takes priority after all step transitions; loss of the part during recovery raising also aborts operation. |
+| r55 | SET Idle | `Abort` | Return to Idle on Abort. |
+| r56 | RESET StepClamp | `Abort` | Cancel step StepClamp on Abort. |
+| r57 | RESET StepDown | `Abort` | Cancel step StepDown on Abort. |
+| r58 | RESET StepDwell | `Abort` | Cancel step StepDwell on Abort. |
+| r59 | RESET StepUp | `Abort` | Cancel step StepUp on Abort. |
+| r60 | RESET StepRelease | `Abort` | Cancel step StepRelease on Abort. |
+| r61 | RESET StepDone | `Abort` | Cancel step StepDone on Abort. |
+| r62 | RESET StepRecover | `Abort` | Cancel step StepRecover on Abort. |
+| r63 | NORMAL Clamp | `(Healthy AND NOT Alarm AND (StepClamp OR StepDown OR StepDwell OR StepUp))` | Keep the clamp engaged during the normal drilling cycle. |
+| r64 | NORMAL DrillMotor | `(Healthy AND NOT Alarm AND ClampedSensor AND (StepDown OR StepDwell OR StepUp))` | Motor runs during normal drilling/dwell/raising; turn off immediately on loss of clamping. |
+| r65 | NORMAL DrillDown | `(Healthy AND NOT Alarm AND StepDown AND Clamp AND ClampedSensor AND DrillMotor AND NOT DrillUp)` | Lower the drill bit only with clamping confirmed, motor ON and Up cross-interlocked. |
+| r66 | NORMAL DrillUp | `(Healthy AND ((StepUp AND NOT Alarm) OR (StepRecover AND NOT TopPosition)) AND NOT DrillDown)` | Normal or recovery raising, cross-interlocked with Down; reversal may require waiting one scan. |
+| r67 | NORMAL Done | `StepDone` | Keep the Done indication active until the part is removed. |
+| r68 | NORMAL BatchFull | `ProductCount.Q` | Indicate that 3 products have been reached; no run interlock, CV saturates at 3. |
+| r69 | NORMAL Initialized | `(Initialized OR NOT Initialized)` | Mark that the initialization scan has been completed. |
 
-## Đấu nối, an toàn và giới hạn
+## Wiring, safety, and limitations
 
-- Thiết kế ứng dụng nội bộ cho học tập và sa bàn; software_checked, chưa IDE/PLC thật.
-- StopOK và tín hiệu bảo vệ OK TRUE khi khoẻ. Stop ngắt mọi lệnh và về Idle trong scan hiện tại.
-- Cold start không lưu; scan đầu không nhận Start. Phải nhả rồi nhấn Start nếu giữ nút khi cấp nguồn.
-- Cạnh Start/Reset dựng bằng bit nhớ scan trước. Reset chỉ ở Idle, Start nhả và cảm biến gốc hợp lệ.
-- Chốt tất cả điều kiện chuyển trước khi SET/RST: tối đa một chuyển bình thường mỗi scan. One-hot được kiểm ở cuối scan, không phải giữa hai rung SET/RST.
-- Timer được gọi trước chuyển bước: bắt đầu ở scan sau khi vào bước. Quan sát TRUE đầu là t=0, timeout thắng cảm biến nếu cùng scan Q.
-- E-Stop là mạch an toàn cứng độc lập. Khoá chéo cứng và xác minh trạng thái cơ khí bắt buộc khi tích hợp tải thực.
-- Dwell 1 s là dừng tiến dao (Down/Up OFF), motor vẫn quay và kẹp giữ. Nâng thường giữ motor đến TopPosition, rồi tắt motor/nhả kẹp.
-- Mất kẹp trong Down/Dwell/Up: Alarm giữ ngay, motor tắt ngay, huỷ chu trình và nâng phục hồi tối đa 8 s nếu StopOK/OverloadOK khoẻ. Đây là thiết kế nội bộ, cần duyệt nguy cơ nâng khi chi tiết không còn kẹp.
-- Stop, quá tải, mất chi tiết (kể cả trong lúc nâng phục hồi), cảm biến mâu thuẫn hoặc timeout ngắt mọi lệnh về Idle; không tự nâng sau Stop. Khôi phục vị trí bằng quy trình riêng trước Reset/Start.
-- Clamp OFF là nhả kẹp trong mô hình. Cần cơ cấu giữ tải và liên động cứng phù hợp khi mất điện; mẫu không chứng minh giữ chi tiết an toàn.
-- CTU ProductCount PV=3 cố định để minh hoạ lô, bão hoà tại 3; BatchFull không ngăn chu trình mới. CountResetPB độc lập Reset lỗi. Không đọc CV trong Ladder-IR.
-- Done chờ PartPresent FALSE mới về Idle. Không đếm chu trình bị lỗi. Không lọc dội hoặc kiểm chứng mọi cảm biến stuck-ON.
-- Khoá chéo phần mềm dùng tiếp điểm NC cuộn đối diện. Cần khoá chéo cứng độc lập cho các cuộn đối nghịch; một scan OFF không phải thời gian an toàn được xác nhận.
-- Khi Stop và Start đồng thời, Stop thắng. Sau Stop phải nhả/nhấn Start; sau Alarm cần cạnh Reset hợp lệ rồi cạnh Start mới. Reset cùng Start không xoá lỗi. Reset đang giữ không tự xác nhận lỗi mới.
-- Profile không có cạnh độc lập, so sánh, số học, MOV hoặc STL. Timer preset cố định; scan mô hình 100 ms. Giới hạn không lưu cũng áp dụng Alarm và bộ đếm.
-- One-hot chỉ được bảo đảm trong mô hình một task với trạng thái khởi tạo đúng; không chống lỗi RAM, force bit từ HMI hoặc nhiều task cùng ghi.
+- Internal application design for training and demonstration rigs; software_checked, not yet tested in an IDE/on a real PLC.
+- StopOK and protective OK signals are TRUE when healthy. Stop clears all commands and returns to Idle in the current scan.
+- Cold start is non-retentive; the first scan ignores Start. If Start is held at power-up, release and press it again.
+- Start/Reset edges are generated using previous-scan memory bits. Reset is allowed only in Idle, with Start released and the home sensors valid.
+- Latch all transition conditions before SET/RST: at most one normal transition per scan. One-hot is checked at the end of the scan, not between the two SET/RST rungs.
+- Timer is called before step transitions: it starts in the scan after step entry. The first TRUE observation is t=0; timeout takes priority over the sensor if Q is TRUE in the same scan.
+- E-Stop is an independent hardwired safety circuit. Hardwired interlocking and mechanical state verification are mandatory when integrating real loads.
+- Dwell 1 s stops tool feed (Down/Up OFF), while the motor continues running and the clamp remains engaged. Normal raising keeps the motor running until TopPosition, then stops the motor/releases the clamp.
+- Loss of clamping in Down/Dwell/Up: Alarm latches immediately, the motor stops immediately, the cycle is aborted, and recovery raising is performed for up to 8 s if StopOK/OverloadOK are healthy. This is an internal design; the risk of raising with the workpiece unclamped must be reviewed.
+- Stop, overload, loss of the workpiece (including during recovery raising), conflicting sensors, or timeout clear all commands and return to Idle; no automatic raising after Stop. Restore position using a separate procedure before Reset/Start.
+- Clamp OFF releases the clamp in the model. Suitable load-holding mechanisms and hardwired interlocks are required on power loss; the template does not demonstrate safe workpiece retention.
+- CTU ProductCount PV=3 is fixed for batch demonstration and saturates at 3; BatchFull does not prevent a new cycle. CountResetPB is independent of fault Reset. CV is not read in Ladder-IR.
+- Done waits for PartPresent FALSE before returning to Idle. Faulted cycles are not counted. No debounce filtering or verification of all stuck-ON sensors.
+- Software interlocking uses the NC contact of the opposing coil. Independent hardwired interlocking is required for opposing coils; one OFF scan is not a validated safe interval.
+- When Stop and Start occur simultaneously, Stop takes priority. After Stop, release/press Start; after Alarm, a valid Reset edge followed by a new Start edge is required. Reset together with Start does not clear the fault. Holding Reset does not automatically acknowledge new faults.
+- The Profile has no dedicated edge instructions, comparisons, arithmetic, MOV, or STL. Timer presets are fixed; the model scan is 100 ms. Non-retentive limitations also apply to Alarm and the counter.
+- One-hot is guaranteed only in a single-task model with a valid initial state; it does not protect against RAM faults, bit forcing from the HMI, or concurrent writes by multiple tasks.
 
-## Ánh xạ sang SFC/STL thật
+## Mapping to actual SFC/STL
 
-| Nền tảng | Cách ánh xạ đề xuất |
+| Platform | Recommended mapping |
 |---|---|
-| FX3U STL/RET | Idle → S0 (initial S0–S9); bước làm việc → S20 trở lên; SET bước sau, STL mỗi bước, RET kết thúc. Khởi tạo riêng khi vào RUN; đối chiếu 42ccf0ec3a21 tr.762, 764. Không sao chép cơ chế tự reset STL sang các bit M của mẫu. |
-| FX5 SFC | Tạo step/action và transition tương ứng bảng; tách liên động và Alarm ngoài chuỗi. FX5 có SFC theo 51d7829ad405 tr.7; kiểm hành vi chuyển và khởi tạo trong GX Works3 đích. |
-| S7-1500 GRAPH | Đổi từng bước thành GRAPH step, mỗi Go thành transition; tạo giám sát/interlock, giữ xử lý Stop và Alarm có ưu tiên. fed04eaddbee tr.11 xác nhận GRAPH trên S7-1500, không phải S7-1200. |
-| CODESYS SFC | Đề xuất tạo Initial step Idle, action không lưu cho lệnh tải, transition theo bảng và nhánh phục hồi riêng. IEC 63b123cc9026 tr.4 xác nhận mô hình SFC trong program/FB; đây không phải nguồn xác nhận cú pháp/qualifier cụ thể của CODESYS. Cần kiểm help và runtime phiên bản dự án. |
+| FX3U STL/RET | Idle → S0 (initial S0–S9); working steps → S20 and above; SET the next step, STL for each step, RET at the end. Initialize separately on entry to RUN; see 42ccf0ec3a21 pp.762, 764. Do not copy the STL automatic reset mechanism to the template's M bits. |
+| FX5 SFC | Create step/action and transition elements according to the table; separate interlocks and Alarm from the sequence. FX5 supports SFC according to 51d7829ad405 p.7; verify transition and initialization behavior in the target GX Works3. |
+| S7-1500 GRAPH | Convert each step into a GRAPH step and each Go into a transition; create monitoring/interlock logic and retain priority handling of Stop and Alarm. fed04eaddbee p.11 confirms GRAPH on S7-1500, not S7-1200. |
+| CODESYS SFC | Recommended approach: create an Initial step Idle, non-retentive actions for load commands, transitions according to the table, and a separate recovery branch. IEC 63b123cc9026 p.4 confirms the SFC model in a program/FB; this source does not confirm specific CODESYS syntax/qualifiers. Check the help and runtime for the project version. |
 
-Nên dùng SFC gốc khi chuỗi dài, cần nhánh lựa chọn/song song, chẩn đoán bước online hoặc bảo trì trực quan. Chuyển đổi cần kiểm lại thứ tự scan, action qualifier, reset timer và ưu tiên phục hồi; không coi SET/RST M tương đương hoàn toàn với runtime SFC. Các file xuất ở đây vẫn là ST/LD/mnemonic tuyến tính, chưa phải project SFC của hãng.
+Native SFC is recommended for long sequences requiring alternative/parallel branches, online step diagnostics, or visual maintenance. Conversion requires rechecking scan order, action qualifiers, timer reset, and recovery priority; do not treat SET/RST M as fully equivalent to an SFC runtime. The exported files here are still linear ST/LD/mnemonic files, not vendor SFC projects.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn; `testcases.json` là oracle kiểm thử. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` được sinh bằng exporter, không sửa tay. Siemens là hướng dẫn network, không phải TIA XML import.
+`program.ladder.json` is the source of truth; `testcases.json` is the test oracle. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated by the exporter and must not be edited manually. Siemens provides network instructions, not TIA XML import.
 
 `python tools/ladder_ir.py export 30_templates/G03_sequence/drilling_station/program.ladder.json --out 30_templates/G03_sequence/drilling_station`
 
-## Kiểm thử
+## Testing
 
-26 case, 877 scan mỗi mô hình, 37 invariant mỗi scan. ST và IL so mọi BOOL/Q. One-hot gồm ít nhất một bước và không có bất kỳ cặp bước cùng TRUE.
+26 cases, 877 scans per model, 37 invariants per scan. ST and IL compare all BOOL/Q values. One-hot requires at least one active step and no pair of steps simultaneously TRUE.
 
-- Chu trình đầy đủ, dwell đúng 1 s, Done chỉ đếm một lần
-- Stop ở StepClamp và không tự chạy lại
-- Stop ở StepDown và không tự chạy lại
-- Stop ở StepDwell và không tự chạy lại
-- Stop ở StepUp và không tự chạy lại
-- Stop ở StepRelease và không tự chạy lại
-- Timeout 8 s tại StepClamp; Reset rồi Start mới
-- Timeout 8 s tại StepDown; Reset rồi Start mới
-- Timeout 8 s tại StepUp; Reset rồi Start mới
-- Timeout 8 s tại StepRelease; Reset rồi Start mới
-- Mất kẹp tại StepDown nâng phục hồi và giữ Alarm
-- Mất kẹp tại StepDwell nâng phục hồi và giữ Alarm
-- Mất kẹp tại StepUp nâng phục hồi và giữ Alarm
-- Nâng phục hồi không tới đỉnh hết 8 s
-- Stop ưu tiên cả nâng phục hồi
-- Mất OverloadOK khi hạ mũi
-- Mất PartPresent khi hạ mũi
-- Mất chi tiết và kẹp cùng scan không nâng phục hồi
-- Mất chi tiết khi đang nâng phục hồi: huỷ về Idle, giữ Alarm, không tự nâng lại (bổ sung S35 sau rà soát)
-- Giữ Reset khi đang chạy không treo dwell (bổ sung S35)
-- Reset và Start cùng lúc ở Idle không khởi động (bổ sung S35)
-- Cold start giữ Start, thiếu chi tiết và thiếu vị trí đỉnh
-- Đỉnh và đáy cùng TRUE, reset không vượt lỗi
-- Cảm biến kẹp đúng scan timeout vẫn báo lỗi
-- Bốn sản phẩm: Q ở sản phẩm 3, bão hoà 3, reset giữa chạy bị chặn, reset Idle được
-- Stop tại Done không tạo thêm sản phẩm
+- Full cycle, dwell of exactly 1 s, Done counts only once
+- Stop at StepClamp with no automatic restart
+- Stop at StepDown with no automatic restart
+- Stop at StepDwell with no automatic restart
+- Stop at StepUp with no automatic restart
+- Stop at StepRelease with no automatic restart
+- Timeout 8 s at StepClamp; Reset followed by a new Start
+- Timeout 8 s at StepDown; Reset followed by a new Start
+- Timeout 8 s at StepUp; Reset followed by a new Start
+- Timeout 8 s at StepRelease; Reset followed by a new Start
+- Loss of clamping at StepDown triggers recovery raising and latches Alarm
+- Loss of clamping at StepDwell triggers recovery raising and latches Alarm
+- Loss of clamping at StepUp triggers recovery raising and latches Alarm
+- Recovery raising fails to reach the top position within 8 s
+- Stop takes priority even during recovery raising
+- Loss of OverloadOK while lowering the drill bit
+- Loss of PartPresent while lowering the drill bit
+- Loss of the workpiece and clamping in the same scan prevents recovery raising
+- Loss of the workpiece during recovery raising: abort and return to Idle, keep Alarm latched, and do not automatically resume raising (S35 addition after review)
+- Holding Reset during operation does not stall dwell (S35 addition)
+- Reset and Start simultaneously in Idle do not initiate a start (S35 addition)
+- Cold start with Start held, workpiece absent, and top position not reached
+- Top and bottom positions simultaneously TRUE; reset cannot override the fault
+- Clamp sensor activation in the timeout scan still triggers a fault
+- Four products: Q at product 3, saturation at 3, reset blocked during operation, reset permitted in Idle
+- Stop at Done does not count an additional product
 
 `python tools/evaluate_templates.py --group G03_sequence --only drilling_station --no-report`
 
 `powershell -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G03_sequence\drilling_station -Expected 1 -ReportPath tracking\template_xml_validation_one.json`
 
-XSD và kiểm thử đột biến được ghi trong `tracking/s35_review_sample.json`. Chưa nhập/biên dịch GX Works, CODESYS, TIA Portal hoặc chạy PLC thật. Bộ chấm chung chỉ so BOOL/Q; kiểm tra bổ sung CV và số đếm nằm trong script kiểm tra riêng của luồng D.
+XSD and mutation testing are documented in `tracking/s35_review_sample.json`. No import/compilation in GX Works, CODESYS, or TIA Portal, or execution on a real PLC has been performed. The common test evaluator compares only BOOL/Q; additional CV and count checks are in the separate validation script for track D.
 
-## Nguồn
+## Sources
 
-Đã đọc văn bản có dấu trang trong `10_processed/text/<group>/<doc_id>.md`; mọi số dưới đây là trang PDF 1-based.
-- `42ccf0ec3a21` tr.97: State relay S và lập trình bước STL/SFC.
-- `42ccf0ec3a21` tr.100: Timer FX3U 100 ms và reset timer thường.
-- `42ccf0ec3a21` tr.216–217: SET/RST và đếm cạnh lên, bão hoà của counter.
-- `42ccf0ec3a21` tr.760–762: Chuyển bước, ánh xạ bước/điều kiện/tải, khởi tạo.
-- `42ccf0ec3a21` tr.764: Initial state S0–S9, khởi tạo và RET cuối chuỗi.
-- `51d7829ad405` tr.7: FX5 hỗ trợ SFC: chuỗi bước và điều kiện thực thi.
-- `fed04eaddbee` tr.11: GRAPH có trên S7-1500; không có trên S7-1200.
-- `63b123cc9026` tr.4: Mô hình IEC cho phép phần tử SFC trong program/FB; không phải manual CODESYS.
-- `42ccf0ec3a21` tr.106: Counter 16-bit, K1–K32767, bão hoà và RST.
+The text with page markers in `10_processed/text/<group>/<doc_id>.md` has been read; all numbers below refer to 1-based PDF pages.
+- `42ccf0ec3a21` p.97: State relay S and STL/SFC step programming.
+- `42ccf0ec3a21` p.100: FX3U Timer 100 ms and standard timer reset.
+- `42ccf0ec3a21` pp.216–217: SET/RST, rising-edge counting, and counter saturation.
+- `42ccf0ec3a21` pp.760–762: Step transitions, step/condition/load mapping, and initialization.
+- `42ccf0ec3a21` p.764: Initial state S0–S9, initialization, and RET at the end of the sequence.
+- `51d7829ad405` p.7: FX5 supports SFC: step sequences and execution conditions.
+- `fed04eaddbee` p.11: GRAPH is available on S7-1500; unavailable on S7-1200.
+- `63b123cc9026` p.4: The IEC model allows SFC elements in program/FB; this is not a CODESYS manual.
+- `42ccf0ec3a21` p.106: Counter 16-bit, K1–K32767, saturation and RST.

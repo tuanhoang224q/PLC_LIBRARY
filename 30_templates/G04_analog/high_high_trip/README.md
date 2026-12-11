@@ -1,12 +1,12 @@
-# Trip mức rất cao tự giữ và khoá đầu ra
+# Very-high-level trip with latch and output lockout
 
-`high_high_trip` - GĐ 6.4 - S37 luồng C - `analog_v1` - `software_checked`
+`high_high_trip` - phase 6.4 - S37 flow C - `analog_v1` - `software_checked`
 
-## Dùng cho
-Ngắt lệnh bơm khi PV vượt HighHigh hoặc có SensorFault, trip tự giữ cho tới Reset hợp lệ. Logic ứng dụng do nhóm biên soạn cho học tập và sa bàn.
+## Use cases
+Stop the pump command when PV exceeds HighHigh or SensorFault is present. The trip remains latched until a valid Reset. The application logic was developed internally for learning and a demonstration rig.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | RunCmd | BOOL | input | X001 |
@@ -19,33 +19,33 @@ Ngắt lệnh bơm khi PV vượt HighHigh hoặc có SensorFault, trip tự gi�
 | Trip | BOOL | output | Y000 |
 | PumpRun | BOOL | output | Y001 |
 
-PV là giá trị REAL đã quy đổi từ module **FX3U-4AD** cấu hình dòng 4-20 mA, giả định chế độ analog và dải raw phù hợp phải chọn theo manual của đúng module. Ví dụ này raw 0..4000 ứng với 4..20 mA của FX3U-4AD chế độ 4, **không mặc định** dải đó cho mọi module/chế độ. Giá trị PV được scale bên ngoài mẫu. Kiểm tra đứt dây/vượt dải ở module và tạo tín hiệu lỗi tại tầng đo lường.
+PV is the REAL value scaled from a **FX3U-4AD** module configured for 4-20 mA current. The analog mode and suitable raw range are assumed to be selected according to the manual for the specific module. In this example, raw 0..4000 corresponds to 4..20 mA on the FX3U-4AD in mode 4. This range is **not assumed** for every module/mode. The PV value is scaled outside this template. Check for wire breaks/out-of-range conditions in the module and generate the fault signal at the measurement layer.
 
-## Công thức và rung
-`ResetBelow = HighHigh - Hyst`. Set Trip khi `PV > HighHigh` với Enable TRUE, hoặc SensorFault TRUE ở mọi trạng thái. Chỉ reset Trip khi Enable, Reset, hết SensorFault và `PV < ResetBelow`. Rung SET sau rung RESET để lỗi hiện hữu thắng reset. `PumpRun = Enable AND RunCmd AND NOT Trip AND NOT SensorFault`.
+## Formula and rung
+`ResetBelow = HighHigh - Hyst`. Set Trip when `PV > HighHigh` with Enable TRUE, or when SensorFault is TRUE in any state. Reset Trip only when Enable and Reset are TRUE, SensorFault is cleared, and `PV < ResetBelow`. Place the SET rung after the RESET rung so an active fault takes priority over reset. `PumpRun = Enable AND RunCmd AND NOT Trip AND NOT SensorFault`.
 
-## An toàn, giả định và giới hạn
-Yêu cầu `Hyst > 0`; đầu vào PV và ngưỡng phải cùng đơn vị kỹ thuật. SensorFault phải đến từ chẩn đoán đứt dây, quá dải, mất nguồn đo hoặc chất lượng tín hiệu. EN FALSE cắt PumpRun nhưng không xoá Trip; SensorFault vẫn đặt Trip dù EN FALSE. Đây là trip logic sa bàn, không thay mạch bảo vệ phần cứng.
-Các đầu ra chỉ là lệnh logic. Dùng bảo vệ độc lập, liên động cứng và đánh giá rủi ro khi đưa lên thiết bị thực. Mẫu không xác nhận an toàn chức năng. Không có giá trị NaN/Inf trong hợp đồng REAL.
+## Safety, assumptions and limitations
+Require `Hyst > 0`; PV and threshold inputs must use the same engineering units. SensorFault must come from diagnostics for a broken wire, over-range condition, loss of measurement power, or signal quality. EN FALSE disables PumpRun but does not clear Trip. SensorFault still sets Trip when EN is FALSE. This is demonstration-rig trip logic and does not replace hardware protection.
+Outputs are logic commands only. Use independent protection, hardwired interlocks, and a risk assessment when deploying on actual equipment. This template does not certify functional safety. NaN/Inf values are not allowed by the REAL contract.
 
-## Ánh xạ sang hãng thật
-- FX3U: ECMP/DECMP cho REAL, DEADD/DESUB và T0..T191 cơ sở 100 ms; kiểm tra opcode theo CPU và firmware trước dùng.
-- FX5: dùng so sánh/REAL math và TON tương đương trong GX Works3, map lại D/M/I/O và cấu hình module analog thực tế.
-- S7-1200: dùng NORM_X/SCALE_X cho phép quy đổi analog trước logic, TON IEC và compare REAL; có thể đặt trong FB, sử dụng tham số module theo TIA Portal.
-- CODESYS: dùng REAL, toán tử so sánh, TON Standard và lệnh SET/RESET theo thứ tự rung trong ST xuất ra.
+## Vendor-specific mapping
+- FX3U: use ECMP/DECMP for REAL, DEADD/DESUB and T0..T191 with a 100 ms time base. Verify opcodes against the CPU and firmware before use.
+- FX5: use equivalent compare/REAL math and TON instructions in GX Works3, and remap D/M/I/O and the actual analog module configuration.
+- S7-1200: use NORM_X/SCALE_X for analog scaling before the logic, IEC TON and REAL comparison. This can be implemented in an FB using module parameters from TIA Portal.
+- CODESYS: use REAL, comparison operators, Standard TON, and SET/RESET instructions in the order of the generated ST rungs.
 
-## File và sinh lại
-`program.ladder.json` là nguồn chuẩn; `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` đều sinh bằng exporter. `testcases.json` mô tả scan kiểm thử.
+## Files and regeneration
+`program.ladder.json` is the source of truth; `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are all generated by the exporter. `testcases.json` describes the test scans.
 
 `python tools/ladder_ir.py export 30_templates/G04_analog/high_high_trip/program.ladder.json --out 30_templates/G04_analog/high_high_trip`
 
-## Kiểm thử
-Thử PV đúng ngưỡng, vượt ngưỡng, trong hysteresis, lỗi cảm biến, Reset đồng thời lỗi, Enable FALSE và lệnh chạy. Scan mô phỏng 100 ms, TON khởi đếm từ lần đầu IN TRUE, sai số quan sát trong khoảng một scan. Phép REAL kiểm với tolerance 0.0001. Chưa thử import/compile hãng hoặc PLC thật.
+## Testing
+Test PV at the threshold, above the threshold, within the hysteresis band, sensor faults, Reset concurrent with a fault, Enable FALSE, and the run command. The simulation scan is 100 ms. TON starts timing on the first scan with IN TRUE, with observed error within one scan. REAL operations are checked with a tolerance of 0.0001. Vendor IDE import/compilation and tests on a physical PLC have not been performed.
 
-## Nguồn (trang PDF 1-based đã đọc)
-- `42ccf0ec3a21` tr.100-102: timer FX3U, cơ sở 100 ms và preset.
-- `42ccf0ec3a21` tr.489: so sánh floating-point ECMP.
-- `42ccf0ec3a21` tr.507-510: thao tác số REAL FX3U.
-- `0c230f03bb59` tr.98: FX3U-4AD, chế độ 4 dòng 4-20 mA, raw 0..4000.
-- `2858fe1bb0a9` tr.268-269: NORM_X/SCALE_X và ví dụ scaling analog.
-- Hysteresis, Ack, trip và cách ưu tiên rung là thiết kế nội bộ.
+## Sources (PDF pages read, 1-based)
+- `42ccf0ec3a21` pp.100-102: FX3U timer, 100 ms time base, and preset.
+- `42ccf0ec3a21` p.489: ECMP floating-point comparison.
+- `42ccf0ec3a21` pp.507-510: FX3U REAL operations.
+- `0c230f03bb59` p.98: FX3U-4AD, mode 4, 4-20 mA current, raw 0..4000.
+- `2858fe1bb0a9` pp.268-269: NORM_X/SCALE_X and analog scaling example.
+- Hysteresis, Ack, trip, and rung priority are internal design choices.

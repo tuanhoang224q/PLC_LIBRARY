@@ -118,7 +118,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Cấu hình min/max sai",
+      "comment": "Invalid min/max configuration",
       "action": {
         "kind": "coil",
         "target": "ConfigFault",
@@ -143,7 +143,7 @@
     },
     {
       "id": "r2",
-      "comment": "Xóa lỗi cấu hình hợp lệ",
+      "comment": "Clear fault when configuration is valid",
       "action": {
         "kind": "coil",
         "target": "ConfigFault",
@@ -168,7 +168,7 @@
     },
     {
       "id": "r3",
-      "comment": "Nâng Raw lên DINT",
+      "comment": "Promote Raw to DINT",
       "action": {
         "kind": "convert",
         "condition": {
@@ -183,7 +183,7 @@
     },
     {
       "id": "r4",
-      "comment": "Nâng RawMin lên DINT",
+      "comment": "Promote RawMin to DINT",
       "action": {
         "kind": "convert",
         "condition": {
@@ -198,7 +198,7 @@
     },
     {
       "id": "r5",
-      "comment": "Nâng RawMax lên DINT",
+      "comment": "Promote RawMax to DINT",
       "action": {
         "kind": "convert",
         "condition": {
@@ -213,7 +213,7 @@
     },
     {
       "id": "r6",
-      "comment": "Hiệu raw",
+      "comment": "Raw difference",
       "action": {
         "kind": "math",
         "condition": {
@@ -229,7 +229,7 @@
     },
     {
       "id": "r7",
-      "comment": "Dải raw",
+      "comment": "Raw span",
       "action": {
         "kind": "math",
         "condition": {
@@ -245,7 +245,7 @@
     },
     {
       "id": "r8",
-      "comment": "Nhân trước bằng DINT tránh tràn INT",
+      "comment": "Multiply first using DINT to avoid INT overflow",
       "action": {
         "kind": "math",
         "condition": {
@@ -283,7 +283,7 @@
     },
     {
       "id": "r9",
-      "comment": "Chia chỉ khi Span khác 0 và dương",
+      "comment": "Divide only when Span != 0 and is positive",
       "action": {
         "kind": "math",
         "condition": {
@@ -318,7 +318,7 @@
     },
     {
       "id": "r10",
-      "comment": "Giới hạn phần nghìn",
+      "comment": "Limit to per-mille range",
       "action": {
         "kind": "limit",
         "condition": {
@@ -381,9 +381,9 @@
     }
   ],
   "assumptions": [
-    "RawMin=0, RawMax=3200 tương ứng board FX5 4-20 mA; FX3U D0..D2 là giá trị do tầng thu thập cung cấp.",
-    "RawMin, RawMax là input để thử cấu hình. Chỉ tính khi RawMax > RawMin và Span DINT != 0; cấu hình sai báo ConfigFault và giữ Permille.",
-    "INT_TO_DINT trước SUB/MUL; phép chia nguyên cắt phần lẻ về 0, rồi LIMIT 0..1000.",
-    "Enable FALSE giữ ConfigFault và Permille; scan lý tưởng 100 ms."
+    "RawMin=0, RawMax=3200 correspond to the FX5 4-20 mA board. FX3U D0..D2 are values supplied by the acquisition layer.",
+    "RawMin and RawMax are inputs for configuration testing. Calculate only when RawMax > RawMin and Span DINT != 0. Invalid configuration sets ConfigFault and retains Permille.",
+    "INT_TO_DINT before SUB/MUL. Integer division truncates the fractional part toward 0, then LIMIT 0..1000.",
+    "When Enable is FALSE, retain ConfigFault and Permille. Ideal scan time is 100 ms."
   ]
 }

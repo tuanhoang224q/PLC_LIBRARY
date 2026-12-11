@@ -1,90 +1,90 @@
-# Đèn giao thông một hướng theo chu kỳ
+# Cyclic single-direction traffic light
 
-`traffic_light` · GĐ 6.2 nhóm timer/counter · profile `core_scan_v1` · trạng thái `software_checked`
+`traffic_light` · phase 6.2 timer/counter group · profile `core_scan_v1` · status `software_checked`
 
-## Dùng cho
-Mô phỏng, đào tạo Ladder và PLC thí nghiệm/sa bàn. Logic ứng dụng là thiết kế nội bộ; nguồn tài liệu chỉ xác nhận lệnh và cấu trúc lập trình theo bước.
+## Use cases
+Simulation, Ladder training, and experimental PLC/training rigs. The application logic is an internal design; the reference documentation only confirms the instructions and sequential programming structure.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U | Ghi chú |
+| Variable | Type | Role | FX3U | Notes |
 |---|---|---|---|---|
-| Run | BOOL | Input | X000 | Công tắc duy trì |
+| Run | BOOL | Input | X000 | Maintained switch |
 | Green | BOOL | Output | Y000 |  |
 | Yellow | BOOL | Output | Y001 |  |
 | Red | BOOL | Output | Y002 |  |
-| CycleDone | BOOL | Nội bộ | M0 | Bit reset vòng ở scan sau |
+| CycleDone | BOOL | Internal | M0 | Cycle reset bit for the next scan |
 | GreenTimer | TON | Timer | T0 | 10000 ms |
 | YellowTimer | TON | Timer | T1 | 3000 ms |
 | RedTimer | TON | Timer | T2 | 10000 ms |
 
-## Hoạt động
-- Run ON → xanh 10 s → vàng 3 s → đỏ 10 s → lặp; các timer nối tiếp bằng Q, CycleDone reset toàn chuỗi ở scan sau.
-- Mọi scan đang Run có đúng một đèn sáng. Run OFF tắt cả ba và reset timer; khi bật lại, bắt đầu xanh.
-- Preset danh định 10/3/10 s; trong mô hình, xanh đầu 10,0 s, các vòng sau 10,1 s; vàng 3,0 s; đỏ 10,1 s. Không có scan tối khi Run ON.
+## Operation
+- Run ON → green 10 s → yellow 3 s → red 10 s → repeat; timers are cascaded via Q, and CycleDone resets the entire chain on the next scan.
+- Exactly one light is on in every scan while Run is active. Run OFF turns all three off and resets the timers; when switched on again, the cycle starts with green.
+- Nominal preset 10/3/10 s; in the model, initial green 10,0 s, subsequent cycles 10,1 s; yellow 3,0 s; red 10,1 s. No dark scan while Run ON.
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Ghi chú |
+| Rung | Action | Condition / input | Notes |
 |---|---|---|---|
-| r1 | TON GreenTimer 10000 ms | `(Run AND NOT CycleDone)` | Đếm pha xanh 10 s. |
-| r2 | TON YellowTimer 3000 ms | `GreenTimer.Q` | Đếm pha vàng 3 s sau khi xanh kết thúc. |
-| r3 | TON RedTimer 10000 ms | `YellowTimer.Q` | Đếm pha đỏ 10 s sau khi vàng kết thúc. |
-| r4 | OUT CycleDone | `RedTimer.Q` | Kết thúc chu kỳ; reset chuỗi TON ở scan sau. |
-| r5 | OUT Green | `(Run AND NOT GreenTimer.Q)` | Xanh trước khi hết timer xanh. |
-| r6 | OUT Yellow | `(Run AND GreenTimer.Q AND NOT YellowTimer.Q)` | Vàng sau xanh, trước khi hết timer vàng. |
-| r7 | OUT Red | `(Run AND NOT Green AND NOT Yellow)` | Đỏ khi Run và hai đèn còn lại tắt. |
+| r1 | TON GreenTimer 10000 ms | `(Run AND NOT CycleDone)` | Times the 10 s green phase. |
+| r2 | TON YellowTimer 3000 ms | `GreenTimer.Q` | Times the 3 s yellow phase after green ends. |
+| r3 | TON RedTimer 10000 ms | `YellowTimer.Q` | Times the 10 s red phase after yellow ends. |
+| r4 | OUT CycleDone | `RedTimer.Q` | Ends the cycle; resets the TON chain on the next scan. |
+| r5 | OUT Green | `(Run AND NOT GreenTimer.Q)` | Green before the green timer expires. |
+| r6 | OUT Yellow | `(Run AND GreenTimer.Q AND NOT YellowTimer.Q)` | Yellow after green, before the yellow timer expires. |
+| r7 | OUT Red | `(Run AND NOT Green AND NOT Yellow)` | Red when Run is active and the other two lights are off. |
 
-## Đấu nối và an toàn
-- Công tắc Run → X000, các Y → đèn thử điện áp phù hợp; kiểm tra module, nguồn và dòng tải.
-- Điều khiển giao thông thật phải dùng bộ điều khiển tín hiệu giao thông chuyên dụng đạt quy chuẩn địa phương, có giám sát xung đột xanh-xanh độc lập (conflict monitor). Mẫu này không thay thế thiết bị đó.
-- Tải có nguy hiểm khi đóng đồng thời phải có khoá chéo cứng ngoài PLC. E-Stop của sa bàn phải là mạch an toàn cứng ngoài PLC; mẫu không đảm nhiệm E-Stop.
-- FX3U có thể biểu diễn chuỗi pha bằng STL với state relay S (42ccf0ec3a21 tr.97–98). FX5 có SFC (51d7829ad405 tr.7) và FB TON/TON_10 (31932c6bc71b tr.1393). Siemens S7-1500 có GRAPH, S7-1200 dùng LAD với IEC TON và instance DB riêng (fed04eaddbee tr.11; 2858fe1bb0a9 tr.201). Đây là lựa chọn triển khai tuần tự cho sa bàn; phải kiểm tra thời gian và ánh xạ trên CPU đích.
+## Wiring and safety
+- Run switch → X000, Y outputs → test lamps of suitable voltage; check the module, power supply and load current.
+- Real traffic control requires a dedicated traffic signal controller compliant with local regulations, with independent green-green conflict monitoring (conflict monitor). This template is not a substitute for that equipment.
+- Loads that pose a hazard when energized simultaneously require a hardwired interlock external to the PLC. The training rig E-Stop must be a hardwired safety circuit external to the PLC; the template does not handle E-Stop.
+- FX3U can represent the phase sequence using STL with state relay S (42ccf0ec3a21 pp.97–98). FX5 has SFC (51d7829ad405 p.7) and FB TON/TON_10 (31932c6bc71b p.1393). Siemens S7-1500 has GRAPH, and S7-1200 uses LAD with IEC TON and a separate instance DB (fed04eaddbee p.11; 2858fe1bb0a9 p.201). These are sequential implementation options for the training rig; timing and mapping must be checked on the target CPU.
 
-## Giả định
-- Chỉ dùng học tập, mô phỏng hoặc PLC thí nghiệm/sa bàn; thiết kế nội bộ.
-- Điều khiển giao thông thật phải dùng bộ điều khiển tín hiệu giao thông chuyên dụng đạt quy chuẩn địa phương, có giám sát xung đột xanh-xanh độc lập (conflict monitor). Mẫu này không thay thế thiết bị đó.
-- Tải có nguy hiểm khi đóng đồng thời phải có khoá chéo cứng ngoài PLC. E-Stop của sa bàn phải là mạch an toàn cứng ngoài PLC; mẫu không đảm nhiệm E-Stop.
-- Run là công tắc duy trì cho phép mô phỏng. Địa chỉ X/Y bát phân chỉ là ví dụ; các biến không lưu. Nếu bổ sung tín hiệu StopOK hoặc bảo vệ …OK thì TRUE khi khoẻ.
-- Preset cố định, bội 100 ms; chỉ đọc Q sau rung gọi timer, không dùng ET/CV, không đổi preset khi chạy.
-- Mô hình 100 ms: scan TRUE đầu tiên của TON có ET=0, Q lên ở scan thứ P/100+1 (đếm từ 1). Chu kỳ reset timer thêm tối đa 1 scan vào từng pha liền kề; thời gian thực phụ thuộc CPU, scan và cập nhật I/O.
-- Run OFF tắt tất cả đèn ngay; Run ON lại khởi đầu xanh từ đầu.
-- Ở scan reset chuỗi, xanh đã sáng và GreenTimer chưa đếm; scan Q cuối của RedTimer vẫn đỏ. Xanh đầu 100 scan, xanh các vòng sau 101 scan; vàng 30 scan, đỏ 101 scan tại mô hình 100 ms.
+## Assumptions
+- For educational use, simulation or experimental PLC/training rigs only; internal design.
+- Real traffic control requires a dedicated traffic signal controller compliant with local regulations, with independent green-green conflict monitoring (conflict monitor). This template is not a substitute for that equipment.
+- Loads that pose a hazard when energized simultaneously require a hardwired interlock external to the PLC. The training rig E-Stop must be a hardwired safety circuit external to the PLC; the template does not handle E-Stop.
+- Run is a maintained switch that enables simulation. Octal X/Y addresses are examples only; variables are non-retentive. If StopOK or protection …OK signals are added, TRUE indicates healthy status.
+- Fixed presets in multiples of 100 ms; read Q only after the timer call rung, do not use ET/CV, and do not change presets during operation.
+- 100 ms model: the first TRUE scan of TON has ET=0, and Q goes high on scan P/100+1 (counting from 1). The timer reset cycle adds up to 1 scan to each adjacent phase; actual timing depends on the CPU, scan and I/O update.
+- Run OFF immediately turns all lights off; Run ON again restarts from the beginning of the green phase.
+- On the chain reset scan, green is already on and GreenTimer has not started timing; red remains on during the final Q scan of RedTimer. Initial green 100 scans, subsequent green phases 101 scans; yellow 30 scans, red 101 scans in the 100 ms model.
 
 ## File
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| program.ladder.json | Nguồn chuẩn Ladder-IR 1.0; sửa tại đây và export lại. |
+| program.ladder.json | Canonical Ladder-IR 1.0 source; edit here and export again. |
 | program.st | ST, CODESYS Standard |
-| program.fx3u.il | Mnemonic FX3U để nhập vào GX Works |
+| program.fx3u.il | FX3U Mnemonic for import into GX Works |
 | program.plcopen.xml | PLCopen LD TC6 2.01 |
-| siemens_lad.md | Mô tả network LAD TIA Portal |
-| testcases.json | Kịch bản scan và bất biến |
+| siemens_lad.md | Description of TIA Portal LAD networks |
+| testcases.json | Scan scenarios and invariants |
 
-Sinh lại: `python tools/ladder_ir.py export 30_templates/G02_timer_counter/traffic_light/program.ladder.json --out 30_templates/G02_timer_counter/traffic_light`
+Regenerate: `python tools/ladder_ir.py export 30_templates/G02_timer_counter/traffic_light/program.ladder.json --out 30_templates/G02_timer_counter/traffic_light`
 
-## Kiểm thử
+## Testing
 
-4 kịch bản, 1222 scan trên mỗi mô hình; 5 bất biến kiểm tra mọi scan.
-- hai chu kỳ và biên TON
-- dừng ngay trước hết xanh và khởi động lại
-- dừng giữa vàng
-- cold start tắt và dừng khi chu kỳ vừa xong
+4 scenarios, 1222 scans per model; 5 invariants checked on every scan.
+- two cycles and TON boundaries
+- stop immediately before green ends and restart
+- stop during yellow
+- cold start with lights off and stop just as the cycle ends
 
-Bất biến: `NOT (Green AND Yellow)`, `NOT (Green AND Red)`, `NOT (Yellow AND Red)`, `NOT Run OR (Green OR Yellow OR Red)`, `Run OR NOT (Green OR Yellow OR Red)`.
+Invariants: `NOT (Green AND Yellow)`, `NOT (Green AND Red)`, `NOT (Yellow AND Red)`, `NOT Run OR (Green OR Yellow OR Red)`, `Run OR NOT (Green OR Yellow OR Red)`.
 
-Chạy: `python tools/evaluate_templates.py --group G02_timer_counter --only traffic_light --no-report`.
-Chưa nhập/biên dịch trong GX Works, CODESYS, TIA Portal và chưa chạy trên PLC thật.
+Run: `python tools/evaluate_templates.py --group G02_timer_counter --only traffic_light --no-report`.
+Not yet entered/compiled in GX Works, CODESYS, or TIA Portal, or run on a physical PLC.
 
-## Nguồn
-- 42ccf0ec3a21 tr.97–98 — State relay và STL/SFC cho điều khiển theo bước; ví dụ chuyển bước.
-- 42ccf0ec3a21 tr.100 — Timer FX3U cơ sở 100 ms, vùng T0–T199; timer thường reset khi mất điều kiện.
-- 42ccf0ec3a21 tr.102 — Preset K, ví dụ 10 giây và độ chính xác phụ thuộc chu kỳ thực thi coil.
-- 42ccf0ec3a21 tr.185–188 — LD/LDI và OUT cho Y, M, T; preset K của timer.
-- 42ccf0ec3a21 tr.190–193 — AND/ANI nối tiếp, OR/ORI song song.
-- 51d7829ad405 tr.7 — FX5 hỗ trợ SFC, biểu diễn chuỗi bước và điều kiện thực thi.
-- 31932c6bc71b tr.1393 — FX5 TON(_E), TON_10(_E), FB trễ đóng.
-- 2858fe1bb0a9 tr.201 — S7-1200 TON IEC, IN/PT/Q/ET và instance DB.
-- fed04eaddbee tr.11 — GRAPH có trên S7-1500, không có trên S7-1200.
-- Các mốc trang là trang PDF 1-based. Kho text không có ví dụ Ladder điều khiển đèn giao thông được tìm thấy bằng từ khoá traffic light/traffic signal; tài liệu 22256a8f4e25 tr.2674 chỉ đề cập bảo trì đèn, không dùng làm nguồn logic.
+## Sources
+- 42ccf0ec3a21 pp.97–98 — State relay and STL/SFC for step control; step transition example.
+- 42ccf0ec3a21 p.100 — FX3U timer with a 100 ms time base, T0–T199 range; non-retentive timer resets when the enabling condition is lost.
+- 42ccf0ec3a21 p.102 — Preset K, 10-second example and accuracy dependent on the coil execution cycle.
+- 42ccf0ec3a21 pp.185–188 — LD/LDI and OUT for Y, M, T; timer preset K.
+- 42ccf0ec3a21 pp.190–193 — AND/ANI in series, OR/ORI in parallel.
+- 51d7829ad405 p.7 — FX5 supports SFC, representing step sequences and execution conditions.
+- 31932c6bc71b p.1393 — FX5 TON(_E), TON_10(_E), on-delay FB.
+- 2858fe1bb0a9 p.201 — S7-1200 IEC TON, IN/PT/Q/ET and instance DB.
+- fed04eaddbee p.11 — GRAPH is available on S7-1500 and unavailable on S7-1200.
+- Page references use 1-based PDF page numbers. No traffic light control Ladder example was found in the text corpus using the keywords traffic light/traffic signal; document 22256a8f4e25 p.2674 only covers light maintenance and is not used as a logic source.

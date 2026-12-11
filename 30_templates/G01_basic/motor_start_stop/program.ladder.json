@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "motor_start_stop",
-  "title": "Khởi động/dừng động cơ tự giữ, có rơ-le nhiệt và đèn báo",
+  "title": "Motor start/stop with seal-in, thermal overload relay, and indicator lamps",
   "variables": [
     {
       "name": "StartPB",
@@ -64,7 +64,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Tự giữ: StartPB hoặc tiếp điểm KM duy trì; mất StopOK/OverloadOK ưu tiên ngắt.",
+      "comment": "Seal-in: StartPB or KM contact maintains the run command. Loss of StopOK/OverloadOK takes priority and de-energizes the output.",
       "action": {
         "kind": "coil",
         "target": "KM",
@@ -103,7 +103,7 @@
     },
     {
       "id": "r2",
-      "comment": "Đèn chạy theo lệnh contactor (nên dùng tiếp điểm phụ KM nếu cần phản hồi thật).",
+      "comment": "The run lamp follows the contactor command (use an auxiliary KM contact if actual feedback is required).",
       "action": {
         "kind": "coil",
         "target": "RunLamp",
@@ -117,7 +117,7 @@
     },
     {
       "id": "r3",
-      "comment": "Đèn báo quá tải khi rơ-le nhiệt tác động.",
+      "comment": "Overload indicator lamp turns ON when the thermal overload relay trips.",
       "action": {
         "kind": "coil",
         "target": "TripLamp",
@@ -138,9 +138,9 @@
     }
   ],
   "assumptions": [
-    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
-    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
-    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
-    "Sau khi rơ-le nhiệt reset, động cơ KHÔNG tự chạy lại; phải nhấn StartPB."
+    "StopOK and OverloadOK are TRUE when the circuit is healthy (the NC Stop button is not pressed and the thermal overload relay has not tripped). A broken wire is read as FALSE, so the machine stops.",
+    "The emergency stop (E-Stop) circuit must be hardwired / implemented with an external safety relay. This sample does not replace a PLC safety function.",
+    "FX3U addresses are examples only. X/Y are octal. Check the actual I/O module before use.",
+    "After the thermal overload relay is reset, the motor does NOT restart automatically. Press StartPB."
   ]
 }

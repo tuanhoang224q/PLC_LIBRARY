@@ -1,23 +1,23 @@
-# Siemens LAD mapping — Đảo chiều động cơ có khoá chéo và thời gian dừng tối thiểu
+# Siemens LAD mapping — Motor forward/reverse with interlocking and minimum stop time
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-TON instance IdleTimer: IN=(NOT KM_Fwd AND NOT KM_Rev); PT=T#1000ms. Đọc Q ở network sau.
+TON instance IdleTimer: IN=(NOT KM_Fwd AND NOT KM_Rev); PT=T#1000ms. Read Q in a subsequent network.
 
 ## r2
 
-Điều kiện (StopOK AND OverloadOK AND NOT KM_Rev AND ((FwdPB AND NOT RevPB AND IdleTimer.Q) OR KM_Fwd)) → coil normal KM_Fwd.
+Condition (StopOK AND OverloadOK AND NOT KM_Rev AND ((FwdPB AND NOT RevPB AND IdleTimer.Q) OR KM_Fwd)) → coil normal KM_Fwd.
 
 ## r3
 
-Điều kiện (StopOK AND OverloadOK AND NOT KM_Fwd AND ((RevPB AND NOT FwdPB AND IdleTimer.Q) OR KM_Rev)) → coil normal KM_Rev.
+Condition (StopOK AND OverloadOK AND NOT KM_Fwd AND ((RevPB AND NOT FwdPB AND IdleTimer.Q) OR KM_Rev)) → coil normal KM_Rev.

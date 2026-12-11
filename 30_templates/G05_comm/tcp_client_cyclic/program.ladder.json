@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "tcp_client_cyclic",
-  "title": "Modbus TCP client đọc holding register chu kỳ",
+  "title": "Modbus TCP client cyclic read of holding registers",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -161,7 +161,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Yêu cầu driver duy trì kết nối khi Enable",
+      "comment": "Request driver to maintain connection while Enable is ON",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -175,7 +175,7 @@
     },
     {
       "id": "r2",
-      "comment": "Yêu cầu driver ngắt kết nối khi tắt",
+      "comment": "Request driver to disconnect when turned OFF",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -189,7 +189,7 @@
     },
     {
       "id": "r3",
-      "comment": "Định kỳ 500 ms",
+      "comment": "Periodic interval of 500 ms",
       "action": {
         "kind": "ton",
         "instance": "CycleTimer",
@@ -218,7 +218,7 @@
     },
     {
       "id": "r4",
-      "comment": "Nhả timer một scan để tái khởi động chu kỳ",
+      "comment": "Release timer for one scan to restart the cycle",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -232,7 +232,7 @@
     },
     {
       "id": "r5",
-      "comment": "Gửi xung yêu cầu khi kết nối sẵn sàng",
+      "comment": "Send request pulse when connection is ready",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -266,7 +266,7 @@
     },
     {
       "id": "r6",
-      "comment": "Bắt cạnh Done bằng ảnh scan trước",
+      "comment": "Detect Done edge using previous scan image",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -290,7 +290,7 @@
     },
     {
       "id": "r7",
-      "comment": "Bắt cạnh Error bằng ảnh scan trước",
+      "comment": "Detect Error edge using previous scan image",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -314,7 +314,7 @@
     },
     {
       "id": "r8",
-      "comment": "Chụp Done scan hiện tại",
+      "comment": "Capture Done in the current scan",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -328,7 +328,7 @@
     },
     {
       "id": "r9",
-      "comment": "Chụp Error scan hiện tại",
+      "comment": "Capture Error in the current scan",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -342,7 +342,7 @@
     },
     {
       "id": "r10",
-      "comment": "Chỉ cập nhật dữ liệu khi Done",
+      "comment": "Update data only on Done",
       "action": {
         "kind": "move",
         "src": "DrvData",
@@ -366,7 +366,7 @@
     },
     {
       "id": "r11",
-      "comment": "Đếm lỗi liên tiếp đến tối đa 3",
+      "comment": "Count consecutive errors up to a maximum of 3",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -404,7 +404,7 @@
     },
     {
       "id": "r12",
-      "comment": "Lưu mã lỗi trừu tượng để chẩn đoán",
+      "comment": "Store abstract error code for diagnostics",
       "action": {
         "kind": "move",
         "src": "DrvErrCode",
@@ -428,7 +428,7 @@
     },
     {
       "id": "r13",
-      "comment": "Done xóa số lỗi liên tiếp",
+      "comment": "Done clears consecutive error count",
       "action": {
         "kind": "move",
         "src": {
@@ -455,7 +455,7 @@
     },
     {
       "id": "r14",
-      "comment": "Tắt Enable xóa chuỗi lỗi",
+      "comment": "Turning Enable OFF clears the error sequence",
       "action": {
         "kind": "move",
         "src": {
@@ -472,7 +472,7 @@
     },
     {
       "id": "r15",
-      "comment": "Báo mất liên kết sau 3 lỗi liên tiếp",
+      "comment": "Report link loss after 3 consecutive errors",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -522,8 +522,8 @@
     }
   ],
   "assumptions": [
-    "Mô hình tầng ứng dụng, driver Modbus được giả lập bằng input/output.",
-    "Scan 100 ms, TON không lưu, chỉ dùng cho đào tạo.",
-    "Driver nhận xung Req một scan và trả Done/Error một scan, không đồng thời."
+    "Application-layer model, Modbus driver simulated using input/output.",
+    "Scan 100 ms, non-retentive TON, for training only.",
+    "Driver receives a one-scan Req pulse and returns a one-scan Done/Error pulse, mutually exclusive."
   ]
 }

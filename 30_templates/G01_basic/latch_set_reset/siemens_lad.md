@@ -1,19 +1,19 @@
-# Siemens LAD mapping — Tự giữ bằng SET/RST, reset ưu tiên
+# Siemens LAD mapping — SET/RST seal-in, reset priority
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện StartPB → coil set Pump.
+Condition StartPB → coil set Pump.
 
 ## r2
 
-Điều kiện (NOT StopOK OR NOT FaultOK) → coil reset Pump.
+Condition (NOT StopOK OR NOT FaultOK) → coil reset Pump.

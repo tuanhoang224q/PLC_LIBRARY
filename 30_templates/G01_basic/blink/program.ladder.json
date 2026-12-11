@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "blink",
-  "title": "Nhấp nháy bằng hai TON (0,5 s tắt / 0,5 s sáng)",
+  "title": "Flashing with two TON timers (0,5 s OFF / 0,5 s ON)",
   "variables": [
     {
       "name": "Enable",
@@ -54,7 +54,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Pha tắt 0,5 s; CycleDone (scan trước) reset vòng.",
+      "comment": "OFF phase 0,5 s. CycleDone (previous scan) resets the cycle.",
       "action": {
         "kind": "ton",
         "instance": "OffTimer",
@@ -78,7 +78,7 @@
     },
     {
       "id": "r2",
-      "comment": "Pha sáng 0,5 s bắt đầu khi hết pha tắt.",
+      "comment": "ON phase 0,5 s starts when the OFF phase ends.",
       "action": {
         "kind": "ton",
         "instance": "OnTimer",
@@ -92,7 +92,7 @@
     },
     {
       "id": "r3",
-      "comment": "Hết pha sáng: báo reset OffTimer ở scan sau.",
+      "comment": "At the end of the ON phase, signal OffTimer reset on the next scan.",
       "action": {
         "kind": "coil",
         "target": "CycleDone",
@@ -106,7 +106,7 @@
     },
     {
       "id": "r4",
-      "comment": "Đèn sáng trong pha sáng.",
+      "comment": "The lamp is ON during the ON phase.",
       "action": {
         "kind": "coil",
         "target": "Lamp",
@@ -132,9 +132,9 @@
     }
   ],
   "assumptions": [
-    "Profile core_scan_v1 không cho đọc Q trước khi gọi FB, nên dùng bit CycleDone (scan trước) thay vì nối ngược OnTimer.Q về OffTimer như ví dụ flicker của manual (42ccf0ec3a21 tr.103).",
-    "Mỗi pha dài preset + 1 scan; với scan 100 ms trong test: 600 ms tắt / 600 ms sáng. Với scan vài ms sai lệch nhỏ.",
-    "Tắt Enable làm đèn tắt ngay và reset cả hai timer.",
-    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Có thể thay bằng ALT/STMR hoặc bit đồng hồ M8013 (1 s) nếu không cần chu kỳ tuỳ chỉnh."
+    "The core_scan_v1 profile does not allow reading Q before calling the FB, so use the CycleDone bit (previous scan) instead of feeding OnTimer.Q back to OffTimer as in the manual flicker example (42ccf0ec3a21 p.103).",
+    "Each phase lasts preset + 1 scan. With a 100 ms scan in the test, OFF is 600 ms and ON is 600 ms. With a scan of a few ms, the deviation is small.",
+    "Disabling Enable turns the lamp OFF immediately and resets both timers.",
+    "FX3U addresses are examples only. X/Y are octal. ALT/STMR or clock bit M8013 (1 s) can be used if a custom cycle is not required."
   ]
 }

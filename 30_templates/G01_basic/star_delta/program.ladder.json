@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "star_delta",
-  "title": "Khởi động sao-tam giác có khoảng hở chuyển mạch",
+  "title": "Star-delta starting with a switching dead time",
   "variables": [
     {
       "name": "StartPB",
@@ -86,7 +86,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Lệnh chạy tự giữ; StopOK/OverloadOK ưu tiên.",
+      "comment": "Run command is seal-in. StopOK/OverloadOK have priority.",
       "action": {
         "kind": "coil",
         "target": "Run",
@@ -125,7 +125,7 @@
     },
     {
       "id": "r2",
-      "comment": "Thời gian chạy sao 5 s.",
+      "comment": "Star run time 5 s.",
       "action": {
         "kind": "ton",
         "instance": "StarTimer",
@@ -139,7 +139,7 @@
     },
     {
       "id": "r3",
-      "comment": "Khoảng hở 200 ms sau khi nhả sao, trước khi đóng tam giác.",
+      "comment": "Dead time 200 ms after the star contactor releases and before the delta contactor closes.",
       "action": {
         "kind": "ton",
         "instance": "GapTimer",
@@ -153,7 +153,7 @@
     },
     {
       "id": "r4",
-      "comment": "Sao: chỉ khi chưa hết thời gian sao và tam giác đang nhả.",
+      "comment": "Star: only while the star time has not elapsed and delta is released.",
       "action": {
         "kind": "coil",
         "target": "KM_Star",
@@ -182,7 +182,7 @@
     },
     {
       "id": "r5",
-      "comment": "Tam giác: sau khoảng hở và khi sao đã nhả (KM_Star đã cập nhật ở r4).",
+      "comment": "Delta: after the dead time and once star has released (KM_Star was updated at r4).",
       "action": {
         "kind": "coil",
         "target": "KM_Delta",
@@ -211,7 +211,7 @@
     },
     {
       "id": "r6",
-      "comment": "Contactor nguồn đóng suốt thời gian chạy.",
+      "comment": "The main contactor remains closed throughout the run.",
       "action": {
         "kind": "coil",
         "target": "KM_Main",
@@ -247,12 +247,12 @@
     }
   ],
   "assumptions": [
-    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
-    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
-    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
-    "Thiết kế nội bộ: kho chưa có tài liệu mạch sao-tam giác; chỉ trích nguồn cho timer/tiếp điểm và yêu cầu khoá chéo cứng.",
-    "BẮT BUỘC khoá chéo cứng giữa KM_Star và KM_Delta (tiếp điểm phụ NC chéo), giống mạch đảo chiều.",
-    "Khoảng hở 200 ms là bội số 100 ms nhỏ nhất hợp lý của T0–T191; nếu cần 50–100 ms phải dùng timer 10 ms (ngoài profile core_scan_v1).",
-    "Thời gian sao 5 s là ví dụ; chỉnh theo tải. Mẫu chuyển mạch hở (open transition), không có giám sát dòng/tốc độ."
+    "StopOK and OverloadOK are TRUE when the circuit is healthy (the NC Stop button is not pressed and the thermal overload relay has not tripped). A broken wire is read as FALSE, so the machine stops.",
+    "The emergency stop (E-Stop) circuit must be hardwired / implemented with an external safety relay. This sample does not replace a PLC safety function.",
+    "FX3U addresses are examples only. X/Y are octal. Check the actual I/O module before use.",
+    "Internal design: the library has no star-delta circuit documentation. Sources are cited only for timers/contacts and the hardwired interlock requirement.",
+    "A hardwired interlock between KM_Star and KM_Delta is MANDATORY (cross-connected NC auxiliary contacts), as in the forward/reverse circuit.",
+    "A 200 ms dead time is the smallest practical 100 ms multiple for T0–T191. For 50–100 ms, use a 10 ms timer (outside the core_scan_v1 profile).",
+    "The 5 s star time is an example. Adjust it to the load. This is an open-transition switching sample (open transition), with no current/speed monitoring."
   ]
 }

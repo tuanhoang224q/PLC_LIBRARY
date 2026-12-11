@@ -1,23 +1,23 @@
-# Siemens LAD mapping — Một nút nhấn đảo trạng thái đèn (one-shot toggle)
+# Siemens LAD mapping — Toggle a light with one pushbutton (one-shot toggle)
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (PushPB AND NOT InPrev) → coil normal Pulse.
+Condition (PushPB AND NOT InPrev) → coil normal Pulse.
 
 ## r2
 
-Điều kiện PushPB → coil normal InPrev.
+Condition PushPB → coil normal InPrev.
 
 ## r3
 
-Điều kiện ((Pulse AND NOT Light) OR (NOT Pulse AND Light)) → coil normal Light.
+Condition ((Pulse AND NOT Light) OR (NOT Pulse AND Light)) → coil normal Light.

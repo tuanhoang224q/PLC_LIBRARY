@@ -1,143 +1,143 @@
-# Bộ làm sạch lưới chắn rác
+# Trash rack screen cleaner
 
-trash_rack_screen_cleaner · GĐ 6.10 · core_scan_v1 · software_checked
+trash_rack_screen_cleaner · phase 6.10 · core_scan_v1 · software_checked
 
-## Dùng cho
+## Use cases
 
-Sa bàn xử lý nước thải, điều khiển một bộ cào lưới chắn rác và băng tải chuyển rác. Dựa trên ví dụ trash rack trong Lessons In Industrial Instrumentation, PLC Handbook và các mẫu jam_watchdog, auto_manual_mode, motor_dol_fault_hmi, pump_station_pid_vfd.
+Wastewater treatment training rig controlling a trash rack rake and a debris conveyor. Based on the trash rack example in Lessons In Industrial Instrumentation, PLC Handbook and the jam_watchdog, auto_manual_mode, motor_dol_fault_hmi, pump_station_pid_vfd templates.
 
-## Biến và ánh xạ FX3U + S7-1200
+## Variables and FX3U mapping + S7-1200
 
-Địa chỉ đề xuất cho sa bàn, cần đối chiếu CPU, module và vùng nhớ đang sử dụng.
+Proposed addresses for the training rig; check against the CPU, modules and memory areas in use.
 
-| Biến | FX3U | S7-1200 | Ý nghĩa |
+| Variable | FX3U | S7-1200 | Description |
 |---|---|---|---|
-| EStopOK | X000 | I0.0 | Dừng khẩn khỏe |
-| StopOK | X001 | I0.1 | Stop khỏe |
-| BeltOverloadOK | X002 | I0.2 | Quá tải băng tải khỏe |
-| RakeOverloadOK | X003 | I0.3 | Quá tải cào khỏe |
-| SelHand | X004 | I0.4 | Chọn Hand |
-| SelAuto | X005 | I0.5 | Chọn Auto |
-| ResetPB | X006 | I0.6 | Nút Reset |
-| DiffHigh | X007 | I0.7 | Chênh mức hoặc áp cao |
-| BeltFB | X010 | I1.0 | Phản hồi băng tải chạy |
-| StrokeSensor | X011 | I1.1 | Xung hành trình cào |
-| HandBelt | X012 | I1.2 | Nút giữ chạy băng tải |
-| HandRake | X013 | I1.3 | Nút giữ chạy cào |
-| BeltCmd | Y000 | Q0.0 | Lệnh contactor băng tải |
-| RakeCmd | Y001 | Q0.1 | Lệnh contactor cào |
-| Horn | Y002 | Q0.2 | Còi lỗi |
-| FaultLamp | Y003 | Q0.3 | Đèn lỗi |
-| ClogAlarm | Y004 | Q0.4 | Đèn lưới nghẽn |
-| AutoLamp | Y005 | Q0.5 | Đèn chọn Auto |
-| HandLamp | Y006 | Q0.6 | Đèn chọn Hand |
-| HandMode | M0 | M0.0 | Hand hợp lệ |
-| AutoMode | M1 | M0.1 | Auto hợp lệ |
-| Healthy | M2 | M0.2 | Tổng bảo vệ khỏe |
-| ResetRise | M3 | M0.3 | Cạnh Reset |
-| PrevReset | M4 | M0.4 | Nhớ Reset |
-| StrokeRise | M5 | M0.5 | Cạnh hành trình |
-| PrevStroke | M6 | M0.6 | Nhớ hành trình |
-| FaultCause | M7 | M0.7 | Nguyên nhân lỗi |
-| ResetAllowed | M8 | M1.0 | Điều kiện xóa lỗi |
-| Fault | M9 | M1.1 | Lỗi tự giữ |
-| MasterEnable | M10 | M1.2 | Cho phép tải logic |
-| Finish | M11 | M1.3 | Xung kết thúc chu kỳ |
-| Clogged | M12 | M1.4 | Chốt nghẽn |
-| AutoPermit | M13 | M1.5 | Cho phép Auto |
-| StartCycle | M14 | M1.6 | Xung bắt đầu chu kỳ |
-| ToRake | M15 | M1.7 | Điều kiện sang cào |
-| ToPost | M16 | M2.0 | Điều kiện sang xả |
-| PrePhase | M17 | M2.1 | Bước chạy băng tải trước |
-| RakePhase | M18 | M2.2 | Bước cào |
-| PostPhase | M19 | M2.3 | Bước chạy xả |
-| HandArmed | M20 | M2.4 | Đã nhả nút Hand |
-| PickupTimer | T0 | instance TON | Giám sát phản hồi 5 s |
-| NoPulseTimer | T1 | instance TON | Giám sát thiếu xung 20 s |
-| RakeTimeout | T2 | instance TON | Timeout cào Auto 30 s |
-| PreTimer | T3 | instance TON | Trễ trước 3 s |
-| PostTimer | T4 | instance TON | Chạy xả 10 s |
-| DiffTimer | T5 | instance TON | Lọc chênh mức 5 s |
-| IntervalTimer | T6 | instance TON | Hẹn giờ 30 s sa bàn |
-| StrokeCount | C0 | instance CTU | Bộ đếm hành trình PV=2 |
-| ClogCount | C1 | instance CTU | Bộ đếm chu kỳ nghẽn PV=4 |
+| EStopOK | X000 | I0.0 | Emergency stop healthy |
+| StopOK | X001 | I0.1 | Stop healthy |
+| BeltOverloadOK | X002 | I0.2 | Conveyor overload protection healthy |
+| RakeOverloadOK | X003 | I0.3 | Rake overload protection healthy |
+| SelHand | X004 | I0.4 | Select Hand |
+| SelAuto | X005 | I0.5 | Select Auto |
+| ResetPB | X006 | I0.6 | Reset button |
+| DiffHigh | X007 | I0.7 | High level or pressure differential |
+| BeltFB | X010 | I1.0 | Conveyor running feedback |
+| StrokeSensor | X011 | I1.1 | Rake stroke pulse |
+| HandBelt | X012 | I1.2 | Conveyor hold-to-run button |
+| HandRake | X013 | I1.3 | Rake hold-to-run button |
+| BeltCmd | Y000 | Q0.0 | Conveyor contactor command |
+| RakeCmd | Y001 | Q0.1 | Rake contactor command |
+| Horn | Y002 | Q0.2 | Fault horn |
+| FaultLamp | Y003 | Q0.3 | Fault lamp |
+| ClogAlarm | Y004 | Q0.4 | Screen clog lamp |
+| AutoLamp | Y005 | Q0.5 | Auto selection lamp |
+| HandLamp | Y006 | Q0.6 | Hand selection lamp |
+| HandMode | M0 | M0.0 | Hand valid |
+| AutoMode | M1 | M0.1 | Auto valid |
+| Healthy | M2 | M0.2 | Overall protection healthy |
+| ResetRise | M3 | M0.3 | Reset edge |
+| PrevReset | M4 | M0.4 | Reset memory |
+| StrokeRise | M5 | M0.5 | Stroke edge |
+| PrevStroke | M6 | M0.6 | Stroke memory |
+| FaultCause | M7 | M0.7 | Fault cause |
+| ResetAllowed | M8 | M1.0 | Fault reset condition |
+| Fault | M9 | M1.1 | Latched fault |
+| MasterEnable | M10 | M1.2 | Logic enable |
+| Finish | M11 | M1.3 | Cycle completion pulse |
+| Clogged | M12 | M1.4 | Clog latch |
+| AutoPermit | M13 | M1.5 | Auto enable |
+| StartCycle | M14 | M1.6 | Cycle start pulse |
+| ToRake | M15 | M1.7 | Transition to raking |
+| ToPost | M16 | M2.0 | Transition to discharge |
+| PrePhase | M17 | M2.1 | Pre-conveyor phase |
+| RakePhase | M18 | M2.2 | Raking phase |
+| PostPhase | M19 | M2.3 | Discharge phase |
+| HandArmed | M20 | M2.4 | Hand button released |
+| PickupTimer | T0 | instance TON | 5 s feedback monitoring |
+| NoPulseTimer | T1 | instance TON | 20 s missing-pulse monitoring |
+| RakeTimeout | T2 | instance TON | 30 s Auto raking timeout |
+| PreTimer | T3 | instance TON | 3 s pre-delay |
+| PostTimer | T4 | instance TON | 10 s discharge run |
+| DiffTimer | T5 | instance TON | 5 s differential-level filtering |
+| IntervalTimer | T6 | instance TON | 30 s test-rig interval timer |
+| StrokeCount | C0 | instance CTU | Stroke counter PV=2 |
+| ClogCount | C1 | instance CTU | Clog-cycle counter PV=4 |
 
-## Hoạt động
+## Operation
 
-- Off khi cả hai selector OFF. Hai selector cùng ON cũng khóa tải. Đèn Auto và Hand hiển thị chế độ hợp lệ.
-- Auto khởi động khi DiffHigh liên tục 5 s hoặc hẹn giờ lúc rảnh đạt 30 s sa bàn. Hẹn giờ thực tế 30 phút, hệ số rút ngắn 60; các timer khác giữ nguyên. Hẹn giờ bắt đầu lại khi rảnh sau chu kỳ hoặc khi mất điều kiện Auto.
-- Chạy băng tải trước, đợi BeltFB liên tục 3 s rồi chạy cào. Không có phản hồi sau 5 s kể từ khi có lệnh băng tải gây Fault.
-- CTU đếm hai cạnh lên StrokeSensor trong bước cào Auto. Cảm biến giữ ON hoặc đã ON trước khi cào không tạo thêm lượt đếm. Đủ N=2 thì dừng cào, băng tải chạy xả 10 s rồi dừng.
-- Thiếu cạnh hành trình 20 s khi cào có lệnh, tổng thời gian cào Auto đạt 30 s, quá tải, mất EStopOK hoặc mất BeltFB khi cào đang chạy đều chốt Fault. Timeout ưu tiên khi trùng cạnh hoàn thành. Fault bật còi và đèn lỗi, cắt hai tải. StopOK mất cắt tải mà không chốt Fault riêng.
-- Khi chu kỳ kết thúc thành công mà DiffHigh còn ON, bộ đếm nghẽn tăng. Sau một chu kỳ đầu và ba lần chạy lại (PV=4), ClogAlarm tự giữ và khóa Auto. Bộ đếm reset khi DiffHigh OFF, ra Auto hoặc mất MasterEnable. Cảnh báo nghẽn riêng với Fault, không bật còi lỗi.
-- Hand cần nhả cả hai nút trong trạng thái khỏe trước khi được phép chạy tay. Giữ HandBelt chạy băng tải, giữ thêm HandRake và có BeltFB thì chạy cào. Nhả HandBelt cắt cả lệnh cào. Hand được phép khi chỉ có cảnh báo nghẽn; mọi bảo vệ khác vẫn có hiệu lực.
-- Reset theo cạnh lên, chỉ khi cả hai selector OFF, EStopOK, StopOK và hai OverloadOK khỏe, BeltFB OFF. Reset nghẽn yêu cầu thêm DiffHigh OFF. Giữ Reset khóa MasterEnable. Sau Stop, Auto có thể khởi động chu kỳ mới khi đủ điều kiện thời gian.
+- Off when both selectors are OFF. Both selectors ON also inhibit the logic. The Auto and Hand lamps indicate the valid mode.
+- Auto starts when DiffHigh remains ON continuously for 5 s or the idle interval timer reaches 30 s on the test rig. The actual interval is 30 minutes, with a shortening factor of 60. Other timers remain unchanged. The interval timer restarts when idle after a cycle or when the Auto condition is lost.
+- Run the conveyor first, wait for BeltFB to remain ON continuously for 3 s, then run the rake. If no feedback is received within 5 s after the conveyor command is issued, Fault is latched.
+- CTU counts two rising edges of StrokeSensor during the Auto raking phase. A sensor that remains ON or was already ON before raking does not generate an additional count. When N=2 is reached, stop raking, run the conveyor for discharge for 10 s, then stop it.
+- A missing stroke edge for 20 s while raking is commanded, total Auto raking time reaching 30 s, an overload, loss of EStopOK, or loss of BeltFB while raking is running each latches Fault. Timeout takes priority when it coincides with a completion edge. Fault activates the buzzer and fault lamp and cuts power to both loads. Loss of StopOK cuts power without separately latching Fault.
+- If DiffHigh remains ON when a cycle completes successfully, the clog counter increments. After the initial cycle and three retries (PV=4), ClogAlarm latches and inhibits Auto. The counter resets when DiffHigh is OFF, Auto is exited, or MasterEnable is lost. The clog alarm is separate from Fault and does not activate the fault buzzer.
+- Hand mode requires both buttons to be released while the system is healthy before manual operation is enabled. Hold HandBelt to run the conveyor. Hold HandRake as well, with BeltFB ON, to run the rake. Releasing HandBelt removes both commands. Hand operation is permitted during a clog alarm. All other protections remain active.
+- Reset is triggered on a rising edge and is permitted only when both selectors are OFF, EStopOK, StopOK, and both OverloadOK signals are healthy, and BeltFB is OFF. Clog reset additionally requires DiffHigh to be OFF. Holding Reset inhibits MasterEnable. After Stop, Auto can start a new cycle when the timing conditions are met.
 
-## Trình tự/trạng thái
+## Sequence/states
 
-| Rung | Chức năng |
+| Rung | Function |
 |---|---|
-| r1-r7 | Chọn chế độ, bảo vệ khỏe, cạnh Reset và hành trình |
-| r8-r14 | Giám sát lệnh scan trước, chốt Fault, Reset và MCR |
-| r15-r20 | Timer trước/sau, đếm hành trình, kết thúc, đếm và chốt nghẽn |
-| r21-r26 | Cho phép Auto, định thời yêu cầu, chuyển bước |
-| r27-r29 | PrePhase, RakePhase, PostPhase loại trừ nhau; cả ba OFF là Idle |
-| r30-r37 | Cho phép Hand, xuất lệnh và hiển thị |
+| r1-r7 | Mode selection, healthy protection signals, Reset and stroke edges |
+| r8-r14 | Previous-scan command monitoring, Fault latching, Reset and MCR |
+| r15-r20 | Pre/post timers, stroke counting, completion, clog counting and latching |
+| r21-r26 | Auto enable, request timing and phase transitions |
+| r27-r29 | PrePhase, RakePhase and PostPhase are mutually exclusive. All three OFF indicates Idle |
+| r30-r37 | Hand enable, command outputs and indicators |
 
-## An toàn
+## Safety
 
-MasterEnable là cổng MCR logic. Dừng khẩn, ngắt năng lượng, bảo vệ quá tải và bảo vệ cơ khí phải có mạch cứng độc lập theo đánh giá rủi ro. PLC thường và phản hồi contactor chỉ phục vụ học tập, điều khiển và giám sát. Dừng ưu tiên, cào yêu cầu cả lệnh và phản hồi băng tải. Hai động cơ cần chạy đồng thời trong bước cào; ba bước Auto loại trừ nhau. Mất điều kiện chạy hoặc đổi chế độ hủy chu kỳ hiện tại.
+MasterEnable is the logic MCR gate. Emergency stop, energy isolation, overload protection, and mechanical protection must have independent hardwired circuits based on the risk assessment. A standard PLC and contactor feedback are intended for learning, control, and monitoring. Stop has priority. Raking requires both the conveyor command and conveyor feedback. Both motors must run simultaneously during the raking phase. The three Auto phases are mutually exclusive. Loss of a run condition or a mode change cancels the current cycle.
 
-## Phần thiết kế thêm ngoài sách
+## Design additions beyond the textbook
 
-Sách mô tả PLC điều khiển trình tự lưới tự làm sạch, động cơ, cảm biến mức/áp, ghi đè tay, timer/counter/sequencer; PLC Handbook trình bày khởi động động cơ và bảo vệ quá tải. Sách không cung cấp Ladder đầy đủ cho mẫu này. Toàn bộ cấu trúc rung, chế độ Off/Hand/Auto, preset 5/3/10/20/30 s, hẹn giờ rút ngắn, N=2, ba lần chạy lại, khóa phản hồi, điều kiện Reset, lỗi tự giữ, cảnh báo nghẽn và đèn là thiết kế bổ sung theo đề bài và giả định sa bàn.
+The book describes PLC sequence control for a self-cleaning screen, motors, level/pressure sensors, manual override, and timer/counter/sequencer functions. The PLC Handbook covers motor starting and overload protection. The book does not provide a complete Ladder program for this template. The rung structure, Off/Hand/Auto modes, 5/3/10/20/30 s presets, shortened interval timer, N=2, three retries, feedback interlock, Reset conditions, latched fault, clog alarm, and indicators are additional design elements based on the assignment and test-rig assumptions.
 
-## Giả định
+## Assumptions
 
-- DiffHigh là tín hiệu công tắc hoặc bộ so sánh chênh mức/áp độc lập. Ngưỡng vật lý do người thiết kế xác định.
-- Các tín hiệu OK TRUE khi khỏe. BeltFB phản ánh trạng thái chạy độc lập với lệnh. StrokeSensor cần ON và OFF đủ lâu để PLC nhận cạnh; không thay thế bộ đếm tốc độ cao.
-- Cold start không retentive. Thiếu tín hiệu bảo vệ lúc khởi động lạnh có thể chốt Fault. Khi selector vật lý vẫn ở Auto, yêu cầu tự động có thể khởi động sau thời gian định trước; bố trí chống tái khởi động ngoài PLC nếu đánh giá rủi ro yêu cầu.
-- Scan test 100 ms. TON tính t=0 tại scan IN TRUE đầu tiên. Timer giám sát đọc lệnh/bước scan trước, có thể trễ một scan khi bắt đầu hoặc chuyển bước. PreTimer tính từ lúc PrePhase có BeltFB.
-- N=2 và PV=4 là hằng trong IR. Khi đổi N cần đánh giá timeout và kiểm thử lại. Timeout tổng Auto 30 s độc lập watchdog 20 s; Hand dùng watchdog thiếu xung, không giới hạn tổng thời gian giữ nút.
+- DiffHigh is an independent differential-level/pressure switch or comparator signal. The physical threshold is defined by the designer.
+- OK signals are TRUE when healthy. BeltFB indicates the running state independently of the command. StrokeSensor must remain ON and OFF long enough for the PLC to detect edges. It does not replace a high-speed counter.
+- Cold start is non-retentive. A missing protection signal at cold start may latch Fault. If the physical selector remains in Auto, an automatic request may start after the preset interval. Provide an anti-restart arrangement outside the PLC if required by the risk assessment.
+- Scan test is 100 ms. TON sets t=0 on the first scan in which IN is TRUE. Monitoring timers read the command/phase from the previous scan and may be delayed by one scan at startup or during a phase transition. PreTimer starts timing when PrePhase has BeltFB.
+- N=2 and PV=4 are constants in the IR. When N is changed, reassess the timeout and repeat testing. The 30 s total Auto timeout is independent of the 20 s watchdog. Hand mode uses the missing-pulse watchdog and has no limit on the total button hold time.
 
-## Kiểm thử
+## Testing
 
-Kết quả thực tế trên mô hình thư viện, scan 100 ms:
+Actual results on the library model, with a 100 ms scan:
 
-| Lệnh | Kết quả |
+| Command | Result |
 |---|---|
 | `python tools/ladder_ir.py validate 30_templates/G10_textbook_projects/trash_rack_screen_cleaner/program.ladder.json` | VALID |
-| `python tools/ladder_ir.py export 30_templates/G10_textbook_projects/trash_rack_screen_cleaner/program.ladder.json --out 30_templates/G10_textbook_projects/trash_rack_screen_cleaner` | EXPORTED; tái xuất sau chuẩn hóa LF, SHA-256 cả bốn file không đổi |
-| `python tools/evaluate_templates.py --group G10_textbook_projects --only trash_rack_screen_cleaner --no-report` | 42 checks đạt, 1 mẫu |
-| `python tools/plc_validate.py --template trash_rack_screen_cleaner` | valid=true, ok=true, 21/21 ca đạt |
+| `python tools/ladder_ir.py export 30_templates/G10_textbook_projects/trash_rack_screen_cleaner/program.ladder.json --out 30_templates/G10_textbook_projects/trash_rack_screen_cleaner` | EXPORTED; re-export after LF normalization, SHA-256 of all four files unchanged |
+| `python tools/evaluate_templates.py --group G10_textbook_projects --only trash_rack_screen_cleaner --no-report` | 42 checks passed, 1 template |
+| `python tools/plc_validate.py --template trash_rack_screen_cleaner` | valid=true, ok=true, 21/21 test cases passed |
 | `python tools/plc_lint.py 30_templates/G10_textbook_projects/trash_rack_screen_cleaner/program.ladder.json` | 0 error, 0 warning, 7 info L011 |
-| `python tools/mutate_templates.py --group G10_textbook_projects --only trash_rack_screen_cleaner --all --targets ".*"` | 35/40 mutant bị diệt, 5 tương đương |
+| `python tools/mutate_templates.py --group G10_textbook_projects --only trash_rack_screen_cleaner --all --targets ".*"` | 35/40 mutants killed, 5 equivalent |
 
-31 invariant; 21 ca bao phủ chế độ, ngưỡng và thời gian, đếm cạnh, quá tải, mất phản hồi, timeout, dừng khẩn, Reset, cảnh báo nghẽn và đổi chế độ sát biên.
+31 invariants; 21 test cases cover modes, thresholds and timing, edge counting, overload, feedback loss, timeout, emergency stop, Reset, clog alarm, and boundary-case mode changes.
 
-7 info L011 đều có chủ đích: r4 đọc PrevReset trước r5; r6 đọc PrevStroke trước r7 để phát hiện cạnh; r8 đọc BeltCmd trước r31; r9 đọc RakeCmd trước r32 để giám sát lệnh scan trước; r10 đọc RakePhase trước r28; r15 đọc PrePhase trước r27; r16 đọc PostPhase trước r29 để định thời và chuyển bước theo trạng thái scan trước.
+All 7 info L011 messages are intentional: r4 reads PrevReset before r5; r6 reads PrevStroke before r7 to detect an edge; r8 reads BeltCmd before r31; r9 reads RakeCmd before r32 to monitor the previous scan command; r10 reads RakePhase before r28; r15 reads PrePhase before r27; and r16 reads PostPhase before r29 to time and transition phases based on the previous scan state.
 
-Năm mutant còn lại tương đương theo thứ tự scan (tool dùng chỉ số 0-based):
+The five remaining mutants are equivalent under scan order (the tool uses 0-based indexing):
 
-| Mutant | Lý do |
+| Mutant | Reason |
 |---|---|
-| 17 Finish -PostPhase (r18) | PostTimer.Q từ r16 chỉ TRUE khi PostPhase đang TRUE; chưa có rung nào ghi lại PostPhase trước r18. |
-| 23 StartCycle -AutoPermit (r24) | DiffTimer.Q và IntervalTimer.Q vừa được cập nhật ở r22-r23 với IN phụ thuộc AutoPermit; khi mất AutoPermit, cả hai Q FALSE trước r24. |
-| 24 ToRake -PrePhase (r25) | PreTimer.Q ở r15 đòi hỏi PrePhase TRUE; PrePhase chưa được ghi lại trước r25. |
-| 24 ToRake -BeltFB (r25) | PreTimer.Q ở r15 cũng đòi hỏi BeltFB TRUE trong cùng scan. |
-| 31 RakeCmd -MasterEnable (r32) | BeltCmd đã được cập nhật ở r31 và chỉ TRUE nếu MasterEnable TRUE. |
+| 17 Finish -PostPhase (r18) | PostTimer.Q from r16 is TRUE only while PostPhase is TRUE. No rung has written PostPhase before r18. |
+| 23 StartCycle -AutoPermit (r24) | DiffTimer.Q and IntervalTimer.Q are updated at r22-r23 with IN dependent on AutoPermit. When AutoPermit is lost, both Q values are FALSE before r24. |
+| 24 ToRake -PrePhase (r25) | PreTimer.Q at r15 requires PrePhase to be TRUE. PrePhase has not been written before r25. |
+| 24 ToRake -BeltFB (r25) | PreTimer.Q at r15 also requires BeltFB to be TRUE in the same scan. |
+| 31 RakeCmd -MasterEnable (r32) | BeltCmd has already been updated at r31 and is TRUE only if MasterEnable is TRUE. |
 
-Công cụ mutation chỉ xét các điều kiện nhiều nhánh/tiếp điểm có thể bỏ hợp lệ trong phạm vi triển khai của nó; kết quả 35/40 không đại diện cho mọi dạng lỗi chương trình.
+The mutation tool only considers multi-branch conditions/contacts that can be validly removed within its implementation scope. The 35/40 result does not represent every type of program fault.
 
-## Nguồn
+## Sources
 
-- 22256a8f4e25, trang PDF 795-796, mục 12.1; trang 851-853, 856-857, mục 12.4. Lessons In Industrial Instrumentation v2.33, Kuphaldt, CC BY.
+- 22256a8f4e25, PDF pages 795-796, section 12.1; pages 851-853, 856-857, section 12.4. Lessons In Industrial Instrumentation v2.33, Kuphaldt, CC BY.
 - 6a68d631c972, trang PDF 43-45. PLC Handbook, AutomationDirect.
-- 42ccf0ec3a21, trang PDF 90-109, 185-204. FX3U thiết bị, timer, counter và lệnh logic.
-- 2858fe1bb0a9, trang PDF 81-91, 201-211. S7-1200 vùng nhớ, TON, CTU.
-- 31932c6bc71b, trang PDF 1382-1383, 1393-1394. FX5 CTU và TON.
-- 63b123cc9026, trang PDF 39-41. IEC CTU và TON.
+- 42ccf0ec3a21, PDF pages 90-109, 185-204. FX3U devices, timer, counter and logic instructions.
+- 2858fe1bb0a9, PDF pages 81-91, 201-211. S7-1200 memory areas, TON, CTU.
+- 31932c6bc71b, PDF pages 1382-1383, 1393-1394. FX5 CTU and TON.
+- 63b123cc9026, PDF pages 39-41. IEC CTU and TON.
 
-## Giới hạn
+## Limitations
 
-Mẫu chỉ được kiểm tra bằng mô hình ST-subset và FX3U IL-subset của thư viện. Chưa import/compile trong IDE hãng, chưa chạy PLC thật hoặc thử động cơ, dòng nước, cảm biến và độ trễ contactor. Trước khi dùng trên sa bàn, xác minh địa chỉ, thời gian, cấu hình không lưu và mạch bảo vệ độc lập.
+The template has only been tested using the library's ST-subset and FX3U IL-subset models. It has not been imported/compiled in the vendor IDE, run on a real PLC or tested with a motor, water flow, sensors and contactor delays. Before use on a training rig, verify addresses, timings, non-retentive configuration and independent protection circuits.

@@ -1,39 +1,39 @@
-# Siemens LAD mapping — Đếm sản phẩm theo lô 10 và dừng băng tải
+# Siemens LAD mapping — Count products in batches of 10 and stop the conveyor
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (StartPB AND NOT StartPrev) → coil normal StartPulse.
+Condition (StartPB AND NOT StartPrev) → coil normal StartPulse.
 
 ## r2
 
-Điều kiện StartPB → coil normal StartPrev.
+Condition StartPB → coil normal StartPrev.
 
 ## r3
 
-Điều kiện (PartSensor AND NOT PartPrev) → coil normal PartPulse.
+Condition (PartSensor AND NOT PartPrev) → coil normal PartPulse.
 
 ## r4
 
-Điều kiện PartSensor → coil normal PartPrev.
+Condition PartSensor → coil normal PartPrev.
 
 ## r5
 
-CTU instance BatchCount: CU=(PartPulse AND ConveyorRun AND StopOK AND NOT ResetPB); R=ResetPB; PV=10. Chọn kiểu INT; kiểm tra kiểu chân theo CPU. Nếu CV của Siemens tiếp tục vượt PV, thêm điều kiện CV<PV vào CU để giữ hợp đồng bão hoà. Reset ưu tiên; kiểm tra cạnh sau reset.
+CTU instance BatchCount: CU=(PartPulse AND ConveyorRun AND StopOK AND NOT ResetPB); R=ResetPB; PV=10. Select INT; verify pin types for the CPU. If Siemens CV continues beyond PV, add CV<PV to CU to preserve the saturation contract. Reset takes priority; verify edge behavior after reset.
 
 ## r6
 
-Điều kiện BatchCount.Q → coil normal BatchDone.
+Condition BatchCount.Q → coil normal BatchDone.
 
 ## r7
 
-Điều kiện (StopOK AND NOT ResetPB AND NOT BatchDone AND (StartPulse OR ConveyorRun)) → coil normal ConveyorRun.
+Condition (StopOK AND NOT ResetPB AND NOT BatchDone AND (StartPulse OR ConveyorRun)) → coil normal ConveyorRun.

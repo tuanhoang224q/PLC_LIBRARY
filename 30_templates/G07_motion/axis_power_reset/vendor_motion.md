@@ -1,50 +1,50 @@
 # Adapter motion – axis_power_reset
 
-Các bảng là bản nối tín hiệu ứng dụng sang adapter minh họa. Các đoạn ST/SCL là pseudocode tại ranh giới adapter, phải xác nhận chữ ký và trạng thái trên runtime đích. `AxErrorId` kiểu INT ứng dụng, cần ánh xạ từ mã lỗi native.
+The tables map application signals to an illustrative adapter. ST/SCL snippets are pseudocode at the adapter boundary. Verify the signatures and states on the target runtime. `AxErrorId` is an application INT type and must be mapped from the native error code.
 
 ## PLCopen / CODESYS SoftMotion
 
-| Trừu tượng | PLCopen Part 1 | Nguồn |
+| Abstraction | PLCopen Part 1 | Source |
 |---|---|---|
 | `AxEnable` → `AxPowered` | `MC_Power.Enable` → `Status` | `adac5d8d5f77` tr.29 |
 | `AxResetExec` → `AxDone` | `MC_Reset.Execute` → `Done` | `adac5d8d5f77` tr.80 |
-| `AxError`, `AxErrorId` | lỗi FB/axis và ErrorID, phân biệt nguồn lỗi | `adac5d8d5f77` tr.20–21, 29, 80 |
-| `AxStandstill` | trạng thái trục, chỉ reset trong ErrorStop theo ngữ nghĩa chuẩn | `adac5d8d5f77` tr.13–17, 80 |
+| `AxError`, `AxErrorId` | FB/axis errors and ErrorID, with the error source distinguished | `adac5d8d5f77` pp.20–21, 29, 80 |
+| `AxStandstill` | axis status. Reset only in ErrorStop according to standard semantics | `adac5d8d5f77` pp.13–17, 80 |
 
 ```st
 PowerFb(Axis := AxisRef, Enable := AxEnable);
 ResetFb(Axis := AxisRef, Execute := AxResetExec);
 AxPowered := PowerFb.Status;
-(* AxDone lấy từ ResetFb.Done; ánh xạ lỗi từ FB/axis riêng. *)
+(* AxDone is taken from ResetFb.Done. Map errors from the dedicated FB/axis. *)
 ```
 
-`Execute` bắt cạnh lên. Giữ TRUE đến Done/Error/Aborted và hạ ít nhất một scan; khi Execute còn TRUE phản hồi kết thúc được giữ, Busy kết thúc khi Done/Aborted/Error (`adac5d8d5f77` tr.19–25). Với `SM3_Basic 4.17`, cần `AXIS_REF_SM3`; `MC_Power.Enable` cho phép FB xử lý, còn `bRegulatorOn`/`bDriveStart` điều khiển công suất, `Status` báo sẵn sàng (ghi chú `S09_PLCOPEN_SOFTMOTION.md`). Đối chiếu declaration thư viện thật trước khi build.
+`Execute` is rising-edge triggered. Keep it TRUE until Done/Error/Aborted, then lower it for at least one scan. While Execute remains TRUE, the terminal response is held. Busy ends on Done/Aborted/Error (`adac5d8d5f77` pp.19–25). With `SM3_Basic 4.17`, `AXIS_REF_SM3` is required. `MC_Power.Enable` enables FB processing, while `bRegulatorOn`/`bDriveStart` control power. `Status` indicates readiness (see note `S09_PLCOPEN_SOFTMOTION.md`). Check the actual library declaration before building.
 
 ## Mitsubishi FX3U/FX5
 
-| Trừu tượng | Lệnh/adapter | Nguồn |
+| Abstraction | Command/adapter | Source |
 |---|---|---|
-| `AxEnable`, `AxPowered` | enable servo qua ngõ ra/drive và phản hồi riêng, tra manual drive | Manual positioning FX3U `42ccf0ec3a21` tr.549–550 |
-| `AxResetExec`, `AxDone` | reset lỗi servo theo drive, cần manual servo | `42ccf0ec3a21` tr.550–562 chỉ xác minh lệnh positioning |
+| `AxEnable`, `AxPowered` | enable the servo via drive output and dedicated feedback. Check the drive manual | FX3U positioning manual `42ccf0ec3a21` pp.549–550 |
+| `AxResetExec`, `AxDone` | reset servo faults according to the drive. Servo manual required | `42ccf0ec3a21` pp.550–562 only verifies positioning commands |
 | `AxHomed` | FX3U `DSZR`/`ZRN`, FX5 `DSZR`/`DDSZR` | `42ccf0ec3a21` tr.550, 556; `31932c6bc71b` tr.1017–1024 |
-| Chuyển động khác qua adapter | FX3U `DRVA`/`DRVI`/`PLSV`; FX5 `DRVA`/`DRVI`/`PLSV` | `42ccf0ec3a21` tr.558,560,562; `31932c6bc71b` tr.1041–1064 |
+| Other motion commands via adapter | FX3U `DRVA`/`DRVI`/`PLSV`; FX5 `DRVA`/`DRVI`/`PLSV` | `42ccf0ec3a21` pp.558,560,562; `31932c6bc71b` pp.1041–1064 |
 
 ```st
-(* Pseudo-ST adapter FX: yêu cầu công suất đi tới drive đã cấu hình. *)
+(* FX adapter pseudo-ST. The power request is passed to the configured drive. *)
 NativeServoEnable := AxEnable;
 IF RisingEdge(AxResetExec) THEN QueueServoReset := TRUE; END_IF;
-(* Done chỉ TRUE khi reset đã được drive xác nhận. *)
+(* Done is TRUE only after the drive confirms the reset. *)
 ```
 
-Lệnh positioning FX là lệnh phát xung và trạng thái hoàn tất phụ thuộc kênh/cấu hình. Các trang tổng quan tr.558–562 không cung cấp đủ điều kiện để gán chắc cờ `M8029`/`M8329` hoặc cờ đang phát xung theo từng trục; phải tra Positioning Control Edition manual và manual CPU/adapter trước khi triển khai. `AxDone` là phản hồi chuẩn hóa của adapter, không nối trực tiếp vào một M8xxx chưa xác minh.
+FX positioning commands output pulses, and completion status depends on the channel/configuration. The overview pages pp.558–562 do not provide enough conditions to reliably assign `M8029`/`M8329` or the pulse-output-active flag for each axis. Check the Positioning Control Edition manual and CPU/adapter manual before implementation. `AxDone` is the adapter's normalized feedback. Do not connect it directly to an unverified M8xxx.
 
 ## Siemens S7-1200
 
-| Trừu tượng | Technology object PTO | Nguồn |
+| Abstraction | PTO technology object | Source |
 |---|---|---|
 | `AxEnable` → `AxPowered` | `MC_Power.Enable` → `Status` | `2858fe1bb0a9` tr.534–535 |
 | `AxResetExec` → `AxDone` | `MC_Reset.Execute` → `Done` | `2858fe1bb0a9` tr.535 |
-| `AxError`/`AxErrorId` | `Error`, `ErrorID`, `ErrorInfo` của instruction và trạng thái axis | `2858fe1bb0a9` tr.535–536 |
+| `AxError`/`AxErrorId` | `Error`, `ErrorID`, `ErrorInfo` of the instruction and axis status | `2858fe1bb0a9` pp.535–536 |
 
 ```scl
 "MC_Power_DB"(Axis := AxisTO, Enable := AxEnable, StartMode := ConfigStartMode,
@@ -52,33 +52,33 @@ Lệnh positioning FX là lệnh phát xung và trạng thái hoàn tất phụ 
 "MC_Reset_DB"(Axis := AxisTO, Execute := AxResetExec, Done => ResetDone);
 ```
 
-Các tham số `StartMode`/`StopMode` theo cấu hình technology object, không hardcode. Chuyển `ErrorID` WORD sang mã INT ứng dụng có kiểm dải. Disabling axis aborts motion tasks (`2858fe1bb0a9` tr.535).
+Configure `StartMode`/`StopMode` according to the technology object. Do not hardcode them. Convert `ErrorID` WORD to the application INT code with range checking. Disabling the axis aborts motion tasks (`2858fe1bb0a9` p.535).
 
 ## Veichi
 
-| Trừu tượng | VC basic / VC5 EtherCAT | Nguồn |
+| Abstraction | VC basic / VC5 EtherCAT | Source |
 |---|---|---|
 | `AxEnable`, `AxPowered` | VC5 `MC_Power` Enable/Status | `55c9c3ae219d` tr.43–44 |
 | `AxResetExec`, `AxDone` | VC5 `MC_Reset` Execute/Done | `55c9c3ae219d` tr.45–46 |
-| `AxHomed`, vị trí | VC basic `ZRN`, `DRVA`, `DRVI`, `PLSV` | `8d9225e42bea` tr.240–243 |
+| `AxHomed`, position | VC basic `ZRN`, `DRVA`, `DRVI`, `PLSV` | `8d9225e42bea` pp.240–243 |
 
 ```st
-(* Pseudo-ST adapter VC5: FB instance theo axis đã cấu hình *)
+(* VC5 adapter pseudo-ST. FB instance for the configured axis *)
 VC5PowerEnable := AxEnable;
 VC5ResetExecute := AxResetExec;
 AxDone := VC5ResetDone;
 ```
 
-VC basic là lệnh xung native, cần driver báo hoàn tất và lỗi đã xác minh. VC5 có FB motion riêng, kiểm chữ ký và scan lifecycle trước khi map; lỗi reset ban đầu phải phân biệt lỗi trục với lỗi lệnh.
+VC basic uses native pulse commands and requires verified driver feedback for completion and errors. VC5 has dedicated motion FBs. Check the signature and scan lifecycle before mapping. The initial reset fault must be distinguished between an axis fault and a command fault.
 
 ## Inovance
 
-| Trừu tượng | Ánh xạ | Nguồn |
+| Abstraction | Mapping | Source |
 |---|---|---|
-| `AxEnable`, `AxResetExec`, `AxDone`, `AxErrorId` | cần manual motion/servo Inovance – chưa có trong kho | Chưa có doc_id xác nhận |
+| `AxEnable`, `AxResetExec`, `AxDone`, `AxErrorId` | Inovance motion/servo manual required - not available in the repository | No confirmed doc_id |
 
 ```st
-(* Chỉ biểu diễn hợp đồng ứng dụng; chưa triển khai adapter native. *)
+(* Represents the application contract only. Native adapter not yet implemented. *)
 VendorEnableRequest := AxEnable;
 VendorResetRequest := AxResetExec;
 ```

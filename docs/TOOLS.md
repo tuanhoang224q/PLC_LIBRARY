@@ -1,14 +1,14 @@
-# Công cụ pipeline (chuyển nguyên văn từ CLAUDE.md)
+# Pipeline tools (moved verbatim from CLAUDE.md)
 
-## Công cụ
-- `tools/plclib.py` – hàm dùng chung (đường dẫn, đọc/ghi registry an toàn, sha256, đường dẫn dài Windows).
-- `tools/ingest.py` – nhận file mới, giải nén ZIP, đăng ký, chống trùng. Chạy lại nhiều lần không làm lại.
-- `tools/extract.py` – GĐ 1: PDF → `10_processed/text/<group>/<doc_id>.md` + `.json` (NEW → EXTRACTED). Cần cài thêm `pymupdf4llm<2` để trích xuất Markdown. OCR trang scan dùng Tesseract 5.4+ và dữ liệu trong `tools/tessdata/` (eng, osd, vie, chi_sim, jpn).
-- `tools/extract_report.py` – báo cáo chất lượng trích xuất → `tracking/extract_report.csv`. `extract.py` cũng đọc .pptx/.docx (kể cả file Office mang đuôi .zip – `ingest.py` tự nhận diện, gói có status `OFFICE`).
-- `tools/classify.py` – GĐ 2.1: tự điền title/vendor/family/doc_type/doc_code/revision/lang, OLD_REV (lớp 2), đề xuất gần trùng → `tracking/near_dups.csv`; bảng rà soát → `tracking/classification_review.csv`.
-- `tools/apply_review.py` – GĐ 2.2: luật ưu tiên A/B/C + quyết định gần trùng + `tracking/classification_overrides.csv` (quyết định thủ công có lý do) → `CLASSIFIED`. Luôn chạy SAU `classify.py`; muốn sửa phân loại thì thêm dòng override rồi chạy lại, KHÔNG sửa tay registry.
-- `tools/status.py` – bảng tổng quan + kiểm tra nhất quán; `--todo <BƯỚC>` liệt kê file chờ xử lý.
+## Tools
+- `tools/plclib.py` – shared helpers (paths, safe registry read/write, sha256, Windows long paths).
+- `tools/ingest.py` – takes new files, unpacks ZIPs, registers them, de-duplicates. Safe to re-run; it does not redo finished work.
+- `tools/extract.py` – phase 1: PDF → `10_processed/text/<group>/<doc_id>.md` + `.json` (NEW → EXTRACTED). Needs `pymupdf4llm<2` for Markdown extraction. OCR of scanned pages uses Tesseract 5.4+ and the data in `tools/tessdata/` (eng, osd, vie, jpn; chi_sim is kept locally only, not in Git).
+- `tools/extract_report.py` – extraction quality report → `tracking/extract_report.csv`. `extract.py` also reads .pptx/.docx (including Office files with a .zip extension – `ingest.py` detects them; the package gets status `OFFICE`).
+- `tools/classify.py` – phase 2.1: auto-fills title/vendor/family/doc_type/doc_code/revision/lang, OLD_REV (layer 2), proposes near-duplicates → `tracking/near_dups.csv`; review table → `tracking/classification_review.csv`.
+- `tools/apply_review.py` – phase 2.2: priority rules A/B/C + near-duplicate decisions + `tracking/classification_overrides.csv` (manual decisions with reasons) → `CLASSIFIED`. Always run AFTER `classify.py`; to change a classification, add an override row and re-run; do NOT hand-edit the registry.
+- `tools/status.py` – overview table + consistency checks; `--brief` prints the session-start digest; `--todo <STEP>` lists files waiting for that step.
 
-## Cài đặt & dựng lại index sau clone
+## Setup and rebuilding the index after a clone
 
-Tạo môi trường Python rồi cài dependency lõi bằng `python -m pip install -r requirements.txt`. Khi chạy `tools/extract.py`, cài thêm `python -m pip install "pymupdf4llm<2"`. OCR cần cài Tesseract 5.4+ riêng và giữ dữ liệu ngôn ngữ trong `tools/tessdata/`; `pytest` và `tiktoken` chỉ cần cho kiểm thử và đo token tùy chọn. Sau khi clone đủ dữ liệu, dựng lại chỉ mục bằng `python tools/index_library.py --session Sxx --rebuild`.
+Create a Python environment and install the core dependencies with `python -m pip install -r requirements.txt`. For `tools/extract.py`, also run `python -m pip install "pymupdf4llm<2"`. OCR needs a separate Tesseract 5.4+ install and the language data kept in `tools/tessdata/`; `pytest` and `tiktoken` are only needed for tests and optional token counting. After cloning all data, rebuild the index with `python tools/index_library.py --session Sxx --rebuild`.

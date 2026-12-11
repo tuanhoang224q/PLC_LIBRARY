@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "profile": "analog_v1",
   "id": "ratio_blending_control",
-  "title": "Điều khiển pha trộn sơn theo tỷ lệ lưu lượng",
+  "title": "Paint blending control by flow ratio",
   "scan": {
     "execution": "top_to_bottom_immediate",
     "startup": "cold_nonretentive"
@@ -310,7 +310,7 @@
   "rungs": [
     {
       "id": "r01",
-      "comment": "Lỗi cảm biến Base.",
+      "comment": "Base sensor fault.",
       "action": {
         "kind": "coil",
         "target": "BaseFault",
@@ -347,7 +347,7 @@
     },
     {
       "id": "r02",
-      "comment": "Lỗi cảm biến Pigment.",
+      "comment": "Pigment sensor fault.",
       "action": {
         "kind": "coil",
         "target": "PigmentFault",
@@ -384,7 +384,7 @@
     },
     {
       "id": "r03",
-      "comment": "Reset cạnh lên khi khỏe.",
+      "comment": "Reset on rising edge when healthy.",
       "action": {
         "kind": "coil",
         "target": "ResetAllowed",
@@ -433,7 +433,7 @@
     },
     {
       "id": "r04",
-      "comment": "Xóa lỗi.",
+      "comment": "Clear fault.",
       "action": {
         "kind": "coil",
         "target": "Trip",
@@ -447,7 +447,7 @@
     },
     {
       "id": "r05",
-      "comment": "Chốt lỗi, ưu tiên SET.",
+      "comment": "Latch fault, SET priority.",
       "action": {
         "kind": "coil",
         "target": "Trip",
@@ -505,7 +505,7 @@
     },
     {
       "id": "r07",
-      "comment": "Tự giữ yêu cầu pha.",
+      "comment": "Latch blending request.",
       "action": {
         "kind": "coil",
         "target": "RunRequest",
@@ -554,7 +554,7 @@
     },
     {
       "id": "r08",
-      "comment": "Nhả Start khi khỏe.",
+      "comment": "Release Start when healthy.",
       "action": {
         "kind": "coil",
         "target": "Armed",
@@ -583,7 +583,7 @@
     },
     {
       "id": "r09",
-      "comment": "Nhớ Reset.",
+      "comment": "Store Reset state.",
       "action": {
         "kind": "coil",
         "target": "PrevReset",
@@ -597,7 +597,7 @@
     },
     {
       "id": "r10",
-      "comment": "Base hợp lệ và lớn hơn 5 L/phút.",
+      "comment": "Base valid and greater than 5 L/min.",
       "action": {
         "kind": "coil",
         "target": "BaseFlowOK",
@@ -625,7 +625,7 @@
     },
     {
       "id": "r11",
-      "comment": "Xác nhận Base liên tục 3 giây.",
+      "comment": "Confirm Base continuously for 3 seconds.",
       "action": {
         "kind": "ton",
         "instance": "BaseTimer",
@@ -649,7 +649,7 @@
     },
     {
       "id": "r12",
-      "comment": "Base đủ thời gian.",
+      "comment": "Base qualification time elapsed.",
       "action": {
         "kind": "coil",
         "target": "BaseReady",
@@ -663,7 +663,7 @@
     },
     {
       "id": "r13",
-      "comment": "Cho phép Pigment.",
+      "comment": "Enable Pigment.",
       "action": {
         "kind": "coil",
         "target": "PigmentPermit",
@@ -687,7 +687,7 @@
     },
     {
       "id": "r14",
-      "comment": "Hai phép đo hợp lệ, Base > 5.",
+      "comment": "Both measurements valid, Base > 5.",
       "action": {
         "kind": "coil",
         "target": "RatioValid",
@@ -711,7 +711,7 @@
     },
     {
       "id": "r15",
-      "comment": "Nhận tỷ lệ đặt.",
+      "comment": "Accept ratio setpoint.",
       "action": {
         "kind": "move",
         "dst": "RatioSet",
@@ -725,7 +725,7 @@
     },
     {
       "id": "r16",
-      "comment": "Tỷ lệ mặc định nếu đo không hợp lệ.",
+      "comment": "Default ratio if measurement is invalid.",
       "action": {
         "kind": "move",
         "dst": "RatioSet",
@@ -742,7 +742,7 @@
     },
     {
       "id": "r17",
-      "comment": "Kẹp tỷ lệ dưới.",
+      "comment": "Clamp ratio to lower limit.",
       "action": {
         "kind": "move",
         "dst": "RatioSet",
@@ -763,7 +763,7 @@
     },
     {
       "id": "r18",
-      "comment": "Kẹp tỷ lệ trên.",
+      "comment": "Clamp ratio to upper limit.",
       "action": {
         "kind": "move",
         "dst": "RatioSet",
@@ -784,7 +784,7 @@
     },
     {
       "id": "r19",
-      "comment": "SP = tỷ lệ nhân Base đo.",
+      "comment": "SP = ratio multiplied by measured Base.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -800,7 +800,7 @@
     },
     {
       "id": "r20",
-      "comment": "SP về 0 khi đo không hợp lệ.",
+      "comment": "SP returns to 0 when measurement is invalid.",
       "action": {
         "kind": "move",
         "dst": "PigmentSP",
@@ -817,7 +817,7 @@
     },
     {
       "id": "r21",
-      "comment": "Kẹp SP tối đa 30 L/phút.",
+      "comment": "Clamp SP to a maximum of 30 L/min.",
       "action": {
         "kind": "move",
         "dst": "PigmentSP",
@@ -868,7 +868,7 @@
     },
     {
       "id": "r23",
-      "comment": "Xóa tỷ lệ khi đo không hợp lệ.",
+      "comment": "Clear ratio when measurement is invalid.",
       "action": {
         "kind": "move",
         "dst": "ActualRatio",
@@ -885,7 +885,7 @@
     },
     {
       "id": "r24",
-      "comment": "Ngưỡng mở.",
+      "comment": "Opening threshold.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -904,7 +904,7 @@
     },
     {
       "id": "r25",
-      "comment": "Ngưỡng đóng.",
+      "comment": "Closing threshold.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -923,7 +923,7 @@
     },
     {
       "id": "r26",
-      "comment": "On/off có trễ.",
+      "comment": "On/off with hysteresis.",
       "action": {
         "kind": "coil",
         "target": "AutoValve",
@@ -974,7 +974,7 @@
     },
     {
       "id": "r27",
-      "comment": "Van Auto hoặc Manual, chung liên động.",
+      "comment": "Valve in Auto or Manual, with common interlocks.",
       "action": {
         "kind": "coil",
         "target": "PigmentValve",
@@ -1028,7 +1028,7 @@
     },
     {
       "id": "r28",
-      "comment": "Biên dưới tỷ lệ.",
+      "comment": "Lower ratio limit.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -1047,7 +1047,7 @@
     },
     {
       "id": "r29",
-      "comment": "Biên trên tỷ lệ.",
+      "comment": "Upper ratio limit.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -1066,7 +1066,7 @@
     },
     {
       "id": "r30",
-      "comment": "Lệch ngoài dung sai.",
+      "comment": "Deviation outside tolerance.",
       "action": {
         "kind": "coil",
         "target": "Deviation",
@@ -1102,7 +1102,7 @@
     },
     {
       "id": "r31",
-      "comment": "Lệch liên tục 10 giây.",
+      "comment": "Continuous deviation for 10 seconds.",
       "action": {
         "kind": "ton",
         "instance": "RatioTimer",
@@ -1116,7 +1116,7 @@
     },
     {
       "id": "r32",
-      "comment": "Cảnh báo lệch tỷ lệ.",
+      "comment": "Ratio deviation alarm.",
       "action": {
         "kind": "coil",
         "target": "RatioAlarm",
@@ -1130,7 +1130,7 @@
     },
     {
       "id": "r33",
-      "comment": "Đèn lỗi hoặc cảnh báo.",
+      "comment": "Fault or alarm indicator.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -1241,10 +1241,10 @@
     }
   ],
   "assumptions": [
-    "Sa bàn, hai lưu lượng REAL đã scale L/phút: Base 0..100, Pigment 0..60; adapter cấp bit chất lượng.",
-    "Base wild, van Pigment thường đóng, on/off có trễ ±0,5 L/phút.",
-    "Tỷ lệ 0,125..0,5; SP tối đa 30 L/phút; dung sai tỷ lệ 0,0625.",
-    "Scan 100 ms; Base > 5 liên tục 3 s; cảnh báo lệch 10 s.",
-    "Dừng khẩn và lỗi cảm biến chốt Trip; reset cạnh lên khi khỏe; mạch cứng độc lập."
+    "Training rig, two REAL flow rates scaled to L/min: Base 0..100, Pigment 0..60; adapter supplies quality bits.",
+    "Base wild, normally closed Pigment valve, on/off with hysteresis of ±0,5 L/min.",
+    "Ratio 0,125..0,5; maximum SP 30 L/min; ratio tolerance 0,0625.",
+    "Scan 100 ms; Base > 5 continuously for 3 s; deviation alarm after 10 s.",
+    "Emergency stop and sensor faults latch Trip; reset on rising edge when healthy; independent hardwired circuit."
   ]
 }

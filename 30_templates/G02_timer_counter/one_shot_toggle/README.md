@@ -1,74 +1,74 @@
-# Một nút nhấn đảo trạng thái đèn (one-shot toggle)
+# Single pushbutton light state toggle (one-shot toggle)
 
-`one_shot_toggle` · GĐ 6.2 nhóm timer/counter · profile `core_scan_v1` · trạng thái `software_checked`
+`one_shot_toggle` · phase 6.2 timer/counter group · profile `core_scan_v1` · status `software_checked`
 
-## Dùng cho
-Đèn chiếu sáng, đèn báo hoặc tải không nguy hiểm điều khiển bằng một nút nhấn.
+## Use cases
+Lighting, indicator lamps, or non-hazardous loads controlled by a single pushbutton.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U | Ghi chú |
+| Variable | Type | Role | FX3U | Notes |
 |---|---|---|---|---|
-| PushPB | BOOL | Input | X000 | Nút nhấn NO |
-| Pulse | BOOL | Nội bộ | M0 | Xung một scan ở cạnh lên |
-| InPrev | BOOL | Nội bộ | M1 | Giá trị input đã quan sát |
-| Light | BOOL | Output | Y000 | Lệnh đèn |
+| PushPB | BOOL | Input | X000 | NO pushbutton |
+| Pulse | BOOL | Internal | M0 | One-scan pulse on rising edge |
+| InPrev | BOOL | Internal | M1 | Observed input value |
+| Light | BOOL | Output | Y000 | Light command |
 
-## Hoạt động
-- Cạnh FALSE → TRUE tạo Pulse đúng một scan trước khi cập nhật InPrev.
-- Pulse TRUE → đảo Light; Pulse FALSE → giữ trạng thái. Nhả nút chỉ cho phép nhận cạnh mới, không đảo Light.
+## Operation
+- A FALSE → TRUE edge generates Pulse for exactly one scan before updating InPrev.
+- Pulse TRUE → toggle Light; Pulse FALSE → retain state. Releasing the button only enables detection of a new edge and does not toggle Light.
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Ghi chú |
+| Rung | Action | Condition / input | Notes |
 |---|---|---|---|
-| r1 | OUT Pulse | `(PushPB AND NOT InPrev)` | Phát hiện cạnh lên bằng input hiện tại và bit nhớ scan trước. |
-| r2 | OUT InPrev | `PushPB` | Cập nhật bộ nhớ sau khi tính Pulse. |
-| r3 | OUT Light | `((Pulse AND NOT Light) OR (NOT Pulse AND Light))` | Đảo Light nếu Pulse; giữ Light nếu không có Pulse. |
+| r1 | OUT Pulse | `(PushPB AND NOT InPrev)` | Detect rising edge using the current input and previous-scan memory bit. |
+| r2 | OUT InPrev | `PushPB` | Update memory after evaluating Pulse. |
+| r3 | OUT Light | `((Pulse AND NOT Light) OR (NOT Pulse AND Light))` | Toggle Light if Pulse is active; retain Light if Pulse is inactive. |
 
-## Đấu nối và an toàn
-- Nút nhấn NO → X000; Y000 cấp đèn qua phần tử đóng cắt phù hợp điện áp và dòng.
-- Không dùng mẫu toggle làm chức năng E-Stop hoặc cho phép tự khởi động máy nguy hiểm. E-Stop phải dùng mạch cứng an toàn độc lập.
+## Wiring and safety
+- NO pushbutton → X000; Y000 powers the lamp through a switching device suitable for the voltage and current.
+- Do not use the toggle template as an E-Stop function or to enable automatic startup of hazardous machinery. E-Stop must use an independent hardwired safety circuit.
 
-## Giả định
-- Thiết kế nội bộ dựa trên ví dụ ALT và bit phụ trong manual FX3.
-- Cold start Light, InPrev và Pulse đều FALSE. Nếu nút đã giữ ở scan đầu, coi là một lần nhấn.
-- Profile không có lệnh cạnh độc lập hoặc XOR; dùng bit nhớ và hai nhánh series/parallel, một coil normal duy nhất cho Light.
-- Không lọc dội tiếp điểm. Cạnh phải được PLC quan sát; xung ngắn giữa hai scan có thể bị bỏ qua. Dùng lọc input hoặc debounce thích hợp khi triển khai.
-- Không dùng timer/counter, trạng thái không lưu qua mất nguồn.
+## Assumptions
+- Internal design based on the ALT and auxiliary bit example in the FX3 manual.
+- At Cold start, Light, InPrev and Pulse are all FALSE. If the button is already held in the first scan, treat it as a press.
+- Profile has no dedicated edge instruction or XOR; use a memory bit and two series/parallel branches, with a single normal coil for Light.
+- No contact bounce filtering. The edge must be observed by the PLC; short pulses between two scans may be missed. Use appropriate input filtering or debounce when implementing.
+- No timer/counter is used; state is not retained across power loss.
 
-### Lệnh riêng trên PLC đích
-- FX3U: dùng ALTP Y000 trực tiếp trên cạnh lên X000 hoặc PLS M0 rồi ALT Y000 với M0 là điều kiện. ALT liên tục sẽ đảo mỗi scan nếu giữ nút (42ccf0ec3a21 tr.213–214, 413–414). FX5 hỗ trợ PLS và ALTP (31932c6bc71b tr.158–159, 163–164).
-- IEC/CODESYS dùng R_TRIG(CLK := PushPB), rồi đảo Light khi Q TRUE; Siemens dùng R_TRIG với instance DB riêng (63b123cc9026 tr.38–39; 2858fe1bb0a9 tr.199–200). Gọi mỗi scan, kiểm tra khởi tạo/retention.
+### Dedicated instructions on the target PLC
+- FX3U: use ALTP Y000 directly on the rising edge of X000 or PLS M0 followed by ALT Y000 with M0 as the condition. Continuous ALT will toggle every scan if the button is held (42ccf0ec3a21 pp.213–214, 413–414). FX5 supports PLS and ALTP (31932c6bc71b pp.158–159, 163–164).
+- IEC/CODESYS uses R_TRIG(CLK := PushPB), then toggles Light when Q is TRUE; Siemens uses R_TRIG with a separate instance DB (63b123cc9026 pp.38–39; 2858fe1bb0a9 pp.199–200). Call every scan, verify initialization/retention.
 
 ## File
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| program.ladder.json | Nguồn chuẩn Ladder-IR 1.0; sửa file này rồi export lại. |
+| program.ladder.json | Canonical Ladder-IR 1.0 source; edit this file and export again. |
 | program.st | ST, profile CODESYS Standard |
-| program.fx3u.il | Mnemonic FX3U để nhập vào GX Works |
+| program.fx3u.il | FX3U Mnemonic for import into GX Works |
 | program.plcopen.xml | PLCopen XML LD (TC6 2.01) cho CODESYS |
-| siemens_lad.md | Mô tả network LAD để dựng trong TIA Portal |
-| testcases.json | Kịch bản scan và bất biến |
+| siemens_lad.md | LAD network description for implementation in TIA Portal |
+| testcases.json | Scan scenarios and invariants |
 
-Sinh lại sau khi sửa: `python tools/ladder_ir.py export 30_templates/G02_timer_counter/one_shot_toggle/program.ladder.json --out 30_templates/G02_timer_counter/one_shot_toggle`
+Regenerate after editing: `python tools/ladder_ir.py export 30_templates/G02_timer_counter/one_shot_toggle/program.ladder.json --out 30_templates/G02_timer_counter/one_shot_toggle`
 
-## Kiểm thử
+## Testing
 
-3 kịch bản, 83 scan; bất biến mỗi scan: `NOT (Pulse AND NOT PushPB)`, `NOT (PushPB AND NOT InPrev)`, `NOT (InPrev AND NOT PushPB)`.
-- giữ nút 20 scan chỉ đổi một lần, nhả rồi nhấn lại
-- cold start không nhấn và ba cạnh liên tiếp
-- cold start lần mới khi nút giữ, nhả không đảo
+3 scenarios, 83 scans; invariants for each scan: `NOT (Pulse AND NOT PushPB)`, `NOT (PushPB AND NOT InPrev)`, `NOT (InPrev AND NOT PushPB)`.
+- hold the button for 20 scans with only one toggle, release and press again
+- cold start with no press and three consecutive edges
+- new cold start with the button held, release without toggling
 
-Chạy: `python tools/evaluate_templates.py --group G02_timer_counter --only one_shot_toggle --no-report`.
-Chưa nhập/biên dịch trong GX Works, CODESYS, TIA Portal và chưa chạy trên PLC thật.
+Run: `python tools/evaluate_templates.py --group G02_timer_counter --only one_shot_toggle --no-report`.
+Not yet entered/compiled in GX Works, CODESYS, or TIA Portal, or run on a physical PLC.
 
-## Nguồn
-- 42ccf0ec3a21, tr.185–193: Tiếp điểm NO/NC và coil OUT.
-- 42ccf0ec3a21, tr.213–214: PLS phát xung một scan ở cạnh lên.
-- 42ccf0ec3a21, tr.413–414: ALT/ALTP và ví dụ đảo trạng thái bằng bit M, nút nhấn.
-- 63b123cc9026, tr.38–39: IEC R_TRIG với Q := CLK AND NOT M, sau đó M := CLK.
-- 2858fe1bb0a9, tr.199–200: Siemens R_TRIG, bộ nhớ cạnh trong DB.
+## Sources
+- 42ccf0ec3a21, pp.185–193: NO/NC contacts and OUT coil.
+- 42ccf0ec3a21, pp.213–214: PLS generates a one-scan pulse on the rising edge.
+- 42ccf0ec3a21, pp.413–414: ALT/ALTP and an example of toggling the state using an M bit and a pushbutton.
+- 63b123cc9026, pp.38–39: IEC R_TRIG with Q := CLK AND NOT M, then M := CLK.
+- 2858fe1bb0a9, pp.199–200: Siemens R_TRIG, edge memory in DB.
 - 31932c6bc71b, tr.158–159: FX5 PLS.
 - 31932c6bc71b, tr.163–164: FX5 ALT/ALTP.

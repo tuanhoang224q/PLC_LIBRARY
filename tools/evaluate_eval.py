@@ -1,7 +1,7 @@
 """Phase 7.0 - grade the PLC_LIBRARY eval suite.
 
 Three parts:
-  1. Validate the gold dataset: record IDs, memory regions, doc_id and pages exist; Vietnamese/paraphrase proportions.
+  1. Validate the gold dataset: record IDs, memory regions, doc_id and pages exist; paraphrase proportion (library is English-only since 3B).
   2. Retrieval: run checks through the same code as the MCP server (mcp_server.call_tool).
        literal  = use the original question terms (measure raw retrieval, Phase 3.1 decision)
        assisted = literal passes, OR translated checks pass (model translates into manual terminology)
@@ -72,8 +72,6 @@ def validate_gold(items: list[dict]) -> list[str]:
     para = sum(it['style'] == 'paraphrase' for it in items) / n
     if not 30 <= n <= 150:  # Phase 7.2: dataset expanded to 150 questions
         errs.append(f'question count {n} outside 30–150')
-    if vi < 0.30:
-        errs.append(f'Vietnamese {vi:.0%} < 30%')
     if para < 0.20:
         errs.append(f'paraphrase {para:.0%} < 20%')
     return errs
@@ -141,14 +139,14 @@ def summarize(rows: list[dict]) -> dict:
             'assisted': round(sum(r['assisted'] for r in rows) / n, 3) if n else None}
 
 
-# Policy since S19: users ask in Vietnamese and agents search using English terms/mnemonics
+# Policy since 3B: the library is English-only; agents translate user questions and search in English
 # (plc-programming skill). The primary metric is 'assisted'; 'literal' is retained for monitoring.
 PRIMARY = 'assisted'
 
 
 def decide_3_1(agg: dict, metric: str = PRIMARY) -> dict:
     kw = agg['style=keyword'][metric]
-    weak = {k: agg[k][metric] for k in ('lang=vi', 'style=paraphrase')}
+    weak = {k: agg[k][metric] for k in ('lang=vi', 'style=paraphrase') if agg.get(k, {}).get('n')}
     reasons = [f'{k} {metric} {v:.0%} < {THRESHOLD:.0%}' for k, v in weak.items() if v < THRESHOLD]
     reasons += [f'{k} trails keyword ({kw:.0%}) by ≥ {GAP:.0%}' for k, v in weak.items() if kw - v >= GAP]
     return {'metric': metric, 'needed': bool(reasons), 'reasons': reasons}
@@ -213,7 +211,8 @@ def main() -> int:
     agg = aggregate(rows, 'literal')
     print(f'\n{"group":28} {"n":>3} {"literal":>8} {"assisted":>9}')
     for k, v in agg.items():
-        print(f'{k:28} {v["n"]:>3} {v["literal"]:>8.0%} {v["assisted"]:>9.0%}')
+        if v['n']:
+            print(f'{k:28} {v["n"]:>3} {v["literal"]:>8.0%} {v["assisted"]:>9.0%}')
     fails = [r for r in rows if not r['literal']]
     print(f'\nLiteral failures ({len(fails)}):')
     for r in fails:
@@ -231,14 +230,15 @@ def main() -> int:
     if args.answers:
         report['answers'] = grade_answers(items, json.loads(args.answers.read_text(encoding='utf-8')))
         print(f"\nAnswer grading: {report['answers']['n']} questions, mean score {report['answers']['mean']}")
-    base_path = ROOT / 'tracking/eval_baseline.json'
+    sfx = '_en' if str(args.eval).endswith('_en.json') else ''
+    base_path = ROOT / f'tracking/eval_baseline{sfx}.json'
     if not args.baseline and base_path.exists():
         base = json.loads(base_path.read_text(encoding='utf-8'))['summary']
         print('\nCompared with baseline (literal):')
         for k in ('all', 'lang=vi', 'style=paraphrase'):
             if k in base:
                 print(f"  {k:20} {base[k]['literal']:.0%} → {agg[k]['literal']:.0%}")
-    out = base_path if args.baseline else ROOT / 'tracking/eval_last.json'
+    out = base_path if args.baseline else ROOT / f'tracking/eval_last{sfx}.json'
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'\nWrote {out.relative_to(ROOT).as_posix()}')
     return 0

@@ -1,28 +1,28 @@
-# G10_textbook_projects – Dự án mẫu từ giáo trình (GĐ 6.10, S44)
+# G10_textbook_projects – Textbook-based sample projects (phase 6.10, S44)
 
-5 dự án sa bàn lấy ý tưởng từ giáo trình trong `00_raw/20_TEXTBOOKS/`: PLC Handbook của AutomationDirect (`6a68d631c972` tr.36–45) và Lessons In Industrial Instrumentation v2.33 (`22256a8f4e25` tr.747, 795–796, 851–857, 2533–2551; CC BY). Sách chỉ mô tả khái niệm và ví dụ ngắn, không có chương trình Ladder. Mỗi mẫu là thiết kế mới theo quy ước repo. Mục "Phần thiết kế thêm ngoài sách" trong README từng mẫu ghi những gì sách không nói mà thiết kế bổ sung (ngưỡng, thời gian, khoá liên động, mã lỗi).
+5 training rig projects inspired by textbooks in `00_raw/20_TEXTBOOKS/`: AutomationDirect PLC Handbook (`6a68d631c972` pp.36–45) and Lessons In Industrial Instrumentation v2.33 (`22256a8f4e25` pp.747, 795–796, 851–857, 2533–2551; CC BY). The books only describe concepts and brief examples, without Ladder programs. Each template is a new design following repo conventions. The "Additional design beyond the textbook" section in each template README documents design additions not covered by the books (thresholds, timing, interlocks, error codes).
 
-Mức kiểm chứng là **software_checked**: mô hình ST + FX3U IL, XSD PLCopen TC6 2.01 và đột biến hệ thống. Chưa import hay build trong GX Works/TIA/CODESYS, chưa chạy PLC thật. Không phải chương trình an toàn.
+Verification level is **software_checked**: ST + FX3U IL models, PLCopen TC6 2.01 XSD and systematic mutation testing. Not yet imported or built in GX Works/TIA/CODESYS or run on actual PLCs. Not a safety program.
 
-## Danh sách mẫu
+## Template list
 
-| Mẫu | Nguồn (doc_id, trang PDF) | Profile | Rung / ca | Nội dung chính |
+| Template | Source (doc_id, PDF pages) | Profile | Rungs / cases | Main content |
 |---|---|---|---|---|
-| [motor_starter_permissive_reversing](motor_starter_permissive_reversing/README.md) | Handbook `6a68d631c972` tr.43–45; Lessons `22256a8f4e25` tr.747 | core_scan_v1 | 33 / 35 | Khởi động motor đảo chiều theo chuỗi permissive của sách: E-stop, Stop, quá tải, cầu dao, chiều ngược, coast-down 5 s, còi cảnh báo 3 s trước khi chạy, giám sát phản hồi contactor 1 s |
-| [ultrasonic_hopper_level_station](ultrasonic_hopper_level_station/README.md) | Handbook `6a68d631c972` tr.36–42 | analog_v1 | 38 / 26 | Phễu chứa đo bằng cảm biến siêu âm 4–20 mA: scale khoảng cách → độ đầy %, lọc, cảnh báo thấp/cao có trễ, trip quá đầy, mất tín hiệu, cấp liệu Auto/Manual |
-| [trash_rack_screen_cleaner](trash_rack_screen_cleaner/README.md) | Lessons `22256a8f4e25` tr.795–796 (12.1), 851–857 (12.4) | core_scan_v1 | 37 / 21 | Làm sạch lưới chắn rác nước thải: Off/Hand/Auto, khởi động theo chênh mức hoặc hẹn giờ, băng tải trước cào, đếm xung hành trình, giám sát kẹt, chạy lại tối đa 3 lần rồi báo nghẽn |
-| [cascade_temp_flow_control](cascade_temp_flow_control/README.md) | Lessons `22256a8f4e25` tr.2533–2541 (31.2) | analog_v1 | 56 / 25 | Cascade nhiệt độ (master) → lưu lượng (slave): hai PI với Ts riêng, Local/Cascade/Manual, chuyển chế độ không giật, anti-windup, lỗi cảm biến, trip cao-cao |
-| [ratio_blending_control](ratio_blending_control/README.md) | Lessons `22256a8f4e25` tr.2541–2551 (31.3–31.4) | analog_v1 | 33 / 20 | Điều khiển tỷ lệ pigment/base: SP pigment = tỷ lệ × lưu lượng base đo được, kẹp giới hạn, chỉ chạy khi base ổn định, cảnh báo lệch tỷ lệ, lỗi cảm biến |
+| [motor_starter_permissive_reversing](motor_starter_permissive_reversing/README.md) | Handbook `6a68d631c972` pp.43–45; Lessons `22256a8f4e25` p.747 | core_scan_v1 | 33 / 35 | Reversing motor starter following the textbook permissive sequence: E-stop, Stop, overload, circuit breaker, opposite direction, coast-down 5 s, warning horn 3 s before running, contactor feedback monitoring 1 s |
+| [ultrasonic_hopper_level_station](ultrasonic_hopper_level_station/README.md) | Handbook `6a68d631c972` pp.36–42 | analog_v1 | 38 / 26 | Hopper level measurement using a 4–20 mA ultrasonic sensor: scale distance → fill %, filtering, delayed low/high alarms, overfill trip, signal loss, Auto/Manual feeding |
+| [trash_rack_screen_cleaner](trash_rack_screen_cleaner/README.md) | Lessons `22256a8f4e25` pp.795–796 (12.1), 851–857 (12.4) | core_scan_v1 | 37 / 21 | Wastewater trash rack cleaning: Off/Hand/Auto, start on level differential or timer, conveyor before rake, count stroke pulses, jam monitoring, retry up to 3 times before issuing a clog alarm |
+| [cascade_temp_flow_control](cascade_temp_flow_control/README.md) | Lessons `22256a8f4e25` pp.2533–2541 (31.2) | analog_v1 | 56 / 25 | Temperature (master) → flow (slave) Cascade: two PI controllers with separate Ts, Local/Cascade/Manual, bumpless mode transfer, anti-windup, sensor fault, high-high trip |
+| [ratio_blending_control](ratio_blending_control/README.md) | Lessons `22256a8f4e25` pp.2541–2551 (31.3–31.4) | analog_v1 | 33 / 20 | Pigment/base ratio control: SP pigment = ratio × measured base flow, limit clamping, run only when base is stable, ratio deviation alarm, sensor fault |
 
-## Quy ước chung
+## General conventions
 
-- StopOK/EStopOK/OverloadOK TRUE khi khoẻ. Dừng ưu tiên; sau lỗi phải Reset theo cạnh rồi Start lại. E-Stop và mạch an toàn là phần cứng độc lập.
-- Mẫu analog: mọi DIV có EN chặn mẫu số 0, không dùng REAL EQ/NE. Thời gian lấy mẫu PI hiệu dụng ghi trong README. PI là mẫu học; thiết bị thật dùng PID_Compact / FNC88.
-- Khoá chéo và MasterEnable được giữ lặp ngay tại coil tải theo quy ước repo. Vì vậy một số đột biến lọt là tương đương có chủ ý; lý do từng cái nằm trong README mẫu và `tracking/s44_review_sample.json`.
-- Dải raw, thang đo và địa chỉ I/O là giả định hoặc đề xuất, README từng mẫu nói rõ.
-- Chỉ sửa `program.ladder.json`, rồi chạy `python tools/ladder_ir.py export <json> --out <thư mục>`. `vendor_project.md` viết tay.
+- StopOK/EStopOK/OverloadOK TRUE when healthy. Stop takes priority; after a fault, Reset on an edge and then Start again. E-Stop and the safety circuit are independent hardware.
+- Analog templates: all DIV operations have EN to prevent a denominator of 0; no REAL EQ/NE. Effective PI sampling time is documented in README. PI is an educational example; actual equipment uses PID_Compact / FNC88.
+- Cross-interlocks and MasterEnable are repeated directly at the load coil according to repo conventions. Therefore, some surviving mutations are intentionally equivalent; the reason for each is documented in the template README and `tracking/s44_review_sample.json`.
+- Raw ranges, measurement scales and I/O addresses are assumptions or proposals, as specified in each template README.
+- Edit only `program.ladder.json`, then run `python tools/ladder_ir.py export <json> --out <folder>`. `vendor_project.md` is written manually.
 
-## Kiểm tra
+## Verification
 
 ```
 python tools/evaluate_templates.py --group G10_textbook_projects
@@ -31,9 +31,9 @@ python tools/mutate_templates.py --group G10_textbook_projects --all --targets "
 python tools/plc_lint.py --all-templates
 ```
 
-Kết quả S44 (Claude tự đo lại):
+S44 results (independently remeasured by Claude):
 
-- evaluate: 244 kiểm tra đạt.
+- evaluate: 244 checks passed.
 - XSD: 5/5.
-- lint: 0 error; 1 warning L003 (cờ khởi tạo `Initialized` của ultrasonic_hopper_level_station, cố ý).
-- Đột biến: motor_starter_permissive_reversing 63/70, ultrasonic_hopper_level_station 30/31, trash_rack_screen_cleaner 35/40, cascade_temp_flow_control 27/28, ratio_blending_control 25/26.
+- lint: 0 error; 1 warning L003 (the `Initialized` initialization flag of ultrasonic_hopper_level_station, intentional).
+- Mutations: motor_starter_permissive_reversing 63/70, ultrasonic_hopper_level_station 30/31, trash_rack_screen_cleaner 35/40, cascade_temp_flow_control 27/28, ratio_blending_control 25/26.

@@ -1,25 +1,25 @@
-# 50_eval – Bộ kiểm thử PLC_LIBRARY
+# 50_eval – PLC_LIBRARY test suite
 
-`eval_v0.json` (GĐ 7.0, S18) có 44 câu: 29 câu tiếng Việt, 14 câu diễn đạt theo ý. Chia 5 nhóm: instruction 15, address 11, cross 8, manual 3, code 7.
+`eval_v0.json` (phase 7.0, S18) contains 44 questions: 29 Vietnamese questions, 14 paraphrased questions. Divided into 5 groups: instruction 15, address 11, cross 8, manual 3, code 7.
 
-## Cấu trúc một câu
-| Trường | Ý nghĩa |
+## Question structure
+| Field | Meaning |
 |---|---|
-| `question`, `answer` | Câu hỏi và đáp án chuẩn |
-| `sources` | `doc_id` + trang PDF (1-based) của đáp án |
-| `facts` | Các ý bắt buộc. Mỗi nhóm là danh sách cách viết tương đương; ý ≤ 3 ký tự phải khớp nguyên từ |
-| `code` | Với nhóm code: yêu cầu có ST và/hoặc Ladder |
-| `checks` | Lệnh gọi MCP mô phỏng người hỏi. `as=literal`: dùng nguyên từ của câu hỏi. `as=translated`: từ khóa tiếng Anh hoặc mnemonic như model sẽ tự dịch |
+| `question`, `answer` | Question and reference answer |
+| `sources` | `doc_id` + PDF page (1-based) of the answer |
+| `facts` | Required points. Each group lists equivalent wordings; points ≤ 3 characters must match whole words |
+| `code` | For the code group: ST and/or Ladder required |
+| `checks` | MCP calls simulating the questioner. `as=literal`: use the exact words of the question. `as=translated`: English keywords or mnemonic as the model would translate them |
 
-## Chạy
+## Run
 ```
-python tools/evaluate_eval.py                      # kiểm gold + truy xuất → tracking/eval_last.json, so với baseline
-python tools/evaluate_eval.py --baseline --session Sxx   # ghi tracking/eval_baseline.json (chỉ khi chốt mốc mới)
-python tools/evaluate_eval.py --answers a.json     # chấm câu trả lời end-to-end {id: "text"}
+python tools/evaluate_eval.py                      # check gold + retrieval → tracking/eval_last.json, compare with baseline
+python tools/evaluate_eval.py --baseline --session Sxx   # write tracking/eval_baseline.json (only when finalizing a new milestone)
+python tools/evaluate_eval.py --answers a.json     # score end-to-end answers {id: "text"}
 ```
-- `literal` đo khả năng tìm kiếm thô. `assisted` tính là đạt nếu literal đạt hoặc các check translated đạt.
-- Chấm end-to-end gồm: tỉ lệ facts, có trích `doc_id` nguồn, có ST/Ladder (nhóm code). Đây là chấm tự động thô; câu code vẫn cần người duyệt logic và an toàn.
+- `literal` measures raw search capability. `assisted` passes if literal passes or the translated checks pass.
+- End-to-end scoring includes: facts coverage, citation of source `doc_id`, presence of ST/Ladder (code group). This is coarse automated scoring; code questions still require human review of logic and safety.
 
-## Quy tắc
-- Không sửa đáp án để "làm đẹp" điểm. Đổi bộ đề thì tăng `version` và ghi baseline mới kèm lý do trong SESSION_LOG.
-- Thêm câu mới phải có nguồn kiểm chứng được. Script từ chối bộ đề có doc_id, trang, id bản ghi hay vùng nhớ không tồn tại.
+## Rules
+- Do not modify answers to "improve" scores. When changing the question set, increment `version` and record a new baseline with the reason in SESSION_LOG.
+- New questions must have verifiable sources. The script rejects question sets containing nonexistent doc_id, pages, record IDs, or memory areas.

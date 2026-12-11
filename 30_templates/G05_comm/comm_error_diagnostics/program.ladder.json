@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "comm_error_diagnostics",
-  "title": "Chẩn đoán lỗi driver Modbus chuẩn hóa",
+  "title": "Standardized Modbus driver error diagnostics",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -667,7 +667,7 @@
     },
     {
       "id": "r17",
-      "comment": "Tăng bão hòa TotalErrors",
+      "comment": "Increment TotalErrors with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -700,7 +700,7 @@
     },
     {
       "id": "r18",
-      "comment": "Tăng bão hòa ExceptionCount",
+      "comment": "Increment ExceptionCount with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -733,7 +733,7 @@
     },
     {
       "id": "r19",
-      "comment": "Tăng bão hòa TimeoutCount",
+      "comment": "Increment TimeoutCount with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -766,7 +766,7 @@
     },
     {
       "id": "r20",
-      "comment": "Tăng bão hòa FrameCount",
+      "comment": "Increment FrameCount with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -799,7 +799,7 @@
     },
     {
       "id": "r21",
-      "comment": "Tăng bão hòa ConfigCount",
+      "comment": "Increment ConfigCount with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -832,7 +832,7 @@
     },
     {
       "id": "r22",
-      "comment": "Tăng bão hòa UnknownCount",
+      "comment": "Increment UnknownCount with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -865,7 +865,7 @@
     },
     {
       "id": "r23",
-      "comment": "Tăng bão hòa ConsecErr",
+      "comment": "Increment ConsecErr with saturation",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -982,7 +982,7 @@
     },
     {
       "id": "r29",
-      "comment": "Reset cạnh lên xóa TotalErrors",
+      "comment": "Rising edge of Reset clears TotalErrors",
       "action": {
         "kind": "move",
         "src": {
@@ -999,7 +999,7 @@
     },
     {
       "id": "r30",
-      "comment": "Reset cạnh lên xóa ExceptionCount",
+      "comment": "Rising edge of Reset clears ExceptionCount",
       "action": {
         "kind": "move",
         "src": {
@@ -1016,7 +1016,7 @@
     },
     {
       "id": "r31",
-      "comment": "Reset cạnh lên xóa TimeoutCount",
+      "comment": "Rising edge of Reset clears TimeoutCount",
       "action": {
         "kind": "move",
         "src": {
@@ -1033,7 +1033,7 @@
     },
     {
       "id": "r32",
-      "comment": "Reset cạnh lên xóa FrameCount",
+      "comment": "Rising edge of Reset clears FrameCount",
       "action": {
         "kind": "move",
         "src": {
@@ -1050,7 +1050,7 @@
     },
     {
       "id": "r33",
-      "comment": "Reset cạnh lên xóa ConfigCount",
+      "comment": "Rising edge of Reset clears ConfigCount",
       "action": {
         "kind": "move",
         "src": {
@@ -1067,7 +1067,7 @@
     },
     {
       "id": "r34",
-      "comment": "Reset cạnh lên xóa UnknownCount",
+      "comment": "Rising edge of Reset clears UnknownCount",
       "action": {
         "kind": "move",
         "src": {
@@ -1084,7 +1084,7 @@
     },
     {
       "id": "r35",
-      "comment": "Reset cạnh lên xóa ConsecErr",
+      "comment": "Rising edge of Reset clears ConsecErr",
       "action": {
         "kind": "move",
         "src": {
@@ -1101,7 +1101,7 @@
     },
     {
       "id": "r36",
-      "comment": "Reset cạnh lên xóa LastErrClass",
+      "comment": "Rising edge of Reset clears LastErrClass",
       "action": {
         "kind": "move",
         "src": {
@@ -1183,9 +1183,9 @@
     }
   ],
   "assumptions": [
-    "Mô phỏng tầng ứng dụng, driver chuẩn hóa ErrClass trước khi gọi mẫu.",
-    "DrvError và DrvDone kéo dài một scan và độc quyền; nếu cùng TRUE thì Done ưu tiên.",
-    "ResetPB cạnh lên ưu tiên, Enable FALSE bỏ qua sự kiện mới nhưng cập nhật bộ nhớ cạnh.",
-    "Bộ đếm INT bão hòa 32767, ConfigAlarm chốt đến ResetPB."
+    "Application-layer simulation, driver normalizes ErrClass before calling the example.",
+    "DrvError and DrvDone last one scan and are mutually exclusive; if both are TRUE, Done takes priority.",
+    "Rising edge of ResetPB takes priority, Enable FALSE ignores new events but updates edge memory.",
+    "INT counter saturates at 32767, ConfigAlarm is latched until ResetPB."
   ]
 }

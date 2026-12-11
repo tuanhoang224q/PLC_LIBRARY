@@ -1,87 +1,87 @@
-# Chuẩn đặt tên
+# Naming conventions
 
-Mức kiểm chứng của bộ quy tắc: tối đa **software_checked**. Xem [README](README.md) để biết mức ưu tiên và phạm vi.
+Verification level of the rule set: at most **software_checked**. See [README](README.md) for priority and scope.
 
-## N-01 — Identifier hợp lệ
+## N-01 — Valid identifier
 
-- **Mức:** MUST
-- **Quy tắc:** Dùng chữ ASCII, chữ số và underscore; bắt đầu bằng chữ hoặc underscore, không phân biệt hoa thường khi kiểm trùng; tránh từ khóa target.
-- **Lý do:** IEC quy định identifier và tính không phân biệt hoa thường.
-- **Nguồn:** 63b123cc9026, trang PDF 6
-- **Kiểm:** manual — Đối chiếu khai báo và từ khóa hãng
+- **Level:** MUST
+- **Rule:** Use ASCII letters, digits and underscores; start with a letter or underscore, check for duplicates case-insensitively; avoid target keywords.
+- **Rationale:** IEC specifies identifiers and case insensitivity.
+- **Source:** 63b123cc9026, PDF p. 6
+- **Check:** manual — Compare declarations against vendor keywords
 
-## N-02 — Tên theo vai trò
+## N-02 — Role-based naming
 
-- **Mức:** SHOULD
-- **Quy tắc:** Dùng PascalCase mô tả chức năng; input như StartPB, StopOK, output như RunLamp, internal như MasterEnable. Không bắt buộc tiền tố I_/Q_ vì role và bindings phân biệt I/O.
-- **Lý do:** Giữ tương thích cách đặt tên đã dùng.
-- **Nguồn:** repo_convention — [G01_basic/motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md)
-- **Kiểm:** manual — Tên và role phù hợp
+- **Level:** SHOULD
+- **Rule:** Use PascalCase to describe functions; input such as StartPB, StopOK, output such as RunLamp, internal such as MasterEnable. The I_/Q_ prefixes are optional because role and bindings distinguish I/O.
+- **Rationale:** Maintain compatibility with existing naming conventions.
+- **Source:** repo_convention — [G01_basic/motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md)
+- **Check:** manual — Appropriate names and role
 
-## N-03 — Hậu tố trạng thái
+## N-03 — Status suffixes
 
-- **Mức:** MUST
-- **Quy tắc:** OK nghĩa là điều kiện khỏe/hợp lệ TRUE; Fault/Alarm nghĩa là lỗi TRUE. Req/Cmd là yêu cầu/lệnh, không phải phản hồi; nêu rõ mức hoặc xung.
-- **Lý do:** Ngăn đảo cực tính và nhầm lệnh với phản hồi.
-- **Nguồn:** repo_convention — [G05_comm/slave_command_handshake](../30_templates/G05_comm/slave_command_handshake/README.md)
-- **Kiểm:** manual — Bảng I/O và hợp đồng handshake
+- **Level:** MUST
+- **Rule:** OK means a healthy/valid condition is TRUE; Fault/Alarm means a fault is TRUE. Req/Cmd indicates a request/command rather than feedback; specify level or pulse.
+- **Rationale:** Prevent polarity reversal and confusion between commands and feedback.
+- **Source:** repo_convention — [G05_comm/slave_command_handshake](../30_templates/G05_comm/slave_command_handshake/README.md)
+- **Check:** manual — I/O table and handshake contract
 
-## N-04 — Timer và counter có tên nghiệp vụ
+## N-04 — Timer and counter names based on function
 
-- **Mức:** SHOULD
-- **Quy tắc:** Tên instance theo chức năng: FillTimer, Watchdog, Count, Attempts; ưu tiên tên rõ hơn T0/C0 trong logic symbolic.
-- **Lý do:** Instance có trạng thái riêng và dễ truy vết.
-- **Nguồn:** repo_convention — [G02_timer_counter/jam_watchdog](../30_templates/G02_timer_counter/jam_watchdog/README.md)
-- **Kiểm:** manual — Tên instance và chức năng
+- **Level:** SHOULD
+- **Rule:** Name instances by function: FillTimer, Watchdog, Count, Attempts; prefer clearer names over T0/C0 in symbolic logic.
+- **Rationale:** Each instance has its own state and is easy to trace.
+- **Source:** repo_convention — [G02_timer_counter/jam_watchdog](../30_templates/G02_timer_counter/jam_watchdog/README.md)
+- **Check:** manual — Instance names and functions
 
-## N-05 — Tên bộ nhớ cạnh thống nhất
+## N-05 — Consistent edge memory naming
 
-- **Mức:** SHOULD
-- **Quy tắc:** Chọn một kiểu PrevStart hoặc StartPrev trong dự án; xung StartPulse/StartEdge; không dùng hai kiểu lẫn lộn cho cùng tín hiệu.
-- **Lý do:** Dễ phân biệt trạng thái trước và xung hiện tại.
-- **Nguồn:** repo_convention — [G02_timer_counter/one_shot_toggle](../30_templates/G02_timer_counter/one_shot_toggle/README.md)
-- **Kiểm:** manual — Rà soát tên cặp edge
+- **Level:** SHOULD
+- **Rule:** Choose either PrevStart or StartPrev throughout the project; use StartPulse/StartEdge for pulses; do not mix both conventions for the same signal.
+- **Rationale:** Easily distinguish the previous state from the current pulse.
+- **Source:** repo_convention — [G02_timer_counter/one_shot_toggle](../30_templates/G02_timer_counter/one_shot_toggle/README.md)
+- **Check:** manual — Review edge pair names
 
-## N-06 — Tên POU duy nhất
+## N-06 — Unique POU names
 
-- **Mức:** MUST
-- **Quy tắc:** Đặt tên program/function/FB theo trách nhiệm, khai báo kiểu và instance rõ; với IR giữ id mẫu snake_case, tên symbol theo quy ước trên.
-- **Lý do:** POU có phần khai báo và kiểu riêng.
-- **Nguồn:** 63b123cc9026, trang PDF 16
-- **Kiểm:** manual — Kiểm tên POU và instance
+- **Level:** MUST
+- **Rule:** Name each program/function/FB according to its responsibility and declare its type and instance clearly; for IR, retain snake_case template ids and follow the symbol naming conventions above.
+- **Rationale:** Each POU has its own declaration section and type.
+- **Source:** 63b123cc9026, PDF page 16
+- **Check:** manual — Check POU and instance names
 
-## N-07 — Ánh xạ symbol và địa chỉ
+## N-07 — Symbol and address mapping
 
-- **Mức:** MUST
-- **Quy tắc:** Tách tên logic khỏi địa chỉ vật lý, lập bảng symbol, role, kiểu, địa chỉ, cực tính, đơn vị; kiểm trùng và word chiếm dụng.
-- **Lý do:** IEC hỗ trợ biến symbolic và biểu diễn trực tiếp.
-- **Nguồn:** 63b123cc9026, trang PDF 14
-- **Kiểm:** manual — Bảng I/O và cấu hình module
+- **Level:** MUST
+- **Rule:** Separate logical names from physical addresses, create a table of symbols, roles, types, addresses, polarity, and units; check for duplicates and occupied words.
+- **Rationale:** IEC supports symbolic variables and direct representation.
+- **Source:** 63b123cc9026, PDF page 14
+- **Check:** manual — I/O table and module configuration
 
-## N-08 — Địa chỉ đúng target
+## N-08 — Correct addresses for the target
 
-- **Mức:** MUST
-- **Quy tắc:** FX3U/FX5 dùng quy tắc device theo CPU; S7-1200 dùng I/Q/M/DB theo byte.bit hoặc tag; CODESYS gắn thiết bị qua cấu hình. Không suy ra địa chỉ thật từ mẫu.
-- **Lý do:** Mỗi target có cách gắn I/O và vùng lưu khác nhau.
-- **Nguồn:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
-- **Kiểm:** manual — Đối chiếu vendor_project.md và map_address
+- **Level:** MUST
+- **Rule:** FX3U/FX5 use CPU-specific device conventions; S7-1200 uses I/Q/M/DB with byte.bit or tags; CODESYS assigns devices through configuration. Do not infer actual addresses from templates.
+- **Rationale:** Each target has different I/O assignment and storage areas.
+- **Source:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
+- **Check:** manual — Cross-check vendor_project.md and map_address
 
-## Thống kê thực tế
+## Actual statistics
 
-Đếm các khai báo biến trong 82 file `program.ladder.json` (31 core, 51 analog, gồm cả 6 mẫu conformance). Mỗi lần khai báo trong một chương trình tính một lần. 2.300 khai báo: 2.296 bắt đầu bằng chữ hoa, 4 trường hợp còn lại. 170 TON và 11 CTU. Không đồng nhất kiểu prefix: quy ước mới chỉ khuyến nghị, không đổi tên mẫu cũ.
+Count variable declarations in 82 `program.ladder.json` files (31 core, 51 analog, including 6 conformance templates). Each declaration in a program is counted once. 2.300 declarations: 2.296 start with an uppercase letter, with 4 remaining cases. 170 TON and 11 CTU. Prefix styles are inconsistent: the new convention is a recommendation only, and existing template names are retained.
 
-| Role | Số khai báo | Tên thường gặp (số lần) | OK | Fault | Req | Cmd |
+| Role | Declaration count | Common names (count) | OK | Fault | Req | Cmd |
 |---|---:|---|---:|---:|---:|---:|
 | input | 694 | StopOK 49, Enable 37, StartPB 21, ResetPB 20 | 132 | 13 | 18 | 10 |
 | output | 521 | Alarm 22, RunLamp 7, AlarmLamp 7, DrvRun 7 | 2 | 25 | 8 | 9 |
 | internal | 904 | StartPulse 16, PrevReset 15, StartPrev 14 | 20 | 14 | 5 | 7 |
 | instance | 181 | Watchdog 5, DrainTimer 4, TickTimer 3 | 0 | 0 | 0 | 0 |
 
-### Bảng ánh xạ minh họa
+### Illustrative mapping table
 
-Nguồn repo_convention: [motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md), [vendor_project](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/vendor_project.md). Cột FX3U lấy từ bindings mẫu motor_start_stop; các cột khác là đề xuất minh họa cần xác nhận hardware, thiết kế thêm, không có nguồn cho địa chỉ cụ thể. FX3U X/Y bát phân, FX5 xác minh model; S7 byte.bit; CODESYS địa chỉ phụ thuộc thiết bị, dùng I/O mapping.
+Source repo_convention: [motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md), [vendor_project](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/vendor_project.md). The FX3U column is taken from the motor_start_stop template bindings; the other columns are illustrative proposals requiring hardware confirmation and further design, with no source for specific addresses. FX3U X/Y use octal addressing, verify the FX5 model; S7 uses byte.bit; CODESYS addresses depend on the device, using I/O mapping.
 
-| Symbol | Role / kiểu | FX3U | FX5 (ví dụ) | S7-1200 (ví dụ) | CODESYS |
+| Symbol | Role / type | FX3U | FX5 (example) | S7-1200 (example) | CODESYS |
 |---|---|---|---|---|---|
 | StartPB | input BOOL NO | X000 | X0 | %I0.0 | StartPB → channel input |
 | StopOK | input BOOL NC healthy | X001 | X1 | %I0.1 | StopOK → channel input |
@@ -89,7 +89,7 @@ Nguồn repo_convention: [motor_start_stop](../30_templates/G01_basic/motor_star
 | KM | output BOOL | Y000 | Y0 | %Q0.0 | KM → channel output |
 | RunLamp | output BOOL | Y001 | Y1 | %Q0.1 | RunLamp → channel output |
 | TripLamp | output BOOL | Y002 | Y2 | %Q0.2 | TripLamp → channel output |
-| MasterEnable | internal BOOL | M0 (ví dụ) | M0 (ví dụ) | %M0.0 (ví dụ) | biến BOOL nội bộ |
-| FillTimer | instance TON | T0 (ví dụ) | T0 (ví dụ) | IEC TON instance DB | TON instance |
+| MasterEnable | internal BOOL | M0 (example) | M0 (example) | %M0.0 (example) | Internal BOOL variable |
+| FillTimer | instance TON | T0 (example) | T0 (example) | IEC TON instance DB | TON instance |
 
-Kiểm tra vùng system/clock memory, latch, time base timer, radix và word chiếm dụng. Veichi VC1/VC1S X/Y bát phân theo 8d9225e42bea, PDF 27; tra bảng vùng nhớ riêng cho target. Không ánh xạ HMI vào input vật lý.
+Check system/clock memory areas, latch, timer time base, radix, and occupied words. Veichi VC1/VC1S X/Y use octal addressing according to 8d9225e42bea, PDF 27; consult the target-specific memory area table. Do not map HMI to physical inputs.

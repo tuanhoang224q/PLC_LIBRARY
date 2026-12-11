@@ -1,14 +1,14 @@
-# Chuyển đổi dòng 4-20 mA sang bar
+# Convert 4-20 mA current to bar
 
-`scale_4_20ma` - GĐ 6.4 - S37 luồng A - `analog_v1` - `software_checked`.
+`scale_4_20ma` - phase 6.4 - S37 flow A - `analog_v1` - `software_checked`.
 
-## Dùng cho
+## Use cases
 
-Sa bàn cảm biến áp suất 4-20 mA, dải kỹ thuật 0.0..10.0 bar. Logic ứng dụng là thiết kế nội bộ để học tập và khởi đầu triển khai.
+4-20 mA pressure-sensor training rig, engineering range 0.0..10.0 bar. The application logic is internal design for learning and initial implementation.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | Raw | INT | input | D0 |
@@ -21,39 +21,39 @@ Sa bàn cảm biến áp suất 4-20 mA, dải kỹ thuật 0.0..10.0 bar. Logic
 | Scaled | REAL | internal | D12-D13 |
 | ValueEU | REAL | output | D14-D15 |
 
-**Giả định module**: Mitsubishi FX5 analog board ở chế độ dòng 4-20 mA, **raw danh định 0..3200** theo `6ea6d6739f2f` trang PDF 787. FX3U ở bảng chỉ là ánh xạ vùng nhớ của chương trình đã xuất. Muốn chạy trên FX3U phải dùng module analog FX3U tương ứng, xác nhận dải đo và viết tầng đọc buffer/module đưa kết quả vào `D0`. Không mặc định dải 0..3200 cho mọi module FX3U. Bit `Y000` chỉ là ví dụ xuất cảnh báo, cần liên kết với bảo vệ phù hợp.
+**Module assumption**: Mitsubishi FX5 analog board in 4-20 mA current mode, **nominal raw range 0..3200** according to `6ea6d6739f2f` PDF page 787. FX3U in the table is only a memory-area mapping of the exported program. To run on FX3U, use the corresponding FX3U analog module, confirm the measurement range, and write a buffer/module read layer that places the result in `D0`. Do not assume a 0..3200 range for every FX3U module. Bit `Y000` is only an alarm-output example and must be linked to appropriate protection.
 
-## Công thức và rung
+## Formula and rung
 
-`Normalized = REAL(Raw) / 3200.0`; `ValueEU = LoEU + Normalized * (HiEU - LoEU)`. Mặc định `LoEU=0.0`, `HiEU=10.0` bar. Rung 1-2 SET/RESET lỗi nếu `Enable` và raw ngoài/trong 0..3200. Rung 3-7 chuyển kiểu và thực hiện số học REAL, rung 8 ghi kết quả, rung 9-10 kẹp REAL bằng so sánh và MOVE ở hai biên. Mỗi rung có một action. Mẫu số 3200.0 cố định khác 0. `Enable=FALSE` giữ mọi kết quả và lỗi. Khi `SensorFault=TRUE`, giữ `ValueEU` cuối hợp lệ, khi raw trở lại dải và Enable bật thì tự phục hồi.
+`Normalized = REAL(Raw) / 3200.0`; `ValueEU = LoEU + Normalized * (HiEU - LoEU)`. Defaults are `LoEU=0.0` and `HiEU=10.0` bar. Rungs 1-2 SET/RESET the fault when `Enable` is active and raw is outside/inside 0..3200. Rungs 3-7 perform type conversion and REAL arithmetic, rung 8 writes the result, and rungs 9-10 clamp the REAL value using comparisons and MOVE at both limits. Each rung has one action. The denominator 3200.0 is a constant different from 0. `Enable=FALSE` retains all results and the fault state. When `SensorFault=TRUE`, retain the last valid `ValueEU`. When raw returns to range and Enable is on, operation recovers automatically.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-- Board FX5 có thể **kẹp giá trị raw ngoài dải**, theo trang 787. Vì vậy raw 0 hoặc 3200 cũng có thể là tín hiệu bị kẹp. Không thể bảo đảm phát hiện đứt dây/underrange từ raw đơn lẻ. Các giá trị raw âm (ví dụ -800 khi mất dòng nếu module cung cấp) mới kích hoạt `SensorFault` theo ngưỡng `<0` của thiết kế nội bộ. Cần thêm diagnostic/status từ module, giám sát tín hiệu hoặc thiết kế failsafe ở hệ thật.
-- Dải kỹ thuật LoEU/HiEU là biến internal khởi tạo, giả định `LoEU <= HiEU` và không bị ghi trực tuyến ngoài chương trình. Không dùng giá trị áp suất để kích hoạt thiết bị nguy hiểm trực tiếp.
-- Trình tự scan 100 ms lý tưởng, tính mỗi scan có Enable. Không lọc nhiễu hoặc phát hiện lỗi bám giá trị; mất Enable giữ trạng thái và lỗi. Warm restart, sai số ADC, điện trở shunt, cấu hình kênh và điều kiện an toàn máy cần xác minh trên phần cứng.
+- The FX5 board may **clamp raw values outside the range**, according to page 787. Therefore, raw 0 or 3200 may also be clamped signals. Wire-break/underrange detection cannot be guaranteed from raw values alone. Negative raw values (e.g. -800 on current loss if provided by the module) trigger `SensorFault` according to the internal design's `<0` threshold. Additional module diagnostics/status, signal monitoring, or a failsafe design is required in a real system.
+- The engineering range LoEU/HiEU consists of internally initialized variables. It is assumed that `LoEU <= HiEU` and they are not written online from outside the program. Do not use pressure values to directly activate hazardous equipment.
+- Ideal 100 ms scan sequence, calculated on each scan when Enable is active. No noise filtering or stuck-value fault detection. Loss of Enable retains the state and fault. Warm restart, ADC error, shunt resistance, channel configuration, and machine safety conditions must be verified on hardware.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-- FX3U: đọc kênh đã cấu hình của FX3U-4AD/4AD-ADP bằng lệnh/tham số đúng manual, rồi dùng FLT/EDIV/DEMUL/DEADD và DECMP tương đương trên dữ liệu REAL. Xác minh kiểu float và vùng D đôi.
-- FX5: analog board 4-20 mA 0..3200 trong cấu hình đã giả định. GX Works3 có thể dùng chuyển kiểu, DIV/MUL/ADD và giới hạn số thực hoặc các khối scaling tương đương.
-- S7-1200: cấu hình dải raw thực của AI, dùng `NORM_X` rồi `SCALE_X` và chặn dải, kết hợp diagnostic channel. Không chép hằng raw của FX5 sang S7-1200.
-- CODESYS: `INT_TO_REAL`, phép toán REAL, hai phép so sánh và phép gán có điều kiện như `program.st`. Kiểm thử phiên bản thư viện và liên kết I/O khi triển khai.
+- FX3U: read the configured channel of FX3U-4AD/4AD-ADP using the instruction/parameters specified in the manual, then use FLT/EDIV/DEMUL/DEADD and the equivalent DECMP on REAL data. Verify the float type and double-word D-register area.
+- FX5: 4-20 mA analog board, 0..3200, in the assumed configuration. GX Works3 can use type conversion, DIV/MUL/ADD, and real-number limits or equivalent scaling blocks.
+- S7-1200: configure the actual AI raw range, use `NORM_X` then `SCALE_X` and range limiting, combined with channel diagnostics. Do not copy FX5 raw constants to S7-1200.
+- CODESYS: `INT_TO_REAL`, REAL operations, two comparisons, and conditional assignment as in `program.st`. Test the library version and I/O mapping during deployment.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn; `testcases.json` là kiểm thử. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` do công cụ xuất tự động.
+`program.ladder.json` is the source of truth; `testcases.json` contains tests. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are generated automatically by the tool.
 
 `python tools/ladder_ir.py export 30_templates/G04_analog/scale_4_20ma/program.ladder.json --out 30_templates/G04_analog/scale_4_20ma`
 
-## Kiểm thử
+## Testing
 
-Test kiểm biên 0/3200, giữa dải, âm, vượt max, giữ kết quả khi lỗi và EN FALSE, phục hồi sau lỗi. REAL dùng dung sai tuyệt đối. `python tools/evaluate_templates.py --group G04_analog --only scale_4_20ma --no-report`. XSD PLCopen TC6 2.01 và kiểm thử đột biến ghi trong `tracking/s37_review_sample.json`. Xác nhận `software_checked`, chưa build bằng IDE hoặc chạy PLC.
+Test boundary values 0/3200, mid-range, negative values, over-maximum values, result retention on fault and EN FALSE, and recovery after a fault. REAL uses absolute tolerance. `python tools/evaluate_templates.py --group G04_analog --only scale_4_20ma --no-report`. PLCopen TC6 2.01 XSD and mutation testing are documented in `tracking/s37_review_sample.json`. Confirmed at `software_checked`, not built in the IDE or run on a PLC.
 
-## Nguồn (doc_id và trang PDF 1-based đã đọc)
+## Sources (doc_id and 1-based PDF pages reviewed)
 
-- `6ea6d6739f2f` trang 787: FX5 analog board dòng 4-20 mA, raw danh định 0..3200 và hiện tượng kẹp.
-- `42ccf0ec3a21` trang 280: DIV; trang 519: chuyển REAL sang số nguyên (đối chiếu giới hạn kiểu).
+- `6ea6d6739f2f` page 787: FX5 analog board, 4-20 mA current, nominal raw range 0..3200, and clamping behavior.
+- `42ccf0ec3a21` page 280: DIV; page 519: REAL-to-integer conversion (type limits cross-checked).
 - `2858fe1bb0a9` trang 268: NORM_X/SCALE_X.
 
-Các ngưỡng lỗi và cách giữ giá trị là thiết kế ứng dụng nội bộ.
+Fault thresholds and value-retention behavior are internal application design.

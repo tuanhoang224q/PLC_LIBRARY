@@ -1,10 +1,10 @@
-# slave_command_handshake - GĐ 6.5 - S38 luồng C - analog_v1 - software_checked
+# slave_command_handshake - phase 6.5 - S38 flow C - analog_v1 - software_checked
 
-## Dùng cho
-Handshake lệnh SCADA, chống lặp CmdSeq và giám sát heartbeat. Sa bàn và bài học Modbus slave/server, SCADA/HMI là master. CmdSeq mới tạo một lệnh; Stop luôn được nhận; Start chỉ khi không Fault và LocalStopOK. Mất master sau 3 s, tùy StopOnLoss.
+## Use cases
+SCADA command handshake, duplicate CmdSeq protection, and heartbeat monitoring. Training/simulation rig and Modbus slave/server lesson, with SCADA/HMI as the master. A new CmdSeq issues one command. Stop is always accepted. Start is accepted only when there is no Fault and LocalStopOK is TRUE. Master loss after 3 s, depending on StopOnLoss.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U minh họa |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | LocalStopOK | BOOL | input | X001 |
@@ -32,12 +32,12 @@ Handshake lệnh SCADA, chống lặp CmdSeq và giám sát heartbeat. Sa bàn v
 | Invalid | BOOL | internal | M9 |
 | Watchdog | TON | instance | T0 |
 
-Địa chỉ FX3U trong bảng phục vụ exporter và thử logic ứng dụng, chưa là cấu hình slave thực tế. INT chiếm một D, chỉ dùng D0..D6999 và M0..M6999.
+FX3U addresses in the table are for the exporter and application-logic testing. They are not an actual slave configuration. INT occupies one D. Use only D0..D6999 and M0..M6999.
 
-## Hợp đồng driver
-CmdCode, CmdSeq, Heartbeat là word HR do master ghi. AckSeq, CmdResult là word HR để master đọc. ResetFaultPulse là xung đúng một scan; Running giữ trạng thái. CmdCode=1 Start, 2 Stop, 3 ResetFault; mã khác cho CmdResult=1. Start bị cấm cho CmdResult=2. Seq khởi tạo 0, vì vậy lần đầu phải gửi seq khác 0. Tăng seq được phép wrap INT, miễn khác trước. Heartbeat thay đổi cũng làm mới watchdog.
+## Driver contract
+CmdCode, CmdSeq, and Heartbeat are HR words written by the master. AckSeq and CmdResult are HR words read by the master. ResetFaultPulse is a one-scan pulse; Running retains its state. CmdCode=1 Start, 2 Stop, 3 ResetFault; other codes set CmdResult=1. Start is rejected with CmdResult=2. Initial Seq is 0, so the first command must use a seq different from 0. Seq may wrap as INT as long as it differs from the previous value. A Heartbeat change also refreshes the watchdog.
 
-Driver server phản ánh word HR vào input trước mỗi scan, output được xuất về HR sau scan. Mỗi giao dịch master thực thi tuần tự, dữ liệu ảnh nhất quán. Không có `DrvReq` từ PLC vì PLC làm slave. Về thời gian, cập nhật word được giữ mức cho tới lần ghi tiếp theo, không dùng Done/Error trong ứng dụng. Khi có Done/Error của lớp truyền thông, driver cần giữ hoặc chụp kết quả trong một scan rồi cập nhật ảnh phù hợp. Mất kết nối không tự tăng CmdSeq hay Heartbeat. Cần dùng giao dịch ghi nguyên tử hoặc quy ước ghi CmdCode rồi CmdSeq; ngoài hợp đồng này có thể sinh cặp lệnh sai.
+The server driver copies HR words to the input image before each scan, and writes outputs back to HR after the scan. Each master transaction executes sequentially, keeping the data image consistent. There is no `DrvReq` from the PLC because the PLC is the slave. In terms of timing, the written word is held until the next write, and the application does not use Done/Error. When the communication layer provides Done/Error, the driver must hold or capture the result for one scan and update the image accordingly. A lost connection does not automatically increment CmdSeq or Heartbeat. Use an atomic write transaction or the convention of writing CmdCode followed by CmdSeq. Outside this contract, an invalid command pair may be generated.
 
 ## Logic theo rung
 - r1: NewCommand
@@ -63,16 +63,16 @@ Driver server phản ánh word HR vào input trước mỗi scan, output đượ
 - r21: PrevSeq
 - r22: PrevHeartbeat
 
-## An toàn, giả định và giới hạn
-Enable FALSE chặn thay đổi nhận từ master. Cold start không lưu giá trị. Scan mô hình 100 ms, watchdog ứng dụng 3000 ms tính từ hoạt động cuối, sai lệch tối đa xấp xỉ một scan. Trạng thái an toàn thực tế cần xử lý ở tầng điều khiển độc lập. Không sử dụng trực tiếp bản minh họa cho máy thật. Mã kết quả ứng dụng tách biệt với exception Modbus 01/02/03 (`f80d0d7132fd`, tr.47-48). Các giới hạn vendor cần kiểm với CPU cụ thể.
+## Safety, assumptions and limitations
+Enable FALSE blocks changes received from the master. Cold-start values are not retained. Model scan is 100 ms, and the application watchdog is 3000 ms from the last activity, with a maximum deviation of approximately one scan. The actual safe state must be handled in an independent control layer. Do not use the example directly on a real machine. Application result codes are separate from Modbus exceptions 01/02/03 (`f80d0d7132fd`, pp.47-48). Vendor limits must be verified for the specific CPU.
 
-## Ánh xạ sang hãng thật
-Xem [vendor_comm.md](vendor_comm.md). S7-1200 MB_SERVER cho TCP hoặc MB_COMM_LOAD/MB_SLAVE cho RTU (`2858fe1bb0a9`, tr.997, 1061-1063, 1070-1083); S7-200 SMART MBUS_INIT/MBUS_SLAVE (`e01b21f7169d`, tr.494, 500, 503); FX5 thiết bị MODBUS RTU/TCP (`59d55abddfe3`, tr.540, 550, 920-921). FX3U ADPRW dùng ở master, cấu hình slave cần kiểm. CODESYS chưa có nguồn trong kho.
+## Vendor-specific mapping
+See [vendor_comm.md](vendor_comm.md). S7-1200 MB_SERVER for TCP or MB_COMM_LOAD/MB_SLAVE for RTU (`2858fe1bb0a9`, p.997, pp.1061-1063, pp.1070-1083); S7-200 SMART MBUS_INIT/MBUS_SLAVE (`e01b21f7169d`, p.494, p.500, p.503); FX5 MODBUS RTU/TCP devices (`59d55abddfe3`, p.540, p.550, pp.920-921). FX3U ADPRW is used as a master. Slave configuration needs verification. No CODESYS source in the repository.
 
-## File và sinh lại
-`program.ladder.json` là nguồn chuẩn. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` chỉ sinh bằng exporter. `testcases.json` kiểm mô hình scan.
+## Files and regeneration
+`program.ladder.json` is the source of truth. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated only by the exporter. `testcases.json` checks the scan model.
 
 `python tools/ladder_ir.py export 30_templates/G05_comm/slave_command_handshake/program.ladder.json --out 30_templates/G05_comm/slave_command_handshake`
 
-## Kiểm thử
-Kiểm chạy bình thường, lỗi, phục hồi, biên, Enable tắt và bất biến qua ST/IL. Chỉ đạt `software_checked`, chưa import/build IDE hoặc chạy PLC thật.
+## Testing
+Verify normal operation, faults, recovery, boundaries, Enable off, and invariants through ST/IL. Verification level is `software_checked`. Not yet imported/built in an IDE or run on a real PLC.

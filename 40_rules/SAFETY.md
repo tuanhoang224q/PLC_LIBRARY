@@ -1,211 +1,211 @@
-# Quy tắc an toàn
+# Safety rules
 
-Mức kiểm chứng của bộ quy tắc: tối đa **software_checked**. Xem [README](README.md) để biết mức ưu tiên và phạm vi.
+Verification level of the rule set: at most **software_checked**. See [README](README.md) for priority and scope.
 
-## S-01 — Mạch dừng khẩn độc lập
+## S-01 — Independent emergency stop circuit
 
-- **Mức:** MUST
-- **Quy tắc:** Thiết kế E-stop, bảo vệ cửa và ngắt năng lượng theo đánh giá rủi ro bằng mạch an toàn độc lập; PLC thường chỉ giám sát trạng thái.
-- **Lý do:** Lỗi PLC không được vô hiệu hóa chức năng an toàn.
-- **Nguồn:** 2858fe1bb0a9, trang PDF 53
-- **Kiểm:** manual — Sơ đồ an toàn và nghiệm thu của người có năng lực
+- **Level:** MUST
+- **Rule:** Design E-stop, door guarding and energy isolation according to the risk assessment using an independent safety circuit; the standard PLC only monitors status.
+- **Reason:** PLC faults must not disable safety functions.
+- **Source:** 2858fe1bb0a9, PDF page 53
+- **Verification:** manual — Safety diagram and acceptance by a competent person
 
-## S-02 — Stop ưu tiên
+## S-02 — Stop priority
 
-- **Mức:** MUST
-- **Quy tắc:** Dùng nút Stop vật lý NC, chuẩn hóa StopOK TRUE khi mạch khỏe; mất StopOK phải chặn tải và lệnh chạy kể cả khi Start đang giữ.
-- **Lý do:** Đứt dây hoặc dừng đồng thời Start phải dẫn đến dừng.
-- **Nguồn:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
-- **Kiểm:** testcase — Stop và Start đồng thời; mất StopOK
+- **Level:** MUST
+- **Rule:** Use a physical NC Stop button, normalize StopOK to TRUE when the circuit is healthy; loss of StopOK must inhibit loads and run commands even when Start is held.
+- **Reason:** A wire break or a Stop simultaneous with Start must result in stopping.
+- **Source:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
+- **Verification:** testcase — Simultaneous Stop and Start; loss of StopOK
 
-## S-03 — Khóa chéo phần cứng
+## S-03 — Hardware interlocking
 
-- **Mức:** MUST
-- **Quy tắc:** Với contactor đảo chiều, yêu cầu khóa chéo điện/cơ khí phù hợp và khóa chéo phần mềm; tải loại trừ khác cần biện pháp tương ứng theo rủi ro.
-- **Lý do:** Hai contactor đảo chiều cùng đóng có thể gây ngắn mạch.
-- **Nguồn:** 22256a8f4e25, trang PDF 771
-- **Kiểm:** manual — Sơ đồ khóa chéo và thiết bị thực
+- **Level:** MUST
+- **Rule:** For reversing contactors, require appropriate electrical/mechanical interlocks and software interlocks; other mutually exclusive loads require corresponding measures based on risk.
+- **Reason:** Simultaneous closing of both reversing contactors may cause a short circuit.
+- **Source:** 22256a8f4e25, PDF page 771
+- **Check:** manual — Interlock diagram and actual devices
 
-## S-04 — Khóa chéo tại tải
+## S-04 — Load-level interlocking
 
-- **Mức:** MUST
-- **Quy tắc:** Đặt điều kiện khóa chéo và permissive tại rung cấp lệnh tải; chứng minh hai tải loại trừ không cùng bật.
-- **Lý do:** Một lỗi chuyển bước không được cấp hai lệnh xung đột.
-- **Nguồn:** repo_convention — [G01_basic/forward_reverse](../30_templates/G01_basic/forward_reverse/README.md)
-- **Kiểm:** lint — L012
+- **Level:** MUST
+- **Rule:** Place interlock and permissive conditions in the load command rung; demonstrate that mutually exclusive loads cannot be energized simultaneously.
+- **Rationale:** A step transition fault must not issue two conflicting commands.
+- **Source:** repo_convention — [G01_basic/forward_reverse](../30_templates/G01_basic/forward_reverse/README.md)
+- **Check:** lint — L012
 
-## S-05 — Reset theo cạnh
+## S-05 — Edge-triggered Reset
 
-- **Mức:** MUST
-- **Quy tắc:** Reset lỗi theo cạnh lên khi nguyên nhân đã hết và điều kiện phục hồi hợp lệ; Reset không phải Start.
-- **Lý do:** Nút giữ không được tự xóa lỗi mới.
-- **Nguồn:** repo_convention — [G08_system/alarm_latch_ack](../30_templates/G08_system/alarm_latch_ack/README.md)
-- **Kiểm:** testcase — Giữ Reset; lỗi tái xuất hiện; Reset và Start đồng thời
+- **Level:** MUST
+- **Rule:** Reset faults on a rising edge when the cause has cleared and recovery conditions are valid; Reset is not Start.
+- **Rationale:** A held button must not automatically clear new faults.
+- **Source:** repo_convention — [G08_system/alarm_latch_ack](../30_templates/G08_system/alarm_latch_ack/README.md)
+- **Check:** testcase — Hold Reset; fault recurs; simultaneous Reset and Start
 
-## S-06 — Không tự chạy lại
+## S-06 — No automatic restart
 
-- **Mức:** MUST
-- **Quy tắc:** Sau Stop, lỗi, mất liên lạc hoặc đổi chế độ có nguy cơ chuyển động, yêu cầu lệnh Start mới sau khi đã nhả nút và khôi phục điều kiện.
-- **Lý do:** Ngăn chuyển động bất ngờ.
-- **Nguồn:** repo_convention — [G06_drive/vfd_comm_loss_fallback](../30_templates/G06_drive/vfd_comm_loss_fallback/README.md)
-- **Kiểm:** testcase — Mất và phục hồi liên lạc khi Start giữ
+- **Level:** MUST
+- **Rule:** After Stop, a fault, communication loss, or a mode change that poses a motion hazard, require a new Start command after the button has been released and conditions restored.
+- **Rationale:** Prevent unexpected motion.
+- **Source:** repo_convention — [G06_drive/vfd_comm_loss_fallback](../30_templates/G06_drive/vfd_comm_loss_fallback/README.md)
+- **Check:** testcase — Communication loss and recovery while Start is held
 
-## S-07 — Khởi động nguồn an toàn
+## S-07 — Safe power-up
 
-- **Mức:** MUST
-- **Quy tắc:** Khi cấp điện hoặc CPU trở về RUN, xác lập trạng thái an toàn, không khôi phục lệnh chạy hay bước nguy hiểm từ bộ nhớ; kiểm tra cả cấu hình phản ứng output khi STOP.
-- **Lý do:** CPU có thể khởi tạo hoặc giữ ảnh output theo cấu hình.
-- **Nguồn:** 2858fe1bb0a9, trang PDF 64
-- **Kiểm:** testcase — Cold start; Start giữ; warm restart cần kiểm target
+- **Level:** MUST
+- **Rule:** On power-up or when the CPU returns to RUN, establish a safe state without restoring run commands or hazardous steps from memory; also check the output response configuration in STOP.
+- **Rationale:** The CPU may initialize or retain the output image depending on its configuration.
+- **Source:** 2858fe1bb0a9, PDF p. 64
+- **Check:** testcase — Cold start; Start held; warm restart requires target verification
 
-## S-08 — Mất tín hiệu analog
+## S-08 — Loss of analog signal
 
-- **Mức:** MUST
-- **Quy tắc:** Kiểm tra dải raw và chất lượng tín hiệu trước scale; tín hiệu không hợp lệ phải báo lỗi và đưa cơ cấu về trạng thái an toàn đã xác định.
-- **Lý do:** Giá trị đo hỏng có thể tạo lệnh sai.
-- **Nguồn:** repo_convention — [G10_textbook_projects/ultrasonic_hopper_level_station](../30_templates/G10_textbook_projects/ultrasonic_hopper_level_station/README.md)
-- **Kiểm:** testcase — Đứt dây; quá dải; phục hồi tín hiệu
+- **Level:** MUST
+- **Rule:** Check the raw range and signal quality before scaling; an invalid signal must trigger a fault and bring the actuator to the defined safe state.
+- **Rationale:** An invalid measured value may generate an incorrect command.
+- **Source:** repo_convention — [G10_textbook_projects/ultrasonic_hopper_level_station](../30_templates/G10_textbook_projects/ultrasonic_hopper_level_station/README.md)
+- **Check:** testcase — Wire break; out of range; signal recovery
 
-## S-09 — Timeout bước
+## S-09 — Step Timeout
 
-- **Mức:** MUST
-- **Quy tắc:** Mỗi bước chờ phản hồi có giới hạn thời gian theo thiết bị; hết hạn chốt lỗi, dừng hoặc chuyển trạng thái phục hồi đã đánh giá.
-- **Lý do:** Tránh chờ vô hạn khi sensor hoặc cơ cấu hỏng.
-- **Nguồn:** repo_convention — [G03_sequence/step_sequence](../30_templates/G03_sequence/step_sequence/README.md)
-- **Kiểm:** testcase — Phản hồi không đến; phản hồi sát hạn
+- **Level:** MUST
+- **Rule:** Each step waiting for feedback must have a time limit based on the device; on timeout, latch the fault, stop, or transition to an evaluated recovery state.
+- **Rationale:** Avoid indefinite waiting when a sensor or actuator fails.
+- **Source:** repo_convention — [G03_sequence/step_sequence](../30_templates/G03_sequence/step_sequence/README.md)
+- **Check:** testcase — Feedback absent; feedback near the timeout limit
 
 ## S-10 — Watchdog CPU
 
-- **Mức:** MUST
-- **Quy tắc:** Xác minh cấu hình watchdog và phản ứng lỗi scan của CPU đích; phối hợp bảo vệ độc lập khi CPU dừng.
-- **Lý do:** VC dừng chương trình khi thời gian thực thi vượt watchdog.
-- **Nguồn:** 8d9225e42bea, trang PDF 28
-- **Kiểm:** manual — Thời gian scan tối đa và phản ứng STOP
+- **Level:** MUST
+- **Rule:** Verify the watchdog configuration and scan fault response of the target CPU; coordinate independent protection when the CPU stops.
+- **Reason:** VC stops the program when execution time exceeds the watchdog limit.
+- **Source:** 8d9225e42bea, PDF page 28
+- **Check:** manual — Maximum scan time and STOP response
 
-## S-11 — Một nơi ghi output
+## S-11 — Single output write location
 
-- **Mức:** MUST
-- **Quy tắc:** Mỗi output BOOL vật lý có một coil normal cuối cùng, gom yêu cầu trước khi ghi; tránh nhiều task cùng ghi.
-- **Lý do:** Thứ tự ghi có thể che lệnh dừng.
-- **Nguồn:** repo_convention — [G01_basic/motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md)
-- **Kiểm:** lint — L001
+- **Level:** MUST
+- **Rule:** Each physical BOOL output has one final normal coil; consolidate requests before writing; avoid multiple tasks writing to the same output.
+- **Reason:** Write order can mask a stop command.
+- **Source:** repo_convention — [G01_basic/motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md)
+- **Check:** lint — L001
 
-## S-12 — Auto và Manual loại trừ
+## S-12 — Mutually exclusive Auto and Manual
 
-- **Mức:** MUST
-- **Quy tắc:** Tách yêu cầu Auto/Manual và bảo đảm không đồng thời cấp lệnh; cả hai chịu giới hạn và permissive chung.
-- **Lý do:** Manual không được bỏ qua bảo vệ.
-- **Nguồn:** repo_convention — [G08_system/auto_manual_mode](../30_templates/G08_system/auto_manual_mode/README.md)
-- **Kiểm:** testcase — Đổi mode khi đang chạy; hai yêu cầu đồng thời
+- **Level:** MUST
+- **Rule:** Separate Auto/Manual requests and ensure commands are not issued simultaneously; both are subject to common limits and permissive conditions.
+- **Reason:** Manual must not bypass protection.
+- **Source:** repo_convention — [G08_system/auto_manual_mode](../30_templates/G08_system/auto_manual_mode/README.md)
+- **Check:** testcase — Change mode during operation; two simultaneous requests
 
-## S-13 — Giới hạn analog
+## S-13 — Analog limits
 
-- **Mức:** MUST
-- **Quy tắc:** Giới hạn setpoint và output theo dải thiết bị, đơn vị và trạng thái lỗi; giới hạn giá trị trước chuyển kiểu.
-- **Lý do:** Tránh tràn số và lệnh vượt giới hạn vật lý.
-- **Nguồn:** repo_convention — [G04_analog/pi_controller](../30_templates/G04_analog/pi_controller/README.md)
-- **Kiểm:** property — Output luôn trong dải cấu hình
+- **Level:** MUST
+- **Rule:** Limit setpoint and output according to the device range, units, and fault status; limit values before type conversion.
+- **Reason:** Prevent numeric overflow and commands exceeding physical limits.
+- **Source:** repo_convention — [G04_analog/pi_controller](../30_templates/G04_analog/pi_controller/README.md)
+- **Check:** property — Output always within the configured range
 
-## S-14 — Chặn chia không
+## S-14 — Prevent division by zero
 
-- **Mức:** MUST
-- **Quy tắc:** Mọi DIV có mẫu số có thể bằng 0 phải có điều kiện bảo vệ phù hợp kiểu; REAL dùng dải epsilon có đơn vị, xử lý nhánh lỗi rõ.
-- **Lý do:** Lỗi chia có thể dừng hoặc làm sai chương trình.
-- **Nguồn:** repo_convention — [00_conformance/analog_real_math](../30_templates/00_conformance/analog_real_math/README.md)
-- **Kiểm:** lint — L009
+- **Level:** MUST
+- **Rule:** Every DIV with a potentially 0 denominator must have a type-appropriate guard; for REAL, use an epsilon range with units and explicitly handle the error branch.
+- **Reason:** Division errors can stop the program or cause incorrect operation.
+- **Source:** repo_convention — [00_conformance/analog_real_math](../30_templates/00_conformance/analog_real_math/README.md)
+- **Check:** lint — L009
 
-## S-15 — So sánh REAL theo dải
+## S-15 — Range-based REAL comparison
 
-- **Mức:** MUST
-- **Quy tắc:** Không dùng EQ/NE chính xác cho REAL trong analog_v1; chọn dung sai hoặc hysteresis theo yêu cầu kỹ thuật.
-- **Lý do:** Sai số biểu diễn và nhiễu có thể làm so sánh không ổn định.
-- **Nguồn:** repo_convention — [00_conformance/analog_compare_alarm](../30_templates/00_conformance/analog_compare_alarm/README.md)
-- **Kiểm:** lint — L010
+- **Level:** MUST
+- **Rule:** Do not use exact EQ/NE for REAL in analog_v1; select tolerance or hysteresis according to technical requirements.
+- **Reason:** Representation errors and noise can make comparisons unstable.
+- **Source:** repo_convention — [00_conformance/analog_compare_alarm](../30_templates/00_conformance/analog_compare_alarm/README.md)
+- **Check:** lint — L010
 
-## S-16 — Thiếu dữ kiện an toàn
+## S-16 — Insufficient safety information
 
-- **Mức:** MUST
-- **Quy tắc:** Hỏi người dùng về cơ cấu, trạng thái mất điện, năng lượng tích trữ, interlock, cảm biến, vị trí an toàn và yêu cầu dừng nếu chưa rõ; chưa đủ thì chỉ đưa thiết kế điều kiện, không đưa thông số vận hành giả định là an toàn.
-- **Lý do:** Trạng thái an toàn phụ thuộc máy.
-- **Nguồn:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md)
-- **Kiểm:** manual — Thiết kế thêm, không có nguồn; người dùng xác nhận đánh giá rủi ro
+- **Level:** MUST
+- **Rule:** Ask the user about mechanisms, power-loss states, stored energy, interlock, sensors, safe positions, and stop requirements if unclear; if information is insufficient, provide only a conditional design and do not provide operating parameters assumed to be safe.
+- **Reason:** The safe state depends on the machine.
+- **Source:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md)
+- **Check:** manual — Additional design, no source; user confirms the risk assessment
 
-## S-17 — Ứng dụng bảo vệ tính mạng
+## S-17 — Life safety applications
 
-- **Mức:** MUST
-- **Quy tắc:** Không cung cấp PLC thường như giải pháp bảo vệ tính mạng hoàn chỉnh; cảnh báo cần thiết kế safety-rated, đánh giá PL/SIL theo chuẩn áp dụng, chuyên gia thẩm định và xác nhận độc lập.
-- **Lý do:** Điều khiển thường cần bảo vệ độc lập khi có nguy cơ gây thương tích.
-- **Nguồn:** 2858fe1bb0a9, trang PDF 53
-- **Kiểm:** manual — Hồ sơ đánh giá rủi ro; PL/SIL cụ thể cần nguồn tiêu chuẩn riêng
+- **Level:** MUST
+- **Rule:** Do not provide a standard PLC as a complete life protection solution; warn that a safety-rated design, PL/SIL assessment according to applicable standards, expert review, and independent validation are required.
+- **Reason:** Standard control requires independent protection where there is a risk of injury.
+- **Source:** 2858fe1bb0a9, PDF page 53
+- **Check:** manual — Risk assessment records; specific PL/SIL requires separate standards references
 
-## S-18 — Quá tải và permissive
+## S-18 — Overload and permissive
 
-- **Mức:** MUST
-- **Quy tắc:** Với động cơ, xác định phản hồi quá tải, cầu dao và điều kiện cho phép; không chạy khi permissive mất.
-- **Lý do:** Bảo vệ thiết bị khi quá tải hoặc không có điều kiện chạy.
-- **Nguồn:** 6a68d631c972, trang PDF 43, 44
-- **Kiểm:** testcase — Quá tải; cầu dao mất; yêu cầu chiều đối nghịch
+- **Level:** MUST
+- **Rule:** For motors, identify overload feedback, circuit breaker status, and permissive conditions; do not run when the permissive is lost.
+- **Reason:** Protect equipment during overload or when run conditions are absent.
+- **Source:** 6a68d631c972, PDF pages 43, 44
+- **Check:** testcase — Overload; circuit breaker off; opposite direction request
 
-## S-19 — Giám sát phản hồi tải
+## S-19 — Load feedback monitoring
 
-- **Mức:** MUST
-- **Quy tắc:** So sánh lệnh và phản hồi contactor/drive nếu có; quá thời gian cho phép phải báo lỗi và chặn chạy.
-- **Lý do:** Phát hiện cơ cấu không đáp ứng hoặc kẹt.
-- **Nguồn:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
-- **Kiểm:** testcase — Có lệnh nhưng không feedback; feedback còn khi ngắt
+- **Level:** MUST
+- **Rule:** Compare commands and contactor/drive feedback if available; report a fault and inhibit operation if the allowed time is exceeded.
+- **Reason:** Detect unresponsive or jammed actuators.
+- **Source:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
+- **Check:** testcase — Command present without feedback; feedback remains after switch-off
 
-## S-20 — Mất truyền thông
+## S-20 — Communication loss
 
-- **Mức:** MUST
-- **Quy tắc:** Kiểm độ tươi dữ liệu, Busy/Done/Error, timeout; mất liên lạc đưa lệnh về trạng thái an toàn; không dùng dữ liệu cũ như hợp lệ.
-- **Lý do:** Giá trị cuối có thể không còn phản ánh thiết bị.
-- **Nguồn:** repo_convention — [G05_comm/rtu_timeout_retry](../30_templates/G05_comm/rtu_timeout_retry/README.md)
-- **Kiểm:** testcase — Timeout; dữ liệu cũ; phục hồi
+- **Level:** MUST
+- **Rule:** Check data freshness, Busy/Done/Error, timeout; return commands to a safe state on communication loss; do not treat stale data as valid.
+- **Reason:** The last value may no longer reflect the device state.
+- **Source:** repo_convention — [G05_comm/rtu_timeout_retry](../30_templates/G05_comm/rtu_timeout_retry/README.md)
+- **Check:** testcase — Timeout; stale data; recovery
 
-## S-21 — Giới hạn trục
+## S-21 — Axis limits
 
-- **Mức:** MUST
-- **Quy tắc:** Chặn chuyển động hướng limit tác động; tuyệt đối chỉ chạy khi homed và giới hạn tọa độ hợp lệ; kiểm tra cơ chế dừng vật lý phù hợp.
-- **Lý do:** Ngăn chuyển động vượt hành trình.
-- **Nguồn:** repo_convention — [G07_motion/axis_soft_limits_guard](../30_templates/G07_motion/axis_soft_limits_guard/README.md)
-- **Kiểm:** testcase — Limit từng chiều; chưa home; tọa độ ngoài dải
+- **Level:** MUST
+- **Rule:** Inhibit motion toward an active limit; allow absolute motion only when homed and coordinate limits are valid; verify suitable physical stopping mechanisms.
+- **Reason:** Prevent motion beyond the travel range.
+- **Source:** repo_convention — [G07_motion/axis_soft_limits_guard](../30_templates/G07_motion/axis_soft_limits_guard/README.md)
+- **Check:** testcase — Limit in each direction; not homed; coordinates out of range
 
-## S-22 — Trạng thái an toàn theo cơ cấu
+## S-22 — Actuator-specific safe state
 
-- **Mức:** MUST
-- **Quy tắc:** Xác định trạng thái mất điện/khí, van lò xo hay giữ vị trí, tải treo và năng lượng tích trữ; không mặc định mọi output FALSE là an toàn.
-- **Lý do:** Một số cơ cấu cần giữ hoặc kiểm soát năng lượng để tránh rơi.
-- **Nguồn:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md)
-- **Kiểm:** manual — Thiết kế thêm, không có nguồn; sơ đồ năng lượng và đánh giá rủi ro
+- **Level:** MUST
+- **Rule:** Determine the state upon loss of electrical power or air supply, whether valves are spring-return or position-holding, suspended loads, and stored energy; do not assume all outputs set to FALSE are safe.
+- **Reason:** Some actuators require energy retention or control to prevent falling.
+- **Source:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md)
+- **Check:** manual — Additional design, no source; energy diagram and risk assessment
 
-## S-23 — Không ghi input
+## S-23 — Do not write to input
 
-- **Mức:** MUST
-- **Quy tắc:** Không ghi ảnh input từ logic máy; tín hiệu mô phỏng và HMI phải có giao diện riêng.
-- **Lý do:** Tránh giả mạo phản hồi thực và sai quyền ghi.
-- **Nguồn:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json)
-- **Kiểm:** lint — L004
+- **Level:** MUST
+- **Rule:** Do not write to the input image from machine logic; simulation signals and HMI must have separate interfaces.
+- **Reason:** Prevent falsification of actual feedback and incorrect write permissions.
+- **Source:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json)
+- **Check:** lint — L004
 
-## S-24 — Trip độc lập
+## S-24 — Independent trip
 
-- **Mức:** MUST
-- **Quy tắc:** Bảo vệ quá nhiệt, chống tràn và chạy khô khi cần chức năng an toàn phải có biện pháp độc lập theo đánh giá rủi ro; trip phần mềm chỉ bổ sung.
-- **Lý do:** Logic thường có thể mất trạng thái khi cold start.
-- **Nguồn:** repo_convention — [G04_analog/high_high_trip](../30_templates/G04_analog/high_high_trip/README.md)
-- **Kiểm:** manual — Rà soát sơ đồ bảo vệ và thử lỗi thực
+- **Level:** MUST
+- **Rule:** Overtemperature, overflow and dry-run protection, when required as safety functions, must have independent measures based on the risk assessment; software trips are supplementary only.
+- **Rationale:** Standard logic may lose its state on cold start.
+- **Source:** repo_convention — [G04_analog/high_high_trip](../30_templates/G04_analog/high_high_trip/README.md)
+- **Check:** manual — Review the protection schematic and test actual faults
 
-## S-25 — Dừng bước và phục hồi riêng
+## S-25 — Separate step stopping and recovery
 
-- **Mức:** MUST
-- **Quy tắc:** Khi Stop hoặc trip, hủy lệnh bước; đưa máy về trạng thái logic đã xác định. Chỉ homing hoặc phục hồi theo quy trình riêng có permissive và lệnh mới.
-- **Lý do:** Idle logic không chứng minh cơ cấu đã về Home.
-- **Nguồn:** repo_convention — [G03_sequence/pneumatic_sequence](../30_templates/G03_sequence/pneumatic_sequence/README.md)
-- **Kiểm:** testcase — Stop ở từng bước; xác nhận lại Home trước Start
+- **Level:** MUST
+- **Rule:** On Stop or trip, cancel step commands; bring the machine to a defined logical state. Perform homing or recovery only through a separate procedure with a permissive and a new command.
+- **Rationale:** Idle logic does not prove that the mechanism has returned to Home.
+- **Source:** repo_convention — [G03_sequence/pneumatic_sequence](../30_templates/G03_sequence/pneumatic_sequence/README.md)
+- **Check:** testcase — Stop at each step; reconfirm Home before Start
 
-## S-26 — Không tự reset drive mặc định
+## S-26 — No automatic drive reset by default
 
-- **Mức:** MUST
-- **Quy tắc:** Giới hạn và giám sát reset drive; chỉ reset khi đứng yên và điều kiện hãng cho phép. AutoRestart mặc định FALSE; ngoại lệ cần người duyệt đánh giá rủi ro riêng.
-- **Lý do:** Reset lặp có thể che lỗi hoặc gây chuyển động.
-- **Nguồn:** repo_convention — [G06_drive/vfd_fault_auto_reset](../30_templates/G06_drive/vfd_fault_auto_reset/README.md)
-- **Kiểm:** testcase — Hết số lần reset; fault còn; AutoRestart FALSE
+- **Level:** MUST
+- **Rule:** Limit and monitor drive resets; reset only at standstill and under conditions permitted by the manufacturer. AutoRestart defaults to FALSE; exceptions require a reviewer to assess the risks separately.
+- **Rationale:** Repeated resets may mask faults or cause motion.
+- **Source:** repo_convention — [G06_drive/vfd_fault_auto_reset](../30_templates/G06_drive/vfd_fault_auto_reset/README.md)
+- **Check:** testcase — Reset attempts exhausted; fault persists; AutoRestart FALSE

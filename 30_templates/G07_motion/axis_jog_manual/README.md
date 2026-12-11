@@ -1,33 +1,33 @@
-# axis_jog_manual - GĐ 6.7 - S40 luồng A - analog_v1 - software_checked
+# axis_jog_manual - phase 6.7 - S40 flow A - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Điều khiển jog tay trục sa bàn theo nút giữ thuận/nghịch trong `Manual`, có khóa chéo, giới hạn hành trình và chọn tốc độ chậm/nhanh. Thả nút hạ jog ngay trong cùng scan.
+Manual jog control of the demo-rig axis using hold-to-run forward/reverse buttons in `Manual`, with cross-interlocking, travel limits, and slow/fast speed selection. Releasing the button deasserts jog in the same scan.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-Danh sách từng biến, type và địa chỉ minh họa được khai báo tại `bindings.mitsubishi_fx3u` của `program.ladder.json`. Input BOOL X gồm `Enable`, `StopOK`, `Manual`, `JogFwdBtn`, `JogRevBtn`, `FastSelect`, `Ack`, `AxPowered`, `AxHomed`, `AxStandstill`, `AxBusy`, `AxDone`, `AxError`, `AxAborted`, `LimitPosOK`, `LimitNegOK`. `AxActPos`, `JogSlow`, `JogFast`, `SoftMin`, `SoftMax` là DINT, mỗi biến chiếm hai D liên tiếp. `AxErrorId` là INT D. `AxJogFwd`, `AxJogRev`, `Alarm` là BOOL Y; `AxVelocity` là DINT D. `FwdArmed`, `RevArmed`, `PrevFwd`, `PrevRev`, `JogAllowed` dùng M. `FwdWatch`, `RevWatch` là TON T. Các output `Ax*Exec` và target/distance còn lại được khai báo thống nhất và không dùng để ra chuyển động.
+The list of each variable, type, and illustrative address is declared in `bindings.mitsubishi_fx3u` of `program.ladder.json`. BOOL X inputs include `Enable`, `StopOK`, `Manual`, `JogFwdBtn`, `JogRevBtn`, `FastSelect`, `Ack`, `AxPowered`, `AxHomed`, `AxStandstill`, `AxBusy`, `AxDone`, `AxError`, `AxAborted`, `LimitPosOK`, `LimitNegOK`. `AxActPos`, `JogSlow`, `JogFast`, `SoftMin`, `SoftMax` are DINT, each occupying two consecutive D registers. `AxErrorId` is INT D. `AxJogFwd`, `AxJogRev`, `Alarm` are BOOL Y; `AxVelocity` is DINT D. `FwdArmed`, `RevArmed`, `PrevFwd`, `PrevRev`, `JogAllowed` use M. `FwdWatch`, `RevWatch` are TON T. The remaining `Ax*Exec` outputs and target/distance fields are declared consistently and are not used to command motion.
 
-## Giao diện trục trừu tượng và hợp đồng handshake
+## Abstract axis interface and handshake contract
 
-`AxJogFwd`/`AxJogRev` là **mức giữ nút**, adapter chuyển thành lệnh jog có kiểm soát gia/giảm tốc; không tự hiểu là cạnh `MC_MoveVelocity.Execute`. `AxVelocity` là DINT dương, đơn vị 0.01 mm/s; bằng 0 khi không jog. Adapter phản ánh `AxPowered`, `AxHomed`, `AxActPos`, `AxError`, trạng thái limit đầu scan. Các output Exec khác giữ FALSE. Nếu adapter hỗ trợ lệnh PLCopen Execute, phải giữ tới Done/Error/Aborted rồi hạ một scan, Done/Error/Aborted giữ trong khi Execute TRUE; mẫu này không khởi phát lệnh Execute đó. S7-1200 có `MC_MoveJog` với JogForward/JogBackward dạng mức.
+`AxJogFwd`/`AxJogRev` are **hold-to-run level signals**. The adapter converts them into jog commands with controlled acceleration/deceleration. Do not interpret them automatically as the `MC_MoveVelocity.Execute` edge. `AxVelocity` is a positive DINT in 0.01 mm/s, and is 0 when not jogging. The adapter reports `AxPowered`, `AxHomed`, `AxActPos`, `AxError`, and limit states at the start of each scan. Other Exec outputs remain FALSE. If the adapter supports PLCopen Execute commands, it must hold them until Done/Error/Aborted, then lower them for one scan. Done/Error/Aborted remain asserted while Execute is TRUE. This sample does not initiate that Execute command. S7-1200 has `MC_MoveJog` with JogForward/JogBackward as level signals.
 
 ## Logic theo rung
 
-`JogAllowed` cần Manual, Enable, StopOK, powered, không fault/alarm và SoftMin ≤ SoftMax. `FwdArmed`/`RevArmed` chỉ SET ở cạnh lên nút được nhấn riêng lẻ, reset khi nhả, hai nút cùng giữ, mất liên động, chạm limit hoặc vị trí đã đạt biên mềm khi homed. Nếu chưa homed, soft limit vị trí không được xem là tọa độ tin cậy, vẫn chặn theo limit cứng trừu tượng. Hai TON 60 s giám sát jog liên tục, chốt `Alarm` và hạ cả hai output cùng scan. `FastSelect` chọn `JogFast` hoặc `JogSlow`, LIMIT kẹp [1, 2000] rồi đưa 0 khi ngừng jog.
+`JogAllowed` requires Manual, Enable, StopOK, powered, no fault/alarm, and SoftMin ≤ SoftMax. `FwdArmed`/`RevArmed` are SET only on the rising edge when each button is pressed individually, and reset when released, both buttons are held, an interlock is lost, a limit is reached, or the soft boundary is reached at the position when homed. If not homed, the soft-limit position is not considered a trusted coordinate, and movement is still blocked by abstract hard limits. Two TON 60 s monitor continuous jogging, latch `Alarm`, and lower both outputs in the same scan. `FastSelect` selects `JogFast` or `JogSlow`. LIMIT clamps to [1, 2000], then sets 0 when jogging stops.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-StopOK/Enable/Manual/Powered mất hoặc AxError → hạ jog. Khi đã homed, chiều dương bị chặn tại `AxActPos >= SoftMax`, chiều âm tại `AxActPos <= SoftMin`; `LimitPosOK`/`LimitNegOK` TRUE nghĩa là **chưa chạm**. Không tự jog lại khi điều kiện phục hồi nếu nút vẫn giữ, phải nhả rồi nhấn. Cần `Ack` khi hết lỗi và đã nhả nút để xóa alarm. Tốc độ hợp lệ giới hạn 0.01–20 mm/s trong ví dụ, phải chỉnh theo sa bàn. Việc giảm tốc, dừng chuyển động và bảo đảm giới hạn giữa hai scan thuộc adapter và truyền động; không dùng sa bàn cho bảo vệ thiết bị thật. STO/E-Stop/hành trình cứng là phần cứng độc lập.
+Loss of StopOK/Enable/Manual/Powered or AxError → drop jog. Once homed, positive motion is blocked at `AxActPos >= SoftMax`, and negative motion at `AxActPos <= SoftMin`; `LimitPosOK`/`LimitNegOK` TRUE means **not reached**. Do not automatically restart jogging when the condition recovers while the button is still held. The button must be released and pressed again. `Ack` is required after the fault clears and the button is released to clear the alarm. The valid speed is limited to 0.01–20 mm/s in the example and must be adjusted for the test bench. Deceleration, motion stopping, and limit enforcement between scans are handled by the adapter and drive. Do not use the test bench for real equipment protection. STO/E-Stop/hard travel limits are independent hardware.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Xem `vendor_motion.md` về các FB/lệnh riêng hãng. PLCopen Part 1 không định nghĩa `MC_Jog` chung trong các trang đã trích; CODESYS và S7-1200 có cách tổ chức jog khác nhau. Cần chuyển mức giữ nút vào adapter theo đúng phiên bản thư viện.
+See `vendor_motion.md` for vendor-specific FBs/commands. PLCopen Part 1 does not define a common `MC_Jog` in the cited pages. CODESYS and S7-1200 organize jog differently. Pass the held-button level to the adapter according to the correct library version.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn. `testcases.json` mô tả scan test. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` sinh bằng `python tools/ladder_ir.py export 30_templates/G07_motion/axis_jog_manual/program.ladder.json --out 30_templates/G07_motion/axis_jog_manual`.
+`program.ladder.json` is the source of truth. `testcases.json` describes scan tests. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated using `python tools/ladder_ir.py export 30_templates/G07_motion/axis_jog_manual/program.ladder.json --out 30_templates/G07_motion/axis_jog_manual`.
 
-## Kiểm thử
+## Testing
 
-Đã VALID, `evaluate_templates` PASS (10 ca, 10 invariant, tổng 55 checks của hai mẫu), XSD PLCopen TC6 2.01 PASS 1/1. Automut vòng 2 bắt 4/8, còn 4 đột biến tương đương do rung chặn trước coil. Các test thử jog, nút đồng thời, Stop, lỗi, timeout, limit cứng, biên mềm, biến đổi giới hạn giữa lúc jog và vận tốc kẹp. Mức `software_checked`, chưa build trong IDE hãng hoặc kiểm chứng trên phần cứng.
+VALID, `evaluate_templates` PASS (10 cases, 10 invariants, 55 checks total across the two templates), PLCopen TC6 2.01 XSD PASS 1/1. Mutation testing round 2 caught 4/8, with 4 equivalent mutations remaining because a rung blocks before the coil. Tests cover jog, simultaneous buttons, Stop, faults, timeout, hard limits, soft limits, limit changes during jogging, and speed clamping. Level `software_checked`. Not yet built in the vendor IDE or verified on hardware.

@@ -1,50 +1,50 @@
-# runtime_hour_meter – Đếm giờ chạy và bảo trì
+# runtime_hour_meter – Runtime hour counting and maintenance
 
-Mẫu Ladder-IR 1.1 `analog_v1` đếm thời gian khi phản hồi `MotorRunning` là TRUE, cộng `Seconds` kiểu INT, chuyển mỗi 3600 giây sang `Hours` kiểu DINT, tính `Minutes` để hiển thị và phát `ServiceDue` khi `HoursSinceService >= ServiceInterval`. Mẫu chỉ **giám sát** động cơ, không phát lệnh chạy hoặc dừng tải.
+The Ladder-IR 1.1 `analog_v1` template counts time when `MotorRunning` feedback is TRUE, increments INT `Seconds`, converts every 3600 seconds into DINT `Hours`, calculates `Minutes` for display and asserts `ServiceDue` when `HoursSinceService >= ServiceInterval`. The template only **monitors** the motor and does not issue load start or stop commands.
 
-## I/O và ánh xạ Mitsubishi FX3U
+## I/O and Mitsubishi FX3U mapping
 
-Các địa chỉ dưới đây dành cho mô phỏng. DINT dùng hai word D liền nhau, word thấp trước. Mọi biến, kể cả biến nội bộ và timer, có ánh xạ đầy đủ trong `program.ladder.json`.
+The addresses below are for simulation. DINT uses two consecutive D words, low word first. All variables, including internal variables and timers, are fully mapped in `program.ladder.json`.
 
-| Biến | Vai trò / kiểu | FX3U | Ý nghĩa |
+| Variable | Role / type | FX3U | Description |
 | --- | --- | --- | --- |
-| `MotorRunning` | Input BOOL | X000 | Phản hồi động cơ đang chạy |
-| `ServiceAck` | Input BOOL | X001 | Nút xác nhận bảo trì |
-| `AckAuthorized` | Input BOOL | X002 | Quyền xác nhận do adapter cấp |
-| `RestoreReq` | Input BOOL | X003 | Yêu cầu khôi phục trong scan đầu |
-| `RestoreHours` | Input DINT | D0–D1 | Tổng số giờ từ bản lưu |
-| `RestoreSinceService` | Input DINT | D2–D3 | Số giờ từ lần bảo trì gần nhất |
-| `ServiceInterval` | Input DINT | D4–D5 | Ngưỡng bảo trì tính theo giờ |
-| `RestoreSeconds` | Input INT | D6 | Số giây lẻ 0–3599 từ bản lưu |
-| `Hours` | Output DINT | D10–D11 | Tổng số giờ, bão hòa ở 2147483647 |
-| `HoursSinceService` | Output DINT | D12–D13 | Giờ từ lần xác nhận bảo trì |
-| `Seconds` | Output INT | D14 | Giây lẻ trong giờ, 0–3599 |
-| `Minutes` | Output INT | D15 | Phút lẻ, `Seconds DIV 60` |
-| `ServiceDue` | Output BOOL | Y000 | Đã tới ngưỡng bảo trì |
+| `MotorRunning` | Input BOOL | X000 | Motor running feedback |
+| `ServiceAck` | Input BOOL | X001 | Maintenance acknowledgment button |
+| `AckAuthorized` | Input BOOL | X002 | Acknowledgment authorization granted by the adapter |
+| `RestoreReq` | Input BOOL | X003 | Restore request in the first scan |
+| `RestoreHours` | Input DINT | D0–D1 | Total hours from the saved snapshot |
+| `RestoreSinceService` | Input DINT | D2–D3 | Hours since the last maintenance |
+| `ServiceInterval` | Input DINT | D4–D5 | Maintenance threshold in hours |
+| `RestoreSeconds` | Input INT | D6 | Remaining seconds 0–3599 from the saved snapshot |
+| `Hours` | Output DINT | D10–D11 | Total hours, saturating at 2147483647 |
+| `HoursSinceService` | Output DINT | D12–D13 | Hours since maintenance acknowledgment |
+| `Seconds` | Output INT | D14 | Remaining seconds within the hour, 0–3599 |
+| `Minutes` | Output INT | D15 | Remaining minutes, `Seconds DIV 60` |
+| `ServiceDue` | Output BOOL | Y000 | Maintenance threshold reached |
 | `ConfigFault` | Output BOOL | Y001 | `ServiceInterval <= 0` |
-| `RestoreFault` | Output BOOL | Y002 | Dữ liệu restore sai dải tại scan đầu, chốt tới cold start |
-| `Initialized`, `RestoreActive` | Internal BOOL | M0, M1 | Khóa scan đầu |
-| `Tick`, `Rollover`, `AckPulse` | Internal BOOL | M2–M4 | Xung một scan phục vụ tính toán |
-| `PrevServiceAck` | Internal BOOL | M5 | Ảnh nút xác nhận scan trước |
-| `SecondTimer` | TON | T0 | Timer không lưu, đặt 1000 ms |
+| `RestoreFault` | Output BOOL | Y002 | Out-of-range restore data in the first scan, latched until cold start |
+| `Initialized`, `RestoreActive` | Internal BOOL | M0, M1 | First-scan interlock |
+| `Tick`, `Rollover`, `AckPulse` | Internal BOOL | M2–M4 | Single-scan pulses for calculations |
+| `PrevServiceAck` | Internal BOOL | M5 | Acknowledgment button state from the previous scan |
+| `SecondTimer` | TON | T0 | Non-retentive Timer, preset to 1000 ms |
 
-## Trình tự và ưu tiên
+## Sequence and priority
 
-Trong scan đầu của một lần cold start, `RestoreReq=TRUE` nạp `RestoreHours`, `RestoreSinceService` và `RestoreSeconds`. Dữ liệu âm hoặc giây ngoài 0–3599 được kẹp về dải hợp lệ, đồng thời chốt `RestoreFault`. Nếu không restore, bộ đếm bắt đầu từ 0. Mọi yêu cầu `RestoreReq` xuất hiện sau scan đầu đều bị bỏ qua. `Initialized` chốt ở rung cuối, nên timer và `ServiceAck` không gây đếm hoặc xác nhận trong scan khởi tạo.
+In the first scan of a cold start, `RestoreReq=TRUE` loads `RestoreHours`, `RestoreSinceService`, and `RestoreSeconds`. Negative data or seconds outside 0–3599 are clamped to the valid range, and `RestoreFault` is latched. Without restore, the counter starts at 0. Any `RestoreReq` appearing after the first scan is ignored. `Initialized` is latched in the final rung, so the timer and `ServiceAck` cannot trigger counting or acknowledgment in the initialization scan.
 
-`SecondTimer` chạy khi `MotorRunning AND Initialized AND NOT Tick`. Khi Q lên, `Tick` đúng một scan, timer được hạ ở scan kế tiếp. `Seconds` tăng 1 trên tick, hoặc trở về 0 ở mốc 3599 rồi cộng 1 cho hai bộ đếm giờ nếu chưa đạt `DINT_MAX`. `HoursSinceService` được xóa ở cạnh lên `ServiceAck` khi `AckAuthorized=TRUE` và đã khởi tạo. **Ack thắng lần chuyển giờ trong cùng scan**. Giữ nút không xác nhận thêm lần nữa. `ServiceDue` so sánh ngưỡng sau khi đã xử lý Ack. `ConfigFault` buộc ngưỡng sai được báo ngay, và với giờ không âm, `ServiceDue` sẽ TRUE khi ngưỡng không dương.
+`SecondTimer` runs when `MotorRunning AND Initialized AND NOT Tick`. When Q goes high, `Tick` is true for one scan, and the timer is reset in the next scan. `Seconds` increments by 1 on each tick, or returns to 0 at 3599 and adds 1 to both hour counters if they have not reached `DINT_MAX`. `HoursSinceService` is cleared on the rising edge of `ServiceAck` when `AckAuthorized=TRUE` and initialization is complete. **Ack takes priority over hour rollover in the same scan**. Holding the button does not acknowledge again. `ServiceDue` compares the threshold after Ack has been processed. `ConfigFault` ensures an invalid threshold is reported immediately, and with nonnegative hours, `ServiceDue` is TRUE when the threshold is nonpositive.
 
-## Giả định, an toàn và giới hạn
+## Assumptions, safety, and limitations
 
-- Tham số mô phỏng thông thường dùng `ServiceInterval=100` giờ. Đầu vào số là số nguyên có dấu, `Hours` và `HoursSinceService` trong 0–2147483647; số giây lẻ 0–3599. `DIV` chỉ chia cho hằng INT 60 khác 0 và được EN chặn tới khi khởi tạo.
-- Test dùng scan lý tưởng 100 ms. Timer 1000 ms cần 11 lần gọi liên tiếp sau khi bắt đầu, tiếp đó một scan hạ Q, do đó chu kỳ `Tick` **xấp xỉ 1,2 giây** trong mô hình. Đây là ví dụ học cấu trúc TON tự reset, không phải đồng hồ thời gian thực chính xác. Tích lũy dài hạn có sai số scan và sai số clock PLC. Muốn đo giờ chính xác phải dùng timebase/RTC của đích và thiết kế riêng.
-- Không có biến retentive trong profile. Adapter phải lưu riêng một snapshot nhất quán của `Hours`, `HoursSinceService`, `Seconds` ở nơi có giữ dữ liệu, kèm dấu kiểm hợp lệ, rồi cấp lại qua cổng restore **đúng scan đầu**. Việc lưu từng tick, thời điểm checkpoint, kiểm tra toàn vẹn và quản lý mất điện là trách nhiệm adapter. Phần giờ chạy giữa checkpoint cuối và mất điện có thể mất.
-- `ServiceDue` tính theo ngưỡng hiện tại. Khi thay `ServiceInterval`, kết quả sẽ cập nhật ngay. Xác nhận bảo trì chỉ xóa giờ từ lần bảo trì, không xóa giờ tổng. `RestoreFault` chỉ được xóa bằng một cold start hợp lệ. Tại giới hạn DINT, bộ đếm giờ bão hòa, giây/phút vẫn cập nhật.
-- Đây là logic giám sát. `MotorRunning` là phản hồi thực tế, kể cả khi mạch StopOK/OverloadOK bị hạ. Dừng ưu tiên và chống tự chạy lại thuộc bộ điều khiển tải. E-Stop và mạch an toàn phần cứng độc lập, ngoài phạm vi mẫu.
+- Typical simulation parameters use `ServiceInterval=100` hours. Numeric inputs are signed integers, with `Hours` and `HoursSinceService` in 0–2147483647 and remaining seconds in 0–3599. `DIV` divides only by the INT constant 60, which is not 0, and is inhibited by EN until initialization.
+- The Test uses an ideal scan of 100 ms. The Timer of 1000 ms requires 11 consecutive calls after starting, followed by one scan to reset Q, so the `Tick` period is **approximately 1,2 seconds** in the model. This is an example for learning the self-resetting TON structure rather than a precise real-time clock. Long-term accumulation is subject to scan error and PLC clock error. Accurate hour measurement requires the target timebase/RTC and a dedicated design.
+- There are no retentive variables in the profile. The Adapter must separately save a consistent snapshot of `Hours`, `HoursSinceService`, `Seconds` in retained storage with a validity marker, then supply it again through the restore inputs **in the first scan**. Saving on each tick, checkpoint timing, integrity checks, and power-loss management are the responsibility of the adapter. Runtime between the last checkpoint and power loss may be lost.
+- `ServiceDue` uses the current threshold. When `ServiceInterval` changes, the result updates immediately. Maintenance acknowledgment clears only the hours since maintenance and preserves total hours. `RestoreFault` can be cleared only by a valid cold start. At the DINT limit, the hour counters saturate, while seconds/minutes continue to update.
+- This is monitoring logic. `MotorRunning` is actual feedback, even when the StopOK/OverloadOK circuit is deactivated. Stop priority and restart prevention are the responsibility of the load controller. E-Stop and the independent hardware safety circuit are outside the template scope.
 
-## Sinh mã và kiểm tra
+## Code generation and verification
 
-`program.ladder.json` là nguồn duy nhất. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` là file sinh. `vendor_system.md` ghi hướng dẫn adapter có nguồn tài liệu và được viết tay.
+`program.ladder.json` is the single source. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated files. `vendor_system.md` contains manually written adapter instructions with documentation sources.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -54,4 +54,4 @@ python tools/evaluate_templates.py --group G08_system --only runtime_hour_meter 
 python tools/mutate_templates.py --group G08_system --only runtime_hour_meter --targets '^(RestoreActive|Tick|Rollover|AckPulse|ServiceDue|ConfigFault|RestoreFault)$'
 ```
 
-Mức kiểm chứng **software_checked** bằng schema, xuất mã xác định và mô hình ST/FX3U IL. Chưa biên dịch trong GX Works, TIA Portal, CODESYS hoặc kiểm chứng trên PLC thật.
+Verification level **software_checked** using schema, deterministic code generation, and the ST/FX3U IL model. Compilation in GX Works, TIA Portal, or CODESYS and verification on real PLC hardware have not been performed.

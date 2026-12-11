@@ -1,199 +1,199 @@
-# Siemens LAD mapping — Rẽ nhánh chọn lọc và hợp nhánh
+# Siemens LAD mapping — Selective branching and merging
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (StartPB AND NOT StartPrev) → coil normal StartPulse.
+Condition (StartPB AND NOT StartPrev) → coil normal StartPulse.
 
 ## r2
 
-Điều kiện StartPB → coil normal StartPrev.
+Condition StartPB → coil normal StartPrev.
 
 ## r3
 
-Điều kiện (ResetPB AND NOT ResetPrev) → coil normal ResetPulse.
+Condition (ResetPB AND NOT ResetPrev) → coil normal ResetPulse.
 
 ## r4
 
-Điều kiện ResetPB → coil normal ResetPrev.
+Condition ResetPB → coil normal ResetPrev.
 
 ## r5
 
-Điều kiện (NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish) → coil set Idle.
+Condition (NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish) → coil set Idle.
 
 ## r6
 
-Điều kiện (ResetPulse AND Idle AND StopOK AND OverloadOK AND NOT StartPB) → coil reset Alarm.
+Condition (ResetPulse AND Idle AND StopOK AND OverloadOK AND NOT StartPB) → coil reset Alarm.
 
 ## r7
 
-TON instance StartTimer: IN=(StartStep AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#1000ms. Đọc Q ở network sau.
+TON instance StartTimer: IN=(StartStep AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#1000ms. Read Q in a subsequent network.
 
 ## r8
 
-TON instance A1Timer: IN=(A1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#2000ms. Đọc Q ở network sau.
+TON instance A1Timer: IN=(A1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#2000ms. Read Q in a subsequent network.
 
 ## r9
 
-TON instance A2Timer: IN=(A2 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#2000ms. Đọc Q ở network sau.
+TON instance A2Timer: IN=(A2 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#2000ms. Read Q in a subsequent network.
 
 ## r10
 
-TON instance B1Timer: IN=(B1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#4000ms. Đọc Q ở network sau.
+TON instance B1Timer: IN=(B1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#4000ms. Read Q in a subsequent network.
 
 ## r11
 
-TON instance FinishTimer: IN=(Finish AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#1000ms. Đọc Q ở network sau.
+TON instance FinishTimer: IN=(Finish AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB); PT=T#1000ms. Read Q in a subsequent network.
 
 ## r12
 
-Điều kiện NOT OverloadOK → coil set Alarm.
+Condition NOT OverloadOK → coil set Alarm.
 
 ## r13
 
-Điều kiện (StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB) → coil normal Permit.
+Condition (StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB) → coil normal Permit.
 
 ## r14
 
-Điều kiện NOT Permit → coil normal Abort.
+Condition NOT Permit → coil normal Abort.
 
 ## r15
 
-Điều kiện (Permit AND Idle AND StartPulse) → coil normal GoStart.
+Condition (Permit AND Idle AND StartPulse) → coil normal GoStart.
 
 ## r16
 
-Điều kiện (Permit AND StartStep AND (StartTimer.Q AND RecipeA)) → coil normal ChooseA.
+Condition (Permit AND StartStep AND (StartTimer.Q AND RecipeA)) → coil normal ChooseA.
 
 ## r17
 
-Điều kiện (Permit AND StartStep AND (StartTimer.Q AND NOT RecipeA)) → coil normal ChooseB.
+Condition (Permit AND StartStep AND (StartTimer.Q AND NOT RecipeA)) → coil normal ChooseB.
 
 ## r18
 
-Điều kiện (Permit AND A1 AND A1Timer.Q) → coil normal GoA2.
+Condition (Permit AND A1 AND A1Timer.Q) → coil normal GoA2.
 
 ## r19
 
-Điều kiện (Permit AND A2 AND A2Timer.Q) → coil normal AJoin.
+Condition (Permit AND A2 AND A2Timer.Q) → coil normal AJoin.
 
 ## r20
 
-Điều kiện (Permit AND B1 AND B1Timer.Q) → coil normal BJoin.
+Condition (Permit AND B1 AND B1Timer.Q) → coil normal BJoin.
 
 ## r21
 
-Điều kiện (Permit AND Finish AND FinishTimer.Q) → coil normal GoIdle.
+Condition (Permit AND Finish AND FinishTimer.Q) → coil normal GoIdle.
 
 ## r22
 
-Điều kiện GoStart → coil set StartStep.
+Condition GoStart → coil set StartStep.
 
 ## r23
 
-Điều kiện GoStart → coil reset Idle.
+Condition GoStart → coil reset Idle.
 
 ## r24
 
-Điều kiện ChooseA → coil set A1.
+Condition ChooseA → coil set A1.
 
 ## r25
 
-Điều kiện ChooseA → coil reset StartStep.
+Condition ChooseA → coil reset StartStep.
 
 ## r26
 
-Điều kiện ChooseB → coil set B1.
+Condition ChooseB → coil set B1.
 
 ## r27
 
-Điều kiện ChooseB → coil reset StartStep.
+Condition ChooseB → coil reset StartStep.
 
 ## r28
 
-Điều kiện GoA2 → coil set A2.
+Condition GoA2 → coil set A2.
 
 ## r29
 
-Điều kiện GoA2 → coil reset A1.
+Condition GoA2 → coil reset A1.
 
 ## r30
 
-Điều kiện AJoin → coil set Finish.
+Condition AJoin → coil set Finish.
 
 ## r31
 
-Điều kiện AJoin → coil reset A2.
+Condition AJoin → coil reset A2.
 
 ## r32
 
-Điều kiện BJoin → coil set Finish.
+Condition BJoin → coil set Finish.
 
 ## r33
 
-Điều kiện BJoin → coil reset B1.
+Condition BJoin → coil reset B1.
 
 ## r34
 
-Điều kiện GoIdle → coil set Idle.
+Condition GoIdle → coil set Idle.
 
 ## r35
 
-Điều kiện GoIdle → coil reset Finish.
+Condition GoIdle → coil reset Finish.
 
 ## r36
 
-Điều kiện Abort → coil reset StartStep.
+Condition Abort → coil reset StartStep.
 
 ## r37
 
-Điều kiện Abort → coil reset A1.
+Condition Abort → coil reset A1.
 
 ## r38
 
-Điều kiện Abort → coil reset A2.
+Condition Abort → coil reset A2.
 
 ## r39
 
-Điều kiện Abort → coil reset B1.
+Condition Abort → coil reset B1.
 
 ## r40
 
-Điều kiện Abort → coil reset Finish.
+Condition Abort → coil reset Finish.
 
 ## r41
 
-Điều kiện Abort → coil set Idle.
+Condition Abort → coil set Idle.
 
 ## r42
 
-Điều kiện (Permit AND StartStep AND NOT Idle AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish) → coil normal OutStart.
+Condition (Permit AND StartStep AND NOT Idle AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish) → coil normal OutStart.
 
 ## r43
 
-Điều kiện (Permit AND A1 AND NOT Idle AND NOT StartStep AND NOT A2 AND NOT B1 AND NOT Finish) → coil normal OutA1.
+Condition (Permit AND A1 AND NOT Idle AND NOT StartStep AND NOT A2 AND NOT B1 AND NOT Finish) → coil normal OutA1.
 
 ## r44
 
-Điều kiện (Permit AND A2 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT B1 AND NOT Finish) → coil normal OutA2.
+Condition (Permit AND A2 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT B1 AND NOT Finish) → coil normal OutA2.
 
 ## r45
 
-Điều kiện (Permit AND B1 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT Finish) → coil normal OutB1.
+Condition (Permit AND B1 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT Finish) → coil normal OutB1.
 
 ## r46
 
-Điều kiện (Permit AND Finish AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1) → coil normal OutFinish.
+Condition (Permit AND Finish AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1) → coil normal OutFinish.
 
 ## r47
 
-Điều kiện (Permit AND (StartStep OR A1 OR A2 OR B1 OR Finish)) → coil normal Running.
+Condition (Permit AND (StartStep OR A1 OR A2 OR B1 OR Finish)) → coil normal Running.

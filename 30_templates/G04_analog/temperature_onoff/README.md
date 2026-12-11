@@ -1,14 +1,14 @@
-# Gia nhiệt ON/OFF hai ngưỡng có khóa quá nhiệt
+# Two-threshold ON/OFF heating with overtemperature lockout
 
-`temperature_onoff` - GĐ 6.4 - S37 luồng D - `analog_v1` - `software_checked`.
+`temperature_onoff` - phase 6.4 - S37 flow D - `analog_v1` - `software_checked`.
 
-## Dùng cho
+## Use cases
 
-Mẫu học tập, sa bàn và khởi đầu thiết kế. Logic điều khiển là thiết kế nội bộ, phải thẩm định riêng cho quy trình thực tế.
+Learning and demonstration-rig template and a starting point for design. The control logic is an internal design and must be separately validated for the actual process.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | Raw | INT | input | D0 |
@@ -29,16 +29,16 @@ Mẫu học tập, sa bàn và khởi đầu thiết kế. Logic điều khiển
 | OverTempTrip | BOOL | internal | M4 |
 | Heater | BOOL | output | Y000 |
 
-Giả định module **FX3U-4AD, mode 4, dòng 4-20 mA, RAW 0..4000** theo tài liệu `0c230f03bb59` trang PDF 98. Giá trị REAL đã chuẩn hóa ngoài mẫu, theo dải cảm biến thực tế. Không mặc định dải RAW cho mọi module, không coi D đầu vào là ảnh I/O phần cứng tự động. Cần cấu hình module, đọc buffer/module, phát hiện đứt dây và scale trong tầng I/O riêng. REAL dùng hai thanh ghi D liên tiếp bắt đầu từ địa chỉ chẵn.
+Assumes **FX3U-4AD, mode 4, 4-20 mA current, RAW 0..4000** according to `0c230f03bb59`, PDF page 98. The REAL value is normalized outside this template according to the actual sensor range. Do not assume the RAW range applies to every module, and do not treat a D input as an automatic hardware I/O image. The module must be configured, its buffer/module data read, wire breaks detected, and scaling performed in a separate I/O layer. REAL uses two consecutive D registers starting at an even address.
 
-## Công thức và rung
+## Formula and rung
 
-- `SPUsed := MIN(150, MAX(0, SP))` thực hiện bằng `move` và hai rung compare+move REAL.
-- `HalfBand := Band / 2.0`; `LowThreshold := SPUsed - HalfBand`; `HighThreshold := SPUsed + HalfBand`. Mẫu số 2.0 là hằng REAL khác 0.
-- `HeatDemand := Permit AND ((Temp < LowThreshold) OR (HeatDemand AND Temp <= HighThreshold))`. Heater theo HeatDemand và interlock.
-- `OverTempTrip` SET khi `Temp >= OverTempLimit`, RESET chỉ khi `Reset AND NOT SensorFault AND Temp < OverTempLimit`. SET chạy sau RESET nên lỗi hiện tại thắng. `RawOK` khi RAW INT 0..4000; `BandOK` khi 0 < Band <= 100; `TempOK` khi -50 <= Temp <= 200.
+- `SPUsed := MIN(150, MAX(0, SP))` is implemented using `move` and two REAL compare+move rungs.
+- `HalfBand := Band / 2.0`; `LowThreshold := SPUsed - HalfBand`; `HighThreshold := SPUsed + HalfBand`. The denominator 2.0 is a REAL constant different from 0.
+- `HeatDemand := Permit AND ((Temp < LowThreshold) OR (HeatDemand AND Temp <= HighThreshold))`. Heater follows HeatDemand and the interlock.
+- `OverTempTrip` is SET when `Temp >= OverTempLimit`, and RESET only when `Reset AND NOT SensorFault AND Temp < OverTempLimit`. SET executes after RESET, so the current fault takes priority. `RawOK` when RAW INT is 0..4000; `BandOK` when 0 < Band <= 100; `TempOK` when -50 <= Temp <= 200.
 
-| Rung | Hành động |
+| Rung | Action |
 |---|---|
 | r1 | Copy requested SP when enabled |
 | r2 | Clamp SP lower edge |
@@ -54,38 +54,38 @@ Giả định module **FX3U-4AD, mode 4, dòng 4-20 mA, RAW 0..4000** theo tài 
 | r12 | Heat-demand hysteresis |
 | r13 | Heater must satisfy all interlocks |
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-- `Heater => Enable AND NOT SensorFault AND NOT OverTempTrip AND BandOK AND TempOK AND RawOK`. Giới hạn SP 0..150 °C, Band 0..100 °C (không nhận Band=0).
-- **Bắt buộc có bộ giới hạn quá nhiệt và mạch cắt contactor độc lập phần cứng**, không phụ thuộc PLC hoặc phần mềm này. Dùng cảm biến lỗi, relay nhiệt và fail-safe được thiết kế/đánh giá riêng.
-- Trip là tự giữ trong thời gian vận hành, nhưng cold start theo profile xóa trạng thái. Hệ thống thật cần lưu trip hoặc khóa an toàn phần cứng phù hợp.
-- `Enable` FALSE giữ nguyên giá trị SPUsed và ngưỡng tính toán; ngắt Heater ngay. Cấu hình OverTempLimit thực tế phải nằm trong vùng an toàn của công nghệ; ví dụ không tự xác nhận cấu hình đó.
+- `Heater => Enable AND NOT SensorFault AND NOT OverTempTrip AND BandOK AND TempOK AND RawOK`. SP limit 0..150 °C, Band 0..100 °C (Band=0 is not accepted).
+- **An overtemperature limiter and an independent hardware contactor cut-off circuit are mandatory**, independent of the PLC or this software. Use a sensor fault response, thermal relay, and failsafe designed/evaluated separately.
+- Trip is latched during operation, but cold start clears the state according to the profile. A real system needs trip retention or an appropriate hardware safety lockout.
+- When `Enable` is FALSE, retain SPUsed and calculated thresholds; switch Heater off immediately. The actual OverTempLimit setting must be within the process safety range. The example does not validate that setting.
 
-- Mỗi scan 100 ms theo mô hình, xử lý rung từ trên xuống; biến BOOL và trạng thái không retentive khi cold start. Không sử dụng timer/PID; không có chia cho biến thiên có thể bằng 0.
-- Lệnh output là lệnh logic để mô phỏng, chưa chứng minh điều kiện điện, lỗi tiếp điểm, trạng thái contactor hoặc chống tự khởi động trên thiết bị thực.
+- Each scan is 100 ms in the model, with rungs processed from top to bottom. BOOL variables and states are non-retentive on cold start. No timer/PID is used. No division by a variable that could be 0 is performed.
+- Output commands are logic commands for simulation. They do not verify electrical conditions, contact faults, contactor status, or prevention of automatic restart on actual equipment.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-- S7-1200/1500 có thể dùng NORM_X/SCALE_X đầu vào và logic ON/OFF hai ngưỡng; PID_Compact là phương án điều khiển khác sau khi thiết kế và tuning, không được triển khai bằng profile này.
+- S7-1200/1500 can use NORM_X/SCALE_X for input and two-threshold ON/OFF logic. PID_Compact is an alternative control method after design and tuning, and is not implemented by this profile.
 
-- FX3U: dùng FNC110 DECMP cho REAL compare, DEMOV cho REAL move, DEADD/DESUB/DEDIV cho phép toán. Xác thực module và số buffer trong GX Works.
-- FX5: dùng floating-point compare/math cùng cấu hình module analog tương ứng trong GX Works3, xác nhận giá trị thang đo theo module lắp.
-- S7-1200: có thể xử lý raw bằng NORM_X rồi SCALE_X, triển khai hysteresis và interlock bằng LAD/FBD; cần đánh giá mã lỗi analog trong cấu hình kênh.
-- CODESYS: dùng REAL, toán học và bit nhớ scan với điều kiện bảo vệ; xác nhận ánh xạ I/O và runtime target.
+- FX3U: use FNC110 DECMP for REAL comparison, DEMOV for REAL move, and DEADD/DESUB/DEDIV for arithmetic operations. Verify the module and buffer numbers in GX Works.
+- FX5: use floating-point comparison/math with the corresponding analog module configuration in GX Works3. Confirm the scaling values for the installed module.
+- S7-1200: raw values can be processed with NORM_X followed by SCALE_X. Implement hysteresis and interlocks in LAD/FBD. Evaluate analog error codes in the channel configuration.
+- CODESYS: use REAL, arithmetic, and scan-memory bits with protective conditions. Verify I/O mapping and the target runtime.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn. Chạy `python tools/ladder_ir.py export 30_templates/G04_analog/temperature_onoff/program.ladder.json --out 30_templates/G04_analog/temperature_onoff` để sinh `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`. `testcases.json` chứa các kịch bản và bất biến.
+`program.ladder.json` is the source of truth. Run `python tools/ladder_ir.py export 30_templates/G04_analog/temperature_onoff/program.ladder.json --out 30_templates/G04_analog/temperature_onoff` to generate `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md`. `testcases.json` contains scenarios and invariants.
 
-## Kiểm thử
+## Testing
 
-4 kịch bản nhiều scan và trường hợp biên. Lệnh: `python tools/evaluate_templates.py --group G04_analog --only temperature_onoff --no-report`. Kiểm chứng schema, mô hình ST/IL, XSD và kiểm thử đột biến có ghi trong `tracking/s37_review_sample.json`. Mức `software_checked`, chưa build/import IDE hãng hoặc thử PLC thật.
+4 multi-scan scenarios and boundary cases. Command: `python tools/evaluate_templates.py --group G04_analog --only temperature_onoff --no-report`. Verification of schema, ST/IL models, XSD, and mutation testing is recorded in `tracking/s37_review_sample.json`. Level `software_checked`, not built/imported in a vendor IDE or tested on a real PLC.
 
-## Nguồn (trang PDF 1-based đã đọc)
+## Sources (PDF pages read, 1-based)
 
 - `0c230f03bb59` trang 98: FX3U-4AD mode 4, 4-20 mA, 0..4000.
-- `42ccf0ec3a21` trang 489: so sánh REAL bằng ECMP/DECMP.
-- `42ccf0ec3a21` trang 507-510: cộng, trừ, nhân, chia REAL.
+- `42ccf0ec3a21` p.489: REAL comparison using ECMP/DECMP.
+- `42ccf0ec3a21` pp.507-510: REAL addition, subtraction, multiplication, and division.
 - `2858fe1bb0a9` trang 268-269: NORM_X/SCALE_X.
 
-Ngưỡng, tính tự giữ và logic an toàn của ví dụ là thiết kế nội bộ, không phải công thức do manual xác nhận.
+The thresholds, latch calculation, and safety logic in this example are internal design choices and are not formulas validated by the manual.

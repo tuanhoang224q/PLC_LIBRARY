@@ -3,10 +3,8 @@
 Giao tiếp với người dùng bằng **tiếng Việt**.
 
 ## Bắt đầu mỗi phiên (bắt buộc)
-1. Đọc `GOAL_MAP.md` (lộ trình, hạn mức mỗi phiên, quy tắc chống trùng).
-2. Đọc mục cuối của `tracking/SESSION_LOG.md`.
-3. Chạy `python tools/status.py` – nếu có cảnh báo `!!` thì chạy `python tools/ingest.py --session Sxx` trước.
-4. Chỉ làm **1 gói việc** của giai đoạn hiện tại, theo hạn mức trong GOAL_MAP.
+1. Chạy `python tools/status.py --brief` (mục log cuối, gói kế tiếp, cảnh báo) rồi đọc `GOAL_MAP.md` (~3 KB). Nếu có `!!` chạy `python tools/ingest.py --session Sxx` trước.
+2. Chỉ làm **1 gói việc** của giai đoạn hiện tại, theo hạn mức trong GOAL_MAP.
 
 ## Kết thúc mỗi phiên (bắt buộc)
 1. Cập nhật trạng thái trong `tracking/registry.csv` qua script, không sửa tay hàng loạt.

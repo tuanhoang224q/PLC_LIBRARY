@@ -1,23 +1,23 @@
-# Siemens LAD mapping — Khởi động/dừng động cơ tự giữ, có rơ-le nhiệt và đèn báo
+# Siemens LAD mapping — Motor start/stop with seal-in, thermal overload relay, and indicator lamps
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (StopOK AND OverloadOK AND (StartPB OR KM)) → coil normal KM.
+Condition (StopOK AND OverloadOK AND (StartPB OR KM)) → coil normal KM.
 
 ## r2
 
-Điều kiện KM → coil normal RunLamp.
+Condition KM → coil normal RunLamp.
 
 ## r3
 
-Điều kiện NOT OverloadOK → coil normal TripLamp.
+Condition NOT OverloadOK → coil normal TripLamp.

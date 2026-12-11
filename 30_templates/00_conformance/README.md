@@ -1,16 +1,16 @@
-# Ba ví dụ đối chiếu Giai đoạn 4
+# Three phase 4 conformance examples
 
-Đây là ví dụ kiểm tra hợp đồng biểu diễn, chưa phải bộ template sản xuất GĐ 6.
+These examples check the representation contract and are not yet the phase 6 production template set.
 
-| Thư mục | Chức năng | Ánh xạ FX3U |
+| Directory | Function | FX3U mapping |
 |---|---|---|
-| start_stop | Tự giữ có StopOK và Fault ưu tiên | Start X000, StopOK X001, Fault X002, Run Y000 |
-| on_delay | Trễ bật 2 giây; mất Enable reset ngay | Enable X000, Delay T0, Done Y000 |
-| count_three | Đếm ba cạnh lên; reset ưu tiên | Pulse X000, Reset X001, Count C0, Reached Y000 |
+| start_stop | Seal-in with StopOK and Fault priority | Start X000, StopOK X001, Fault X002, Run Y000 |
+| on_delay | 2-second on-delay; loss of Enable resets immediately | Enable X000, Delay T0, Done Y000 |
+| count_three | Count three rising edges; reset priority | Pulse X000, Reset X001, Count C0, Reached Y000 |
 
-Mỗi ví dụ có `program.ladder.json`, `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`. Các ví dụ độc lập, không ghép nguyên địa chỉ với nhau.
+Each example includes `program.ladder.json`, `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`. The examples are independent; do not combine their addresses as-is.
 
-Từ thư mục gốc PLC_LIBRARY:
+From the PLC_LIBRARY root directory:
 
 ```powershell
 python tools/ladder_ir.py validate 30_templates/00_conformance/start_stop/program.ladder.json
@@ -19,4 +19,4 @@ python tools/evaluate_ladder.py
 powershell -File tools/evaluate_ladder_xml.ps1
 ```
 
-Trước khi thử trong IDE, đọc giả định `assumptions` ở JSON và tài liệu `20_structured/schemas/CONVERSION_RULES.md`. Status checklist là software_checked, không phải target_tested.
+Before testing in the IDE, read the `assumptions` in the JSON and `20_structured/schemas/CONVERSION_RULES.md`. The checklist status is software_checked, not target_tested.

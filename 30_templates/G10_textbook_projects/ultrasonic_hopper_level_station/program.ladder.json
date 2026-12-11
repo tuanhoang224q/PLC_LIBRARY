@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "profile": "analog_v1",
   "id": "ultrasonic_hopper_level_station",
-  "title": "Trạm cấp liệu phễu đo mức siêu âm",
+  "title": "Ultrasonic Hopper Level Feeding Station",
   "scan": {
     "execution": "top_to_bottom_immediate",
     "startup": "cold_nonretentive"
@@ -303,7 +303,7 @@
   "rungs": [
     {
       "id": "r01",
-      "comment": "Chẩn đoán raw hoặc module mất tín hiệu.",
+      "comment": "Diagnose signal loss from raw or module.",
       "action": {
         "kind": "coil",
         "target": "SensorFault",
@@ -340,7 +340,7 @@
     },
     {
       "id": "r02",
-      "comment": "Đổi raw hợp lệ sang REAL.",
+      "comment": "Convert valid raw to REAL.",
       "action": {
         "kind": "convert",
         "operator": "INT_TO_REAL",
@@ -355,7 +355,7 @@
     },
     {
       "id": "r03",
-      "comment": "Chuẩn hóa, EN kiểm mẫu số dương.",
+      "comment": "Normalize, EN checks for a positive denominator.",
       "action": {
         "kind": "math",
         "operator": "DIV",
@@ -385,7 +385,7 @@
     },
     {
       "id": "r04",
-      "comment": "Khoảng cách tương đối.",
+      "comment": "Relative distance.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -404,7 +404,7 @@
     },
     {
       "id": "r05",
-      "comment": "Khoảng cách 3..12 inch.",
+      "comment": "Distance 3..12 inch.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -423,7 +423,7 @@
     },
     {
       "id": "r06",
-      "comment": "Đảo chiều mức.",
+      "comment": "Invert the level direction.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -442,7 +442,7 @@
     },
     {
       "id": "r07",
-      "comment": "Mức tức thời theo phần trăm.",
+      "comment": "Instantaneous level in percent.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -461,7 +461,7 @@
     },
     {
       "id": "r08",
-      "comment": "Sai lệch IIR.",
+      "comment": "IIR error.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -477,7 +477,7 @@
     },
     {
       "id": "r09",
-      "comment": "Lọc 0,5 mỗi scan.",
+      "comment": "Filter with a factor of 0.5 each scan.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -496,7 +496,7 @@
     },
     {
       "id": "r10",
-      "comment": "Cập nhật mức lọc, giữ khi lỗi.",
+      "comment": "Update filtered level, hold on fault.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -512,7 +512,7 @@
     },
     {
       "id": "r11",
-      "comment": "Mẫu hợp lệ đầu tiên khởi tạo trực tiếp.",
+      "comment": "Initialize directly with the first valid sample.",
       "action": {
         "kind": "move",
         "src": "InstantLevel",
@@ -536,7 +536,7 @@
     },
     {
       "id": "r12",
-      "comment": "Đã có mẫu hợp lệ.",
+      "comment": "Valid sample received.",
       "action": {
         "kind": "coil",
         "target": "Initialized",
@@ -550,7 +550,7 @@
     },
     {
       "id": "r13",
-      "comment": "Mức thấp liên tục 300 ms.",
+      "comment": "Low level persists for 300 ms.",
       "action": {
         "kind": "ton",
         "instance": "LowDelay",
@@ -578,7 +578,7 @@
     },
     {
       "id": "r14",
-      "comment": "Mức cao liên tục 300 ms.",
+      "comment": "High level persists for 300 ms.",
       "action": {
         "kind": "ton",
         "instance": "HighDelay",
@@ -606,7 +606,7 @@
     },
     {
       "id": "r15",
-      "comment": "Chốt cảnh báo thấp.",
+      "comment": "Latch low alarm.",
       "action": {
         "kind": "coil",
         "target": "LowAlarm",
@@ -620,7 +620,7 @@
     },
     {
       "id": "r16",
-      "comment": "Nhả thấp tại 37,5%.",
+      "comment": "Release low alarm at 37.5%.",
       "action": {
         "kind": "coil",
         "target": "LowAlarm",
@@ -648,7 +648,7 @@
     },
     {
       "id": "r17",
-      "comment": "Chốt cảnh báo cao.",
+      "comment": "Latch high alarm.",
       "action": {
         "kind": "coil",
         "target": "HighAlarm",
@@ -662,7 +662,7 @@
     },
     {
       "id": "r18",
-      "comment": "Nhả cao tại 62,5%.",
+      "comment": "Release high alarm at 62.5%.",
       "action": {
         "kind": "coil",
         "target": "HighAlarm",
@@ -690,7 +690,7 @@
     },
     {
       "id": "r19",
-      "comment": "Đổi chế độ hủy phiên chạy.",
+      "comment": "Mode change cancels the run session.",
       "action": {
         "kind": "coil",
         "target": "ModeChanged",
@@ -734,7 +734,7 @@
     },
     {
       "id": "r20",
-      "comment": "Chuỗi điều kiện khỏe.",
+      "comment": "Healthy condition chain.",
       "action": {
         "kind": "coil",
         "target": "Healthy",
@@ -773,7 +773,7 @@
     },
     {
       "id": "r21",
-      "comment": "Reset cạnh lên khi khỏe và nhả lệnh.",
+      "comment": "Rising-edge Reset when healthy and command is released.",
       "action": {
         "kind": "coil",
         "target": "ResetAllowed",
@@ -812,7 +812,7 @@
     },
     {
       "id": "r22",
-      "comment": "Reset trip dưới mức an toàn.",
+      "comment": "Reset trip below the safe level.",
       "action": {
         "kind": "coil",
         "target": "HighTrip",
@@ -840,7 +840,7 @@
     },
     {
       "id": "r23",
-      "comment": "Trip tức thời qua cảm biến hiện diện hoặc mức chưa lọc.",
+      "comment": "Instantaneous Trip via presence sensor or unfiltered level.",
       "action": {
         "kind": "coil",
         "target": "HighTrip",
@@ -878,7 +878,7 @@
     },
     {
       "id": "r24",
-      "comment": "Mức tăng so với mốc.",
+      "comment": "Level increase from baseline.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -894,7 +894,7 @@
     },
     {
       "id": "r25",
-      "comment": "Tiến triển tối thiểu hai điểm phần trăm.",
+      "comment": "Minimum progress of two percentage points.",
       "action": {
         "kind": "coil",
         "target": "Progress",
@@ -912,7 +912,7 @@
     },
     {
       "id": "r26",
-      "comment": "Ghi mốc khi dừng hoặc tiến triển.",
+      "comment": "Store baseline when stopped or when progress occurs.",
       "action": {
         "kind": "move",
         "src": "InstantLevel",
@@ -946,7 +946,7 @@
     },
     {
       "id": "r27",
-      "comment": "Không tăng mức liên tục 2 s.",
+      "comment": "No level increase for 2 s.",
       "action": {
         "kind": "ton",
         "instance": "ProgressTimer",
@@ -985,7 +985,7 @@
     },
     {
       "id": "r28",
-      "comment": "Xóa lỗi timeout.",
+      "comment": "Clear timeout fault.",
       "action": {
         "kind": "coil",
         "target": "TimeoutFault",
@@ -999,7 +999,7 @@
     },
     {
       "id": "r29",
-      "comment": "Chốt lỗi timeout.",
+      "comment": "Latch timeout fault.",
       "action": {
         "kind": "coil",
         "target": "TimeoutFault",
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "r30",
-      "comment": "MCR logic, reset hoặc lỗi đều cấm cấp.",
+      "comment": "MCR logic, reset or fault inhibits feeding.",
       "action": {
         "kind": "coil",
         "target": "MasterEnable",
@@ -1047,7 +1047,7 @@
     },
     {
       "id": "r31",
-      "comment": "Phiên chạy sau nhả và nhấn Start mới.",
+      "comment": "Run session after Start is released and pressed again.",
       "action": {
         "kind": "coil",
         "target": "RunEnabled",
@@ -1096,7 +1096,7 @@
     },
     {
       "id": "r32",
-      "comment": "Auto bật dưới Low, tắt khi vượt High.",
+      "comment": "Auto turns on below Low, off when above High.",
       "action": {
         "kind": "coil",
         "target": "AutoDemand",
@@ -1153,7 +1153,7 @@
     },
     {
       "id": "r33",
-      "comment": "Cấp liệu Auto hoặc nhấn giữ Manual.",
+      "comment": "Auto feeding or Manual press-and-hold.",
       "action": {
         "kind": "coil",
         "target": "FeedCmd",
@@ -1211,7 +1211,7 @@
     },
     {
       "id": "r34",
-      "comment": "Đèn lỗi tổng.",
+      "comment": "General fault indicator.",
       "action": {
         "kind": "coil",
         "target": "AlarmLamp",
@@ -1250,7 +1250,7 @@
     },
     {
       "id": "r35",
-      "comment": "Đèn chạy theo lệnh cấp.",
+      "comment": "Run indicator follows the feed command.",
       "action": {
         "kind": "coil",
         "target": "RunLamp",
@@ -1264,7 +1264,7 @@
     },
     {
       "id": "r36",
-      "comment": "Nhớ chế độ cuối scan.",
+      "comment": "Store mode at end of scan.",
       "action": {
         "kind": "coil",
         "target": "PrevAuto",
@@ -1278,7 +1278,7 @@
     },
     {
       "id": "r37",
-      "comment": "Nhớ Start nhả ở scan trước.",
+      "comment": "Store Start release from previous scan.",
       "action": {
         "kind": "coil",
         "target": "StartReleased",
@@ -1292,7 +1292,7 @@
     },
     {
       "id": "r38",
-      "comment": "Nhớ Reset cuối scan.",
+      "comment": "Store Reset at end of scan.",
       "action": {
         "kind": "coil",
         "target": "PrevReset",
@@ -1424,10 +1424,10 @@
     }
   ],
   "assumptions": [
-    "Adapter analog 4-20 mA cung cấp raw INT có dấu 0..27648; dưới 4 mA là raw âm hoặc SignalOK FALSE. Dải giả định.",
-    "4 mA = 3 inch = đầy, 20 mA = 12 inch = rỗng; phần trăm chiều cao.",
-    "Scan 100 ms; IIR hệ số 0,5 mỗi scan; ngưỡng và timeout do thiết kế sa bàn.",
-    "HighSwitchOK, EStopOK, StopOK, OverloadOK TRUE khi khỏe.",
-    "Trạng thái không lưu; mạch an toàn độc lập."
+    "Analog adapter 4-20 mA provides signed raw INT 0..27648; below 4 mA, raw is negative or SignalOK FALSE. Assumed range.",
+    "4 mA = 3 inch = full, 20 mA = 12 inch = empty; height percentage.",
+    "Scan 100 ms; IIR factor 0.5 each scan; thresholds and timeout defined by training rig design.",
+    "HighSwitchOK, EStopOK, StopOK, OverloadOK TRUE when healthy.",
+    "Non-retentive states; independent safety circuit."
   ]
 }

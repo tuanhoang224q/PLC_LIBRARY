@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "comm_heartbeat",
-  "title": "Heartbeat Modbus với giám sát đối tác",
+  "title": "Modbus heartbeat with peer monitoring",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -124,7 +124,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Nhịp ghi heartbeat 1 giây",
+      "comment": "Heartbeat write interval of 1 second",
       "action": {
         "kind": "ton",
         "instance": "TickTimer",
@@ -148,7 +148,7 @@
     },
     {
       "id": "r2",
-      "comment": "Tạo khoảng nghỉ một scan cho TON",
+      "comment": "Create a one-scan pause for TON",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -162,7 +162,7 @@
     },
     {
       "id": "r3",
-      "comment": "Xung cập nhật TxHeartbeat, driver ghi và đọc tuần tự",
+      "comment": "Pulse to update TxHeartbeat, driver writes and reads sequentially",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -191,7 +191,7 @@
     },
     {
       "id": "r4",
-      "comment": "Tăng heartbeat, giới hạn tránh overflow",
+      "comment": "Increment heartbeat, limit to avoid overflow",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -229,7 +229,7 @@
     },
     {
       "id": "r5",
-      "comment": "Wrap về 0 khi đạt 1000",
+      "comment": "Wrap to 0 when reaching 1000",
       "action": {
         "kind": "move",
         "src": {
@@ -265,7 +265,7 @@
     },
     {
       "id": "r6",
-      "comment": "Dữ liệu đối tác đổi hoặc khởi tạo lần đầu",
+      "comment": "Peer data changes or first initialization",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -305,7 +305,7 @@
     },
     {
       "id": "r7",
-      "comment": "Lưu dữ liệu chỉ khi đọc thành công",
+      "comment": "Store data only on successful read",
       "action": {
         "kind": "move",
         "src": "PeerHb",
@@ -329,7 +329,7 @@
     },
     {
       "id": "r8",
-      "comment": "Có mẫu heartbeat hợp lệ",
+      "comment": "Valid heartbeat sample available",
       "action": {
         "kind": "coil",
         "mode": "set",
@@ -353,7 +353,7 @@
     },
     {
       "id": "r9",
-      "comment": "Mất Enable hủy giá trị tham chiếu",
+      "comment": "Loss of Enable invalidates reference value",
       "action": {
         "kind": "coil",
         "mode": "reset",
@@ -367,7 +367,7 @@
     },
     {
       "id": "r10",
-      "comment": "Đếm 3 giây không thấy heartbeat đổi",
+      "comment": "Count 3 seconds without a heartbeat change",
       "action": {
         "kind": "ton",
         "instance": "WatchTimer",
@@ -396,7 +396,7 @@
     },
     {
       "id": "r11",
-      "comment": "Giám sát timeout dữ liệu không đổi",
+      "comment": "Monitor timeout for unchanged data",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -420,7 +420,7 @@
     },
     {
       "id": "r12",
-      "comment": "Yêu cầu tầng ứng dụng dừng an toàn",
+      "comment": "Request a safe stop at the application layer",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -456,8 +456,8 @@
     }
   ],
   "assumptions": [
-    "Mô hình tầng ứng dụng, driver Modbus được giả lập bằng input/output.",
-    "Scan 100 ms, TON không lưu, chỉ dùng cho đào tạo.",
-    "Driver nhận xung Req một scan và trả Done/Error một scan, không đồng thời."
+    "Application-layer model, Modbus driver simulated using input/output.",
+    "Scan 100 ms, non-retentive TON, for training only.",
+    "Driver receives a one-scan Req pulse and returns a one-scan Done/Error pulse, mutually exclusive."
   ]
 }

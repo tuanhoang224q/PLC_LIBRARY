@@ -94,7 +94,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Báo raw ngoài dải",
+      "comment": "Report raw value out of range",
       "action": {
         "kind": "coil",
         "target": "SensorFault",
@@ -136,7 +136,7 @@
     },
     {
       "id": "r2",
-      "comment": "Xóa lỗi khi raw hợp lệ và được phép",
+      "comment": "Clear the fault when raw is valid and enabled",
       "action": {
         "kind": "coil",
         "target": "SensorFault",
@@ -198,7 +198,7 @@
     },
     {
       "id": "r4",
-      "comment": "Chuẩn hóa 0..1",
+      "comment": "Normalize to 0..1",
       "action": {
         "kind": "math",
         "condition": {
@@ -227,7 +227,7 @@
     },
     {
       "id": "r5",
-      "comment": "Độ rộng đơn vị kỹ thuật",
+      "comment": "Engineering-unit span",
       "action": {
         "kind": "math",
         "condition": {
@@ -253,7 +253,7 @@
     },
     {
       "id": "r6",
-      "comment": "Đổi sang đơn vị kỹ thuật",
+      "comment": "Convert to engineering units",
       "action": {
         "kind": "math",
         "condition": {
@@ -279,7 +279,7 @@
     },
     {
       "id": "r7",
-      "comment": "Cộng offset kỹ thuật",
+      "comment": "Add engineering offset",
       "action": {
         "kind": "math",
         "condition": {
@@ -305,7 +305,7 @@
     },
     {
       "id": "r8",
-      "comment": "Nạp kết quả hợp lệ",
+      "comment": "Load valid result",
       "action": {
         "kind": "move",
         "condition": {
@@ -329,7 +329,7 @@
     },
     {
       "id": "r9",
-      "comment": "Kẹp biên thấp REAL",
+      "comment": "Clamp REAL lower limit",
       "action": {
         "kind": "move",
         "condition": {
@@ -364,7 +364,7 @@
     },
     {
       "id": "r10",
-      "comment": "Kẹp biên cao REAL",
+      "comment": "Clamp REAL upper limit",
       "action": {
         "kind": "move",
         "condition": {
@@ -421,9 +421,9 @@
     }
   ],
   "assumptions": [
-    "FX5 analog board 4-20 mA: danh định 0..3200; FX3U D0 là ảnh raw truyền từ module, không tự đọc module.",
-    "Giá trị ngoài 0..3200 báo SensorFault và giữ ValueEU cuối; module có thể kẹp nên đứt dây không luôn phát hiện.",
-    "LoEU=0.0, HiEU=10.0 bar là initial internal; giả định LoEU <= HiEU và không đổi online.",
-    "Enable FALSE giữ SensorFault, ValueEU và các kết quả trung gian. Scan lý tưởng 100 ms."
+    "FX5 analog board, 4-20 mA: nominal range 0..3200. FX3U D0 is a raw image transferred from the module and does not read the module directly.",
+    "Values outside 0..3200 set SensorFault and retain the last ValueEU. The module may clamp values, so a wire break is not always detected.",
+    "LoEU=0.0, HiEU=10.0 bar are initial internal values. Assumes LoEU <= HiEU and no online changes.",
+    "When Enable is FALSE, retain SensorFault, ValueEU, and intermediate results. Ideal scan time is 100 ms."
   ]
 }

@@ -230,7 +230,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Cạnh lên lỗi.",
+      "comment": "Fault rising edge.",
       "action": {
         "kind": "coil",
         "target": "FaultRise",
@@ -254,7 +254,7 @@
     },
     {
       "id": "r2",
-      "comment": "Xóa khóa tay chỉ khi RunCmd thấp và fault hết.",
+      "comment": "Clear manual lockout only when RunCmd is low and the fault is cleared.",
       "action": {
         "kind": "coil",
         "target": "ManualClear",
@@ -288,7 +288,7 @@
     },
     {
       "id": "r3",
-      "comment": "Cửa sổ 60 s tính từ lỗi đầu tiên.",
+      "comment": "60 s window measured from the first fault.",
       "action": {
         "kind": "ton",
         "instance": "WindowTimer",
@@ -302,7 +302,7 @@
     },
     {
       "id": "r4",
-      "comment": "Hết cửa sổ: ngừng timer.",
+      "comment": "When the window expires, stop the timer.",
       "action": {
         "kind": "coil",
         "target": "WindowActive",
@@ -316,7 +316,7 @@
     },
     {
       "id": "r5",
-      "comment": "Reset tay: đóng cửa sổ.",
+      "comment": "Manual reset closes the window.",
       "action": {
         "kind": "coil",
         "target": "WindowActive",
@@ -330,7 +330,7 @@
     },
     {
       "id": "r6",
-      "comment": "Mở cửa sổ khi phát hiện lỗi.",
+      "comment": "Open the window when a fault is detected.",
       "action": {
         "kind": "coil",
         "target": "WindowActive",
@@ -354,7 +354,7 @@
     },
     {
       "id": "r7",
-      "comment": "Khi đủ 3 reset, lỗi kế tiếp khóa.",
+      "comment": "Once 3 resets have been reached, the next fault causes a lockout.",
       "action": {
         "kind": "coil",
         "target": "Lockout",
@@ -378,7 +378,7 @@
     },
     {
       "id": "r8",
-      "comment": "Mở khóa bằng ResetPB khi lệnh chạy đã nhả.",
+      "comment": "Unlock with ResetPB when the run command has been released.",
       "action": {
         "kind": "coil",
         "target": "Lockout",
@@ -392,7 +392,7 @@
     },
     {
       "id": "r9",
-      "comment": "Ghi nhớ sự kiện lỗi để chờ reset.",
+      "comment": "Store the fault event while waiting for reset.",
       "action": {
         "kind": "coil",
         "target": "PendingReset",
@@ -406,7 +406,7 @@
     },
     {
       "id": "r10",
-      "comment": "Chốt fault trên cạnh hoặc mức fault.",
+      "comment": "Latch fault on an edge or fault level.",
       "action": {
         "kind": "coil",
         "target": "FaultLatched",
@@ -420,7 +420,7 @@
     },
     {
       "id": "r11",
-      "comment": "Fault đã hết liên tục 5 s; chỉ chờ trong tình trạng khỏe.",
+      "comment": "Fault has been cleared continuously for 5 s; wait only while healthy.",
       "action": {
         "kind": "ton",
         "instance": "ClearTimer",
@@ -469,7 +469,7 @@
     },
     {
       "id": "r12",
-      "comment": "Một xung reset khi hết 5 s và còn lượt trong cửa sổ.",
+      "comment": "One reset pulse when 5 s expires and attempts remain in the window.",
       "action": {
         "kind": "coil",
         "target": "FaultReset",
@@ -518,7 +518,7 @@
     },
     {
       "id": "r13",
-      "comment": "Đếm xung reset, bão hòa tại 3; reset khi hết 60 s.",
+      "comment": "Count reset pulses, saturate at 3; reset when 60 s expires.",
       "action": {
         "kind": "ctu",
         "instance": "Attempts",
@@ -547,7 +547,7 @@
     },
     {
       "id": "r14",
-      "comment": "Chụp ngưỡng ba lần reset cho scan tiếp.",
+      "comment": "Capture the three-reset threshold for the next scan.",
       "action": {
         "kind": "coil",
         "target": "AttemptLimit",
@@ -561,7 +561,7 @@
     },
     {
       "id": "r15",
-      "comment": "Kết thúc một chu kỳ reset, chặn lặp xung.",
+      "comment": "End one reset cycle and block repeated pulses.",
       "action": {
         "kind": "coil",
         "target": "PendingReset",
@@ -575,7 +575,7 @@
     },
     {
       "id": "r16",
-      "comment": "Giải chốt lỗi sau xung reset.",
+      "comment": "Unlatch the fault after the reset pulse.",
       "action": {
         "kind": "coil",
         "target": "FaultLatched",
@@ -589,7 +589,7 @@
     },
     {
       "id": "r17",
-      "comment": "Sự kiện lỗi luôn hủy quyền chạy.",
+      "comment": "A fault event always cancels run permission.",
       "action": {
         "kind": "coil",
         "target": "StartPermit",
@@ -638,7 +638,7 @@
     },
     {
       "id": "r18",
-      "comment": "Start mới khi nhả rồi bật RunCmd, lỗi đã giải.",
+      "comment": "A new Start is accepted after RunCmd is released and reasserted, with the fault cleared.",
       "action": {
         "kind": "coil",
         "target": "StartPermit",
@@ -692,7 +692,7 @@
     },
     {
       "id": "r19",
-      "comment": "Chỉ AutoRestart mới phục hồi quyền chạy sau reset.",
+      "comment": "Only AutoRestart restores run permission after reset.",
       "action": {
         "kind": "coil",
         "target": "StartPermit",
@@ -741,7 +741,7 @@
     },
     {
       "id": "r20",
-      "comment": "Khóa hướng khi bắt đầu phiên chạy; không đổi hướng khi đang chạy.",
+      "comment": "Lock direction at the start of the run session; do not change direction while running.",
       "action": {
         "kind": "coil",
         "target": "LatchedRev",
@@ -775,7 +775,7 @@
     },
     {
       "id": "r21",
-      "comment": "Hướng thuận ở lần start mới.",
+      "comment": "Forward direction on the next new Start.",
       "action": {
         "kind": "coil",
         "target": "LatchedRev",
@@ -809,7 +809,7 @@
     },
     {
       "id": "r22",
-      "comment": "Lệnh chạy cuối scan, chặn mọi lỗi và stop.",
+      "comment": "Run command at the end of the scan, blocked by any fault or stop.",
       "action": {
         "kind": "coil",
         "target": "DrvRun",
@@ -868,7 +868,7 @@
     },
     {
       "id": "r23",
-      "comment": "Đảo chiều chỉ khi đã chọn từ phiên trước.",
+      "comment": "Reverse direction only if selected in the previous session.",
       "action": {
         "kind": "coil",
         "target": "DrvRev",
@@ -892,7 +892,7 @@
     },
     {
       "id": "r24",
-      "comment": "Kẹp FreqRef trong 0..FreqMax (0.01 Hz).",
+      "comment": "Clamp FreqRef to 0..FreqMax (0.01 Hz).",
       "action": {
         "kind": "limit",
         "mn": {
@@ -911,7 +911,7 @@
     },
     {
       "id": "r25",
-      "comment": "Mặc định FreqRef bằng 0 nếu Disable.",
+      "comment": "Default FreqRef to 0 when Disable is active.",
       "action": {
         "kind": "move",
         "src": {
@@ -928,7 +928,7 @@
     },
     {
       "id": "r26",
-      "comment": "Lưu trạng thái fault cuối scan.",
+      "comment": "Store the fault state at the end of the scan.",
       "action": {
         "kind": "coil",
         "target": "PrevFault",
@@ -942,7 +942,7 @@
     },
     {
       "id": "r27",
-      "comment": "Lưu lệnh chạy cuối scan.",
+      "comment": "Store the run command at the end of the scan.",
       "action": {
         "kind": "coil",
         "target": "PrevRunCmd",
@@ -1003,8 +1003,8 @@
     }
   ],
   "assumptions": [
-    "Sa bàn phần mềm, scan 100 ms, cold start không lưu.",
-    "Input driver cập nhật đầu scan, output chốt cuối scan.",
-    "Dừng và trạng thái lỗi ưu tiên mọi lệnh chạy."
+    "Software test bench, 100 ms scan, no retention on cold start.",
+    "Input driver updates at the start of the scan, outputs are latched at the end of the scan.",
+    "Stop and fault states take priority over all run commands."
   ]
 }

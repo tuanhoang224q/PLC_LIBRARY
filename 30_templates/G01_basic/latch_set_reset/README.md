@@ -1,65 +1,65 @@
-# Tự giữ bằng SET/RST, reset ưu tiên
+# SET/RST latch, reset priority
 
-`latch_set_reset` · GĐ 6.1 nhóm cơ bản · profile `core_scan_v1` · trạng thái `software_checked`
+`latch_set_reset` · phase 6.1 basic group · profile `core_scan_v1` · status `software_checked`
 
-## Dùng cho
-Tự giữ bằng lệnh SET/RST thay cho mạch tự giữ OUT, ví dụ bơm, van, cờ trạng thái.
+## Use cases
+Latching with SET/RST instructions instead of an OUT seal-in circuit, e.g. pumps, valves, status flags.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U | Ghi chú |
+| Variable | Type | Role | FX3U | Notes |
 |---|---|---|---|---|
 | StartPB | BOOL | Input | X000 |  |
-| StopOK | BOOL | Input | X001 | TRUE khi nút Stop (NC) không bị nhấn |
-| FaultOK | BOOL | Input | X002 | TRUE khi không có lỗi |
+| StopOK | BOOL | Input | X001 | TRUE when the Stop (NC) button is not pressed |
+| FaultOK | BOOL | Input | X002 | TRUE when no fault is present |
 | Pump | BOOL | Output | Y000 |  |
 
-## Hoạt động
-- StartPB → SET Pump. Pump giữ ON sau khi nhả nút.
-- StopOK hoặc FaultOK về FALSE → RST Pump.
-- RST đặt sau SET nên reset ưu tiên: nhấn Start và Stop cùng lúc thì Pump vẫn OFF. Đảo thứ tự hai rung sẽ thành set ưu tiên (không an toàn).
+## Operation
+- StartPB → SET Pump. Pump remains ON after the button is released.
+- StopOK or FaultOK becomes FALSE → RST Pump.
+- RST is placed after SET, giving reset priority: pressing Start and Stop simultaneously keeps Pump OFF. Reversing the order of the two rungs gives set priority (unsafe).
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Ghi chú |
+| Rung | Action | Condition / input | Notes |
 |---|---|---|---|
-| r1 | SET Pump | `StartPB` | SET khi nhấn StartPB. |
-| r2 | RST Pump | `(NOT StopOK OR NOT FaultOK)` | RST đặt SAU SET nên reset thắng khi cùng lúc. |
+| r1 | SET Pump | `StartPB` | SET when StartPB is pressed. |
+| r2 | RST Pump | `(NOT StopOK OR NOT FaultOK)` | RST is placed AFTER SET, so reset wins when both occur simultaneously. |
 
-## Đấu nối và an toàn
-- Không ghi Pump bằng OUT ở chỗ khác (duplicate coil). Không dùng vùng có lưu (FX3U M500 trở lên mặc định có lưu) cho lệnh chạy.
-- So với motor_start_stop: SET/RST dễ đọc khi điều kiện set/reset phức tạp hoặc nằm ở nhiều nơi, nhưng phải giữ đúng thứ tự rung.
+## Wiring and safety
+- Do not write to Pump with OUT elsewhere (duplicate coil). Do not use retentive areas (FX3U M500 and above are retentive by default) for run commands.
+- Compared with motor_start_stop: SET/RST is easier to read when set/reset conditions are complex or distributed across multiple locations, but the correct rung order must be maintained.
 
-## Giả định
-- StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.
-- Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.
-- Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.
-- Thứ tự rung quyết định ưu tiên: RST ở sau SET nên reset ưu tiên. Đảo thứ tự sẽ thành set ưu tiên.
-- Không dùng vùng M/Y có lưu (FX3U M500 trở đi mặc định có lưu): sau mất điện Pump phải về OFF.
-- Không ghi Pump bằng OUT ở nơi khác (duplicate coil).
+## Assumptions
+- StopOK and OverloadOK are TRUE when the circuit is healthy (the NC Stop button is not pressed and the thermal overload relay has not tripped). A broken wire reads as FALSE, causing the machine to stop.
+- The emergency stop (E-Stop) circuit must be hardwired or use a safety relay external to the PLC; this template does not replace safety functions.
+- FX3U addresses are examples only; X/Y are octal. Check the actual I/O module before use.
+- Rung order determines priority: RST follows SET, giving reset priority. Reversing the order gives set priority.
+- Do not use retentive M/Y areas (FX3U M500 and above are retentive by default): Pump must return to OFF after power loss.
+- Do not write to Pump with OUT elsewhere (duplicate coil).
 
 ## File
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| program.ladder.json | Nguồn chuẩn (Ladder-IR 1.0). Chỉ sửa file này rồi export lại. |
+| program.ladder.json | Canonical source (Ladder-IR 1.0). Edit this file only, then export again. |
 | program.st | ST, profile CODESYS Standard |
-| program.fx3u.il | Mnemonic FX3U (LD/AND/OUT…) để nhập vào GX Works |
+| program.fx3u.il | Mnemonic FX3U (LD/AND/OUT…) for entry into GX Works |
 | program.plcopen.xml | PLCopen XML LD (TC6 2.01) cho CODESYS |
-| siemens_lad.md | Mô tả network LAD để dựng trong TIA Portal |
-| testcases.json | Kịch bản scan và bất biến |
+| siemens_lad.md | LAD network description for implementation in TIA Portal |
+| testcases.json | Scan scenarios and invariants |
 
-Sinh lại sau khi sửa: `python tools/ladder_ir.py export 30_templates/G01_basic/latch_set_reset/program.ladder.json --out 30_templates/G01_basic/latch_set_reset`
+Regenerate after editing: `python tools/ladder_ir.py export 30_templates/G01_basic/latch_set_reset/program.ladder.json --out 30_templates/G01_basic/latch_set_reset`
 
-## Kiểm thử
+## Testing
 
-2 kịch bản; bất biến kiểm tra mọi scan: `NOT (Pump AND NOT StopOK)`, `NOT (Pump AND NOT FaultOK)`.
-- set giữ sau khi nhả nút
-- reset ưu tiên khi nhấn đồng thời
+2 scenarios; invariants checked on every scan: `NOT (Pump AND NOT StopOK)`, `NOT (Pump AND NOT FaultOK)`.
+- set is retained after the button is released
+- reset takes priority when both buttons are pressed simultaneously
 
-Chạy: `python tools/evaluate_templates.py --group G01_basic` (mô hình ST và IL phải cho cùng kết quả từng scan).
-Chưa nhập/biên dịch trong GX Works, CODESYS, TIA Portal và chưa chạy trên PLC thật.
+Run: `python tools/evaluate_templates.py --group G01_basic` (the ST and IL models must produce identical results for each scan).
+Not yet entered/compiled in GX Works, CODESYS, or TIA Portal, or run on a physical PLC.
 
-## Nguồn
+## Sources
 - 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), tr.185–193
 - 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), tr.216–217

@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "count_three",
-  "title": "Đếm 3 cạnh lên, reset ưu tiên",
+  "title": "Count 3 rising edges, reset priority",
   "variables": [
     {
       "name": "Pulse",
@@ -47,7 +47,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Đếm cạnh lên; reset ưu tiên; bão hoà tại preset 3.",
+      "comment": "Count rising edges. Reset has priority. Saturates at preset 3.",
       "action": {
         "kind": "ctu",
         "instance": "Count",
@@ -66,7 +66,7 @@
     },
     {
       "id": "r2",
-      "comment": "Đọc Q sau phần reset.",
+      "comment": "Read Q after the reset section.",
       "action": {
         "kind": "coil",
         "target": "Reached",
@@ -92,7 +92,7 @@
     }
   ],
   "assumptions": [
-    "Counter không lưu, CV=0, Q=FALSE và bộ nhớ cạnh=FALSE ở cold start. Giữ Pulse TRUE nhiều scan chỉ đếm một lần.",
-    "Preset cố định 3 trong quá trình chạy. Sau reset phải có Pulse FALSE trước cạnh đếm tiếp theo; chuỗi reset khi Pulse giữ TRUE cần thử riêng trên CPU đích."
+    "Counter is non-retentive. CV=0, Q=FALSE, and edge memory=FALSE at cold start. Holding Pulse TRUE for multiple scans counts only once.",
+    "Preset remains fixed at 3 during operation. After reset, Pulse must go FALSE before the next count edge. The reset sequence while Pulse remains TRUE must be tested on the target CPU."
   ]
 }

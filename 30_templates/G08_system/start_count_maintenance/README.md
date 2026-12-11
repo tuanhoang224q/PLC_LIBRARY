@@ -1,60 +1,60 @@
-# start_count_maintenance – Đếm lần khởi động và bảo trì
+# start_count_maintenance – Start counting and maintenance
 
-Mẫu Ladder-IR 1.1, profile `analog_v1`, giám sát các **cạnh lên** của phản hồi `MotorRunning`. Mỗi cạnh tăng `TotalStarts`, `StartsSinceService` kiểu DINT và `WindowStarts` kiểu INT. Khi đủ `MaxStartsPerHour` trong cửa sổ cố định, `StartInhibit` bật để chặn **yêu cầu khởi động tiếp theo** qua `StartPermit`. `ServiceDue` bật từ ngưỡng `ServiceStartInterval`. Không sử dụng CTU/CV, biến retentive hoặc lệnh phát hiện cạnh của hãng.
+Ladder-IR 1.1 template, profile `analog_v1`, monitors the **rising edges** of `MotorRunning` feedback. Each edge increments `TotalStarts`, `StartsSinceService` of type DINT and `WindowStarts` of type INT. When `MaxStartsPerHour` is reached within the fixed window, `StartInhibit` turns ON to block **subsequent start requests** via `StartPermit`. `ServiceDue` turns ON at the `ServiceStartInterval` threshold. No CTU/CV, retentive variables or vendor-specific edge detection instructions are used.
 
-## I/O và địa chỉ Mitsubishi FX3U
+## I/O and Mitsubishi FX3U addresses
 
-DINT chiếm hai word D liên tiếp, word thấp trước. Các địa chỉ dành cho sa bàn; adapter phải kiểm tra phần cứng và cách ghép word trước khi dùng.
+DINT occupies two consecutive D words, low word first. Addresses are for the training rig; the adapter must verify hardware and word assembly before use.
 
-| Biến | Kiểu, vai trò | FX3U | Diễn giải |
+| Variable | Type, role | FX3U | Description |
 | --- | --- | --- | --- |
-| `MotorRunning` | BOOL input | X000 | Phản hồi động cơ đang chạy |
-| `StopOK` | BOOL input | X001 | TRUE khi chuỗi dừng cho phép |
-| `OverloadOK` | BOOL input | X002 | TRUE khi không quá tải |
-| `ServiceAck` | BOOL input | X003 | Nút xác nhận bảo trì |
-| `FaultAck` | BOOL input | X004 | Nút xác nhận cảnh báo chạy sai điều kiện |
-| `AckAuthorized` | BOOL input | X005 | Quyền xác nhận từ adapter |
-| `RestoreReq` | BOOL input | X006 | Nạp snapshot ở scan đầu |
-| `RestoreTotal` | DINT input | D0–D1 | Tổng lần khởi động lưu |
-| `RestoreSinceService` | DINT input | D2–D3 | Lần khởi động từ bảo trì |
-| `RestoreWindowStarts` | INT input | D4 | Lần khởi động trong cửa sổ cũ |
-| `MaxStartsPerHour` | INT input | D5 | Số lần khởi động cho phép mỗi cửa sổ |
-| `ServiceStartInterval` | DINT input | D6–D7 | Ngưỡng cảnh báo bảo trì |
-| `TotalStarts` | DINT output | D10–D11 | Tổng lần khởi động, bão hòa ở DINT_MAX |
-| `StartsSinceService` | DINT output | D12–D13 | Số lần từ bảo trì cuối |
-| `WindowStarts` | INT output | D14 | Số lần trong cửa sổ, bão hòa ở INT_MAX |
-| `StartInhibit` | BOOL output | Y000 | Đã dùng hết suất khởi động trong cửa sổ |
-| `StartPermit` | BOOL output | Y001 | Quyền tiếp nhận một **yêu cầu khởi động mới** |
-| `ServiceDue` | BOOL output | Y002 | Đến ngưỡng bảo trì |
-| `Alarm` | BOOL output | Y003 | Có cạnh chạy khi Stop/Overload sai, cấu hình lỗi hoặc đã bị khóa |
-| `ConfigFault` | BOOL output | Y004 | Một trong hai ngưỡng không dương |
-| `RestoreFault` | BOOL output | Y005 | Restore có giá trị âm, chốt tới cold start |
-| `Initialized`, `RestoreActive` | BOOL internal | M0–M1 | Cờ scan đầu |
-| `WindowOpen`, `WindowDone`, `StartEdge` | BOOL internal | M2–M4 | Trạng thái cửa sổ và xung cạnh |
-| `ServiceAckPulse`, `FaultAckPulse` | BOOL internal | M5–M6 | Xung xác nhận có quyền |
-| `PrevMotorRunning`, `PrevServiceAck`, `PrevFaultAck` | BOOL internal | M7–M9 | Ảnh tín hiệu ở scan trước |
-| `WindowHalf1`, `WindowHalf2` | TON instance | T0–T1 | Hai nửa cửa sổ, mỗi nửa 1800000 ms |
+| `MotorRunning` | BOOL input | X000 | Motor running feedback |
+| `StopOK` | BOOL input | X001 | TRUE when the stop chain permits operation |
+| `OverloadOK` | BOOL input | X002 | TRUE when no overload is present |
+| `ServiceAck` | BOOL input | X003 | Maintenance acknowledge button |
+| `FaultAck` | BOOL input | X004 | Acknowledge button for invalid running conditions |
+| `AckAuthorized` | BOOL input | X005 | Acknowledge authorization from adapter |
+| `RestoreReq` | BOOL input | X006 | Load snapshot on first scan |
+| `RestoreTotal` | DINT input | D0–D1 | Saved total start count |
+| `RestoreSinceService` | DINT input | D2–D3 | Start count since maintenance |
+| `RestoreWindowStarts` | INT input | D4 | Start count in previous window |
+| `MaxStartsPerHour` | INT input | D5 | Permitted starts per window |
+| `ServiceStartInterval` | DINT input | D6–D7 | Maintenance warning threshold |
+| `TotalStarts` | DINT output | D10–D11 | Total start count, saturates at DINT_MAX |
+| `StartsSinceService` | DINT output | D12–D13 | Start count since last maintenance |
+| `WindowStarts` | INT output | D14 | Start count within window, saturates at INT_MAX |
+| `StartInhibit` | BOOL output | Y000 | Start allowance within window exhausted |
+| `StartPermit` | BOOL output | Y001 | Permission to accept a **new start request** |
+| `ServiceDue` | BOOL output | Y002 | Maintenance threshold reached |
+| `Alarm` | BOOL output | Y003 | Running edge with invalid Stop/Overload, configuration fault or active inhibit |
+| `ConfigFault` | BOOL output | Y004 | Either threshold is non-positive |
+| `RestoreFault` | BOOL output | Y005 | Restore contains a negative value, latched until cold start |
+| `Initialized`, `RestoreActive` | BOOL internal | M0–M1 | First-scan flags |
+| `WindowOpen`, `WindowDone`, `StartEdge` | BOOL internal | M2–M4 | Window status and edge pulse |
+| `ServiceAckPulse`, `FaultAckPulse` | BOOL internal | M5–M6 | Authorized acknowledge pulses |
+| `PrevMotorRunning`, `PrevServiceAck`, `PrevFaultAck` | BOOL internal | M7–M9 | Previous-scan signal image |
+| `WindowHalf1`, `WindowHalf2` | TON instance | T0–T1 | Two window halves, each 1800000 ms |
 
-## Trình tự, ưu tiên và khôi phục
+## Sequence, priorities and recovery
 
-Scan đầu đặt `Initialized` ở rung cuối. Nếu `RestoreReq=TRUE`, nạp ba số đếm được kẹp trong dải không âm. Giá trị âm bật `RestoreFault`, khiến `StartPermit=FALSE`. `MotorRunning` ở mức cao tại cold start **không được coi là cạnh mới**. Các yêu cầu restore sau scan đầu bị bỏ qua. Khi `RestoreWindowStarts > 0`, cửa sổ được mở lại đủ một giờ từ đầu, giữ nguyên số lần đã dùng, nhằm bảo thủ khi không thể restore pha của TON. Độ dài cửa sổ ban đầu vì vậy có thể dài hơn một giờ lịch.
+The first scan sets `Initialized` in the last rung. If `RestoreReq=TRUE`, load the three counts clamped to the non-negative range. Negative values turn ON `RestoreFault`, causing `StartPermit=FALSE`. A high `MotorRunning` signal at cold start **is not treated as a new edge**. Restore requests after the first scan are ignored. When `RestoreWindowStarts > 0`, the window reopens for a full hour from the beginning, retaining the number of starts already used, as a conservative measure when the TON phase cannot be restored. The original window duration may therefore exceed one clock hour.
 
-Trong vận hành, cạnh lên `MotorRunning AND NOT PrevMotorRunning` tăng cả ba số đếm, mỗi số bão hòa tại giới hạn kiểu. Cửa sổ mở từ cạnh đầu tiên; `WindowHalf1.Q` kích `WindowHalf2`. Khi đủ hai nửa, `WindowDone` xóa `WindowStarts`, đóng cửa sổ và hạ `StartInhibit`. Cạnh mới sau đó mở cửa sổ khác. Đây là **cửa sổ cố định kể từ lần khởi động đầu tiên**, không phải cửa sổ trượt.
+During operation, the rising edge `MotorRunning AND NOT PrevMotorRunning` increments all three counts, each saturating at its type limit. The window opens on the first edge; `WindowHalf1.Q` triggers `WindowHalf2`. When both halves expire, `WindowDone` clears `WindowStarts`, closes the window and turns OFF `StartInhibit`. A subsequent new edge opens another window. This is a **fixed window starting from the first start**, not a sliding window.
 
-Sau lần khởi động thứ `MaxStartsPerHour`, `StartInhibit=TRUE` và `StartPermit=FALSE` đối với **yêu cầu mới**. Vì `MotorRunning` là phản hồi trạng thái, nếu máy vẫn xuất hiện cạnh chạy khi đã bị khóa, mẫu vẫn cộng số lần thực tế và chốt `Alarm`. Bộ điều khiển ngoài phải kiểm tra `StartPermit` **trước khi chấp nhận yêu cầu mới**, giữ trạng thái của lần khởi động đã được chấp nhận và thực hiện Stop/Overload ưu tiên trên đường điều khiển tải. `StartPermit` không phải lệnh giữ contactor đang chạy. Khi `StopOK` hoặc `OverloadOK` FALSE, `StartPermit` luôn FALSE. Mẫu không tự phát lệnh chạy lại.
+After start number `MaxStartsPerHour`, `StartInhibit=TRUE` and `StartPermit=FALSE` for **new requests**. Because `MotorRunning` is status feedback, if a running edge occurs while inhibited, the template still increments the actual start count and latches `Alarm`. The external controller must check `StartPermit` **before accepting a new request**, retain the state of the accepted start and prioritize Stop/Overload on the load control path. `StartPermit` is not a running contactor hold command. When `StopOK` or `OverloadOK` is FALSE, `StartPermit` is always FALSE. The template does not automatically issue a restart command.
 
-`Alarm` chỉ được xóa bởi **cạnh** `FaultAck` có `AckAuthorized`, khi động cơ đã dừng, Stop/Overload khỏe, hết `StartInhibit` và hết các lỗi cấu hình/restore. `ServiceAck` có quyền xóa `StartsSinceService`, không xóa `TotalStarts`. Nếu Ack và cạnh MotorRunning đồng thời, Ack ưu tiên xóa bộ đếm bảo trì vì rung xóa nằm sau rung tăng.
+`Alarm` is cleared only by an **edge** of `FaultAck` with `AckAuthorized`, when the motor has stopped, Stop/Overload are healthy, `StartInhibit` has cleared and configuration/restore faults are cleared. Authorized `ServiceAck` clears `StartsSinceService` without clearing `TotalStarts`. If Ack and a MotorRunning edge occur simultaneously, Ack takes priority in clearing the maintenance counter because the clear rung follows the increment rung.
 
-## Giả định và giới hạn mô phỏng
+## Simulation assumptions and limitations
 
-- Ví dụ thông thường `MaxStartsPerHour=6`, `ServiceStartInterval=10000`. Dải tham số hợp lệ `MaxStartsPerHour=1..32767`, `ServiceStartInterval=1..2147483647`. DINT đếm tới 2147483647 và INT tới 32767. Ngưỡng không hợp lệ bật `ConfigFault` và khóa `StartPermit`.
-- `scan_ms=60000` trong test để mô phỏng nhanh thời hạn dài; đây là bước mô phỏng 60 giây, không phải chu kỳ scan PLC thực tế. Một TON FX3U dùng preset 1800000 ms (18000 đơn vị 100 ms). Hai TON kế tiếp và reset cửa sổ chịu sai số theo bước quét và trễ một scan khi khởi tạo. Không dùng cửa sổ này để đo giờ chuẩn.
-- Cổng restore chỉ cung cấp snapshot. Adapter phải lưu dữ liệu nhất quán có kiểm tra tính hợp lệ tại vùng ngoài profile, rồi cung cấp `RestoreReq` đúng scan đầu. Snapshot không giữ pha TON, và lần khởi động xảy ra giữa hai kỳ lưu có thể bị mất khi mất điện. Chọn tần suất checkpoint dựa trên yêu cầu ứng dụng và tuổi thọ phần cứng.
-- Việc tạo yêu cầu chạy, chống tự chạy lại, chốt lệnh chạy sau khi được phép, cắt tải khi Stop/Overload và khóa liên động tải đối nghịch thuộc bộ điều khiển ngoài. E-Stop và mạch an toàn phần cứng độc lập, ngoài phạm vi thư viện.
+- Typical example `MaxStartsPerHour=6`, `ServiceStartInterval=10000`. Valid parameter ranges `MaxStartsPerHour=1..32767`, `ServiceStartInterval=1..2147483647`. DINT counts up to 2147483647 and INT up to 32767. Invalid thresholds turn ON `ConfigFault` and inhibit `StartPermit`.
+- `scan_ms=60000` in the test accelerates simulation of long durations; this is a 60-second simulation step, not an actual PLC scan cycle. One FX3U TON uses a preset of 1800000 ms (18000 units of 100 ms). The two consecutive TONs and window reset are subject to scan-step error and a one-scan initialization delay. Do not use this window for precision time measurement.
+- The restore interface provides only a snapshot. The adapter must store consistent, validated data outside the profile, then supply `RestoreReq` on the first scan. The snapshot does not retain the TON phase, and starts between saves may be lost on power failure. Select checkpoint frequency based on application requirements and hardware lifetime.
+- Run request generation, automatic restart prevention, run command latching after permission, load cutoff on Stop/Overload and interlocking of opposing loads are handled by the external controller. E-Stop and independent hardware safety circuits are outside the library scope.
 
-## Kiểm tra và mức chứng nhận
+## Testing and certification level
 
-Các file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` được sinh từ **duy nhất** `program.ladder.json`. Không sửa tay file sinh. `vendor_system.md` được biên soạn riêng và trích trang nguồn.
+The files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated **solely** from `program.ladder.json`. Do not manually edit generated files. `vendor_system.md` is authored separately and cites source pages.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -64,4 +64,4 @@ python tools/evaluate_templates.py --group G08_system --only start_count_mainten
 python tools/mutate_templates.py --group G08_system --only start_count_maintenance --targets '^(RestoreActive|WindowOpen|WindowDone|StartEdge|Alarm|ServiceAckPulse|FaultAckPulse|StartInhibit|StartPermit|ServiceDue|ConfigFault|RestoreFault)$'
 ```
 
-Mức kiểm chứng **software_checked**. Chưa chạy GX Works, TIA Portal, CODESYS hoặc PLC vật lý; cần kiểm chứng thời gian, scan và thiết kế liên động tại hệ thống đích.
+Verification level **software_checked**. GX Works, TIA Portal, CODESYS or physical PLC testing has not been performed; verify timing, scan behavior and interlock design on the target system.

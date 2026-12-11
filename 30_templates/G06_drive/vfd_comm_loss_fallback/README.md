@@ -1,14 +1,14 @@
-# vfd_comm_loss_fallback - GĐ 6.6 - S39 luồng C - analog_v1 - software_checked
+# vfd_comm_loss_fallback - phase 6.6 - S39 flow C - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Giám sát CommOK từ adapter heartbeat/status. Mất liên lạc khi đang chạy hạ DrvRun lập tức; sau 1 s liên tục chốt CommLoss/CommAlarm. Khi phục hồi cần nhả và phát lại cạnh Start.
+Monitor CommOK from the adapter heartbeat/status. If communication is lost while running, deassert DrvRun immediately. After 1 s of continuous loss, latch CommLoss/CommAlarm. After recovery, the Start signal must be released and a new Start edge generated.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-Ánh xạ minh họa của tầng ứng dụng. `X` là input logic, `Y` là output logic, `M` là trạng thái, `D` chứa INT 16-bit, `T` là TON, `C` là CTU. Bộ adapter giao tiếp biến tần nối qua image PLC.
+Illustrative mapping for the application layer. `X` is a logical input, `Y` is a logical output, `M` is a state, `D` stores a 16-bit INT, `T` is TON, and `C` is CTU. The inverter communication adapter connects through the PLC I/O image.
 
-| Biến | Kiểu | Vai trò | FX3U |
+| Variable | Type | Role | FX3U |
 |---|---|---|---|
 | `Enable` | BOOL | input | `X000` |
 | `StopOK` | BOOL | input | `X001` |
@@ -33,34 +33,34 @@ Giám sát CommOK từ adapter heartbeat/status. Mất liên lạc khi đang ch�
 | `LossWatch` | BOOL | internal | `M4` |
 | `LossTimer` | TON | instance | `T0` |
 
-`FreqCmd`, `FreqCeiling`, `FreqRef`, `FreqOut` dùng INT 0,01 Hz. Cấu hình `FreqCeiling` ở miền 0..32767. Đầu vào số từ bộ adapter là dữ liệu quy chuẩn, không gán mặc định dải raw analog của module.
+`FreqCmd`, `FreqCeiling`, `FreqRef`, `FreqOut` use INT 0,01 Hz. Configure `FreqCeiling` in the 0..32767 range. Digital inputs from the adapter are normalized data. Do not assign the module's raw analog range by default.
 
-## Giao diện biến tần trừu tượng
+## Abstract inverter interface
 
-`DrvRun`, `DrvRev`, `FreqRef`, `FaultReset` được xuất cuối mỗi scan. `DrvRunning`, `DrvFault`, `FreqOut`, `CommOK` là ảnh trạng thái đầu scan, cập nhật **mỗi scan** từ adapter, có watchdog/độ tươi dữ liệu riêng. `DrvRun` là **mức**, `FaultReset` là **xung một scan**. Adapter tự tuần tự hóa transaction, không tự giữ `DrvRun` qua mất link, chuẩn hóa status và chỉ xác nhận `CommOK` khi status đủ mới. Không có chân Done/Error ứng dụng vì interface mức trạng thái, driver thật có thể dùng Done/Error một scan và trạng thái BUSY nhiều scan. `Adapter tự tổng hợp CommOK từ response hợp lệ và heartbeat timeout; thời gian phát hiện nội bộ cộng thêm 1 s TON báo động.`
+`DrvRun`, `DrvRev`, `FreqRef`, `FaultReset` are output at the end of each scan. `DrvRunning`, `DrvFault`, `FreqOut`, `CommOK` are status images at the beginning of the scan, updated **every scan** by the adapter, with their own watchdog/data-freshness handling. `DrvRun` is a **level**, `FaultReset` is a **one-scan pulse**. The adapter serializes transactions, does not retain `DrvRun` after link loss, normalizes status, and asserts `CommOK` only when the status is sufficiently fresh. There are no application-level Done/Error signals because the interface uses status levels. An actual driver may use one-scan Done/Error signals and a multi-scan BUSY status. `Adapter derives CommOK from a valid response and heartbeat timeout; the internal detection time is added to the 1 s alarm TON.`
 
 ## Logic theo rung
 
-WasRunning chụp trạng thái chạy cuối scan trước, LossWatch giữ điều kiện cho TON qua khoảng mất link. CommLoss chốt cho tới khi CommOK và RunCmd đã nhả. StartPermit xóa ngay khi CommOK thấp. FaultReset luôn FALSE.
+WasRunning captures the running state at the end of the previous scan, and LossWatch holds the condition for the TON throughout the link-loss interval. CommLoss latches until CommOK is restored and RunCmd is released. StartPermit is cleared immediately when CommOK goes low. FaultReset is always FALSE.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-`StopOK=TRUE` khi khỏe. `Enable=FALSE`, `StopOK=FALSE`, `DrvFault=TRUE` hoặc `CommOK=FALSE` hủy lệnh chạy trong scan. `DrvRev` chốt tại cạnh Start khi đang dừng, yêu cầu nhả RunCmd và chờ drive dừng (`DrvRunning=FALSE`, adapter xác minh `FreqOut≈0`) trước khi đổi hướng trong ứng dụng. `FreqRef` kẹp 0..`FreqCeiling` (yêu cầu max ≥0). `FaultReset` không đồng thời `DrvRun`. Dừng khẩn/STO thực hiện độc lập bằng phần cứng ngoài phạm vi mẫu. Dừng do mất link trên phía PLC chưa chứng minh drive thực sự dừng: cấu hình timeout truyền thông trên biến tần là điều kiện tích hợp bắt buộc.
+`StopOK=TRUE` when healthy. `Enable=FALSE`, `StopOK=FALSE`, `DrvFault=TRUE`, or `CommOK=FALSE` cancels the run command within the scan. `DrvRev` is latched on the Start edge while stopped. The application requires RunCmd to be released and waits for the drive to stop (`DrvRunning=FALSE`, with the adapter verifying `FreqOut≈0`) before changing direction. `FreqRef` is clamped to 0..`FreqCeiling` (the maximum must be ≥0). `FaultReset` must not be active at the same time as `DrvRun`. Emergency stop/STO is implemented independently by hardware outside the scope of this template. A stop caused by link loss on the PLC side does not prove that the drive has actually stopped. Configuring the inverter communication timeout is a mandatory integration requirement.
 
-Scan mô phỏng 100 ms, TON/CTU không retentive; cold start không giữ lỗi/đếm. Các trường trạng thái driver phải đồng nhất theo scan; việc đọc lại sau lỗi phải được adapter lọc nhiễu. Đây là mẫu học tập/sa bàn, chưa kiểm thử PLC hoặc drive thật.
+The simulation scan is 100 ms, and TON/CTU are non-retentive. A cold start does not retain faults or counts. Driver status fields must be consistent within each scan. The adapter must filter readings after a fault. This is a training/bench template and has not been tested on a real PLC or drive.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Xem `vendor_drive.md` về FX3U/FX5 IVCK/IVDR/IVRD, S7-1200 USS, S7-200 SMART USS_CTRL, PLC VC Modbus và Easy320/MD800. Phần thanh ghi/word/tỉ lệ thuộc manual biến tần đúng model và firmware. Nguồn kho `42ccf0ec3a21` tr.687–694, `31932c6bc71b` tr.1101–1104, `59d55abddfe3` tr.343–360,831, `2858fe1bb0a9` tr.922–929, `e01b21f7169d` tr.580–582, `8d9225e42bea` tr.200–201,377, `40ed6fcc29a3` tr.39.
+See `vendor_drive.md` for FX3U/FX5 IVCK/IVDR/IVRD, S7-1200 USS, S7-200 SMART USS_CTRL, VC PLC Modbus, and Easy320/MD800. Register/word/scaling details depend on the inverter manual for the exact model and firmware. Repository sources `42ccf0ec3a21` pp.687–694, `31932c6bc71b` pp.1101–1104, `59d55abddfe3` pp.343–360, p.831, `2858fe1bb0a9` pp.922–929, `e01b21f7169d` pp.580–582, `8d9225e42bea` pp.200–201, p.377, `40ed6fcc29a3` p.39.
 
-## File và sinh lại
+## Files and regeneration
 
-Nguồn chuẩn là `program.ladder.json` và `testcases.json`. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` chỉ sinh bằng lệnh
+The source of truth is `program.ladder.json` and `testcases.json`. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated only by the command
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G06_drive/vfd_comm_loss_fallback/program.ladder.json --out 30_templates/G06_drive/vfd_comm_loss_fallback
 ```
 
-## Kiểm thử
+## Testing
 
-6 chuỗi kiểm thử chạy/dừng/Enable, mất link khi chạy, mất link lúc đứng yên, fault, kẹp tần số và chập chờn heartbeat.
+6 test sequences covering run/stop/Enable, link loss while running, link loss while idle, fault, frequency clamping, and heartbeat flapping.

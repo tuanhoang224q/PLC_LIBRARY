@@ -1,35 +1,35 @@
-# Siemens LAD mapping — Đếm 6 sản phẩm/thùng và 4 thùng/pallet
+# Siemens LAD mapping — Count 6 products per box and 4 boxes per pallet
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (PartSensor AND NOT PartPrev) → coil normal PartPulse.
+Condition (PartSensor AND NOT PartPrev) → coil normal PartPulse.
 
 ## r2
 
-Điều kiện PartSensor → coil normal PartPrev.
+Condition PartSensor → coil normal PartPrev.
 
 ## r3
 
-CTU instance BoxCount: CU=(PartPulse AND NOT BoxFull AND NOT PalletFull AND NOT ResetPB); R=(ResetPB OR BoxFull); PV=6. Chọn kiểu INT; kiểm tra kiểu chân theo CPU. Nếu CV của Siemens tiếp tục vượt PV, thêm điều kiện CV<PV vào CU để giữ hợp đồng bão hoà. Reset ưu tiên; kiểm tra cạnh sau reset.
+CTU instance BoxCount: CU=(PartPulse AND NOT BoxFull AND NOT PalletFull AND NOT ResetPB); R=(ResetPB OR BoxFull); PV=6. Select INT; verify pin types for the CPU. If Siemens CV continues beyond PV, add CV<PV to CU to preserve the saturation contract. Reset takes priority; verify edge behavior after reset.
 
 ## r4
 
-Điều kiện BoxCount.Q → coil normal BoxFull.
+Condition BoxCount.Q → coil normal BoxFull.
 
 ## r5
 
-CTU instance PalletCount: CU=(BoxFull AND NOT ResetPB); R=ResetPB; PV=4. Chọn kiểu INT; kiểm tra kiểu chân theo CPU. Nếu CV của Siemens tiếp tục vượt PV, thêm điều kiện CV<PV vào CU để giữ hợp đồng bão hoà. Reset ưu tiên; kiểm tra cạnh sau reset.
+CTU instance PalletCount: CU=(BoxFull AND NOT ResetPB); R=ResetPB; PV=4. Select INT; verify pin types for the CPU. If Siemens CV continues beyond PV, add CV<PV to CU to preserve the saturation contract. Reset takes priority; verify edge behavior after reset.
 
 ## r6
 
-Điều kiện PalletCount.Q → coil normal PalletFull.
+Condition PalletCount.Q → coil normal PalletFull.

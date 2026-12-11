@@ -574,7 +574,28 @@ def _verification_brief(verification):
     return {'status': verification.get('status')} if isinstance(verification, dict) else verification
 
 
+_ADDRESS_RULES = (
+    ('mitsubishi', 'X/Y device numbers are octal (X10 follows X7). Timer time base depends on the number range; '
+                   'check retentive/latch ranges for the exact model. Cite the manual of the asked family (FX5U != FX3U != FX2N).'),
+    ('siemens_s7_1200', 'Byte-based addressing: I0.0, IW64, MD20, I0.3:P, DB5.DBX2.1. Mitsubishi-style M100 is not MB100.'),
+    ('siemens_s7_200', 'VB/VW/VD, AIW (even bytes), SM, T37/C10/HC0/AC0. Pass the CPU model as family (e.g. SR30).'),
+    ('veichi', 'X/Y are octal; pass family VC1S or VC1. T0-209 = 100 ms, T210-251 = 10 ms, T252-255 = 1 ms.'),
+)
+
+
 def map_address(address: str, family: str | None = None) -> dict:
+    out = _map_address_core(address, family)
+    results = out.get('results') if isinstance(out, dict) else None
+    if results and 'rule' not in out:
+        map_id = results[0].get('map_id', '')
+        for prefix, text in _ADDRESS_RULES:
+            if map_id.startswith(prefix):
+                out['rule'] = text
+                break
+    return out
+
+
+def _map_address_core(address: str, family: str | None = None) -> dict:
     model = _norm(family)
     fp0r = next((mp for mp in _maps() if mp['id'] == 'panasonic_fp0r_devices'), None)
     fp_model = re.sub(r'^(?:panasonic)?fp0r(?:cpu)?', '', model)
@@ -853,10 +874,21 @@ def dumps(data) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 
 
+_VI_RE = re.compile('[ạảãàáâấầẩẫậắằẳẵặẹẻẽèéêếềểễệỉĩịọỏõòóôốồổỗộơớờởỡợụủũùúưứừửữựỳýỷỹỵđ]', re.I)
+
+
+def _has_vi(v) -> bool:
+    return isinstance(v, str) and bool(_VI_RE.search(v))
+
+
 def call_tool(name: str, args: dict) -> dict:
     if name not in TOOLS:
         raise KeyError(f'Unknown tool: {name}')
-    return _compact(TOOLS[name][0](**(args or {})))
+    res = TOOLS[name][0](**(args or {}))
+    bad = [k for k in ('query', 'mnemonic', 'template_id', 'group') if _has_vi((args or {}).get(k))]
+    if bad and isinstance(res, dict):
+        res['language_warning'] = 'Non-English text in ' + ', '.join(bad) + '. The library is English-only: retry with English manual terms.'
+    return _compact(res)
 
 
 # ---------------------------------------------------------------- JSON-RPC stdio

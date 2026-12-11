@@ -1,68 +1,68 @@
-# vfd_preset_speed_select - GĐ 6.6 - S39 luồng D - analog_v1 - software_checked
+# vfd_preset_speed_select - phase 6.6 - S39 flow D - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Mẫu ứng dụng sa bàn chọn một trong bốn tốc độ đặt trước cho biến tần băng tải/bơm/quạt. `Sel` là INT 1..4. Khi đổi `Sel` hợp lệ trong lúc chạy, `FreqRef` được cập nhật ngay nhưng luôn kẹp trong `[FreqMin, FreqMax]`. `Sel` ngoài dải đặt `SelFault` và giữ preset đã chọn trước đó. Không mô phỏng thời gian tăng/giảm tốc vật lý của VFD.
+Test bench application template for selecting one of four preset speeds for a conveyor/pump/fan drive. `Sel` is INT 1..4. When a valid `Sel` changes during operation, `FreqRef` is updated immediately but is always clamped within `[FreqMin, FreqMax]`. An out-of-range `Sel` sets `SelFault` and retains the previously selected preset. Physical VFD acceleration/deceleration times are not simulated.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-Tất cả địa chỉ chỉ là bộ nhớ ví dụ của ứng dụng, không phải chân biến tần thật.
+All addresses are example application memory locations, not actual drive terminals.
 
-| Biến | Kiểu, hướng | FX3U | Nghĩa |
+| Variable | Type, direction | FX3U | Meaning |
 |---|---|---|---|
-| Enable | BOOL input | X000 | Cho phép logic |
-| StopOK | BOOL input | X001 | TRUE khi mạch dừng thường khoẻ |
-| OverloadOK | BOOL input | X002 | TRUE khi bảo vệ quá tải khoẻ |
-| RunRequest | BOOL input | X003 | Yêu cầu chạy mức |
-| ResetReq | BOOL input | X004 | Yêu cầu reset lỗi mức |
-| DrvRunning | BOOL input | X005 | Phản hồi VFD đang chạy, chỉ giám sát |
-| DrvFault | BOOL input | X006 | Phản hồi lỗi VFD |
-| CommOK | BOOL input | X007 | Trạng thái truyền thông hợp lệ |
-| DrvRun | BOOL output | Y000 | Lệnh chạy mức |
-| DrvRev | BOOL output | Y001 | Lệnh nghịch, luôn FALSE ở mẫu một chiều |
-| FaultReset | BOOL output | Y002 | Yêu cầu reset mức, driver tạo cạnh |
-| SelFault | BOOL output | Y003 | `Sel` ngoài 1..4 |
-| ConfigFault | BOOL output | Y004 | Giới hạn cấu hình vô hiệu |
-| SelValid | BOOL internal | M0 | Chọn hợp lệ |
-| BoundsOK | BOOL internal | M1 | Dải cấu hình hợp lệ |
-| Safe | BOOL internal | M2 | Điều kiện chạy phần mềm |
-| Armed | BOOL internal | M3 | Đã thấy RunRequest FALSE khi an toàn |
+| Enable | BOOL input | X000 | Enable logic |
+| StopOK | BOOL input | X001 | TRUE when the normal stop circuit is healthy |
+| OverloadOK | BOOL input | X002 | TRUE when overload protection is healthy |
+| RunRequest | BOOL input | X003 | Level-based run request |
+| ResetReq | BOOL input | X004 | Level-based fault reset request |
+| DrvRunning | BOOL input | X005 | VFD running feedback, monitoring only |
+| DrvFault | BOOL input | X006 | VFD fault feedback |
+| CommOK | BOOL input | X007 | Valid communication status |
+| DrvRun | BOOL output | Y000 | Level-based run command |
+| DrvRev | BOOL output | Y001 | Reverse command, always FALSE in the unidirectional template |
+| FaultReset | BOOL output | Y002 | Level-based reset request, driver generates an edge |
+| SelFault | BOOL output | Y003 | `Sel` outside 1..4 |
+| ConfigFault | BOOL output | Y004 | Invalid configuration limits |
+| SelValid | BOOL internal | M0 | Valid selection |
+| BoundsOK | BOOL internal | M1 | Valid configuration range |
+| Safe | BOOL internal | M2 | Software run conditions |
+| Armed | BOOL internal | M3 | RunRequest FALSE observed under safe conditions |
 | Sel | INT input | D0 | 1..4 |
-| FreqMin | REAL input | D2–D3 | Hz, biên dưới |
-| FreqMax | REAL input | D4–D5 | Hz, biên trên |
+| FreqMin | REAL input | D2–D3 | Hz, lower limit |
+| FreqMax | REAL input | D4–D5 | Hz, upper limit |
 | Preset1 | REAL input | D6–D7 | Hz |
 | Preset2 | REAL input | D8–D9 | Hz |
 | Preset3 | REAL input | D10–D11 | Hz |
 | Preset4 | REAL input | D12–D13 | Hz |
-| FreqOut | INT input | D14 | Phản hồi tần số 0.01 Hz, chỉ giám sát |
-| FreqRef | INT output | D15 | Lệnh tần số 0.01 Hz |
-| SelectedHz | REAL internal | D16–D17 | Preset chốt sau Sel hợp lệ |
-| ClampedHz | REAL internal | D18–D19 | Preset kẹp trong dải |
-| HundredHz | REAL internal | D20–D21 | Giá trị trung gian Hz × 100 |
+| FreqOut | INT input | D14 | Frequency feedback 0.01 Hz, monitoring only |
+| FreqRef | INT output | D15 | Frequency command 0.01 Hz |
+| SelectedHz | REAL internal | D16–D17 | Preset latched after valid Sel |
+| ClampedHz | REAL internal | D18–D19 | Preset clamped within range |
+| HundredHz | REAL internal | D20–D21 | Intermediate value Hz × 100 |
 
-`Preset1..4`, `FreqMin`, `FreqMax` là tham số REAL do HMI/recipe giả lập nạp **trước scan**. Không mặc định giá trị như tần số định mức động cơ. Miền cấu hình hợp lệ `0 ≤ FreqMin ≤ FreqMax ≤ 300 Hz`. `FreqRef` luôn 0..30000. Hợp đồng REAL→INT **cắt phần lẻ về 0**, ví dụ 20.125 Hz → 2012 đơn vị 0.01 Hz. Độ chính xác thực tế của REAL là float32. Không chấp nhận NaN/Inf theo profile. FX3U REAL chiếm hai thanh ghi D liên tiếp, còn INT chiếm một D.
+`Preset1..4`, `FreqMin`, `FreqMax` are REAL parameters loaded by the simulated HMI/recipe **before the scan**. Do not default to values such as the motor rated frequency. Valid configuration range: `0 ≤ FreqMin ≤ FreqMax ≤ 300 Hz`. `FreqRef` is always 0..30000. The REAL→INT contract **truncates the fractional part toward 0**, e.g. 20.125 Hz → 2012 units of 0.01 Hz. Actual REAL precision is float32. NaN/Inf is not accepted under the profile. FX3U REAL occupies two consecutive D registers, while INT occupies one D register.
 
-## Giao diện biến tần trừu tượng
+## Abstract inverter interface
 
-Driver nhận `DrvRun`, `DrvRev`, `FreqRef`, `FaultReset` mỗi scan sau khi ứng dụng xử lý, rồi cập nhật `DrvRunning`, `DrvFault`, `FreqOut`, `CommOK` thành ảnh nhất quán **đầu scan kế tiếp**. Đây là **giá trị mức**, không có Req/Done/Error cho lệnh giao tiếp ở Ladder-IR. Adapter hãng tự lập lịch ghi lệnh, chống lặp, kiểm phản hồi, báo timeout và giữ `CommOK` FALSE tới khi status hợp lệ trở lại. Có thể polling định kỳ, nhưng đầu vào ứng dụng được cập nhật ảnh mỗi scan (giữ giá trị gần nhất giữa hai chu kỳ poll). `FaultReset` là mức yêu cầu, adapter tạo **một cạnh/xung reset** mỗi lần ResetReq chuyển FALSE→TRUE, không gửi reset lặp vô hạn khi giữ nút. Không có xác nhận ghi setpoint ở tầng ứng dụng: `FreqRef` là giá trị yêu cầu, `FreqOut` mới là phản hồi.
+Driver receives `DrvRun`, `DrvRev`, `FreqRef`, `FaultReset` each scan after application processing, then updates `DrvRunning`, `DrvFault`, `FreqOut`, `CommOK` as a consistent image **at the start of the next scan**. These are **level values**, with no Req/Done/Error for communication commands in Ladder-IR. The vendor adapter schedules command writes, prevents repetition, checks responses, reports timeout and keeps `CommOK` FALSE until valid status returns. Periodic polling is possible, but the application input image is updated every scan (retaining the latest value between two poll cycles). `FaultReset` is a request level; the adapter generates **one reset edge/pulse** each time ResetReq transitions FALSE→TRUE, without sending repeated resets indefinitely while the button is held. There is no setpoint write acknowledgment at the application layer: `FreqRef` is the requested value, while `FreqOut` is the feedback.
 
 ## Logic theo rung
 
-R1–R5 kiểm `Sel`, `FreqMin/FreqMax` và điều kiện an toàn. R6–R7 SET `Armed` khi `RunRequest=FALSE` và các điều kiện an toàn đang khoẻ, sau đó RESET `Armed` khi bất kỳ điều kiện nào không khoẻ; reset thắng. R8–R11 chốt `Preset1..4` vào `SelectedHz` theo `Sel` hợp lệ, một rung cho một lựa chọn. R12–R14 kẹp REAL đã chọn vào `[FreqMin, FreqMax]`. R15 nhân 100, R16 cắt REAL sang INT. R17 ép `FreqRef=0` khi cấu hình giới hạn vô hiệu. R18 cấp `DrvRun` khi Safe, Armed và RunRequest cùng TRUE. R19 giữ `DrvRev=FALSE`. R20 cấp `FaultReset` khi ResetReq, RunRequest FALSE, CommOK, Enable và StopOK đều TRUE. Thứ tự rung đảm bảo Stop luôn ưu tiên trong cùng scan.
+R1–R5 check `Sel`, `FreqMin/FreqMax` and safety conditions. R6–R7 SET `Armed` when `RunRequest=FALSE` and safety conditions are healthy, then RESET `Armed` when any condition is unhealthy; reset takes priority. R8–R11 latch `Preset1..4` into `SelectedHz` according to valid `Sel`, one rung per selection. R12–R14 clamp the selected REAL to `[FreqMin, FreqMax]`. R15 multiplies by 100, R16 truncates REAL to INT. R17 forces `FreqRef=0` when the limit configuration is invalid. R18 energizes `DrvRun` when Safe, Armed and RunRequest are all TRUE. R19 keeps `DrvRev=FALSE`. R20 energizes `FaultReset` when ResetReq, RunRequest FALSE, CommOK, Enable and StopOK are all TRUE. Rung order ensures Stop always takes priority in the same scan.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-`StopOK` và `OverloadOK` TRUE khi khoẻ. `DrvFault=TRUE`, `CommOK=FALSE`, `StopOK=FALSE`, `OverloadOK=FALSE`, `Enable=FALSE` hoặc giới hạn sai sẽ hạ `DrvRun` trong scan hiện tại. Muốn chạy lại sau một lần mất điều kiện, phải nhả `RunRequest` ít nhất một scan khi Safe TRUE rồi yêu cầu lại. Mất truyền thông không tự chạy lại khi phục hồi. `Sel` sai chỉ giữ preset đã chốt và báo lỗi lựa chọn, không tự dừng. Khi giới hạn thay đổi, preset lưu trước đó cũng phải bị kẹp lại. Với giới hạn sai, FreqRef về 0 và ngắt Run. Khi chuyển `Sel` mà `RunRequest` đang TRUE, tốc độ mới áp dụng trực tiếp qua adapter để VFD tự thực hiện ramp theo cấu hình của nó.
+`StopOK` and `OverloadOK` are TRUE when healthy. `DrvFault=TRUE`, `CommOK=FALSE`, `StopOK=FALSE`, `OverloadOK=FALSE`, `Enable=FALSE` or invalid limits drop `DrvRun` in the current scan. To restart after a condition is lost, release `RunRequest` for at least one scan while Safe is TRUE, then request it again. Communication loss does not cause automatic restart upon recovery. Invalid `Sel` only retains the latched preset and reports a selection error, without automatically stopping. When limits change, the previously stored preset must also be clamped again. With invalid limits, FreqRef returns to 0 and Run is disabled. When `Sel` changes while `RunRequest` is TRUE, the new speed is applied directly through the adapter for the VFD to execute its ramp according to its configuration.
 
-Mẫu chạy **một chiều thuận**, nên không có nhánh đảo chiều. Nếu mở rộng chạy nghịch, phải hạ DrvRun, xác minh FreqOut gần 0 hoặc chờ TON trước khi phát DrvRev, rồi bắt buộc arm lại. `DrvRunning` và `FreqOut` là dữ liệu giám sát, không dùng làm liên động vì mẫu không có đảo chiều. `FaultReset` chỉ có khi `RunRequest=FALSE`; khi DrvFault vẫn TRUE có thể gửi reset để xóa lỗi đã xử lý. E-Stop/STO là phần cứng độc lập, ngoài mô hình. Cold start nonretentive, một task quét 100 ms lý tưởng. Việc đảm bảo reset và ngừng chạy trên drive vật lý đòi hỏi kiểm tra adapter, cấu hình VFD và mạch điện.
+The template runs **in the forward direction only**, so there is no reversing branch. If extended for reverse operation, drop DrvRun, verify FreqOut is near 0 or wait for TON before issuing DrvRev, then require rearming. `DrvRunning` and `FreqOut` are monitoring data, not used as interlocks because the template has no reversing operation. `FaultReset` is available only when `RunRequest=FALSE`; while DrvFault remains TRUE, reset can be sent to clear a resolved fault. E-Stop/STO is independent hardware outside the model. Cold start nonretentive, one ideal 100 ms scan task. Ensuring reset and stopping on the physical drive requires checking the adapter, VFD configuration and electrical circuit.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Xem `vendor_drive.md` cho Mitsubishi FR (FX3U/FX5 IVDR, HED/HEE), Siemens S7-1200 `USS_Drive_Control` và S7-200 SMART `USS_CTRL`, Veichi VC `MODRW`, và Inovance Easy320/MD800. Địa chỉ thanh ghi và bit điều khiển VFD Veichi/Inovance, cũng như cấu hình G120 cụ thể, **cần manual biến tần – chưa có trong kho**. Chưa có bằng chứng xác nhận RH/RM/RL cho model FR cụ thể, nên chỉ nêu như phương án cần kiểm chứng.
+See `vendor_drive.md` for Mitsubishi FR (FX3U/FX5 IVDR, HED/HEE), Siemens S7-1200 `USS_Drive_Control` and S7-200 SMART `USS_CTRL`, Veichi VC `MODRW`, and Inovance Easy320/MD800. Veichi/Inovance VFD register addresses and control bits, as well as specific G120 configuration, **require the inverter manual – not yet in the repository**. There is no evidence confirming RH/RM/RL for a specific FR model, so they are listed only as an option requiring verification.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn; `testcases.json`, `README.md`, `vendor_drive.md` viết tay. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` chỉ sinh từ lệnh sau.
+`program.ladder.json` is the canonical source; `testcases.json`, `README.md`, `vendor_drive.md` are handwritten. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated only by the following command.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -70,8 +70,8 @@ $env:PYTHONDONTWRITEBYTECODE='1'
 python tools/ladder_ir.py export 30_templates/G06_drive/vfd_preset_speed_select/program.ladder.json --out 30_templates/G06_drive/vfd_preset_speed_select
 ```
 
-## Kiểm thử
+## Testing
 
-`testcases.json` gồm 4 chuỗi, bao phủ chọn 1..4, Sel=0/5, đổi tốc độ khi chạy, biên 0/300 Hz, dải min/max thay đổi và sai, dừng, lỗi VFD, truyền thông, Enable/Overload, reset và yêu cầu chạy lại sau phục hồi. Invariants kiểm `DrvRun` khi lỗi/dừng và giới hạn `FreqRef`, reset khi không có RunRequest. Mức `software_checked` là kiểm tra schema, mô hình ST/IL, XSD và đột biến; chưa chạy PLC thật/IDE.
+`testcases.json` includes 4 sequences covering selection 1..4, Sel=0/5, speed changes while running, 0/300 Hz limits, changing and invalid min/max ranges, stopping, VFD faults, communication, Enable/Overload, reset and restart requests after recovery. Invariants check `DrvRun` during faults/stops and `FreqRef` limits, and reset when there is no RunRequest. The `software_checked` level covers schema, ST/IL model, XSD and mutation checks; real PLC/IDE execution has not been performed.
 
-Nguồn đã tự mở đọc (số trang PDF 1-based): `42ccf0ec3a21` tr.689–691; `59d55abddfe3` tr.343, 352–353; `2858fe1bb0a9` tr.923–924; `e01b21f7169d` tr.580–581; `8d9225e42bea` tr.200–201; `40ed6fcc29a3` tr.39. Quy tắc clamp, arm và chống tự khởi động là thiết kế ứng dụng.
+Sources opened and read directly (1-based PDF page numbers): `42ccf0ec3a21` pp.689–691; `59d55abddfe3` pp.343, 352–353; `2858fe1bb0a9` pp.923–924; `e01b21f7169d` pp.580–581; `8d9225e42bea` pp.200–201; `40ed6fcc29a3` p.39. Clamp, arm and automatic restart prevention rules are application design choices.

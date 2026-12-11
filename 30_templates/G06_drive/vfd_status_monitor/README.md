@@ -1,10 +1,10 @@
-# vfd_status_monitor - GĐ 6.6 - S39 luồng A - analog_v1 - software_checked
+# vfd_status_monitor - phase 6.6 - S39 flow A - analog_v1 - software_checked
 
-## Dùng cho
-Giám sát tốc độ, dòng điện, lệch tốc độ và cảnh báo kẹt băng tải/bơm. Mẫu học tập trên sa bàn và mô hình scan 100 ms.
+## Use cases
+Monitors speed, current, speed deviation, and conveyor/pump jam warnings. Training sample for a bench setup and a 100 ms scan model.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U minh họa |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | `Enable` | BOOL | input | `X000` |
 | `StopOK` | BOOL | input | `X001` |
@@ -36,26 +36,26 @@ Giám sát tốc độ, dòng điện, lệch tốc độ và cảnh báo kẹt 
 | `StallTimer` | TON | instance | `T1` |
 | `CurrentTimer` | TON | instance | `T2` |
 
-## Giao diện biến tần trừu tượng
-Các input `FreqOut`, `CurrentOut`, `FreqRef` là ảnh giá trị đã được adapter chuẩn hoá và đánh dấu tươi bằng CommOK. Mẫu giám sát nhận `DrvRunning`, `DrvFault`, `FreqOut`, `FreqRef` (INT, 0.01 Hz), `CurrentOut` (INT, 0.01 A) và `CommOK` từ adapter. Xuất `FreqOutHz`, `CurrentAmp`, `AtSpeed`, `StallAlarm`, `OverCurrentWarn`; không phát lệnh chạy. Không có giao dịch truyền thông trực tiếp trong Ladder-IR.
+## Abstract inverter interface
+The `FreqOut`, `CurrentOut`, and `FreqRef` inputs are snapshots of values normalized by the adapter and marked fresh by CommOK. The monitoring sample receives `DrvRunning`, `DrvFault`, `FreqOut`, `FreqRef` (INT, 0.01 Hz), `CurrentOut` (INT, 0.01 A), and `CommOK` from the adapter. It outputs `FreqOutHz`, `CurrentAmp`, `AtSpeed`, `StallAlarm`, and `OverCurrentWarn`. It does not issue run commands. There are no direct communication transactions in Ladder-IR.
 
-Hợp đồng driver: Req vận hành là **mức giữ liên tục** `DrvRun`/`DrvRev` và setpoint cập nhật mỗi scan; không dùng xung Done/Error tại tầng ứng dụng. `FaultReset` là **xung một scan** theo cạnh lên của nút reset. Adapter phải đệm giao dịch, đồng bộ hoá ảnh trạng thái ở đầu mỗi scan, cập nhật ít nhất mỗi 100 ms theo cấu hình sa bàn; quá hạn phải hạ `CommOK`. Các write tới VFD có thể mất nhiều scan, adapter phải sắp thứ tự stop → xác nhận dừng → đảo chiều. Status không được coi là mới khi CommOK FALSE. Không giả định một lệnh IVDR hoàn tất trong một scan. `DrvRunning` chỉ phản ánh trạng thái đã xác thực, không suy từ `DrvRun`.
+Driver contract: Operating Req is a **continuously held level** `DrvRun`/`DrvRev`, and the setpoint is updated every scan. Do not use Done/Error pulses at the application layer. `FaultReset` is a **one-scan pulse** on the reset button's rising edge. The adapter must buffer transactions, synchronize the status image at the start of each scan, and update at least every 100 ms according to the test-bench configuration. On timeout, it must deassert `CommOK`. Writes to the VFD may take multiple scans, so the adapter must sequence stop → stop confirmation → direction reversal. Status must not be treated as fresh when CommOK is FALSE. Do not assume an IVDR command completes in one scan. `DrvRunning` reflects only a validated status and must not be inferred from `DrvRun`.
 
 ## Logic theo rung
-Đổi INT sang REAL rồi chia 100; hiệu tần số dùng DINT để tránh tràn INT. AtSpeed khi sai lệch tuyệt đối <50 (0.5 Hz) liên tục 1 s. StallCondition khi DrvRunning và FreqOut < 20% FreqRef, FreqRef > 0, kéo dài 5 s. OverCurrentWarn khi dòng >10.00 A trong 2 s; cảnh báo chốt đến cạnh Ack lúc điều kiện đã hết.
+Convert INT to REAL and divide by 100. Use DINT for frequency difference to avoid INT overflow. AtSpeed is TRUE when the absolute deviation is <50 (0.5 Hz) continuously for 1 s. StallCondition is TRUE when DrvRunning and FreqOut < 20% of FreqRef, FreqRef > 0, for 5 s. OverCurrentWarn is TRUE when current >10.00 A for 2 s. The warning remains latched until an Ack edge occurs after the condition has cleared.
 
-## An toàn, giả định và giới hạn
-Ngưỡng 10 A, 20%, 0.5 Hz là giả định ứng dụng để học tập; phải cấu hình theo motor và tải. Các cảnh báo giữ chốt qua mất truyền thông cho đến khi điều kiện đã hết và có Ack. StopOK TRUE khi khoẻ. Mất Enable/StopOK/CommOK hay DrvFault TRUE buộc bỏ run và huỷ yêu cầu đảo chiều, không tự khởi động lại khi hồi phục. Dừng khẩn cấp/STO là phần cứng độc lập ngoài mô hình. Cần adapter có watchdog độc lập với chu kỳ polling; cấp lệnh dừng VFD trên mất kết nối phải xác nhận với tích hợp thực tế. Các địa chỉ FX là gợi ý trong vùng D0–D6999/M0–M6999. REAL đầu vào hữu hạn, miền khuyến nghị −100..100 Hz, kẹp về 0..50 trước khi đổi sang INT; không sử dụng REAL EQ/NE. Cold start nonretentive.
+## Safety, assumptions and limitations
+The 10 A, 20%, and 0.5 Hz thresholds are application assumptions for training and must be configured for the motor and load. Warnings remain latched through communication loss until the condition has cleared and an Ack is received. StopOK is TRUE when healthy. Loss of Enable/StopOK/CommOK or DrvFault TRUE forces run off and cancels the direction-reversal request. The system does not restart automatically after recovery. Emergency stop/STO is independent hardware outside this model. The adapter requires a watchdog independent of the polling cycle. Issuing a VFD stop command on connection loss must be confirmed in the actual integration. FX addresses are suggestions in the D0–D6999/M0–M6999 ranges. Input REAL values must be finite, with a recommended range of −100..100 Hz, and clamped to 0..50 before conversion to INT. Do not use REAL EQ/NE. Cold start is nonretentive.
 
-## Ánh xạ sang hãng thật
-Xem `vendor_drive.md` và nguồn `42ccf0ec3a21` tr.687–698, `59d55abddfe3` tr.349–353, `2858fe1bb0a9` tr.922–925, `e01b21f7169d` tr.580–581, `8d9225e42bea` tr.200–201, `40ed6fcc29a3` tr.39. Các bảng mã chạy/tần số của VFD cần kiểm theo model và tham số vận hành trước khi triển khai.
+## Vendor-specific mapping
+See `vendor_drive.md` and sources `42ccf0ec3a21` pp.687–698, `59d55abddfe3` pp.349–353, `2858fe1bb0a9` pp.922–925, `e01b21f7169d` pp.580–581, `8d9225e42bea` pp.200–201, and `40ed6fcc29a3` p.39. VFD run/frequency code tables must be checked against the model and operating parameters before deployment.
 
-## File và sinh lại
-`program.ladder.json` là nguồn chuẩn, `testcases.json` là kiểm thử. Chỉ sinh `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` bằng:
+## Files and regeneration
+`program.ladder.json` is the source of truth, and `testcases.json` contains the tests. Generate only `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` using:
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G06_drive/vfd_status_monitor/program.ladder.json --out 30_templates/G06_drive/vfd_status_monitor
 ```
 
-## Kiểm thử
-`python tools/evaluate_templates.py --group G06_drive --only vfd_status_monitor --no-report`. Kiểm tra scan, bất biến, XSD và đột biến ghi trong `tracking/s39_review_sample.json`. `software_checked` chưa có build IDE hoặc thử PLC/biến tần thật.
+## Testing
+`python tools/evaluate_templates.py --group G06_drive --only vfd_status_monitor --no-report`. Checks scan behavior, invariants, XSD, and mutations recorded in `tracking/s39_review_sample.json`. `software_checked` does not include an IDE build or testing on a real PLC/VFD.

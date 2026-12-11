@@ -1,0 +1,4626 @@
+{
+ "version": "v2_en",
+ "created": "2026-12-09",
+ "session": "S45",
+ "description": "v0 (44 questions) + stream B (40 lookup questions). Coding problems have test cases in 50_eval/code/ (30 problems, graded using tools/evaluate_code_eval.py).",
+ "items": [
+  {
+   "id": "I01",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What are the operands and data types of the FX5 DMOV instruction?",
+   "answer": "DMOV s d: copies a 32-bit value from s to d; s and d are ANY32 (ST form also has EN/ENO).",
+   "facts": [
+    [
+     "ANY32",
+     "32 bit",
+     "32-bit"
+    ],
+    [
+     "s"
+    ],
+    [
+     "d"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      405,
+      406
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "DMOV",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_dmov"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I02",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What operands does the ZCP instruction on FX5 have, and under what conditions do the result bits turn ON?",
+   "answer": "ZCP s1 s2 s3 d: d turns ON when s3 < s1; d+1 when s1 ≤ s3 ≤ s2; d+2 when s3 > s2 (16 bit signed).",
+   "facts": [
+    [
+     "s1"
+    ],
+    [
+     "s2"
+    ],
+    [
+     "s3"
+    ],
+    [
+     "d+1"
+    ],
+    [
+     "d+2"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      204,
+      205
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "ZCP",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_zcp"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I03",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "On FX5, which instruction compares a value against upper and lower limits?",
+   "answer": "ZCP (16 bit; DZCP for 32 bit; suffix _U for unsigned, P for rising edge).",
+   "facts": [
+    [
+     "ZCP"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      204,
+      207
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "upper and lower limit range comparison",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_zcp",
+       "fx5_zcp_u",
+       "fx5_zcpp",
+       "fx5_zcpp_u",
+       "fx5_dzcp",
+       "fx5_dzcp_u",
+       "fx5_dzcpp",
+       "fx5_dzcpp_u"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "query": "zone compare",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_zcp",
+       "fx5_zcp_u",
+       "fx5_zcpp",
+       "fx5_zcpp_u",
+       "fx5_dzcp",
+       "fx5_dzcp_u",
+       "fx5_dzcpp",
+       "fx5_dzcpp_u"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "I04",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which IEC block is used to implement an on-delay?",
+   "answer": "TON (on-delay timer): IN, PT → Q, ET.",
+   "facts": [
+    [
+     "TON"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      40,
+      41
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "on-delay",
+      "family": "iec"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_ton"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I05",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "How do you detect the rising edge of a signal according to the IEC standard?",
+   "answer": "Use R_TRIG: Q = CLK AND NOT M; then M := CLK.",
+   "facts": [
+    [
+     "R_TRIG"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      38,
+      39
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "rising edge",
+      "family": "iec"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_r_trig"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I06",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which IEC function clamps a value between a minimum and a maximum?",
+   "answer": "LIMIT: OUT = MIN(MAX(IN, MN), MX).",
+   "facts": [
+    [
+     "LIMIT"
+    ],
+    [
+     "MN"
+    ],
+    [
+     "MX"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      28,
+      28
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "clamp value between minimum maximum",
+      "family": "iec"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_limit"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I07",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What are the inputs and outputs of the IEC TON block, and what are their data types?",
+   "answer": "IN: BOOL, PT: TIME → Q: BOOL, ET: TIME.",
+   "facts": [
+    [
+     "IN"
+    ],
+    [
+     "PT"
+    ],
+    [
+     "ET"
+    ],
+    [
+     "TIME"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      40,
+      41
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "TON",
+      "family": "iec"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_ton"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I08",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which FX5 instruction toggles a bit each time a button is pressed (press 1 turns it ON, press 2 turns it OFF)?",
+   "answer": "ALTP (toggle on rising edge) or FF; ALT toggles every scan while the condition is ON, so a pulse form is required.",
+   "facts": [
+    [
+     "ALTP",
+     "FF"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      162,
+      164
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "toggle bit state",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_altp",
+       "fx5_alt",
+       "fx5_ff"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "I09",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What are the main inputs of PLCopen MC_MoveAbsolute?",
+   "answer": "Axis, Execute, Position, Velocity, Acceleration, Deceleration, Jerk, Direction, BufferMode; outputs Done, Busy, Active, CommandAborted, Error, ErrorID.",
+   "facts": [
+    [
+     "Execute"
+    ],
+    [
+     "Position"
+    ],
+    [
+     "Velocity"
+    ],
+    [
+     "Done"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      35,
+      35
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "MC_MoveAbsolute"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_moveabsolute"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I10",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which PLCopen block is used to power on a servo axis before operation?",
+   "answer": "MC_Power (Enable → Status).",
+   "facts": [
+    [
+     "MC_Power"
+    ],
+    [
+     "Enable"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      29,
+      29
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "power on servo axis"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_power"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "query": "power axis enable"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_power"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "I11",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What does the FX5 BMOV instruction do?",
+   "answer": "Copy n consecutive words from the area starting at s to the area starting at d.",
+   "facts": [
+    [
+     "n"
+    ],
+    [
+     "copy",
+     "copy",
+     "transfer"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      413,
+      414
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "BMOV",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_bmov"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I12",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which instruction is used to clear all registers from D100 to D199 to 0 on FX5?",
+   "answer": "ZRST D100 D199 (or FMOV K0 D100 K100).",
+   "facts": [
+    [
+     "ZRST",
+     "FMOV"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      321,
+      323
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "clear all to 0",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_zrst",
+       "fx5_zrstp",
+       "fx5_fmov",
+       "fx5_fmovp"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "query": "range reset",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_zrst",
+       "fx5_zrstp"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "I13",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What does DADD do on FX5?",
+   "answer": "32-bit signed binary addition: s1 + s2 → d (DADD_U unsigned, DADDP on rising edge).",
+   "facts": [
+    [
+     "32"
+    ],
+    [
+     "s1"
+    ],
+    [
+     "s2"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      230,
+      231
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "DADD",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_dadd"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "I14",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which instruction is used to convert a binary number to BCD for a 7-segment LED display on FX5?",
+   "answer": "BCD (16 bit, 4 digits) or DBCD (32 bit, 8 digits).",
+   "facts": [
+    [
+     "BCD"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      324,
+      327
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "binary to BCD conversion",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_bcd",
+       "fx5_bcdp",
+       "fx5_dbcd",
+       "fx5_dbcdp"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "I15",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which IEC function selects one of two inputs based on a BOOL?",
+   "answer": "SEL: OUT = IN0 when G = FALSE, IN1 when G = TRUE.",
+   "facts": [
+    [
+     "SEL"
+    ],
+    [
+     "G"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      28,
+      28
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "select one of two inputs boolean",
+      "family": "iec"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_sel"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "A01",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Which device area does X17 on FX3U belong to, and what is its decimal value?",
+   "answer": "Digital input X; the suffix is octal, so X17 = point 15 (decimal).",
+   "facts": [
+    [
+     "octal",
+     "octal"
+    ],
+    [
+     "15"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "X17",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Digital input"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Does the X18 address exist on the FX3U?",
+   "answer": "No. X uses octal notation (X0–X7, X10–X17, …), so X18/X19 do not exist.",
+   "facts": [
+    [
+     "no",
+     "khong",
+     "no",
+     "invalid"
+    ],
+    [
+     "octal",
+     "octal"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "X18",
+      "family": "FX3U"
+     },
+     "expect": {
+      "error": true
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A03",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Is T250 on FX3U a retentive timer, and what is its time base?",
+   "answer": "Yes. T250–T255 are 100 ms accumulating (retentive) timers; the current value is kept when the coil turns OFF.",
+   "facts": [
+    [
+     "100 ms",
+     "100ms"
+    ],
+    [
+     "retentive",
+     "accumulat",
+     "accumulative",
+     "tich luy"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T250",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Timer 100 ms (250–255)"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A04",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What is the time base of timer T32 on the FX1S?",
+   "answer": "T32–T62: 100 ms khi M8028 OFF, 10 ms khi M8028 ON.",
+   "facts": [
+    [
+     "M8028"
+    ],
+    [
+     "10 ms",
+     "10ms"
+    ],
+    [
+     "100 ms",
+     "100ms"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "34144d82e28b",
+     "pages": [
+      87,
+      92
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T32",
+      "family": "FX1S"
+     },
+     "expect": {
+      "region": "Timer T32–T62"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A05",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Does D7999 on the FX2N retain data during a power failure?",
+   "answer": "Yes. D512–D7999 is a fixed latch area.",
+   "facts": [
+    [
+     "latch",
+     "retain",
+     "retentive"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "34144d82e28b",
+     "pages": [
+      87,
+      92
+     ]
+    },
+    {
+     "doc_id": "1931a0067a94",
+     "pages": [
+      135,
+      136
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "D7999",
+      "family": "FX2N"
+     },
+     "expect": {
+      "region": "Thanh ghi D512–D7999"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A06",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What type of counter is C235 on the FX3U?",
+   "answer": "32-bit bidirectional high-speed counter, single-phase with one count input (C235–C245).",
+   "facts": [
+    [
+     "high speed",
+     "toc do cao",
+     "high-speed",
+     "high speed"
+    ],
+    [
+     "32"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "C235",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "High-speed counter (235–245)"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A07",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Is M500 on FX3U latched?",
+   "answer": "M500–M1023 are latched by default, but the latch range can be changed by parameter.",
+   "facts": [
+    [
+     "latch"
+    ],
+    [
+     "parameter",
+     "parameter",
+     "configurable",
+     "can be changed"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "M500",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Configurable latched auxiliary relay"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A08",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What time unit does timer T200 on the FX1N use?",
+   "answer": "10 ms (T200–T245).",
+   "facts": [
+    [
+     "10 ms",
+     "10ms"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "34144d82e28b",
+     "pages": [
+      87,
+      92
+     ]
+    },
+    {
+     "doc_id": "64c59126006b",
+     "pages": [
+      119,
+      121
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T200",
+      "family": "FX1N"
+     },
+     "expect": {
+      "region": "Timer T200–T245"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A09",
+   "group": "address",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "On the FX3U, which timers retain their values when the coil turns off or power is lost?",
+   "answer": "Retentive timers T246–T249 (1 ms) and T250–T255 (100 ms).",
+   "facts": [
+    [
+     "T246"
+    ],
+    [
+     "T250"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "timer retaining its value during power failure",
+      "vendor": "mitsubishi"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "42ccf0ec3a21",
+       "b227f70c645d",
+       "e01f17403fe8"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "search_manual",
+     "as": "translated",
+     "args": {
+      "query": "accumulating timer",
+      "vendor": "mitsubishi",
+      "family": "FX3"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "42ccf0ec3a21",
+       "b227f70c645d",
+       "e01f17403fe8"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "A10",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Where is Q0.0 on an FX3U?",
+   "answer": "FX3U has no Q area (Q0.0 is Siemens notation); outputs are Y0, Y1, … in octal.",
+   "facts": [
+    [
+     "Y0",
+     "Y"
+    ],
+    [
+     "Siemens",
+     "no Q",
+     "none"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "Q0",
+      "family": "FX3U"
+     },
+     "expect": {
+      "none": true
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "A11",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What type of area is D8000 on the FX3U?",
+   "answer": "Special data registers (D8000–D8511), used for system functions.",
+   "facts": [
+    [
+     "special",
+     "dac biet",
+     "special"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "D8000",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Special data registers"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "C01",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What should be used when migrating the FX3U retentive timer T250 to the FX5U?",
+   "answer": "Use retentive timer ST with OUT ST (100 ms); recheck the preset and unit.",
+   "facts": [
+    [
+     "ST"
+    ],
+    [
+     "OUT ST",
+     "OUT  ST"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      138,
+      140
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T250",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Timer 100 ms (250–255)"
+     },
+     "k": 1
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "OUT ST",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_out_st"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "How do IEC TON and FX5 TON (standard FB) differ?",
+   "answer": "Both implement on-delay; state each signature according to the record and source (IEC 63b123cc9026 pp.40–41; FX5 31932c6bc71b pp.1393–1394).",
+   "facts": [
+    [
+     "TON"
+    ],
+    [
+     "PT"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      40,
+      41
+     ]
+    },
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      1393,
+      1394
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "TON"
+     },
+     "expect": {
+      "ids_all": [
+       "iec1996_ton",
+       "fx5_ton"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Where is timer TON on the S7-1200 described in the manual?",
+   "answer": "S7-1200 System Manual, section 8.2 Timer operations.",
+   "facts": [
+    [
+     "TON"
+    ],
+    [
+     "2858fe1bb0a9",
+     "8.2"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      201,
+      206
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "Timer TON",
+      "family": "S7-1200"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "2858fe1bb0a9"
+      ],
+      "pages": [
+       201,
+       206
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "How does the Omron CP1E TIM instruction work?",
+   "answer": "TIM/TIMX: decrementing timer with 0.1 s units; PV resets to SV when the input turns OFF.",
+   "facts": [
+    [
+     "0.1"
+    ],
+    [
+     "decrement",
+     "decrease",
+     "SV"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "a06e9257be1d",
+     "pages": [
+      102,
+      104
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "TIM timer",
+      "vendor": "omron",
+      "family": "CP1E"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "a06e9257be1d"
+      ],
+      "pages": [
+       102,
+       104
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What timer instructions does Panasonic FP0R have and what are their time bases?",
+   "answer": "TML 0.001 s, TMR 0.01 s, TMX 0.1 s, TMY 1 s (on-delay timers).",
+   "facts": [
+    [
+     "TMX"
+    ],
+    [
+     "TMR"
+    ],
+    [
+     "0.1"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "cf83f16babc5",
+     "pages": [
+      72,
+      78
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "TMX timer",
+      "vendor": "panasonic"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "cf83f16babc5"
+      ],
+      "pages": [
+       72,
+       78
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "group": "cross",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "On Siemens S7-1200, which block is equivalent to an up counter?",
+   "answer": "CTU (IEC counter, section 8.3 Counter operations).",
+   "facts": [
+    [
+     "CTU"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      209,
+      211
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "up counter",
+      "vendor": "siemens"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "2858fe1bb0a9"
+      ],
+      "pages": [
+       209,
+       211
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "search_manual",
+     "as": "translated",
+     "args": {
+      "query": "CTU count up",
+      "vendor": "siemens",
+      "family": "S7-1200"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "2858fe1bb0a9"
+      ],
+      "pages": [
+       209,
+       211
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Where are timer instructions described for VEICHI VC series PLCs?",
+   "answer": "VC Series Programming Manual, chapter 5 Basic instructions (5.4 timers); VC5 custom FB manual chapter 7.",
+   "facts": [
+    [
+     "8d9225e42bea",
+     "815ecda65f83"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      86,
+      90
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "timer instruction",
+      "vendor": "veichi"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "8d9225e42bea",
+       "815ecda65f83"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "How do the 1 ms timers on FX1S and FX3U differ?",
+   "answer": "FX1S has only T63 (1 ms, non-retentive); FX3U has T256–T511 (1 ms non-retentive) and T246–T249 (1 ms retentive).",
+   "facts": [
+    [
+     "T63"
+    ],
+    [
+     "T256"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T63",
+      "family": "FX1S"
+     },
+     "expect": {
+      "region": "Timer T63–T63"
+     },
+     "k": 1
+    },
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T256",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Timer 1 ms (256–511)"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "M01",
+   "group": "manual",
+   "lang": "en",
+   "style": "keyword",
+   "question": "How is the CRC calculated in Modbus RTU?",
+   "answer": "CRC-16 over the frame; see MODBUS over Serial Line V1.02 (CRC generation), LSB first.",
+   "facts": [
+    [
+     "CRC"
+    ],
+    [
+     "85a91e278b26"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "85a91e278b26",
+     "pages": [
+      13,
+      15
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "Modbus RTU CRC"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "85a91e278b26"
+      ],
+      "pages": [
+       13,
+       15
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "group": "manual",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which function code is used to read holding registers via Modbus?",
+   "answer": "Function code 03 (0x03) Read Holding Registers.",
+   "facts": [
+    [
+     "03",
+     "0x03"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "f80d0d7132fd",
+     "pages": [
+      15,
+      15
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "read Modbus holding registers"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "f80d0d7132fd"
+      ],
+      "pages": [
+       15,
+       16
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "search_manual",
+     "as": "translated",
+     "args": {
+      "query": "Read Holding Registers 0x03",
+      "vendor": "modbus"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "f80d0d7132fd"
+      ],
+      "pages": [
+       15,
+       16
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "group": "manual",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Where is MC_Power specified in PLCopen Motion Part 1?",
+   "answer": "Section 3.1 MC_Power.",
+   "facts": [
+    [
+     "MC_Power"
+    ],
+    [
+     "3.1",
+     "adac5d8d5f77"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      29,
+      29
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "MC_Power",
+      "vendor": "plcopen"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "adac5d8d5f77"
+      ],
+      "pages": [
+       29,
+       29
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "K01",
+   "group": "code",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Write a start-stop seal-in program for FX3U: X0 start button (NO), X1 stop button (NC), Y0 motor.",
+   "answer": "Rung: (X0 OR Y0) AND X1 → Y0. Stop uses a hardware NC contact, so the program uses a normally open X1 contact.",
+   "facts": [
+    [
+     "X0"
+    ],
+    [
+     "X1"
+    ],
+    [
+     "Y0"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": true
+   },
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "X1",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Digital input"
+     },
+     "k": 1
+    },
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "Y0",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Digital output"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "K02",
+   "group": "code",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Motor reversing on FX3U: X0 forward, X1 reverse, X2 stop (NC); Y0 forward, Y1 reverse; with cross-interlocking.",
+   "answer": "Two seal-in rungs; the forward rung has an NC Y1 contact, the reverse rung has an NC Y0 contact; X2 is in series with both.",
+   "facts": [
+    [
+     "Y0"
+    ],
+    [
+     "Y1"
+    ],
+    [
+     "X2"
+    ],
+    [
+     "cross-interlocking",
+     "khoa cheo",
+     "interlock"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": true
+   },
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "X2",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Digital input"
+     },
+     "k": 1
+    },
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "Y1",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Digital output"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "K03",
+   "group": "code",
+   "lang": "en",
+   "style": "keyword",
+   "question": "On FX3U, when X0 turns on, after 5 seconds turn on Y0, using timer T0.",
+   "answer": "T0 is a 100 ms timer, so use preset K50: LD X0, OUT T0 K50; LD T0, OUT Y0.",
+   "facts": [
+    [
+     "K50"
+    ],
+    [
+     "T0"
+    ],
+    [
+     "100 ms",
+     "100ms"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": true
+   },
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T0",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Timer 100 ms (0–191)"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "K04",
+   "group": "code",
+   "lang": "en",
+   "style": "keyword",
+   "question": "IEC ST: count 10 products on a sensor with CTU, then turn on a done output; reset with a button.",
+   "answer": "CTU instance with CU := sensor, R := reset, PV := 10; Done := Q.",
+   "facts": [
+    [
+     "CTU"
+    ],
+    [
+     "PV"
+    ],
+    [
+     "10"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": true
+   },
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      39,
+      39
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "CTU",
+      "family": "iec"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_ctu"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "K05",
+   "group": "code",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Write a 1 Hz flashing lamp program (on 0,5 s, off 0,5 s) on FX5U.",
+   "answer": "Two 100 ms timers connected in a loop (OUT T, K5) or FB TON; the output follows either timer.",
+   "facts": [
+    [
+     "T",
+     "TON"
+    ],
+    [
+     "K5",
+     "0.5",
+     "0,5",
+     "500"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": true
+   },
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      138,
+      140
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "query": "timer",
+      "family": "FX5"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_out_t",
+       "fx5_ton"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "K06",
+   "group": "code",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "FX3U pump: the pump runs when the water falls to the low level (X0) and stops when it rises to the high level (X1); Y0 is the pump.",
+   "answer": "SET Y0 when X0 (low level) and RST Y0 when X1 (high level), or use a seal-in rung with X1 as the stop condition.",
+   "facts": [
+    [
+     "Y0"
+    ],
+    [
+     "X0"
+    ],
+    [
+     "X1"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": true
+   },
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      93
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "Y0",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Digital output"
+     },
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "K07",
+   "group": "code",
+   "lang": "en",
+   "style": "keyword",
+   "question": "PLCopen ST: power on an axis and then move it to absolute position 100.",
+   "answer": "MC_Power (Enable := TRUE) then, once Status is TRUE, MC_MoveAbsolute (Execute rising edge, Position := 100).",
+   "facts": [
+    [
+     "MC_Power"
+    ],
+    [
+     "MC_MoveAbsolute"
+    ],
+    [
+     "Execute"
+    ],
+    [
+     "100"
+    ]
+   ],
+   "code": {
+    "require_st": true,
+    "require_ladder": false
+   },
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      29,
+      35
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "MC_Power"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_power"
+      ]
+     },
+     "k": 3
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "mnemonic": "MC_MoveAbsolute"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_moveabsolute"
+      ]
+     },
+     "k": 3
+    }
+   ]
+  },
+  {
+   "id": "B01",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "In IEC ST, which function obtains the magnitude of a number without the negative sign?",
+   "answer": "ABS returns the absolute value of a numeric input.",
+   "facts": [
+    [
+     "ABS"
+    ],
+    [
+     "absolute value",
+     "absolute value"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      26,
+      26
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "query": "obtain the magnitude of a number"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_abs"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "mnemonic": "ABS"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_abs"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "In IEC 61131-3, which block generates a pulse when a signal transitions from on to off?",
+   "answer": "F_TRIG detects the falling edge of CLK; Q is TRUE from the call that detects the edge until the next call.",
+   "facts": [
+    [
+     "F_TRIG"
+    ],
+    [
+     "falling edge",
+     "falling edge"
+    ],
+    [
+     "CLK"
+    ],
+    [
+     "Q"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      38,
+      39
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "query": "signal transitions from on to off"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_f_trig"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "mnemonic": "F_TRIG"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_f_trig"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which PLCopen Motion block stops an axis in a controlled manner during operation while allowing another motion command to supersede it?",
+   "answer": "MC_Halt performs a controlled stop, passing through DiscreteMotion to Standstill; a suitable motion command can supersede it.",
+   "facts": [
+    [
+     "MC_Halt"
+    ],
+    [
+     "Standstill"
+    ],
+    [
+     "supersede",
+     "override",
+     "abort"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      33,
+      33
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "PLCopen Motion Control Part 1 v2.0",
+      "query": "controlled axis stop"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_halt"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "PLCopen Motion Control Part 1 v2.0",
+      "mnemonic": "MC_Halt"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_halt"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "With MC_Stop, what conditions allow exiting the Stopping state?",
+   "answer": "Done must be TRUE and Execute must be FALSE; MC_Stop keeps the axis in Stopping until both conditions are met.",
+   "facts": [
+    [
+     "Done"
+    ],
+    [
+     "Execute"
+    ],
+    [
+     "FALSE"
+    ],
+    [
+     "Stopping"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      31,
+      31
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "PLCopen Motion Control Part 1 v2.0",
+      "mnemonic": "MC_Stop"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_stop"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which PLCopen motion block acknowledges axis errors to leave ErrorStop?",
+   "answer": "MC_Reset clears axis-related errors when permitted; the resulting state is Standstill or Disabled.",
+   "facts": [
+    [
+     "MC_Reset"
+    ],
+    [
+     "Standstill"
+    ],
+    [
+     "Disabled"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      80,
+      80
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "PLCopen Motion Control Part 1 v2.0",
+      "query": "acknowledges axis errors"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_reset"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "PLCopen Motion Control Part 1 v2.0",
+      "mnemonic": "MC_Reset"
+     },
+     "expect": {
+      "ids_any": [
+       "plcopen_mc1v2_mc_reset"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which instruction is used on FX5 to load the same 16-bit value into multiple consecutive registers?",
+   "answer": "FMOV copies the same 16-bit value from s to n consecutive words starting at d.",
+   "facts": [
+    [
+     "FMOV"
+    ],
+    [
+     "16 bit",
+     "16-bit"
+    ],
+    [
+     "consecutive",
+     "consecutive"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      415,
+      416
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "query": "load the same value into multiple consecutive registers"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_fmov"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "FMOV"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_fmov"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "On FX5, how do you swap the high byte and low byte of a word?",
+   "answer": "SWAP exchanges the high byte and low byte of the 16-bit destination device.",
+   "facts": [
+    [
+     "SWAP"
+    ],
+    [
+     "byte cao",
+     "upper byte",
+     "high byte"
+    ],
+    [
+     "low byte",
+     "lower byte",
+     "low byte"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      423,
+      423
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "query": "swap the high byte and low byte"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_swap"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "SWAP"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_swap"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B08",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What is the width of a normal FX5 MOV transfer and when is it executed?",
+   "answer": "MOV copies one 16-bit value from s to d on every scan while the condition is ON.",
+   "facts": [
+    [
+     "16-bit",
+     "16 bit"
+    ],
+    [
+     "every scan",
+     "each scan"
+    ],
+    [
+     "s"
+    ],
+    [
+     "d"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      403,
+      404
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "MOV"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_mov"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B09",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which S7-1200 function normalizes a measured value from the MIN to MAX range to the range 0 to 1?",
+   "answer": "NORM_X: OUT = (VALUE - MIN) / (MAX - MIN); if VALUE is within the range, OUT is from 0.0 to 1.0.",
+   "facts": [
+    [
+     "NORM_X"
+    ],
+    [
+     "VALUE - MIN",
+     "VALUE−MIN"
+    ],
+    [
+     "MAX - MIN",
+     "MAX−MIN"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      268,
+      269
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "query": "normalize a measured value to the range 0 to 1"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_norm_x"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "NORM_X"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_norm_x"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What formula does SCALE_X use on S7-1200?",
+   "answer": "OUT = VALUE × (MAX - MIN) + MIN.",
+   "facts": [
+    [
+     "VALUE"
+    ],
+    [
+     "MAX - MIN",
+     "MAX−MIN"
+    ],
+    [
+     "+ MIN"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      268,
+      269
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "SCALE_X"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_scale_x"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B11",
+   "group": "instruction",
+   "lang": "en",
+   "style": "keyword",
+   "question": "In PID_Compact, how do you request a switch to automatic mode using the Mode interface when ManualEnable and Reset are both FALSE?",
+   "answer": "Set Mode = 3, then generate a rising edge on ModeActivate; State = 3 indicates Automatic mode after the transition.",
+   "facts": [
+    [
+     "Mode = 3",
+     "Mode=3"
+    ],
+    [
+     "ModeActivate"
+    ],
+    [
+     "rising edge",
+     "rising edge"
+    ],
+    [
+     "State = 3",
+     "State=3"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "8a53125452ab",
+     "pages": [
+      261,
+      263
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200/S7-1500",
+      "mnemonic": "PID_Compact"
+     },
+     "expect": {
+      "ids_any": [
+       "s7pid_pid_compact"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B12",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "For Veichi VC, what are the two position and frequency parameters of the pulse output instruction for movement to an absolute target position?",
+   "answer": "DRVA: S1 is the absolute target position, S2 is the frequency in Hz.",
+   "facts": [
+    [
+     "DRVA"
+    ],
+    [
+     "S1"
+    ],
+    [
+     "absolute",
+     "absolute"
+    ],
+    [
+     "S2"
+    ],
+    [
+     "Hz"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      243,
+      243
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "query": "output pulses to move to an absolute target position"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_drva"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "mnemonic": "DRVA"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_drva"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B13",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Veichi VC: if movement by a relative number of pulses from the current position is required, which instruction is used and where is the position parameter specified?",
+   "answer": "DRVI; S1 is the relative pulse count, S2 is the frequency in Hz.",
+   "facts": [
+    [
+     "DRVI"
+    ],
+    [
+     "S1"
+    ],
+    [
+     "relative",
+     "relative"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      242,
+      242
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "query": "move by a relative number of pulses"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_drvi"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "mnemonic": "DRVI"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_drvi"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B14",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "On CP1E, which block retains a bit with separate set and reset conditions, with reset taking priority when both are ON?",
+   "answer": "KEEP(011) retains the bit state, with reset taking priority when both conditions are ON.",
+   "facts": [
+    [
+     "KEEP"
+    ],
+    [
+     "reset priority",
+     "reset takes priority",
+     "reset takes precedence"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "a06e9257be1d",
+     "pages": [
+      57,
+      60
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "CP1E",
+      "query": "retain a bit with separate set and reset conditions"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_keep"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "CP1E",
+      "mnemonic": "KEEP"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_keep"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B15",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which FP0R instruction latches an output with separate set and reset conditions?",
+   "answer": "KP (Keep) latches the output; reset has priority when both conditions are ON.",
+   "facts": [
+    [
+     "KP"
+    ],
+    [
+     "reset has priority",
+     "reset priority"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "cf83f16babc5",
+     "pages": [
+      67,
+      68
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "FP0R",
+      "query": "latches an output with separate set and reset conditions"
+     },
+     "expect": {
+      "ids_any": [
+       "panasonic_fp0r_kp"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "FP0R",
+      "mnemonic": "KP"
+     },
+     "expect": {
+      "ids_any": [
+       "panasonic_fp0r_kp"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B16",
+   "group": "instruction",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "DL405: which IBox obtains the absolute value of a 16-bit binary value and also indicates a negative input?",
+   "answer": "ABSBIN returns the 32 bit binary absolute value and sets Is Negative if the input is negative.",
+   "facts": [
+    [
+     "ABSBIN"
+    ],
+    [
+     "32 bit",
+     "32-bit"
+    ],
+    [
+     "Is Negative"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "a2e86730511d",
+     "pages": [
+      172,
+      173
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "DL405",
+      "query": "obtain the absolute value while indicating a negative input"
+     },
+     "expect": {
+      "ids_any": [
+       "ad_dl405_absbin"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "DL405",
+      "mnemonic": "ABSBIN"
+     },
+     "expect": {
+      "ids_any": [
+       "ad_dl405_absbin"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B17",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "FX1N: Which relay range does M400 belong to and what retention mechanism does it use?",
+   "answer": "M400 is in M384–M511, a latch relay retained in EEPROM.",
+   "facts": [
+    [
+     "M384"
+    ],
+    [
+     "M511"
+    ],
+    [
+     "EEPROM"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "64c59126006b",
+     "pages": [
+      50,
+      50
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "M400",
+      "family": "FX1N"
+     },
+     "expect": {
+      "region": "Relay M384–M511"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B18",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What is the resolution of T246 on FX1N, and is it retentive?",
+   "answer": "T246 belongs to T246–T249, a 1 ms retentive timer.",
+   "facts": [
+    [
+     "T246"
+    ],
+    [
+     "T249"
+    ],
+    [
+     "1 ms",
+     "1ms"
+    ],
+    [
+     "accumulative",
+     "retentive"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "34144d82e28b",
+     "pages": [
+      87,
+      87
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T246",
+      "family": "FX1N"
+     },
+     "expect": {
+      "region": "Timer T246–T249"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B19",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Which M area does M600 on FX2N belong to?",
+   "answer": "M600 belongs to M500–M1023, the default latch relay area.",
+   "facts": [
+    [
+     "M500"
+    ],
+    [
+     "M1023"
+    ],
+    [
+     "latch",
+     "battery backup"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "1931a0067a94",
+     "pages": [
+      135,
+      135
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "M600",
+      "family": "FX2N"
+     },
+     "expect": {
+      "region": "Relay M500–M1023"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B20",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "On FX2N, which timer group does T192 belong to when programming subroutines or interrupts?",
+   "answer": "T192 belongs to T192–T199, a 100 ms timer used in a subroutine or interrupt routine.",
+   "facts": [
+    [
+     "T192"
+    ],
+    [
+     "T199"
+    ],
+    [
+     "100 ms",
+     "100ms"
+    ],
+    [
+     "subroutine",
+     "subroutine",
+     "CALL"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "34144d82e28b",
+     "pages": [
+      87,
+      90
+     ]
+    },
+    {
+     "doc_id": "1931a0067a94",
+     "pages": [
+      135,
+      135
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T192",
+      "family": "FX2N"
+     },
+     "expect": {
+      "region": "Timer T192–T199"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B21",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Is M1024 on FX3U a fixed latch relay or in the general-purpose area?",
+   "answer": "M1024 starts the fixed latch area M1024–M7679, retained by battery.",
+   "facts": [
+    [
+     "fixed latch",
+     "fixed"
+    ],
+    [
+     "M7679"
+    ],
+    [
+     "pin",
+     "battery"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "42ccf0ec3a21",
+     "pages": [
+      90,
+      90
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "M1024",
+      "family": "FX3U"
+     },
+     "expect": {
+      "region": "Fixed latched auxiliary relay"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B22",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "CP1H: Which area does bit H10.00 belong to, and which word is it in?",
+   "answer": "Holding Bit Area; bit 00 of word H10, area H0–H511.",
+   "facts": [
+    [
+     "Holding Bit Area",
+     "holding"
+    ],
+    [
+     "H10"
+    ],
+    [
+     "00"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "54e35e85ab3a",
+     "pages": [
+      120,
+      122
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "H10.00",
+      "family": "CP1H"
+     },
+     "expect": {
+      "region": "Holding Bit Area"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B23",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Is A500.00 in the CP1H auxiliary destination operand range?",
+   "answer": "Yes; A500.00 lies in A448–A959, the auxiliary destination operand range. Individual bits may have specific restrictions.",
+   "facts": [
+    [
+     "A448"
+    ],
+    [
+     "A959"
+    ],
+    [
+     "auxiliary"
+    ],
+    [
+     "destination"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "54e35e85ab3a",
+     "pages": [
+      120,
+      120
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "A500.00",
+      "family": "CP1H"
+     },
+     "expect": {
+      "region": "Auxiliary Area (destination operand range)"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B24",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "FP0R C32: Does DT100 belong to the area automatically backed up on power loss?",
+   "answer": "No. DT100 is a 16 bit data register in the non-retentive area; the automatically backed-up DT area of C32 is DT32450–DT32764.",
+   "facts": [
+    [
+     "16 bit",
+     "16-bit"
+    ],
+    [
+     "non-retentive",
+     "non-hold",
+     "nonretentive"
+    ],
+    [
+     "DT32450"
+    ],
+    [
+     "DT32764"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "ca75ee5fff0d",
+     "pages": [
+      247,
+      247
+     ]
+    },
+    {
+     "doc_id": "ca75ee5fff0d",
+     "pages": [
+      252,
+      252
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "DT100",
+      "family": "FP0R C32"
+     },
+     "expect": {
+      "region": "Data register non-hold (C32)"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B25",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "S7-1200: Which memory area does IW20 read, and at which byte does it start?",
+   "answer": "IW20 is a 16 bit word in the process image input, starting at byte 20.",
+   "facts": [
+    [
+     "16 bit",
+     "16-bit",
+     "word"
+    ],
+    [
+     "process image input",
+     "process image input"
+    ],
+    [
+     "20"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      88,
+      89
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "IW20",
+      "family": "S7-1200"
+     },
+     "expect": {
+      "region": "Process image input"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B26",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What does Q2.3 address on S7-1200?",
+   "answer": "Process image output, byte 2, bit 3.",
+   "facts": [
+    [
+     "process image output"
+    ],
+    [
+     "byte 2"
+    ],
+    [
+     "bit 3"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      88,
+      90
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "Q2.3",
+      "family": "S7-1200"
+     },
+     "expect": {
+      "region": "Process image output"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B27",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "On S7-200 SMART SR/ST, is AIW4 an input or output, and can it be written to?",
+   "answer": "AIW4 is an analog input word at even byte 4, read-only.",
+   "facts": [
+    [
+     "analog input",
+     "analog input"
+    ],
+    [
+     "word"
+    ],
+    [
+     "read-only",
+     "read-only"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "e01b21f7169d",
+     "pages": [
+      73,
+      73
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "AIW4",
+      "family": "S7-200 SMART"
+     },
+     "expect": {
+      "region": "Analog input (CPU SR20, ST20, SR30, ST30, SR40, ST40, SR60, ST60)"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B28",
+   "group": "address",
+   "lang": "en",
+   "style": "keyword",
+   "question": "What is the time increment of Timer T210 on Veichi VC1?",
+   "answer": "T210 belongs to group T210–T251, with a resolution of 10 ms.",
+   "facts": [
+    [
+     "T210"
+    ],
+    [
+     "T251"
+    ],
+    [
+     "10 ms",
+     "10ms"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      49,
+      51
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "map_address",
+     "as": "literal",
+     "args": {
+      "address": "T210",
+      "family": "VC1"
+     },
+     "expect": {
+      "region": "Timer 10 ms"
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B29",
+   "group": "cross",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Compare the names of reset-priority latch blocks on IEC, S7-1200, CP1E and FP0R when both inputs are ON.",
+   "answer": "IEC RS, S7-1200 SR, CP1E KEEP and FP0R KP all prioritize reset, with the output returning to 0 when both inputs are ON.",
+   "facts": [
+    [
+     "RS"
+    ],
+    [
+     "SR"
+    ],
+    [
+     "KEEP"
+    ],
+    [
+     "KP"
+    ],
+    [
+     "reset"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      38,
+      38
+     ]
+    },
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      197,
+      197
+     ]
+    },
+    {
+     "doc_id": "a06e9257be1d",
+     "pages": [
+      57,
+      60
+     ]
+    },
+    {
+     "doc_id": "cf83f16babc5",
+     "pages": [
+      67,
+      68
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "query": "reset-priority latch"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_rs"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "query": "reset-priority latch"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_sr"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "CP1E",
+      "query": "reset-priority latch"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_keep"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "FP0R",
+      "query": "reset-priority latch"
+     },
+     "expect": {
+      "ids_any": [
+       "panasonic_fp0r_kp"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "mnemonic": "RS"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_rs"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "SR"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_sr"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "CP1E",
+      "mnemonic": "KEEP"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_keep"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "FP0R",
+      "mnemonic": "KP"
+     },
+     "expect": {
+      "ids_any": [
+       "panasonic_fp0r_kp"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B30",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "How do RST on FX5 and Veichi VC differ from RSET on CP1E in terms of timer/counter targets?",
+   "answer": "FX5 RST and VC RST support resetting timer/counter values; CP1E RSET only resets ordinary bits and is not used for timer/counter targets.",
+   "facts": [
+    [
+     "RST"
+    ],
+    [
+     "RSET"
+    ],
+    [
+     "timer"
+    ],
+    [
+     "counter"
+    ],
+    [
+     "bit"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      149,
+      150
+     ]
+    },
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      82,
+      83
+     ]
+    },
+    {
+     "doc_id": "a06e9257be1d",
+     "pages": [
+      65,
+      66
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "RST"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_rst"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "mnemonic": "RST"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_rst"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "CP1E",
+      "mnemonic": "RSET"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_rset"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B31",
+   "group": "cross",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "When porting off-delay logic between FX5, S7-1200 and Veichi VC, how do the time parameters differ?",
+   "answer": "FX5 TOF and S7-1200 TOF use PT in the FB interface; VC TOF uses preset S based on the time increment of device T.",
+   "facts": [
+    [
+     "TOF"
+    ],
+    [
+     "PT"
+    ],
+    [
+     "S"
+    ],
+    [
+     "increment",
+     "time base"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      1395,
+      1396
+     ]
+    },
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      201,
+      206
+     ]
+    },
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      87,
+      88
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "query": "off-delay"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_tof"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "query": "off-delay"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_tof"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "query": "off-delay"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_tof"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "TOF"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_tof"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "TOF"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_tof"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "mnemonic": "TOF"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_tof"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B32",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Compare FX5 CTU and Veichi VC CTU after the preset is reached, and the S7-1200 output condition.",
+   "answer": "FX5 CTU stops incrementing at PV; VC CTU continues to count up to 32767; S7-1200 CTU asserts Q when CV >= PV.",
+   "facts": [
+    [
+     "PV"
+    ],
+    [
+     "32767",
+     "32.767",
+     "32,767"
+    ],
+    [
+     "CV >= PV",
+     "CV ≥ PV"
+    ],
+    [
+     "Q"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      1382,
+      1383
+     ]
+    },
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      89,
+      89
+     ]
+    },
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      209,
+      211
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "CTU"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_ctu"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "mnemonic": "CTU"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_ctu"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "CTU"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_ctu"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B33",
+   "group": "cross",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "Which instruction names do FX5, Veichi VC and CP1E use to start a rung with a falling-edge pulse?",
+   "answer": "FX5 LDF, Veichi VC LDF, CP1E %LD; they detect a bit transition from ON to OFF.",
+   "facts": [
+    [
+     "LDF"
+    ],
+    [
+     "%LD"
+    ],
+    [
+     "ON"
+    ],
+    [
+     "OFF"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      123,
+      126
+     ]
+    },
+    {
+     "doc_id": "8d9225e42bea",
+     "pages": [
+      78,
+      79
+     ]
+    },
+    {
+     "doc_id": "a06e9257be1d",
+     "pages": [
+      43,
+      44
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "query": "start a rung with a falling-edge pulse"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_ldf"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "query": "start a rung with a falling-edge pulse"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_ldf"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "CP1E",
+      "query": "start a rung with a falling-edge pulse"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_ld_down"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "LDF"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_ldf"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
+      "mnemonic": "LDF"
+     },
+     "expect": {
+      "ids_any": [
+       "veichi_vc_ldf"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "CP1E",
+      "mnemonic": "%LD"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_ld_down"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B34",
+   "group": "cross",
+   "lang": "en",
+   "style": "paraphrase",
+   "question": "What are the instruction names for setting and retaining a bit after the condition turns off on FX5, S7-1200 and FP0R?",
+   "answer": "FX5 SET, S7-1200 S and FP0R SET; when the activation condition is OFF, the bit retains its set value.",
+   "facts": [
+    [
+     "SET"
+    ],
+    [
+     "S"
+    ],
+    [
+     "retain",
+     "retain"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "31932c6bc71b",
+     "pages": [
+      147,
+      148
+     ]
+    },
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      196,
+      196
+     ]
+    },
+    {
+     "doc_id": "cf83f16babc5",
+     "pages": [
+      64,
+      66
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "iQ-F/FX5",
+      "query": "set and retain a bit after the condition turns off"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_set"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "query": "set and retain a bit after the condition turns off"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_s"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "FP0R",
+      "query": "set and retain a bit after the condition turns off"
+     },
+     "expect": {
+      "ids_any": [
+       "panasonic_fp0r_set"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "iQ-F/FX5",
+      "mnemonic": "SET"
+     },
+     "expect": {
+      "ids_any": [
+       "fx5_set"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "S"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_s"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "translated",
+     "args": {
+      "family": "FP0R",
+      "mnemonic": "SET"
+     },
+     "expect": {
+      "ids_any": [
+       "panasonic_fp0r_set"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B35",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "How do S7-1200 SET_BF and CP1E SETA differ in specifying the bit range to set?",
+   "answer": "SET_BF sets n consecutive bits starting at OUT; SETA sets N2 bits starting at bit N1 of word D, potentially extending into the next word.",
+   "facts": [
+    [
+     "OUT"
+    ],
+    [
+     "N2"
+    ],
+    [
+     "N1"
+    ],
+    [
+     "D"
+    ],
+    [
+     "consecutive",
+     "consecutive"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      196,
+      196
+     ]
+    },
+    {
+     "doc_id": "a06e9257be1d",
+     "pages": [
+      67,
+      68
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "SET_BF"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_set_bf"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "CP1E",
+      "mnemonic": "SETA"
+     },
+     "expect": {
+      "ids_any": [
+       "omron_cp1e_seta"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B36",
+   "group": "cross",
+   "lang": "en",
+   "style": "keyword",
+   "question": "For IEC and S7-1200 multi-input XOR, when is the result TRUE?",
+   "answer": "In both, the result is TRUE when an odd number of input bits are TRUE.",
+   "facts": [
+    [
+     "odd"
+    ],
+    [
+     "TRUE"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "63b123cc9026",
+     "pages": [
+      27,
+      27
+     ]
+    },
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      194,
+      194
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "IEC 61131-3 (1996 excerpt)",
+      "mnemonic": "XOR"
+     },
+     "expect": {
+      "ids_any": [
+       "iec1996_xor"
+      ]
+     },
+     "k": 5
+    },
+    {
+     "tool": "get_instruction",
+     "as": "literal",
+     "args": {
+      "family": "S7-1200",
+      "mnemonic": "XOR"
+     },
+     "expect": {
+      "ids_any": [
+       "s71200_xor"
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B37",
+   "group": "manual",
+   "lang": "en",
+   "style": "keyword",
+   "question": "In the PID_Compact manual, what error does ErrorBits 16#0000_0002 indicate?",
+   "answer": "Invalid Input_PER value; see the ErrorBits table, PDF page 277.",
+   "facts": [
+    [
+     "Input_PER"
+    ],
+    [
+     "invalid",
+     "invalid"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "8a53125452ab",
+     "pages": [
+      277,
+      277
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "ErrorBits 0002 Input_PER",
+      "vendor": "siemens"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "8a53125452ab"
+      ],
+      "pages": [
+       277,
+       277
+      ]
+     },
+     "k": 10
+    }
+   ]
+  },
+  {
+   "id": "B38",
+   "group": "manual",
+   "lang": "en",
+   "style": "keyword",
+   "question": "Where is the BCDTOR IBox described in the DL405 instruction manual, and what does K1234 with K1 yield?",
+   "answer": "BCD to Real with Implied Decimal Point (IB-560), PDF pages 34–35; K1234 with K1 yields 123.4.",
+   "facts": [
+    [
+     "IB-560"
+    ],
+    [
+     "123.4"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "a2e86730511d",
+     "pages": [
+      34,
+      35
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "BCDTOR Implied Decimal Point",
+      "family": "DL405"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "a2e86730511d"
+      ],
+      "pages": [
+       34,
+       35
+      ]
+     },
+     "k": 5
+    }
+   ]
+  },
+  {
+   "id": "B39",
+   "group": "manual",
+   "lang": "en",
+   "style": "keyword",
+   "question": "In which section of the PLCopen Motion Part 1 v2.0 document is MC_ReadActualPosition described, and when is the position output valid?",
+   "answer": "Section 3.24, PDF page 73; reads the actual absolute position when Enable is ON and Valid confirms that the data is valid.",
+   "facts": [
+    [
+     "3.24"
+    ],
+    [
+     "Enable"
+    ],
+    [
+     "Valid"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "adac5d8d5f77",
+     "pages": [
+      73,
+      73
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "MC_ReadActualPosition",
+      "vendor": "plcopen"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "adac5d8d5f77"
+      ],
+      "pages": [
+       73,
+       73
+      ]
+     },
+     "k": 10
+    }
+   ]
+  },
+  {
+   "id": "B40",
+   "group": "manual",
+   "lang": "en",
+   "style": "keyword",
+   "question": "In the S7-1200 System Manual, which field of IEC_Timer does RESET_TIMER affect?",
+   "answer": "RESET_TIMER sets ELAPSED of the specified IEC_Timer structure to 0.",
+   "facts": [
+    [
+     "ELAPSED"
+    ],
+    [
+     "IEC_Timer"
+    ],
+    [
+     "0"
+    ]
+   ],
+   "sources": [
+    {
+     "doc_id": "2858fe1bb0a9",
+     "pages": [
+      201,
+      203
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "tool": "search_manual",
+     "as": "literal",
+     "args": {
+      "query": "RESET_TIMER IEC_Timer",
+      "family": "S7-1200"
+     },
+     "expect": {
+      "doc_ids_any": [
+       "2858fe1bb0a9"
+      ],
+      "pages": [
+       201,
+       203
+      ]
+     },
+     "k": 5
+    }
+   ]
+  }
+ ]
+}

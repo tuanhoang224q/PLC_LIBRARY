@@ -1,29 +1,29 @@
-# Hướng dẫn ánh xạ dự án DOL
+# DOL project mapping guide
 
-Giữ thứ tự rung của Ladder-IR; hai timer được gọi mỗi scan, kể cả khi IN FALSE. Lỗi được tổng hợp trước coil KM và các đèn sau coil. Bảng biến trong README là ánh xạ đầy đủ đề xuất.
+Preserve the Ladder-IR rung order; both timers are called every scan, even when IN is FALSE. Faults are combined before the KM coil, and the lamps follow the coil. The variable table in the README is the complete proposed mapping.
 
 ## S7-1200
 
-- Dùng I0.0-I0.6, I1.1 và Q0.0, Q0.3-Q0.5 theo bản nguồn `aa1f01fc1069`, trang 1-2. M0.0-M0.6 theo vai trò tương ứng; M0.7, M2.0-M3.5 bổ sung, M1.2/M1.3 cho xung HMI, MW12 cho INT StartCount. Kiểm tra vùng trùng, địa chỉ module và system/clock memory. Nguồn `2858fe1bb0a9`, trang 81-91.
-- HMI chỉ ghi M1.2/M1.3 dạng xung; đọc Ready M2.0, Running M2.1, Fault M0.4, Remote M0.6, MW12. Không ghi các bit nội khác. Chọn vùng M và DB không retentive, khởi tạo FALSE/0 khi cold start (trang 82).
-- Hai IEC TON instance riêng, PT T#1s, đọc Q sau lời gọi trong mỗi scan (trang 201-206). So sánh INT < 99 và ADD 1 có điều kiện NewStart (trang 214, 219-220). Tái tạo mạng LAD theo siemens_lad.md; xác minh cấu hình startup và chu kỳ OB.
+- Use I0.0-I0.6, I1.1 and Q0.0, Q0.3-Q0.5 according to source `aa1f01fc1069`, pages 1-2. M0.0-M0.6 according to their respective roles; additional M0.7, M2.0-M3.5, M1.2/M1.3 for HMI pulses, MW12 for INT StartCount. Check overlapping areas, module addresses and system/clock memory. Source `2858fe1bb0a9`, pages 81-91.
+- HMI writes only M1.2/M1.3 as pulses; reads Ready M2.0, Running M2.1, Fault M0.4, Remote M0.6, MW12. Do not write other internal bits. Select non-retentive M and DB areas, initialize to FALSE/0 on cold start (page 82).
+- Two separate IEC TON instances, PT T#1s, read Q after the call in each scan (pages 201-206). INT comparison < 99 and ADD 1 conditional on NewStart (pages 214, 219-220). Recreate LAD networks according to siemens_lad.md; verify startup configuration and OB cycle.
 
 ## Mitsubishi FX3U
 
-- Dùng bảng X/Y/M/D/T trong README, X/Y cơ số tám. Vùng M0-M21 và D0 không lưu, kiểm tra tham số PLC. Nguồn `42ccf0ec3a21`, trang 90-96.
-- T0/T1 có cơ sở 100 ms, đặt K10 (trang 100-103). Tiếp điểm, nhánh và coil theo trang 185-204. So sánh D0 < K99, ADD K1 theo điều kiện cạnh NewStart (trang 273-276, 656-657). Khởi tạo D0 bằng xung đầu scan M8002 (trang 867).
-- X010/X011 trong IL là proxy sa bàn. Khi dùng HMI thật, ánh xạ hai lệnh vào M22/M23 còn trống, thay tiếp điểm X010/X011 tương ứng trong bản project triển khai; giữ các bit HMI không lưu. HMI chỉ đọc M8, M9, M4, M6 và D0. Không sửa tay tệp xuất của thư viện.
+- Use the X/Y/M/D/T table in the README, X/Y in octal. M0-M21 and D0 are non-retentive, check PLC parameters. Source `42ccf0ec3a21`, pages 90-96.
+- T0/T1 have a 100 ms time base, set K10 (pages 100-103). Contacts, branches and coils according to pages 185-204. Compare D0 < K99, ADD K1 conditional on the NewStart edge (pages 273-276, 656-657). Initialize D0 with the first-scan pulse M8002 (page 867).
+- X010/X011 in IL are training rig proxies. When using a real HMI, map the two commands to unused M22/M23, replace the corresponding X010/X011 contacts in the deployment project; keep the HMI bits non-retentive. HMI only reads M8, M9, M4, M6 and D0. Do not manually edit the library's exported files.
 
 ## Mitsubishi FX5U
 
-- Dùng GX Works3 với tag tương ứng, ánh xạ I/O và vùng bit/word theo CPU thực tế. Kho chưa xác nhận ánh xạ địa chỉ FX3U trực tiếp cho mọi model FX5. Dùng OUT và tiếp điểm theo bảng lệnh `31932c6bc71b`, trang 55-56; hai timer độc lập theo trang 138-139, chọn cơ sở thời gian để đạt 1000 ms.
-- Dùng CMP với ba bit kết quả riêng nếu cần biểu diễn điều kiện nhỏ hơn, ADD 16-bit có điều kiện NewStart; nguồn `31932c6bc71b`, trang 200-201, 218-219. Khởi tạo vùng không lưu, lệnh HMI và bộ đếm như hợp đồng IR. Xác nhận địa chỉ và timer trong cấu hình đích.
+- Use GX Works3 with corresponding tags, I/O mapping, and bit/word areas according to the actual CPU. The repository has not confirmed direct FX3U address mapping for every FX5 model. Use OUT and contacts according to the instruction table `31932c6bc71b`, pp. 55-56; use two independent timers as on pp. 138-139, selecting the time base to achieve 1000 ms.
+- Use CMP with three separate result bits if a less-than condition must be represented, and conditional 16-bit ADD with NewStart; source `31932c6bc71b`, pp. 200-201, 218-219. Initialize non-retentive areas, HMI commands, and counters according to the IR contract. Confirm addresses and timers in the target configuration.
 
 ## CODESYS / IEC 61131-3
 
-- Dùng program.st hoặc program.plcopen.xml làm đầu vào triển khai. Gắn I/O qua cấu hình thiết bị, HMI ghi hai biến lệnh dạng xung và đọc bốn bit trạng thái. Hai TON instance không lưu, PT T#1s, gọi mỗi scan, đọc Q sau lời gọi. Nguồn IEC `63b123cc9026`, trang 40-41.
-- Giữ dữ liệu nhớ cạnh qua các scan, khởi tạo FALSE/0 khi cold start, giữ phép cộng có điều kiện và giới hạn 99. Kiểm tra ánh xạ vật lý, kiểu dữ liệu, thư viện và cấu hình runtime trong IDE.
+- Use program.st or program.plcopen.xml as the implementation input. Assign I/O through the device configuration. The HMI writes two pulse-type command variables and reads four status bits. Use two non-retentive TON instances with PT T#1s, called on every scan, and read Q after the call. IEC source `63b123cc9026`, pp. 40-41.
+- Retain edge memory across scans, initialize to FALSE/0 on cold start, and retain the conditional addition and limit of 99. Check physical mapping, data types, libraries, and runtime configuration in the IDE.
 
-## Nghiệm thu trên sa bàn
+## Test-bench acceptance
 
-Xác nhận chiều NC của E-stop/Stop/quá tải, phản hồi KM, thời gian đóng/nhả, quyền Local/Remote, xung HMI và cắt năng lượng độc lập. Tệp xuất đã kiểm tra theo công cụ repo; chưa xác nhận import/compile trong IDE hoặc chạy trên PLC. Các trang là số trang PDF vật lý trong kho.
+Verify the NC logic of E-stop/Stop/overload, KM feedback, energization/de-energization times, Local/Remote authority, HMI pulses, and independent power cutoff. The exported files have been checked with repository tools. Import/compile in the IDE and operation on the PLC have not been verified. The pages are physical PDF page numbers in the repository.

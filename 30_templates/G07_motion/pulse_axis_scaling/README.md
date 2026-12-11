@@ -1,52 +1,52 @@
-# pulse_axis_scaling - GĐ 6.7 - S40 luồng D - analog_v1 - software_checked
+# pulse_axis_scaling - phase 6.7 - S40 flow D - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Sa bàn trục stepper/servo pulse-dir, vít me hoặc băng tải định vị. Chuyển vị trí và vận tốc đơn vị **0,01 mm** sang xung và Hz, đổi ngược số xung phản hồi để hiển thị. Tầng ứng dụng yêu cầu định vị tuyệt đối khi đã homed, driver trừu tượng thực hiện thao tác pulse thực tế. Không dùng trực tiếp để chạy máy thật.
+Stepper/servo pulse-dir axis test bench, lead screw or positioning conveyor. Convert position and velocity in **0,01 mm** units to pulses and Hz, and convert the feedback pulse count back for display. The application layer requires absolute positioning after homing. The abstract driver performs the actual pulse operation. Do not use directly to operate a real machine.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-Các địa chỉ chỉ dành cho ảnh tín hiệu của ứng dụng, không phải chân phát xung vật lý. BOOL input `X` và output `Y`, trạng thái nội bộ `M`, DINT `D` dùng **hai D liên tiếp** từ word thấp; TON `T0`. Toàn bộ bảng ánh xạ thực tế nằm trong `program.ladder.json` mục `bindings.mitsubishi_fx3u`.
+Addresses are application signal images only, not physical pulse-output pins. BOOL inputs `X` and outputs `Y`, internal `M` states, and DINT `D` values use **two consecutive D registers**, starting with the low word; TON `T0`. The complete actual mapping is in `program.ladder.json` under `bindings.mitsubishi_fx3u`.
 
-| Nhóm | Biến | Ý nghĩa |
+| Group | Variable | Description |
 |---|---|---|
-| Lệnh | `Start`, `ResetPB`, `Enable`, `StopOK` | Start bắt cạnh, reset alarm khi an toàn; StopOK TRUE khi đủ điều kiện |
-| Trạng thái trục | `AxHomed`, `AxStandstill`, `AxError` | Adapter cập nhật đầu scan |
-| Trạng thái xung | `PulseDone`, `PulseBusy`, `PulseError`, `PulseAborted` | Driver phản hồi theo hợp đồng bên dưới |
-| Hành trình | `LimitPosOK`, `LimitNegOK` | TRUE khi chiều đó còn được phép di chuyển |
-| Cấu hình | `PulsesPerRev`, `LeadMm` | Xung/vòng và 0,01 mm/vòng, DINT dương |
-| Đặt vị trí | `TargetMm`, `VelMmS` | 0,01 mm; 0,01 mm/s |
-| Giới hạn | `SoftMin`, `SoftMax`, `MaxPulseHz` | 0,01 mm và Hz |
-| Phản hồi | `AxActPulses` | Số xung đếm có dấu, DINT |
-| Kết quả | `TargetPulses`, `PulseHz`, `ActMm` | Đích xung, tần số phát và 0,01 mm hiển thị |
-| Điều khiển | `AxEnable`, `PulseExec` | Mức cho phép và Execute giữ mức |
-| Báo trạng thái | `ConfigFault`, `Alarm`, `MoveDone` | Cấu hình sai, lỗi chốt, lệnh hoàn tất |
-| Nội bộ | `StartEdge`, `PrevStart`, `ConfigOK`, `CalcOK`, `Healthy`, `Active`, `EndMove`, `DirectionOK`, `NewMove`; `ClampedMm`, `MulTarget`, `CalcPulses`, `MulVel`, `CalcHz`, `MulAct`, `CalcMm`; `MoveTimer` | Cạnh, chặn lỗi, tích/trung gian an toàn và watchdog |
+| Command | `Start`, `ResetPB`, `Enable`, `StopOK` | Start is edge-triggered; reset the alarm when safe; StopOK is TRUE when conditions are satisfied |
+| Axis status | `AxHomed`, `AxStandstill`, `AxError` | Adapter updates at the start of each scan |
+| Pulse status | `PulseDone`, `PulseBusy`, `PulseError`, `PulseAborted` | Driver responds according to the contract below |
+| Travel limits | `LimitPosOK`, `LimitNegOK` | TRUE when movement in that direction is permitted |
+| Configuration | `PulsesPerRev`, `LeadMm` | Pulses/revolution and 0,01 mm/revolution, positive DINT |
+| Position setpoint | `TargetMm`, `VelMmS` | 0,01 mm; 0,01 mm/s |
+| Limits | `SoftMin`, `SoftMax`, `MaxPulseHz` | 0,01 mm and Hz |
+| Feedback | `AxActPulses` | Signed pulse count, DINT |
+| Results | `TargetPulses`, `PulseHz`, `ActMm` | Target pulse count, output frequency, and displayed 0,01 mm |
+| Control | `AxEnable`, `PulseExec` | Enable level and level-held Execute |
+| Status flags | `ConfigFault`, `Alarm`, `MoveDone` | Invalid configuration, latched fault, command completed |
+| Internal | `StartEdge`, `PrevStart`, `ConfigOK`, `CalcOK`, `Healthy`, `Active`, `EndMove`, `DirectionOK`, `NewMove`; `ClampedMm`, `MulTarget`, `CalcPulses`, `MulVel`, `CalcHz`, `MulAct`, `CalcMm`; `MoveTimer` | Edge detection, fault blocking, safe intermediate calculations, and watchdog |
 
-Ví dụ `PulsesPerRev=2000`, `LeadMm=500` tương ứng 2000 xung/vòng và vít me 5 mm/vòng. `TargetMm=1000` → 4000 xung; `VelMmS=500` → 2000 Hz, được kẹp về `MaxPulseHz`. `AxActPulses=2000` → `ActMm=500` (5 mm). Phép chia DINT cắt về 0, sai số lượng tử tối đa nhỏ hơn một đơn vị kết quả (0,01 mm hoặc một xung) trên mỗi phép chia. Nguồn trạng thái là adapter số, không có dải raw module analog.
+Example `PulsesPerRev=2000`, `LeadMm=500` corresponds to 2000 pulses/revolution and a 5 mm/revolution lead screw. `TargetMm=1000` → 4000 pulses; `VelMmS=500` → 2000 Hz, clamped to `MaxPulseHz`. `AxActPulses=2000` → `ActMm=500` (5 mm). DINT division truncates toward 0. The maximum quantization error is less than one result unit (0,01 mm or one pulse) per division. Status comes from a digital adapter, with no raw analog module range.
 
-## Giao diện trục trừu tượng và hợp đồng handshake
+## Abstract axis interface and handshake contract
 
-`AxEnable` là mức tương đương yêu cầu cấp trục. `PulseExec` là mức yêu cầu DRVA tuyệt đối, `TargetPulses` và `PulseHz` được chốt khi bắt đầu. Adapter quan sát cạnh lên của `PulseExec`, chuyển thành lệnh bản địa duy nhất, giữ `PulseDone`/`PulseError`/`PulseAborted` TRUE khi Execute còn TRUE (theo ngữ nghĩa terminal PLCopen), cập nhật `PulseBusy` trong khi thực hiện và xóa terminal sau khi Execute FALSE. Ứng dụng hạ `PulseExec` khi nhận terminal và yêu cầu ít nhất một scan thấp trước cạnh Start hợp lệ kế. `MoveDone` chốt cho đến lệnh mới. Không phát lại sau alarm nếu chưa ResetPB và Start có cạnh mới. Không thay đổi cấu hình, giới hạn hay target trong một giao dịch đang chạy.
+`AxEnable` is the level equivalent of the axis-enable request. `PulseExec` is the level request for absolute DRVA, with `TargetPulses` and `PulseHz` latched at start. The adapter detects the rising edge of `PulseExec` and converts it into a single native command. It holds `PulseDone`/`PulseError`/`PulseAborted` TRUE while Execute remains TRUE (according to PLCopen terminal-state semantics), updates `PulseBusy` during execution, and clears terminal flags after Execute becomes FALSE. The application lowers `PulseExec` on receiving a terminal state and requires at least one low scan before the next valid Start edge. `MoveDone` remains latched until a new command. Do not replay after an alarm until ResetPB and a new Start edge. Do not change configuration, limits, or target during an active transaction.
 
 ## Logic theo rung
 
-`StartEdge` phát hiện cạnh. `ConfigOK` kiểm giới hạn cơ khí và giới hạn trung gian để không tràn phép nhân DINT; phép DIV có EN `ConfigOK` nên mẫu số đã khác 0. `ClampedMm=LIMIT(SoftMin,TargetMm,SoftMax)`. `CalcPulses=TRUNC(ClampedMm×PulsesPerRev/LeadMm)`; `CalcHz=TRUNC(VelMmS×PulsesPerRev/LeadMm)` rồi `PulseHz=LIMIT(10,CalcHz,MaxPulseHz)`. `ActMm=TRUNC(AxActPulses×LeadMm/PulsesPerRev)`. `CalcOK` kiểm địa chỉ ±999999 xung trước khi chấp nhận. `NewMove` chỉ TRUE khi Start mới, trục đứng yên, không lỗi, homed, giới hạn chiều cho phép. `Active` duy trì Execute cho đến Done/Error/Aborted/Stop hoặc timeout. `MoveTimer` 5000 ms chốt `Alarm` khi lệnh quá hạn.
+`StartEdge` detects the edge. `ConfigOK` checks mechanical limits and intermediate limits to prevent DINT multiplication overflow. DIV has EN `ConfigOK`, so the divisor is not 0. `ClampedMm=LIMIT(SoftMin,TargetMm,SoftMax)`. `CalcPulses=TRUNC(ClampedMm×PulsesPerRev/LeadMm)`; `CalcHz=TRUNC(VelMmS×PulsesPerRev/LeadMm)`, then `PulseHz=LIMIT(10,CalcHz,MaxPulseHz)`. `ActMm=TRUNC(AxActPulses×LeadMm/PulsesPerRev)`. `CalcOK` checks the ±999999 pulse range before acceptance. `NewMove` is TRUE only for a new Start when the axis is stationary, fault-free, homed, and travel in the requested direction is permitted. `Active` holds Execute until Done/Error/Aborted/Stop or timeout. `MoveTimer` latches `Alarm` after 5000 ms if the command times out.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-Giới hạn bảo thủ của mẫu để chứng minh **không tràn tích DINT**: `1≤PulsesPerRev≤10000`, `1≤LeadMm≤1000`, `−100000≤TargetMm≤100000`, `1≤VelMmS≤100000`, `10≤MaxPulseHz≤100000`, `−100000≤SoftMin≤SoftMax≤100000`, `|AxActPulses|≤1000000`. Tích trị tuyệt đối lớn nhất không quá 1.000.000.000, nhỏ hơn DINT max 2.147.483.647; giá trị xung đích còn phải thuộc [−999999,+999999] cho DRVA FX3U 32-bit theo `42ccf0ec3a21` tr.562. `ConfigFault` bật nếu vi phạm, chặn phát lệnh. Kẹp vị trí mềm xảy ra trước đổi xung. Chưa homed, `Enable=FALSE`, `StopOK=FALSE`, `AxError`, `PulseError`, `PulseAborted`, `Alarm` hoặc hành trình chiều đi không OK đều làm `PulseExec=FALSE` cuối scan. Reset chỉ khi đứng yên, không Busy, không có lệnh và không còn lỗi; cần Start mới sau sự cố. Cơ cấu homing và Stop độc lập được adapter/ứng dụng cấp trên xử lý.
+Conservative sample limits to demonstrate **no DINT product overflow**: `1≤PulsesPerRev≤10000`, `1≤LeadMm≤1000`, `−100000≤TargetMm≤100000`, `1≤VelMmS≤100000`, `10≤MaxPulseHz≤100000`, `−100000≤SoftMin≤SoftMax≤100000`, `|AxActPulses|≤1000000`. The maximum absolute product is no greater than 1.000.000.000, below DINT max 2.147.483.647. The target pulse value must also be within [−999999,+999999] for FX3U 32-bit DRVA according to `42ccf0ec3a21` p.562. `ConfigFault` is set on a violation and blocks command output. Soft position clamping occurs before pulse conversion. If not homed, `Enable=FALSE`, `StopOK=FALSE`, `AxError`, `PulseError`, `PulseAborted`, `Alarm`, or travel in the commanded direction is not OK, `PulseExec=FALSE` at the end of the scan. Reset is allowed only when stationary, not Busy, with no command and no remaining fault. A new Start is required after a fault. Homing and independent Stop mechanisms are handled by the adapter/upper-level application.
 
-Tốc độ thấp được kẹp tối thiểu 10 Hz phục vụ ví dụ DRVA FX3U. Kẹp Hz phải được điều chỉnh theo CPU, output transistor, adapter tốc độ cao, acceleration/deceleration và model drive thực tế. Dừng khẩn cấp/STO/limit cứng là phần cứng độc lập. Không suy ra bất kỳ chân Y, cờ M8xxx hoặc tham số servo thực tế từ mapping ứng dụng.
+Low speed is clamped to a minimum of 10 Hz for the FX3U DRVA example. The Hz clamp must be adjusted for the actual CPU, transistor output, high-speed adapter, acceleration/deceleration, and drive model. Emergency stop/STO/hard limits are independent hardware functions. Do not infer any actual Y pin, M8xxx flag, or servo parameter from the application mapping.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Xem `vendor_motion.md` cho PLCopen/CODESYS SoftMotion, Mitsubishi FX3U/FX5, Siemens S7-1200 technology object PTO, Veichi VC basic/VC5 và Inovance. Nguồn đã kiểm trong kho gồm `adac5d8d5f77` tr.19–21,35; `42ccf0ec3a21` tr.556,558,560–563; `31932c6bc71b` tr.1049,1057; `2858fe1bb0a9` tr.531,533–534,537; `8d9225e42bea` tr.240–243.
+See `vendor_motion.md` for PLCopen/CODESYS SoftMotion, Mitsubishi FX3U/FX5, Siemens S7-1200 PTO technology object, Veichi VC basic/VC5, and Inovance. Sources verified in the repository include `adac5d8d5f77` p.19–21,35; `42ccf0ec3a21` p.556,558,560–563; `31932c6bc71b` p.1049,1057; `2858fe1bb0a9` p.531,533–534,537; `8d9225e42bea` p.240–243.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn; `testcases.json` định nghĩa ca thử. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` sinh bằng `python tools/ladder_ir.py export 30_templates/G07_motion/pulse_axis_scaling/program.ladder.json --out 30_templates/G07_motion/pulse_axis_scaling`, không sửa tay. `vendor_motion.md` là bảng tích hợp viết tay.
+`program.ladder.json` is the source of truth; `testcases.json` defines the test cases. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated using `python tools/ladder_ir.py export 30_templates/G07_motion/pulse_axis_scaling/program.ladder.json --out 30_templates/G07_motion/pulse_axis_scaling`. Do not edit them manually. `vendor_motion.md` is the manually written integration table.
 
-## Kiểm thử
+## Testing
 
-`python tools/ladder_ir.py validate 30_templates/G07_motion/pulse_axis_scaling/program.ladder.json`; `python tools/evaluate_templates.py --group G07_motion --only pulse_axis_scaling --no-report`; XSD bằng `tools/evaluate_ladder_xml.ps1`. Bộ kiểm thử gồm **16 ca, 16 bất biến** chạy trên ST và FX3U IL với scan giả lập 100 ms. Bất biến `AxEnable` yêu cầu `Enable`, `StopOK`, không `AxError`, không `Alarm` và không `ConfigFault` ngay cuối mỗi scan; các ca lỗi adapter, hủy lệnh và watchdog kiểm chứng đầu ra bị cắt trong scan chốt alarm. Kiểm thử bỏ từng contact liên động có **6/9 đột biến bị bắt, 3/9 tương đương logic** do rung kết thúc/chấp nhận lệnh chặn trước. Mẫu đạt `software_checked`, chưa chạy IDE hoặc phần cứng.
+`python tools/ladder_ir.py validate 30_templates/G07_motion/pulse_axis_scaling/program.ladder.json`; `python tools/evaluate_templates.py --group G07_motion --only pulse_axis_scaling --no-report`; XSD validation uses `tools/evaluate_ladder_xml.ps1`. The test suite contains **16 cases and 16 invariants**, run on ST and FX3U IL with a simulated 100 ms scan. The `AxEnable` invariant requires `Enable`, `StopOK`, no `AxError`, no `Alarm`, and no `ConfigFault` at the end of every scan. Adapter fault, command cancellation, and watchdog cases verify that outputs are cut off in the scan that latches the alarm. Removing each interlock contact in tests detected **6/9 mutations, with 3/9 logically equivalent** because the rung terminates or command acceptance is blocked earlier. The sample is `software_checked` and has not been run in an IDE or on hardware.

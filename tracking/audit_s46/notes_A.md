@@ -1,9 +1,0 @@
-# Luồng A
-- Đã đọc CLAUDE.md và liệt kê tracking, tools; rg không có trên máy, dùng Python/PowerShell.
-- Đọc GOAL_MAP 7.4, eval_last/baseline/e2e và 7 file ghi chú agent. Eval có 14 câu retrieval lỗi, 4 câu score < 0.8. B37 đối chiếu nguyên văn PDF 277 trong 8a53125452ab.md.
-- Đã tạo CLI; self-test đầu tiên OK, ingest-eval lỗi KeyError doc_id do registry có BOM. Sửa bộ đọc registry thành utf-8-sig (không sửa registry). Chạy lại ingest-eval thêm 18; ingest-agent-notes thêm 5,1,0,0,1,2,1 theo C1,C2,T1,T1b,T2,T2b,T3. CHECK OK: 28 issue.
-- Lượt seed lịch sử đầu lỗi StopIteration do PowerShell pipe làm mất dấu tiếng Việt; sửa lại bằng patch UTF-8.
-- Seed lịch sử dùng $OutputEncoding UTF-8, PYTHONUTF8=1: KI-0019 (PowerShell JSON), KI-0020 (SQLite fallback), KI-0022 (interface ST), KI-0029 (VAR thường) VERIFIED theo tài liệu S45b; không tạo approval/proposal hồi tố. `show KI-0014` xác nhận B37 OPEN, doc_id 8a53125452ab, PDF 277, evidence có trích nguyên văn.
-- Kiểm tra cuối: `python tools/knowledge_issues.py --self-test` → SELF-TEST OK; `ingest-eval` và `ingest-agent-notes` trên cả 7 file lần hai → mỗi lệnh thêm 0 issue; `check` → CHECK OK: 29 issue; `report` → OPEN=25, VERIFIED=4, PROPOSED=APPROVED=APPLIED=REJECTED=WONTFIX=0; cause missing_data=2, wrong_data=1, retrieval=26; area search=16, skill=7, tool=6; tuổi issue 0 ngày, chưa có issue chờ duyệt.
-- Kiểm UTF-8 không BOM cả 4 file, Select-String xác nhận chữ có dấu trong CSV. File tạo/sửa: tools/knowledge_issues.py, tracking/knowledge_issues.csv, tracking/knowledge_issues_README.md, tracking/_parallel/A/notes.md.
-- Cần người dùng/luồng đề xuất rà các issue OPEN, nhất là 4 câu E2E có thể do tiêu chí chấm; B37 chưa sửa. Nhận diện ghi chú bằng regex có thể bỏ sót cách diễn đạt mới. Lịch sử chuyển trạng thái chỉ kiểm được khi có log trong notes; chạy ghi CSV tuần tự. Không ghi approvals.csv, registry, DB, 00_raw hoặc git add/commit; không nâng mức target_tested.

@@ -2,112 +2,112 @@
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện ((Enable AND StopOK AND Manual AND AxPowered AND NOT AxError AND NOT Alarm) AND (SoftMin <= SoftMax)) → coil normal JogAllowed.
+Condition ((Enable AND StopOK AND Manual AND AxPowered AND NOT AxError AND NOT Alarm) AND (SoftMin <= SoftMax)) → coil normal JogAllowed.
 
 ## r2
 
-Điều kiện (JogFwdBtn AND NOT PrevFwd AND NOT JogRevBtn AND JogAllowed AND LimitPosOK AND (NOT AxHomed OR (AxActPos < SoftMax))) → coil set FwdArmed.
+Condition (JogFwdBtn AND NOT PrevFwd AND NOT JogRevBtn AND JogAllowed AND LimitPosOK AND (NOT AxHomed OR (AxActPos < SoftMax))) → coil set FwdArmed.
 
 ## r3
 
-Điều kiện (JogRevBtn AND NOT PrevRev AND NOT JogFwdBtn AND JogAllowed AND LimitNegOK AND (NOT AxHomed OR (AxActPos > SoftMin))) → coil set RevArmed.
+Condition (JogRevBtn AND NOT PrevRev AND NOT JogFwdBtn AND JogAllowed AND LimitNegOK AND (NOT AxHomed OR (AxActPos > SoftMin))) → coil set RevArmed.
 
 ## r4
 
-Điều kiện (NOT JogFwdBtn OR JogRevBtn OR NOT JogAllowed OR NOT LimitPosOK OR (AxHomed AND (AxActPos >= SoftMax))) → coil reset FwdArmed.
+Condition (NOT JogFwdBtn OR JogRevBtn OR NOT JogAllowed OR NOT LimitPosOK OR (AxHomed AND (AxActPos >= SoftMax))) → coil reset FwdArmed.
 
 ## r5
 
-Điều kiện (NOT JogRevBtn OR JogFwdBtn OR NOT JogAllowed OR NOT LimitNegOK OR (AxHomed AND (AxActPos <= SoftMin))) → coil reset RevArmed.
+Condition (NOT JogRevBtn OR JogFwdBtn OR NOT JogAllowed OR NOT LimitNegOK OR (AxHomed AND (AxActPos <= SoftMin))) → coil reset RevArmed.
 
 ## r6
 
-TON instance FwdWatch: IN=FwdArmed; PT=T#60000ms. Đọc Q ở network sau.
+TON instance FwdWatch: IN=FwdArmed; PT=T#60000ms. Read Q in a subsequent network.
 
 ## r7
 
-TON instance RevWatch: IN=RevArmed; PT=T#60000ms. Đọc Q ở network sau.
+TON instance RevWatch: IN=RevArmed; PT=T#60000ms. Read Q in a subsequent network.
 
 ## r8
 
-Điều kiện (AxError OR FwdWatch.Q OR RevWatch.Q) → coil set Alarm.
+Condition (AxError OR FwdWatch.Q OR RevWatch.Q) → coil set Alarm.
 
 ## r9
 
-Điều kiện (Ack AND NOT AxError AND NOT JogFwdBtn AND NOT JogRevBtn AND NOT AxJogFwd AND NOT AxJogRev) → coil reset Alarm.
+Condition (Ack AND NOT AxError AND NOT JogFwdBtn AND NOT JogRevBtn AND NOT AxJogFwd AND NOT AxJogRev) → coil reset Alarm.
 
 ## r10
 
-Điều kiện (FwdArmed AND JogAllowed AND NOT JogRevBtn AND NOT Alarm) → coil normal AxJogFwd.
+Condition (FwdArmed AND JogAllowed AND NOT JogRevBtn AND NOT Alarm) → coil normal AxJogFwd.
 
 ## r11
 
-Điều kiện (RevArmed AND JogAllowed AND NOT JogFwdBtn AND NOT Alarm) → coil normal AxJogRev.
+Condition (RevArmed AND JogAllowed AND NOT JogFwdBtn AND NOT Alarm) → coil normal AxJogRev.
 
 ## r12
 
-EN = (NOT FastSelect AND Enable); SpeedRequest := JogSlow. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (NOT FastSelect AND Enable); SpeedRequest := JogSlow. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r13
 
-EN = (FastSelect AND Enable); SpeedRequest := JogFast. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (FastSelect AND Enable); SpeedRequest := JogFast. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r14
 
-EN = Enable; AxVelocity := LIMIT(DINT#1, SpeedRequest, DINT#2000). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Enable; AxVelocity := LIMIT(DINT#1, SpeedRequest, DINT#2000). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r15
 
-EN = (NOT AxJogFwd AND NOT AxJogRev); AxVelocity := DINT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (NOT AxJogFwd AND NOT AxJogRev); AxVelocity := DINT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r16
 
-Điều kiện JogFwdBtn → coil normal PrevFwd.
+Condition JogFwdBtn → coil normal PrevFwd.
 
 ## r17
 
-Điều kiện JogRevBtn → coil normal PrevRev.
+Condition JogRevBtn → coil normal PrevRev.
 
 ## r18
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxEnable.
+Condition (Enable AND NOT Enable) → coil normal AxEnable.
 
 ## r19
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxResetExec.
+Condition (Enable AND NOT Enable) → coil normal AxResetExec.
 
 ## r20
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxHomeExec.
+Condition (Enable AND NOT Enable) → coil normal AxHomeExec.
 
 ## r21
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxMoveAbsExec.
+Condition (Enable AND NOT Enable) → coil normal AxMoveAbsExec.
 
 ## r22
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxMoveRelExec.
+Condition (Enable AND NOT Enable) → coil normal AxMoveRelExec.
 
 ## r23
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxVelExec.
+Condition (Enable AND NOT Enable) → coil normal AxVelExec.
 
 ## r24
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxStopExec.
+Condition (Enable AND NOT Enable) → coil normal AxStopExec.
 
 ## r25
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxHaltExec.
+Condition (Enable AND NOT Enable) → coil normal AxHaltExec.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

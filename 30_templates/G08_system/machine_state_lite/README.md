@@ -1,63 +1,63 @@
 # machine_state_lite – G08_system – S41 – lane B
 
-## Chức năng
+## Function
 
-Mẫu trạng thái vận hành rút gọn, lấy cảm hứng khái niệm PackML, phục vụ học tập/sa bàn. Có bảy trạng thái loại trừ nhau và mã `StateCode` INT cho HMI. Sử dụng nút xung `Start`, `Stop`, `Reset`, `Hold`, `Unhold`, `Abort`, `Clear`; bit `Prev*` nhớ ảnh scan trước để nhận cạnh lên. Các lệnh không hợp lệ tại trạng thái hiện hành bị bỏ qua. Trạng thái khởi động lạnh là `Stopped` khi `StopOK=TRUE`; nếu `StopOK=FALSE` máy chuyển `Aborted` ngay trong scan đầu.
+Simplified operating state template inspired by PackML concepts, for training/test benches. There are seven mutually exclusive states and an INT `StateCode` for the HMI. It uses pulse pushbuttons `Start`, `Stop`, `Reset`, `Hold`, `Unhold`, `Abort`, `Clear`; the `Prev*` bits retain the previous scan image for rising-edge detection. Commands invalid in the current state are ignored. The cold-start state is `Stopped` when `StopOK=TRUE`; if `StopOK=FALSE`, the machine switches to `Aborted` immediately in the first scan.
 
-| Trạng thái | Mã HMI | Chuyển hợp lệ |
+| State | HMI code | Valid transitions |
 |---|---:|---|
 | `Stopped` | 0 | `Reset` → `Idle` |
 | `Idle` | 1 | `Start` → `Starting` |
 | `Starting` | 2 | `StartReady` → `Execute`, `Stop` → `Stopping`, timeout → `Aborted` |
 | `Execute` | 3 | `Hold` → `Held`, `Stop` → `Stopping` |
 | `Stopping` | 4 | `StopDone` → `Stopped`, timeout → `Aborted` |
-| `Aborted` | 5 | `Clear` khi `StopOK=TRUE` và `Abort=FALSE` → `Stopped` |
+| `Aborted` | 5 | `Clear` when `StopOK=TRUE` and `Abort=FALSE` → `Stopped` |
 | `Held` | 6 | `Unhold` → `Execute`, `Stop` → `Stopping` |
 
-`Abort` hoặc `StopOK=FALSE` ưu tiên cao nhất từ mọi trạng thái. Tiếp theo là timeout, rồi `Stop`, rồi `Hold`/phản hồi bình thường. Nếu có `StopDone` hoặc `StartReady` đúng scan timer timeout, timeout vẫn ưu tiên. `Alarm` tự giữ khi hết thời gian `Starting` hoặc `Stopping`, chỉ xóa khi `Clear` hợp lệ từ `Aborted`. `RunEnable` chỉ TRUE tại `Execute` khi `StopOK` khỏe và không `Alarm`.
+`Abort` or `StopOK=FALSE` has the highest priority from every state. Next is timeout, then `Stop`, then `Hold`/normal feedback. If `StopDone` or `StartReady` occurs in the same scan as the timer timeout, timeout still takes priority. `Alarm` latches on a `Starting` or `Stopping` timeout and is cleared only by a valid `Clear` from `Aborted`. `RunEnable` is TRUE only in `Execute` when `StopOK` is healthy and `Alarm` is inactive.
 
-## I/O, trạng thái và ánh xạ FX3U
+## I/O, states and FX3U mapping
 
-| Tag | Hướng / kiểu | Địa chỉ | Vai trò |
+| Tag | Direction / type | Address | Role |
 |---|---|---|---|
-| `StopOK` | input BOOL | X000 | TRUE khi dừng ứng dụng khỏe |
-| `Start` | input BOOL | X001 | Nút khởi động |
-| `Stop` | input BOOL | X002 | Nút dừng có kiểm soát |
-| `Reset` | input BOOL | X003 | Nút reset từ Stopped |
-| `Hold` | input BOOL | X004 | Nút giữ chu kỳ |
-| `Unhold` | input BOOL | X005 | Nút tiếp tục từ Held |
-| `Abort` | input BOOL | X006 | Nút hủy ngay |
-| `Clear` | input BOOL | X007 | Nút xóa trạng thái Aborted |
-| `StartReady` | input BOOL | X010 | Phản hồi cơ cấu sẵn sàng chạy |
-| `StopDone` | input BOOL | X011 | Phản hồi cơ cấu đã dừng |
-| `Stopped` | output BOOL | Y000 | Đã dừng |
-| `Idle` | output BOOL | Y001 | Đã Reset, chờ Start |
-| `Starting` | output BOOL | Y002 | Đang khởi động |
-| `Execute` | output BOOL | Y003 | Đang chạy chu kỳ |
-| `Stopping` | output BOOL | Y004 | Đang dừng có kiểm soát |
-| `Aborted` | output BOOL | Y005 | Bị hủy/lỗi |
-| `Held` | output BOOL | Y006 | Đang giữ |
+| `StopOK` | input BOOL | X000 | TRUE when the application stop circuit is healthy |
+| `Start` | input BOOL | X001 | Start pushbutton |
+| `Stop` | input BOOL | X002 | Controlled stop pushbutton |
+| `Reset` | input BOOL | X003 | Reset pushbutton from Stopped |
+| `Hold` | input BOOL | X004 | Cycle hold pushbutton |
+| `Unhold` | input BOOL | X005 | Resume pushbutton from Held |
+| `Abort` | input BOOL | X006 | Immediate abort pushbutton |
+| `Clear` | input BOOL | X007 | Pushbutton to clear the Aborted state |
+| `StartReady` | input BOOL | X010 | Feedback indicating the mechanism is ready to run |
+| `StopDone` | input BOOL | X011 | Feedback indicating the mechanism has stopped |
+| `Stopped` | output BOOL | Y000 | Stopped |
+| `Idle` | output BOOL | Y001 | Reset completed, waiting for Start |
+| `Starting` | output BOOL | Y002 | Starting |
+| `Execute` | output BOOL | Y003 | Cycle running |
+| `Stopping` | output BOOL | Y004 | Controlled stop in progress |
+| `Aborted` | output BOOL | Y005 | Aborted/faulted |
+| `Held` | output BOOL | Y006 | On hold |
 | `Alarm` | output BOOL | Y007 | Latch timeout |
-| `RunEnable` | output BOOL | Y010 | Cho phép chạy trong Execute |
-| `StateCode` | output INT | D0 | Mã HMI 0–6 |
+| `RunEnable` | output BOOL | Y010 | Run enabled in Execute |
+| `StateCode` | output INT | D0 | HMI code 0–6 |
 
-Các bit `PrevStart`–`PrevClear` sử dụng M0–M6; `StartRise`–`ClearRise` dùng M7–M13. `WasStopped`, `StartTimeout`, `StopTimeout` và các bit chuyển `To*` dùng M14–M23. `StartingWatch=T0` và `StoppingWatch=T1`. Mọi binding đầy đủ ở `program.ladder.json`; địa chỉ X/Y là minh họa, cần nối theo module phần cứng thật.
+The `PrevStart`–`PrevClear` bits use M0–M6; `StartRise`–`ClearRise` use M7–M13. `WasStopped`, `StartTimeout`, `StopTimeout`, and the transition bits `To*` use M14–M23. `StartingWatch=T0` and `StoppingWatch=T1`. All bindings are defined in `program.ladder.json`; X/Y addresses are illustrative and must be wired according to the actual hardware module.
 
-## Thời gian, bất biến và ranh giới
+## Timing, invariants, and boundaries
 
-- Chu kỳ quét mô phỏng **100 ms**; thời gian tối đa `Starting` **3000 ms**, `Stopping` **4000 ms**, là tham số sa bàn. TON tính từ scan kế tiếp sau khi vừa vào trạng thái, ngưỡng phụ thuộc cách thực thi timer và chu kỳ quét thực.
-- `StartReady` và `StopDone` là tín hiệu mức do logic cơ khí bên ngoài cấp. `Starting` chỉ chuyển `Execute` nếu thấy `StartReady`; `Stopping` chỉ chuyển `Stopped` nếu thấy `StopDone` trước ngưỡng timeout.
-- Luôn đúng một trong bảy bit trạng thái TRUE; `StateCode` nằm trong 0–6 và khớp bit đang TRUE; `RunEnable` chỉ có trong `Execute`. Mất `StopOK` hạ RunEnable và vào Aborted cùng scan.
-- Sau `Abort`, mất `StopOK` hoặc timeout, máy không tự chạy lại. Phải phục hồi điều kiện, phát xung `Clear`, `Reset`, `Start` mới rồi có `StartReady` để vào Execute.
-- Không lưu trạng thái hay Alarm khi cold start. Các nút giữ mức không phát lại cạnh sau khi đổi trạng thái; cần nhả rồi nhấn lại. Mọi lệnh không hợp lệ bị bỏ qua.
-- Mẫu không điều khiển ramp, tốc độ, van hay trục thực; `RunEnable` là mức cho phép tầng trình tự bên ngoài. E-Stop, bảo vệ cửa, contactor, STO và mạch an toàn độc lập ngoài phạm vi.
-- PackML chỉ được dùng làm tham khảo khái niệm trạng thái. **Chưa có nguồn trong kho** để viện dẫn tiêu chuẩn PackML hoặc khẳng định tính tuân thủ PackML.
+- Simulated scan cycle **100 ms**; maximum `Starting` time **3000 ms**, `Stopping` **4000 ms**. These are bench parameters. TON starts counting from the scan after entering the state. The threshold depends on timer implementation and the actual scan cycle.
+- `StartReady` and `StopDone` are level signals supplied by the external mechanical logic. `Starting` transitions to `Execute` only when `StartReady` is detected; `Stopping` transitions to `Stopped` only when `StopDone` is detected before the timeout threshold.
+- Exactly one of the seven state bits is always TRUE; `StateCode` is within 0–6 and matches the bit that is TRUE; `RunEnable` is active only in `Execute`. Loss of `StopOK` deactivates RunEnable and enters Aborted in the same scan.
+- After `Abort`, loss of `StopOK`, or a timeout, the machine does not restart automatically. Restore the conditions, issue new `Clear`, `Reset`, and `Start` pulses, then wait for `StartReady` to enter Execute.
+- No state or Alarm is retained on cold start. Held buttons do not generate another edge after a state change; release and press again. All invalid commands are ignored.
+- The template does not control ramping, speed, valves, or physical axes; `RunEnable` is a permission signal for the external sequence layer. E-Stop, door protection, contactors, STO, and independent safety circuits are out of scope.
+- PackML is used only as a conceptual reference for states. **No source is currently available in the repository** to cite the PackML standard or claim PackML compliance.
 
-## Nguồn chuẩn, sinh file và kiểm chứng
+## Source of truth, file generation, and verification
 
-`program.ladder.json` là nguồn duy nhất, schema 1.1, profile `analog_v1`, startup `cold_nonretentive`. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` là kết quả exporter, không chỉnh tay. `testcases.json` kiểm cold start, các chuyển hợp lệ, cạnh và lệnh sai, ưu tiên dừng, Abort, Hold, hết giờ và biên thời gian. Xem `vendor_system.md` để port sang từng hãng có nguồn.
+`program.ladder.json` is the single source of truth, schema 1.1, profile `analog_v1`, startup `cold_nonretentive`. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are exporter outputs and must not be edited manually. `testcases.json` covers cold start, valid transitions, edges and invalid commands, stop priority, Abort, Hold, timeout, and timing boundaries. See `vendor_system.md` for source-backed porting guidance for each vendor.
 
-Mức **software_checked** chỉ phản ánh kiểm thử software trong repo; chưa build/import ở IDE hãng hoặc chạy PLC thật.
+The **software_checked** level reflects software testing in the repository only; it has not been built/imported in a vendor IDE or run on a physical PLC.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'

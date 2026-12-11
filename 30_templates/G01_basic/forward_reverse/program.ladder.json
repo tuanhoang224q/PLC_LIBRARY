@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "forward_reverse",
-  "title": "Đảo chiều động cơ có khoá chéo và thời gian dừng tối thiểu",
+  "title": "Motor forward/reverse with interlocking and minimum stop time",
   "variables": [
     {
       "name": "FwdPB",
@@ -71,7 +71,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Đếm thời gian động cơ đã dừng; chỉ cho khởi động lại sau 1 s (chống đảo chiều khi rotor còn quay).",
+      "comment": "Measure how long the motor has been stopped. Allow restart only after 1 s (to prevent reversing while the rotor is still turning).",
       "action": {
         "kind": "ton",
         "instance": "IdleTimer",
@@ -95,7 +95,7 @@
     },
     {
       "id": "r2",
-      "comment": "Chạy thuận: khoá chéo bằng KM_Rev, không khởi động nếu nhấn cả hai nút.",
+      "comment": "Forward run: interlock with KM_Rev. Do not start if both buttons are pressed.",
       "action": {
         "kind": "coil",
         "target": "KM_Fwd",
@@ -154,7 +154,7 @@
     },
     {
       "id": "r3",
-      "comment": "Chạy ngược: khoá chéo bằng KM_Fwd (đã cập nhật ở rung trên trong cùng scan).",
+      "comment": "Reverse run: interlock with KM_Fwd (updated in the rung above in the same scan).",
       "action": {
         "kind": "coil",
         "target": "KM_Rev",
@@ -240,11 +240,11 @@
     }
   ],
   "assumptions": [
-    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
-    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
-    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
-    "BẮT BUỘC có khoá chéo cứng: tiếp điểm phụ NC của KM_Rev nối tiếp cuộn KM_Fwd và ngược lại (Mitsubishi 16bc81d5945a tr.187, 9a2f5b0ba897 tr.217). Khoá chéo trong chương trình không đủ vì contactor nhả chậm hơn scan.",
-    "Đang chạy chiều này mà nhấn nút chiều kia thì không có tác dụng; phải dừng và chờ IdleTimer (1 s) rồi mới chạy chiều kia.",
-    "IdleTimer cũng tính từ lúc PLC RUN: 1 s đầu sau khởi động không cho chạy. Chỉnh preset theo quán tính tải (bội số 100 ms)."
+    "StopOK and OverloadOK are TRUE when the circuit is healthy (the NC Stop button is not pressed and the thermal overload relay has not tripped). A broken wire is read as FALSE, so the machine stops.",
+    "The emergency stop (E-Stop) circuit must be hardwired / implemented with an external safety relay. This sample does not replace a PLC safety function.",
+    "FX3U addresses are examples only. X/Y are octal. Check the actual I/O module before use.",
+    "A hardwired interlock is MANDATORY. The NC auxiliary contact of KM_Rev must be wired in series with the KM_Fwd coil, and vice versa (Mitsubishi 16bc81d5945a p.187, 9a2f5b0ba897 p.217). Program interlocking alone is insufficient because the contactor releases more slowly than the scan.",
+    "If the motor is running in one direction and the opposite-direction button is pressed, the command is ignored. Stop and wait for IdleTimer (1 s) before running in the other direction.",
+    "IdleTimer also starts timing when the PLC enters RUN. The machine cannot run during the first 1 s after startup. Adjust the preset to match the load inertia (multiples of 100 ms)."
   ]
 }

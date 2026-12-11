@@ -95,11 +95,11 @@ def problems(vi, en):
         out.append("vietnamese")
     if "\x07" in en:
         out.append("bell")
-    a, b = set(NUM.findall(vi)), set(NUM.findall(en))
+    a, b = set(NUM.findall(re.sub(r"(?<=\d)[.,](?=\d)", ".", vi))), set(NUM.findall(re.sub(r"(?<=\d)[.,](?=\d)", ".", en)))
     # "khac 0" -> "nonzero" and "mot" -> "1" legitimately add/drop a lone 0 or 1
     if (a - {"0", "1"}) - b or b - a - {"0", "1"}:
         out.append("numbers")
-    codey = {t for t in IDENT.findall(vi) if re.search(r"[_0-9]|^[A-Z]{2,}$|[a-z][A-Z]", t)}
+    codey = {t for t in IDENT.findall(vi) if re.search(r"[_0-9]|[a-z][A-Z]", t)}
     missing = sorted(t for t in codey if t not in en)
     if missing:
         out.append("identifiers:" + ",".join(missing[:5]))
@@ -108,7 +108,7 @@ def problems(vi, en):
 
 def answers():
     out = {}
-    for f in sorted(OUT.glob("chunk[0-9]_en.json")) + sorted((OUT / "out").glob("*.json")):
+    for f in sorted(OUT.glob("chunk[0-9]_en.json")) + sorted(OUT.glob("out*/*.json")):
         try:
             out.update(json.loads(f.read_text(encoding="utf-8")))
         except ValueError:

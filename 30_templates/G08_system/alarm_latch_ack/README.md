@@ -1,36 +1,36 @@
-# Alarm tự giữ, Ack, Reset và Silence
+# Alarm latch/seal-in, Ack, Reset and Silence
 
-## Chức năng
+## Function
 
-Bốn nguồn Src1–Src4 lọc độc lập bằng Filter1–Filter4 (TON 300 ms) rồi chốt Alarm1–Alarm4. Mỗi nguồn mới tạo New1–New4 và Unacked1–Unacked4. Ack cạnh lên xác nhận tất cả, nhưng nguồn vừa xuất hiện cùng scan vẫn chưa Ack. Reset cạnh lên chỉ xoá từng alarm khi đã Ack, đầu vào đã thấp và TON.Q đã hết.
+The four sources Src1–Src4 are independently filtered by Filter1–Filter4 (TON 300 ms) before latching Alarm1–Alarm4. Each new source generates New1–New4 and Unacked1–Unacked4. A rising edge of Ack acknowledges all alarms, but sources that appear in the same scan remain unacknowledged. A rising edge of Reset clears each alarm only when it has been acknowledged, the input is low and TON.Q is no longer set.
 
-AlarmLamp nháy với hai TON BlinkOn/BlinkOff 500 ms khi có alarm chưa Ack, sáng tĩnh khi chỉ còn alarm đã Ack và tắt khi không có alarm. Horn bật với alarm chưa Ack, Silence tắt còi; bất cứ alarm mới nào lại bật còi. Alarm1 và Alarm2 là trip, làm TripOK FALSE và cắt MachineRun. Chỉ cạnh StartBtn mới sau reset mới cho chạy lại; StopOK FALSE ưu tiên dừng.
+AlarmLamp flashes using two 500 ms TON timers BlinkOn/BlinkOff when any alarm is unacknowledged, stays steadily on when only acknowledged alarms remain and turns off when there are no alarms. Horn turns on for unacknowledged alarms; Silence turns the horn off; any new alarm turns the horn back on. Alarm1 and Alarm2 are trips, setting TripOK to FALSE and interrupting MachineRun. Only a new StartBtn edge after reset permits a restart; StopOK FALSE has stop priority.
 
-Nguồn nhiễu dưới 300 ms không được chốt. Mỗi nửa chu kỳ nháy khoảng 500 ms theo mô hình tick 100 ms; pha đầu tiên tắt. Không có timeout khác.
+Noise pulses shorter than 300 ms are not latched. Each flashing half-cycle is approximately 500 ms in the 100 ms tick model; the initial phase is off. There is no other timeout.
 
-## Bảng I/O và địa chỉ FX3U
+## I/O table and FX3U addresses
 
-| Vai trò | Biến | Địa chỉ | Ý nghĩa |
+| Role | Variable | Address | Description |
 |---|---|---|---|
-| Input | Src1–Src4 | X000–X003 | Nguồn alarm, 1 và 2 là trip |
-| Input | Ack, Reset, Silence, StartBtn | X004–X007 | Nút cạnh lên |
-| Input | StopOK | X010 | TRUE khi khoẻ |
-| Output | Alarm1–Alarm4 | Y000–Y003 | Alarm chốt từng kênh |
-| Output | AlarmLamp, Horn, TripOK, MachineRun | Y004–Y007 | Đèn, còi, trip và chạy |
-| Internal | New1–New4, Unacked1–Unacked4, PrevAlarm1–PrevAlarm4 | M0–M11 | Cạnh alarm và xác nhận |
-| Internal | AckPulse–StartPulse, PrevAck–PrevStart | M12–M19 | Cạnh nút và nhớ scan |
-| Internal | AnyAlarm, AnyUnacked, NewAlarm, HornMuted, BlinkPhase | M20–M24 | Tổng hợp và pha nháy |
-| TON | Filter1–Filter4, BlinkOn, BlinkOff | T0–T5 | Lọc 300 ms, nháy 500 ms |
+| Input | Src1–Src4 | X000–X003 | Alarm sources, 1 and 2 are trips |
+| Input | Ack, Reset, Silence, StartBtn | X004–X007 | Rising-edge pushbuttons |
+| Input | StopOK | X010 | TRUE when healthy |
+| Output | Alarm1–Alarm4 | Y000–Y003 | Latched alarm for each channel |
+| Output | AlarmLamp, Horn, TripOK, MachineRun | Y004–Y007 | Lamp, horn, trip and run |
+| Internal | New1–New4, Unacked1–Unacked4, PrevAlarm1–PrevAlarm4 | M0–M11 | Alarm edges and acknowledgment |
+| Internal | AckPulse–StartPulse, PrevAck–PrevStart | M12–M19 | Pushbutton edges and scan memory |
+| Internal | AnyAlarm, AnyUnacked, NewAlarm, HornMuted, BlinkPhase | M20–M24 | Aggregate states and flashing phase |
+| TON | Filter1–Filter4, BlinkOn, BlinkOff | T0–T5 | 300 ms filtering, 500 ms flashing |
 
-## Giả định và bất biến an toàn
+## Assumptions and safety invariants
 
-Mẫu học tập/sa bàn, scan_ms 100 ms, đọc đầu vào mỗi scan. Các bit và timer không retentive theo cold_nonretentive. StopOK TRUE khi khoẻ. Mạch E-Stop và bảo vệ an toàn độc lập nằm ngoài phạm vi. MachineRun chỉ được TRUE khi StopOK và TripOK TRUE, không tự chạy lại sau trip. Nút cạnh lên được giả định đã xử lý dội tại phần cứng/HMI.
+Training/bench template, scan_ms 100 ms, inputs read each scan. Bits and timers are non-retentive according to cold_nonretentive. StopOK is TRUE when healthy. The E-Stop circuit and independent safety protection are out of scope. MachineRun may be TRUE only when StopOK and TripOK are TRUE, with no automatic restart after a trip. Rising-edge pushbuttons are assumed to have been debounced in hardware/HMI.
 
-## Hạn chế và mức kiểm chứng
+## Limitations and verification level
 
-software_checked. Đã kiểm schema Ladder-IR, xuất ST, FX3U IL, PLCopen XML, mô tả Siemens LAD, mô hình scan và mutation. Chưa biên dịch trong IDE, chạy PLC thật hoặc xác nhận thiết bị đấu nối. Địa chỉ chỉ phục vụ sa bàn.
+software_checked. Ladder-IR schema, ST export, FX3U IL, PLCopen XML, Siemens LAD description, scan model and mutation have been checked. Compilation in the IDE, operation on a real PLC and verification of connected devices have not been performed. Addresses are for bench use only.
 
-## Lệnh kiểm tra
+## Verification commands
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'

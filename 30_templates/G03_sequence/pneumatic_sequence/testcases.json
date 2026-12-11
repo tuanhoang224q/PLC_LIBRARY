@@ -1,7 +1,7 @@
 {
   "template": "pneumatic_sequence",
   "scan_ms": 100,
-  "note": "Cold start mỗi case; input giữ nguyên nếu không ghi. expect_each kiểm mọi scan. Timer bắt đầu scan sau khi vào bước; TRUE đầu là t=0.",
+  "note": "Cold start for each case; input remains unchanged if not written. expect_each checks every scan. Timer starts on the scan after step entry; first TRUE is t=0.",
   "invariants": [
     "(Idle OR StepAExt OR StepBExt OR StepBRet OR StepARet)",
     "NOT (Idle AND StepAExt)",
@@ -23,7 +23,7 @@
   ],
   "cases": [
     {
-      "name": "Chu trình đơn A+ B+ B− A−, hai cuộn B không cùng bật khi đảo",
+      "name": "Single cycle A+ B+ B− A−, both B coils never ON together during reversal",
       "steps": [
         {
           "in": {
@@ -122,7 +122,7 @@
       ]
     },
     {
-      "name": "Liên tục hai vòng rồi bỏ CycleMode ở cuối chu trình",
+      "name": "Two continuous cycles then release CycleMode at cycle end",
       "steps": [
         {
           "in": {
@@ -267,7 +267,7 @@
       ]
     },
     {
-      "name": "Stop ở bước StepAExt và giữ Start qua phục hồi",
+      "name": "Stop at StepAExt and hold Start through recovery",
       "steps": [
         {
           "in": {
@@ -345,7 +345,7 @@
       ]
     },
     {
-      "name": "Timeout 5 s StepAExt ngay biên 4.9/5.0 s",
+      "name": "Timeout 5 s at StepAExt at the 4.9/5.0 s boundary",
       "steps": [
         {
           "in": {
@@ -431,7 +431,7 @@
       ]
     },
     {
-      "name": "Stop ở bước StepBExt và giữ Start qua phục hồi",
+      "name": "Stop at StepBExt and hold Start through recovery",
       "steps": [
         {
           "in": {
@@ -522,7 +522,7 @@
       ]
     },
     {
-      "name": "Timeout 5 s StepBExt ngay biên 4.9/5.0 s",
+      "name": "Timeout 5 s at StepBExt at the 4.9/5.0 s boundary",
       "steps": [
         {
           "in": {
@@ -621,7 +621,7 @@
       ]
     },
     {
-      "name": "Stop ở bước StepBRet và giữ Start qua phục hồi",
+      "name": "Stop at StepBRet and hold Start through recovery",
       "steps": [
         {
           "in": {
@@ -731,7 +731,7 @@
       ]
     },
     {
-      "name": "Timeout 5 s StepBRet ngay biên 4.9/5.0 s",
+      "name": "Timeout 5 s at StepBRet at the 4.9/5.0 s boundary",
       "steps": [
         {
           "in": {
@@ -842,129 +842,7 @@
       ]
     },
     {
-      "name": "Stop ở bước StepARet và giữ Start qua phục hồi",
-      "steps": [
-        {
-          "in": {
-            "StopOK": true,
-            "PressureOK": true,
-            "a0": true,
-            "a1": false,
-            "b0": true,
-            "b1": false
-          },
-          "scans": 1,
-          "expect_each": {
-            "Idle": true
-          }
-        },
-        {
-          "in": {
-            "StartPB": true
-          },
-          "scans": 1,
-          "expect_each": {
-            "StepAExt": true,
-            "A_Ext": true
-          }
-        },
-        {
-          "in": {
-            "StartPB": false,
-            "a0": false,
-            "a1": true
-          },
-          "scans": 1,
-          "expect_each": {
-            "StepBExt": true,
-            "B_Ext": true,
-            "A_Ext": false
-          }
-        },
-        {
-          "in": {
-            "b0": false,
-            "b1": true
-          },
-          "scans": 1,
-          "expect_each": {
-            "StepBRet": true,
-            "B_Ext": false,
-            "B_Ret": true
-          }
-        },
-        {
-          "in": {},
-          "scans": 1,
-          "expect_each": {
-            "B_Ret": true
-          }
-        },
-        {
-          "in": {
-            "b1": false,
-            "b0": true
-          },
-          "scans": 1,
-          "expect_each": {
-            "StepARet": true,
-            "A_Ret": true,
-            "B_Ret": false
-          }
-        },
-        {
-          "in": {
-            "StopOK": false,
-            "StartPB": true
-          },
-          "scans": 1,
-          "expect_each": {
-            "Idle": true,
-            "A_Ext": false,
-            "A_Ret": false,
-            "B_Ext": false,
-            "B_Ret": false
-          }
-        },
-        {
-          "in": {
-            "StopOK": true,
-            "PressureOK": true,
-            "a0": true,
-            "a1": false,
-            "b0": true,
-            "b1": false
-          },
-          "scans": 3,
-          "expect_each": {
-            "Idle": true,
-            "A_Ext": false,
-            "A_Ret": false,
-            "B_Ext": false,
-            "B_Ret": false
-          }
-        },
-        {
-          "in": {
-            "StartPB": false
-          },
-          "scans": 1,
-          "expect_each": {}
-        },
-        {
-          "in": {
-            "StartPB": true
-          },
-          "scans": 1,
-          "expect_each": {
-            "StepAExt": true,
-            "A_Ext": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "Timeout 5 s StepARet ngay biên 4.9/5.0 s",
+      "name": "Stop at StepARet and hold Start through recovery",
       "steps": [
         {
           "in": {
@@ -1036,6 +914,128 @@
         },
         {
           "in": {
+            "StopOK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "A_Ext": false,
+            "A_Ret": false,
+            "B_Ext": false,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {}
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeout 5 s at StepARet at the 4.9/5.0 s boundary",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "PressureOK": true,
+            "a0": true,
+            "a1": false,
+            "b0": true,
+            "b1": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepAExt": true,
+            "A_Ext": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "a0": false,
+            "a1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBExt": true,
+            "B_Ext": true,
+            "A_Ext": false
+          }
+        },
+        {
+          "in": {
+            "b0": false,
+            "b1": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepBRet": true,
+            "B_Ext": false,
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B_Ret": true
+          }
+        },
+        {
+          "in": {
+            "b1": false,
+            "b0": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StepARet": true,
+            "A_Ret": true,
+            "B_Ret": false
+          }
+        },
+        {
+          "in": {
             "StartPB": false
           },
           "scans": 50,
@@ -1094,7 +1094,7 @@
       ]
     },
     {
-      "name": "Cold start giữ Start không chạy, Stop thắng Start",
+      "name": "Cold start with Start held does not run, Stop wins over Start",
       "steps": [
         {
           "in": {
@@ -1152,7 +1152,7 @@
       ]
     },
     {
-      "name": "Start thiếu gốc bị chặn và CycleMode không tự khởi động",
+      "name": "Start blocked when not at home and CycleMode does not start automatically",
       "steps": [
         {
           "in": {
@@ -1212,7 +1212,7 @@
       ]
     },
     {
-      "name": "Cảm biến mâu thuẫn a1 và Reset khi lỗi còn",
+      "name": "Conflicting a1 sensor and Reset while fault remains",
       "steps": [
         {
           "in": {
@@ -1270,7 +1270,7 @@
       ]
     },
     {
-      "name": "Cảm biến mâu thuẫn b1 và Reset khi lỗi còn",
+      "name": "Conflicting b1 sensor and Reset while fault remains",
       "steps": [
         {
           "in": {
@@ -1328,7 +1328,7 @@
       ]
     },
     {
-      "name": "Mất áp giữa B+; giữ Reset trước lỗi không tự xoá",
+      "name": "Pressure loss during B+; Reset held before fault does not clear it automatically",
       "steps": [
         {
           "in": {
@@ -1452,7 +1452,7 @@
       ]
     },
     {
-      "name": "Cảm biến đích đến đúng scan timeout: lỗi thắng",
+      "name": "Target sensor arrives on timeout scan: fault wins",
       "steps": [
         {
           "in": {
@@ -1506,7 +1506,7 @@
       ]
     },
     {
-      "name": "Stop trùng cảm biến chuyển bước",
+      "name": "Stop coincides with step transition sensor",
       "steps": [
         {
           "in": {
@@ -1550,7 +1550,7 @@
       ]
     },
     {
-      "name": "Giữ Reset khi đang chạy không treo chuỗi; Reset+Start ở Idle không khởi động (S35 rà soát)",
+      "name": "Holding Reset while running does not stall sequence; Reset+Start at Idle does not start (S35 review)",
       "steps": [
         {
           "in": {

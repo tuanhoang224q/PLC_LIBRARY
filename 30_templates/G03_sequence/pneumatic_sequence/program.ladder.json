@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "pneumatic_sequence",
-  "title": "Chuỗi hai xi lanh A+ B+ B− A−",
+  "title": "Two-cylinder sequence A+ B+ B− A−",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -324,7 +324,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Khởi tạo bước Idle ở cold start.",
+      "comment": "Initialize the Idle step at cold start.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -338,7 +338,7 @@
     },
     {
       "id": "r2",
-      "comment": "Chốt cạnh lên Start bằng bit nhớ scan trước.",
+      "comment": "Latch the Start rising edge using the previous-scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -367,7 +367,7 @@
     },
     {
       "id": "r3",
-      "comment": "Cập nhật bộ nhớ Start sau khi lấy cạnh.",
+      "comment": "Update Start memory after edge detection.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -381,7 +381,7 @@
     },
     {
       "id": "r4",
-      "comment": "Chốt cạnh lên Reset bằng bit nhớ scan trước.",
+      "comment": "Latch the Reset rising edge using the previous-scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "ResetPulse",
@@ -410,7 +410,7 @@
     },
     {
       "id": "r5",
-      "comment": "Cập nhật bộ nhớ Reset sau khi lấy cạnh.",
+      "comment": "Update Reset memory after edge detection.",
       "action": {
         "kind": "coil",
         "target": "ResetPrev",
@@ -424,7 +424,7 @@
     },
     {
       "id": "r6",
-      "comment": "Cho phép khi dừng và bảo vệ đều khoẻ.",
+      "comment": "Enable when both Stop and protection are healthy.",
       "action": {
         "kind": "coil",
         "target": "Healthy",
@@ -448,7 +448,7 @@
     },
     {
       "id": "r7",
-      "comment": "TON StepAExtTimer giám sát StepAExt; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepAExtTimer monitors StepAExt; call every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepAExtTimer",
@@ -472,7 +472,7 @@
     },
     {
       "id": "r8",
-      "comment": "TON StepBExtTimer giám sát StepBExt; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepBExtTimer monitors StepBExt; call every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepBExtTimer",
@@ -496,7 +496,7 @@
     },
     {
       "id": "r9",
-      "comment": "TON StepBRetTimer giám sát StepBRet; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepBRetTimer monitors StepBRet; call every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepBRetTimer",
@@ -520,7 +520,7 @@
     },
     {
       "id": "r10",
-      "comment": "TON StepARetTimer giám sát StepARet; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepARetTimer monitors StepARet; call every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepARetTimer",
@@ -544,7 +544,7 @@
     },
     {
       "id": "r11",
-      "comment": "Hai cảm biến đối đầu cùng TRUE là lỗi.",
+      "comment": "Both opposing sensors TRUE simultaneously indicate a fault.",
       "action": {
         "kind": "coil",
         "target": "SensorFault",
@@ -588,7 +588,7 @@
     },
     {
       "id": "r12",
-      "comment": "Gộp timeout 5 s mỗi bước.",
+      "comment": "Combine the 5 s timeout for each step.",
       "action": {
         "kind": "coil",
         "target": "Timeout",
@@ -622,7 +622,7 @@
     },
     {
       "id": "r13",
-      "comment": "Reset lỗi khi đã xác nhận gốc và nhả Start.",
+      "comment": "Reset faults when home is confirmed and Start is released.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -671,7 +671,7 @@
     },
     {
       "id": "r14",
-      "comment": "Giữ Alarm, lỗi ưu tiên hơn Reset.",
+      "comment": "Hold Alarm, fault takes priority over Reset.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -700,7 +700,7 @@
     },
     {
       "id": "r15",
-      "comment": "Cho phép chuyển bước khi khoẻ và không có lỗi (Reset giữ khi đang chạy không treo bước).",
+      "comment": "Enable step transitions when the system is healthy and no fault is present (holding Reset during operation does not stall the step).",
       "action": {
         "kind": "coil",
         "target": "Enabled",
@@ -724,7 +724,7 @@
     },
     {
       "id": "r16",
-      "comment": "Chốt chuyển Idle → StepAExt. Reset đang nhấn thì không khởi động.",
+      "comment": "Latch transition Idle → StepAExt. Do not start while Reset is pressed.",
       "action": {
         "kind": "coil",
         "target": "Go1",
@@ -773,7 +773,7 @@
     },
     {
       "id": "r17",
-      "comment": "Chốt chuyển StepAExt → StepBExt.",
+      "comment": "Latch transition StepAExt → StepBExt.",
       "action": {
         "kind": "coil",
         "target": "Go2",
@@ -802,7 +802,7 @@
     },
     {
       "id": "r18",
-      "comment": "Chốt chuyển StepBExt → StepBRet.",
+      "comment": "Latch transition StepBExt → StepBRet.",
       "action": {
         "kind": "coil",
         "target": "Go3",
@@ -831,7 +831,7 @@
     },
     {
       "id": "r19",
-      "comment": "Chốt chuyển StepBRet → StepARet.",
+      "comment": "Latch transition StepBRet → StepARet.",
       "action": {
         "kind": "coil",
         "target": "Go4",
@@ -860,7 +860,7 @@
     },
     {
       "id": "r20",
-      "comment": "Chốt chuyển StepARet → StepAExt.",
+      "comment": "Latch transition StepARet → StepAExt.",
       "action": {
         "kind": "coil",
         "target": "Go5",
@@ -904,7 +904,7 @@
     },
     {
       "id": "r21",
-      "comment": "Chốt chuyển StepARet → Idle.",
+      "comment": "Latch transition StepARet → Idle.",
       "action": {
         "kind": "coil",
         "target": "Go6",
@@ -948,7 +948,7 @@
     },
     {
       "id": "r22",
-      "comment": "SET bước sau StepAExt.",
+      "comment": "SET the step following StepAExt.",
       "action": {
         "kind": "coil",
         "target": "StepAExt",
@@ -962,7 +962,7 @@
     },
     {
       "id": "r23",
-      "comment": "RST bước trước Idle.",
+      "comment": "RST previous step Idle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -976,7 +976,7 @@
     },
     {
       "id": "r24",
-      "comment": "SET bước sau StepBExt.",
+      "comment": "SET the step following StepBExt.",
       "action": {
         "kind": "coil",
         "target": "StepBExt",
@@ -990,7 +990,7 @@
     },
     {
       "id": "r25",
-      "comment": "RST bước trước StepAExt.",
+      "comment": "RST the preceding step StepAExt.",
       "action": {
         "kind": "coil",
         "target": "StepAExt",
@@ -1004,7 +1004,7 @@
     },
     {
       "id": "r26",
-      "comment": "SET bước sau StepBRet.",
+      "comment": "SET the step following StepBRet.",
       "action": {
         "kind": "coil",
         "target": "StepBRet",
@@ -1018,7 +1018,7 @@
     },
     {
       "id": "r27",
-      "comment": "RST bước trước StepBExt.",
+      "comment": "RST the preceding step StepBExt.",
       "action": {
         "kind": "coil",
         "target": "StepBExt",
@@ -1032,7 +1032,7 @@
     },
     {
       "id": "r28",
-      "comment": "SET bước sau StepARet.",
+      "comment": "SET the step following StepARet.",
       "action": {
         "kind": "coil",
         "target": "StepARet",
@@ -1046,7 +1046,7 @@
     },
     {
       "id": "r29",
-      "comment": "RST bước trước StepBRet.",
+      "comment": "RST the preceding step StepBRet.",
       "action": {
         "kind": "coil",
         "target": "StepBRet",
@@ -1060,7 +1060,7 @@
     },
     {
       "id": "r30",
-      "comment": "SET bước sau StepAExt.",
+      "comment": "SET the step following StepAExt.",
       "action": {
         "kind": "coil",
         "target": "StepAExt",
@@ -1074,7 +1074,7 @@
     },
     {
       "id": "r31",
-      "comment": "RST bước trước StepARet.",
+      "comment": "RST the preceding step StepARet.",
       "action": {
         "kind": "coil",
         "target": "StepARet",
@@ -1088,7 +1088,7 @@
     },
     {
       "id": "r32",
-      "comment": "SET bước sau Idle.",
+      "comment": "SET next step Idle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1102,7 +1102,7 @@
     },
     {
       "id": "r33",
-      "comment": "RST bước trước StepARet.",
+      "comment": "RST the preceding step StepARet.",
       "action": {
         "kind": "coil",
         "target": "StepARet",
@@ -1116,7 +1116,7 @@
     },
     {
       "id": "r34",
-      "comment": "Dừng/lỗi ưu tiên sau mọi chuyển bước.",
+      "comment": "Stop/fault takes priority after all step transitions.",
       "action": {
         "kind": "coil",
         "target": "Abort",
@@ -1140,7 +1140,7 @@
     },
     {
       "id": "r35",
-      "comment": "Trở về Idle khi Abort.",
+      "comment": "Return to Idle on Abort.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1154,7 +1154,7 @@
     },
     {
       "id": "r36",
-      "comment": "Huỷ bước StepAExt khi Abort.",
+      "comment": "Cancel step StepAExt on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepAExt",
@@ -1168,7 +1168,7 @@
     },
     {
       "id": "r37",
-      "comment": "Huỷ bước StepBExt khi Abort.",
+      "comment": "Cancel step StepBExt on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepBExt",
@@ -1182,7 +1182,7 @@
     },
     {
       "id": "r38",
-      "comment": "Huỷ bước StepBRet khi Abort.",
+      "comment": "Cancel step StepBRet on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepBRet",
@@ -1196,7 +1196,7 @@
     },
     {
       "id": "r39",
-      "comment": "Huỷ bước StepARet khi Abort.",
+      "comment": "Cancel step StepARet on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepARet",
@@ -1210,7 +1210,7 @@
     },
     {
       "id": "r40",
-      "comment": "Lệnh A_Ext với NC khoá chéo A_Ret.",
+      "comment": "A_Ext command with NC interlock A_Ret.",
       "action": {
         "kind": "coil",
         "target": "A_Ext",
@@ -1244,7 +1244,7 @@
     },
     {
       "id": "r41",
-      "comment": "Lệnh A_Ret với NC khoá chéo A_Ext.",
+      "comment": "A_Ret command with NC interlock A_Ext.",
       "action": {
         "kind": "coil",
         "target": "A_Ret",
@@ -1278,7 +1278,7 @@
     },
     {
       "id": "r42",
-      "comment": "Lệnh B_Ext với NC khoá chéo B_Ret.",
+      "comment": "B_Ext command with NC interlock B_Ret.",
       "action": {
         "kind": "coil",
         "target": "B_Ext",
@@ -1312,7 +1312,7 @@
     },
     {
       "id": "r43",
-      "comment": "Lệnh B_Ret với NC khoá chéo B_Ext.",
+      "comment": "B_Ret command with NC interlock B_Ext.",
       "action": {
         "kind": "coil",
         "target": "B_Ret",
@@ -1346,7 +1346,7 @@
     },
     {
       "id": "r44",
-      "comment": "Đánh dấu đã qua scan khởi tạo.",
+      "comment": "Mark completion of the initialization scan.",
       "action": {
         "kind": "coil",
         "target": "Initialized",
@@ -1374,62 +1374,62 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 97,
       "page_end": 97,
-      "note": "State relay S và lập trình bước STL/SFC."
+      "note": "State relay S and STL/SFC step programming."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer FX3U 100 ms và reset timer thường."
+      "note": "FX3U 100 ms timer and normal timer reset."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "SET/RST và đếm cạnh lên, bão hoà của counter."
+      "note": "SET/RST and rising-edge counting, counter saturation."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 760,
       "page_end": 762,
-      "note": "Chuyển bước, ánh xạ bước/điều kiện/tải, khởi tạo."
+      "note": "Step transitions, step/condition/load mapping, initialization."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 764,
       "page_end": 764,
-      "note": "Initial state S0–S9, khởi tạo và RET cuối chuỗi."
+      "note": "Initial state S0–S9, initialization and RET at the end of the sequence."
     },
     {
       "doc_id": "51d7829ad405",
       "page_start": 7,
       "page_end": 7,
-      "note": "FX5 hỗ trợ SFC: chuỗi bước và điều kiện thực thi."
+      "note": "FX5 supports SFC: step sequence and execution conditions."
     },
     {
       "doc_id": "fed04eaddbee",
       "page_start": 11,
       "page_end": 11,
-      "note": "GRAPH có trên S7-1500; không có trên S7-1200."
+      "note": "GRAPH is available on S7-1500; unavailable on S7-1200."
     },
     {
       "doc_id": "63b123cc9026",
       "page_start": 4,
       "page_end": 4,
-      "note": "Mô hình IEC cho phép phần tử SFC trong program/FB; không phải manual CODESYS."
+      "note": "The IEC model allows SFC elements in program/FB; this is not a CODESYS manual."
     }
   ],
   "assumptions": [
-    "Thiết kế ứng dụng nội bộ cho học tập và sa bàn; software_checked, chưa IDE/PLC thật.",
-    "StopOK và tín hiệu bảo vệ OK TRUE khi khoẻ. Stop ngắt mọi lệnh và về Idle trong scan hiện tại.",
-    "Cold start không lưu; scan đầu không nhận Start. Phải nhả rồi nhấn Start nếu giữ nút khi cấp nguồn.",
-    "Cạnh Start/Reset dựng bằng bit nhớ scan trước. Reset chỉ ở Idle, Start nhả và cảm biến gốc hợp lệ.",
-    "Chốt tất cả điều kiện chuyển trước khi SET/RST: tối đa một chuyển bình thường mỗi scan. One-hot được kiểm ở cuối scan, không phải giữa hai rung SET/RST.",
-    "Timer được gọi trước chuyển bước: bắt đầu ở scan sau khi vào bước. Quan sát TRUE đầu là t=0, timeout thắng cảm biến nếu cùng scan Q.",
-    "E-Stop là mạch an toàn cứng độc lập. Khoá chéo cứng và xác minh trạng thái cơ khí bắt buộc khi tích hợp tải thực.",
-    "Van hai cuộn phải có trạng thái trung tính phù hợp khi cả hai OFF. Van 5/2 bistable có thể tiếp tục chuyển động khi mất điện cuộn; OFF không chứng minh dừng hoặc về gốc.",
-    "Stop chọn dừng ngay, không hoàn tất chu trình và không tự thu xi lanh. Đưa về a0/b0 bằng quy trình phục hồi riêng rồi Start mới; không dùng mẫu này làm chức năng homing an toàn.",
-    "CycleMode chỉ được xét ở cuối A−, không khởi động từ Idle. Cảm biến đích dạng mức; không phát hiện mọi lỗi stuck-ON đơn lẻ.",
-    "Khoá chéo đọc output scan trước có thể tạo một scan OFF trước đảo chiều, không bảo đảm thời gian nhả van cơ khí."
+    "Internal application design for training and demonstration rigs; software_checked, not yet tested in an IDE/on an actual PLC.",
+    "StopOK and protective OK signals are TRUE when healthy. Stop cancels all commands and returns to Idle in the current scan.",
+    "Cold start is non-retentive; the first scan does not accept Start. Release and press Start again if the button is held at power-up.",
+    "Start/Reset edges are generated using previous-scan memory bits. Reset only in Idle, with Start released and home sensors valid.",
+    "Latch all transition conditions before SET/RST: at most one normal transition per scan. One-hot is checked at the end of the scan, not between the two SET/RST rungs.",
+    "Timer is called before step transitions: it starts in the scan after step entry. The first observed TRUE is t=0, timeout takes priority over the sensor if Q occurs in the same scan.",
+    "E-Stop is an independent hardwired safety circuit. Hardwired interlocks and mechanical state verification are mandatory when integrating actual loads.",
+    "The dual-coil valve must have a suitable neutral state when both coils are OFF. A 5/2 bistable valve may continue moving when its coil is de-energized; OFF does not prove that motion has stopped or the home position has been reached.",
+    "Stop selects an immediate stop, without completing the cycle or automatically retracting the cylinders. Return to a0/b0 using a separate recovery procedure, then issue a new Start; do not use this pattern as a safe homing function.",
+    "CycleMode is evaluated only at the end of A−, with no start from Idle. Target sensors are level-sensitive; not all individual stuck-ON faults are detected.",
+    "Interlocking that reads the previous scan output may introduce one OFF scan before reversal, without guaranteeing the mechanical valve release time."
   ]
 }

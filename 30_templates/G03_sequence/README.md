@@ -1,30 +1,30 @@
-# GĐ 6.3 – Mẫu tuần tự (G03_sequence)
+# Phase 6.3 – Sequential templates (G03_sequence)
 
-Mỗi mẫu là một chương trình Ladder-IR (`program.ladder.json`, profile `core_scan_v1`). Từ file này sinh ra ST (CODESYS), mnemonic FX3U, PLCopen XML và mô tả LAD cho Siemens. Mỗi mẫu có test case scan. Quy ước chung giống [G01_basic](../G01_basic/README.md) và [G02_timer_counter](../G02_timer_counter/README.md).
+Each template is a Ladder-IR program (`program.ladder.json`, profile `core_scan_v1`). This file generates ST (CODESYS), FX3U mnemonics, PLCopen XML, and LAD descriptions for Siemens. Each template has scan-based test cases. General conventions match [G01_basic](../G01_basic/README.md) and [G02_timer_counter](../G02_timer_counter/README.md).
 
-| Mẫu | Chức năng | Timer/counter | Bất biến chính |
+| Template | Function | Timer/counter | Main invariant |
 |---|---|---|---|
-| [step_sequence](step_sequence/README.md) | Idle → S1 (Done1) → S2 (3 s) → S3 (Done3) → S4 (2 s). CycleMode TRUE về S1; FALSE về Idle. S1/S3 có timeout riêng 10 s, đặt Alarm tự giữ. | TON 3/2 s; timeout 2 × 10 s | Một bước cuối scan; đầu ra đúng bước; dừng/lỗi về Idle |
-| [selective_branch](selective_branch/README.md) | Idle → StartStep 1 s → chọn A1 2 s → A2 2 s hoặc B1 4 s → Finish 1 s → Idle. RecipeA TRUE chọn A, FALSE chọn B. Đổi Recipe trước thời điểm chuyển StartStep có hiệu lực; sau đó không đổi nhánh. | TON 1/2/2/4/1 s | Một bước cuối scan; đầu ra đúng bước; dừng/lỗi về Idle |
-| [tank_mixing](tank_mixing/README.md) | Nạp A → B → khuấy → xả thêm, có lặp và Alarm | TON nạp A/B 30 s, khuấy 10 s, chờ xả 30 s, xả thêm 2 s | One-hot cuối scan; A/B loại trừ; không nạp và xả đồng thời; khuấy cần Low |
-| [tank_heat_mix](tank_heat_mix/README.md) | Nạp → gia nhiệt/khuấy → giữ nhiệt → xả | TON nạp 30 s, gia nhiệt 60 s, giữ 15 s, xả 30 s | One-hot cuối scan; Heater ⇒ Mid AND Mixer; không nạp và xả đồng thời |
-| [washing_machine](washing_machine/README.md) | Cấp nước, giặt thuận/nghịch 3 vòng, xả, vắt và giữ Done | 7 TON: 30/5/1/5/1/30/10 s; CTU K3 | One-hot; thuận/nghịch và nạp/xả loại trừ; cửa mở ngắt tải |
-| [car_wash](car_wash/README.md) | Bốn hành trình xà phòng, rửa, sấy, về Home | 4 TON timeout 20 s; 3 TON nghỉ 1 s | One-hot; khoá chéo chiều; limit chặn chiều; mất xe dừng và giữ Alarm |
-| [pneumatic_sequence](pneumatic_sequence/README.md) | Hai xi lanh van 2 cuộn A+ B+ B− A−, một chu trình hoặc liên tục, Stop dừng ngay | 4 TON timeout 5 s/bước | One-hot; Ext/Ret cùng xi lanh không cùng bật; Start chỉ từ gốc a0·b0 |
-| [drilling_station](drilling_station/README.md) | Kẹp → khoan hạ → dwell 1 s → nâng → nhả → đếm; mất kẹp thì nâng mũi phục hồi | 5 TON timeout 8 s, dwell 1 s; CTU K3 | One-hot; DrillDown/Up loại trừ; DrillDown ⇒ Clamped AND DrillMotor |
+| [step_sequence](step_sequence/README.md) | Idle → S1 (Done1) → S2 (3 s) → S3 (Done3) → S4 (2 s). CycleMode TRUE returns to S1; FALSE returns to Idle. S1/S3 have separate 10 s timeouts that set a latched Alarm. | TON 3/2 s; timeout 2 × 10 s | One step at end of scan; outputs match the active step; stop/fault returns to Idle |
+| [selective_branch](selective_branch/README.md) | Idle → StartStep 1 s → select A1 2 s → A2 2 s or B1 4 s → Finish 1 s → Idle. RecipeA TRUE selects A, FALSE selects B. Changing Recipe before the StartStep transition takes effect; the branch cannot be changed afterward. | TON 1/2/2/4/1 s | One step at end of scan; outputs match the active step; stop/fault returns to Idle |
+| [tank_mixing](tank_mixing/README.md) | Load A → B → mix → additional discharge, with looping and Alarm | TON A/B filling 30 s, mixing 10 s, discharge wait 30 s, additional discharge 2 s | One-hot at end of scan; A/B mutually exclusive; filling and discharging cannot occur simultaneously; mixing requires Low |
+| [tank_heat_mix](tank_heat_mix/README.md) | Load → heat/mix → temperature hold → discharge | TON filling 30 s, heating 60 s, holding 15 s, discharging 30 s | One-hot at end of scan; Heater ⇒ Mid AND Mixer; filling and discharging cannot occur simultaneously |
+| [washing_machine](washing_machine/README.md) | Fill, wash forward/reverse for 3 cycles, drain, spin, and hold Done | 7 TONs: 30/5/1/5/1/30/10 s; CTU K3 | One-hot; forward/reverse and fill/drain are mutually exclusive; opening the door de-energizes the loads |
+| [car_wash](car_wash/README.md) | Four travel stages for soap application, rinsing, drying, and return to Home | 4 TON timeouts of 20 s; 3 TON idle delays of 1 s | One-hot; direction interlock; limit switches block motion in their respective directions; vehicle loss stops operation and latches Alarm |
+| [pneumatic_sequence](pneumatic_sequence/README.md) | Two cylinders with 2-coil valves, sequence A+ B+ B− A−, single or continuous cycle, immediate Stop | 4 TON timeouts, 5 s per step | One-hot; Ext/Ret for each cylinder cannot be ON simultaneously; Start is accepted only from home a0·b0 |
+| [drilling_station](drilling_station/README.md) | Clamp → drill down → dwell 1 s → raise → release → count; if clamping is lost, raise the drill bit for recovery | 5 TON timeouts of 8 s, dwell 1 s; CTU K3 | One-hot; DrillDown/Up are mutually exclusive; DrillDown ⇒ Clamped AND DrillMotor |
 
-## Lưu ý riêng của nhóm
-- Bước (step) được dựng bằng bit nội bộ one-hot: chuyển tiếp = SET bước sau + RST bước hiện tại. Đây là cách viết SFC bằng Ladder thường, chạy được trên mọi hãng. Trên CPU thật nên cân nhắc ngôn ngữ SFC gốc: FX3U STL/RET (state relay S), FX5 SFC, S7-1500 GRAPH (S7-1200 không có GRAPH), CODESYS SFC. Mỗi README mẫu có mục ánh xạ.
-- One-hot được bảo đảm ở cuối scan; giữa rung SET bước sau và RST bước trước có thể có hai bit TRUE. Không cho task/ngắt khác đọc bit bước giữa scan.
-- Mọi chuỗi có bước Idle. Stop (StopOK = FALSE) đưa về Idle và tắt đầu ra; bước chờ cảm biến có giám sát thời gian, quá hạn thì Alarm tự giữ, cần Reset. Stop là dừng ngay, không tự hoàn tất chu trình hay về gốc: cần quy trình đưa về gốc riêng.
-- Start đang TRUE khi cấp điện được xem là cạnh mới (như G02). Nếu ứng dụng cần, thêm liên động chống tự khởi động khi cấp nguồn.
-- Profile không có so sánh/số học: cảm biến mức, nhiệt độ, hành trình là tiếp điểm BOOL; preset timer/counter cố định. Mức analog sẽ có ở GĐ 6.4.
-- E-Stop và bảo vệ con người phải là mạch an toàn cứng, không thay bằng các mẫu này. Máy giặt, rửa xe, trạm khoan chỉ là ví dụ học tập/sa bàn.
-- Logic ứng dụng là thiết kế nội bộ. Nguồn trích trong từng mẫu xác nhận lệnh, state relay/STL và hành vi timer/counter.
+## Group-specific notes
+- Steps are implemented with one-hot internal bits. A transition is SET the next step + RST the current step. This is a conventional Ladder implementation of SFC that runs on all vendors. On a real CPU, consider the native SFC language. FX3U STL/RET (state relay S), FX5 SFC, S7-1500 GRAPH (S7-1200 does not support GRAPH), and CODESYS SFC. Each sample README includes a mapping section.
+- One-hot is guaranteed at the end of the scan. Between the SET rung for the next step and the RST rung for the previous step, two bits may be TRUE. Do not allow other tasks/interrupts to read step bits during a scan.
+- Every sequence has an Idle step. Stop (StopOK = FALSE) returns to Idle and turns outputs OFF. Sensor-wait steps have time monitoring. On timeout, Alarm is latched and requires Reset. Stop causes an immediate stop and does not automatically complete the cycle or return to home. A separate homing procedure is required.
+- Start already TRUE at power-up is treated as a new edge (as in G02). If required by the application, add an interlock to prevent automatic startup on power-up.
+- The profile has no comparison or arithmetic operations. Level, temperature, and travel sensors are BOOL contacts. Timer/counter presets are fixed. Analog values are covered in phase 6.4.
+- E-Stop and personnel protection must use a hardwired safety circuit and must not be replaced by these templates. The washing machine, car wash, and drilling station are educational/bench-top examples only.
+- Application logic is an internal design. References cited in each template confirm the instructions, state relay/STL, and timer/counter behavior.
 
-## Kiểm tra
+## Verification
 ```
 python tools/evaluate_templates.py --group G03_sequence
 powershell -ExecutionPolicy Bypass -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G03_sequence -Expected 8 -ReportPath tracking\template_xml_validation_g03.json
 ```
-Mức kiểm chứng `software_checked`: schema, ngữ nghĩa Ladder-IR, export ổn định, XSD PLCopen, test case trên mô hình ST và IL (scan 100 ms lý tưởng), kiểm thử đột biến (31/31 bị bắt, bản sao đột biến là tạm, đã xoá sau khi gộp). Chưa nhập/biên dịch trong IDE hãng và chưa chạy trên PLC thật. Review từng luồng: `tracking/s35_review_sample.json`.
+Verification level `software_checked`: schema, Ladder-IR semantics, stable exports, PLCopen XSD, test cases on ST and IL models (ideal 100 ms scan), mutation testing (31/31 detected, temporary mutated copies deleted after merging). Not yet imported/compiled in vendor IDEs or run on a real PLC. Review each flow in `tracking/s35_review_sample.json`.

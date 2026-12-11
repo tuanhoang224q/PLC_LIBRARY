@@ -1,7 +1,7 @@
 {
   "template": "product_counter",
   "scan_ms": 100,
-  "note": "Mỗi step giữ input giữa các scan (mặc định FALSE khi cold start). expect_each kiểm tra mọi scan; expect kiểm tra scan cuối. Mỗi case cold start.",
+  "note": "Each step retains inputs between scans (default FALSE on cold start). expect_each checks every scan; expect checks the last scan. Each case starts cold.",
   "invariants": [
     "NOT (ConveyorRun AND NOT StopOK)",
     "NOT (ConveyorRun AND BatchDone)",
@@ -10,7 +10,7 @@
   ],
   "cases": [
     {
-      "name": "Giữ sensor, đúng 10 cạnh, khóa sau đủ lô và Start không xóa",
+      "name": "Held sensor, exactly 10 edges, lock after batch completion and Start does not clear count",
       "steps": [
         {
           "in": {
@@ -266,7 +266,7 @@
       ]
     },
     {
-      "name": "Reset ưu tiên ngay cạnh thứ 10 và Start đồng thời",
+      "name": "Reset takes priority at the 10th edge and simultaneous Start",
       "steps": [
         {
           "in": {
@@ -744,7 +744,7 @@
       ]
     },
     {
-      "name": "Stop ưu tiên, giữ Start không tự chạy lại và giữ số đếm",
+      "name": "Stop priority, held Start does not restart automatically and count is retained",
       "steps": [
         {
           "in": {
@@ -1045,7 +1045,7 @@
       ]
     },
     {
-      "name": "Reset sau đủ lô, cảm biến giữ cao không đếm ảo",
+      "name": "Reset after batch completion, sensor held high does not cause false count",
       "steps": [
         {
           "in": {
@@ -1513,7 +1513,7 @@
       ]
     },
     {
-      "name": "Cạnh sensor cùng scan Start hoặc Stop bị bỏ qua",
+      "name": "Sensor edge in the same scan as Start or Stop is ignored",
       "steps": [
         {
           "in": {

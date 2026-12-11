@@ -1,30 +1,30 @@
-# Ánh xạ dự án theo PLC
+# Project mapping by PLC
 
 ## Adapter analog
 
-Raw là INT có dấu 0..27648 ứng với 4..20 mA. SignalOK là trạng thái chẩn đoán, phải FALSE khi mất dây hoặc ngoài dải nếu module kẹp giá trị. Giá trị raw dưới 0 hoặc trên 27648 cũng gây SensorFault. Cấu hình và hiệu chuẩn theo module thật. Không gán thanh ghi module chưa xác định.
+Raw is a signed INT with 0..27648 corresponding to 4..20 mA. SignalOK is the diagnostic status and must be FALSE on wire break or out-of-range conditions if the module clamps the value. Raw values below 0 or above 27648 also cause SensorFault. Configure and calibrate according to the actual module. Do not assign unspecified module registers.
 
 ## Siemens S7-1200
 
-- Địa chỉ đề xuất theo README: I0.0..I1.0, Q0.0..Q0.7, MW10, MD12..MD48, M0.0..M1.2. Kiểm tra Device Configuration và vùng nhớ không chồng lấn. Các tag analog là giá trị adapter đã chuẩn hóa. Nguồn `2858fe1bb0a9`, trang 81-95.
-- Gọi LowDelay, HighDelay, ProgressTimer một lần mỗi scan, IEC TON PT 300 ms, 300 ms, 2 s; đọc Q sau khi gọi. Nguồn `63b123cc9026`, trang 40-41. Task 100 ms, trạng thái không giữ khi cold start.
-- Có thể dùng NORM_X/SCALE_X cho phần scale nếu giữ hành vi giữ PV khi lỗi và kiểm tra dải, ENO. Nguồn `2858fe1bb0a9`, trang 268-269. Network sinh trong siemens_lad.md chưa build TIA.
+- Suggested addresses per README: I0.0..I1.0, Q0.0..Q0.7, MW10, MD12..MD48, M0.0..M1.2. Check Device Configuration and ensure memory areas do not overlap. Analog tags are normalized adapter values. Source `2858fe1bb0a9`, pp. 81-95.
+- Call LowDelay, HighDelay, ProgressTimer once per scan, IEC TON PT 300 ms, 300 ms, 2 s; read Q after the calls. Source `63b123cc9026`, pp. 40-41. Task 100 ms, non-retentive state on cold start.
+- NORM_X/SCALE_X may be used for scale if the PV hold-on-fault behavior is preserved and the range and ENO are checked. Source `2858fe1bb0a9`, pp. 268-269. The generated Network in siemens_lad.md has not been built in TIA.
 
 ## Mitsubishi FX3U
 
-- Theo bindings, dùng X000..X010, Y000..Y007 (cơ số tám), M0..M10, T0..T2, D0 và các cặp REAL D2..D20. Timer 100 ms với K3, K3, K20. Nguồn `42ccf0ec3a21`, trang 90-105.
-- IL sinh tự động sử dụng LD/LDI, ANB/ORB, OUT, SET/RST, FLT, DECMP và toán REAL DEADD/DESUB/DEMUL/DEDIV. Nguồn `42ccf0ec3a21`, trang 185-193, 201-204, 489-492, 507-510, 519-520. Dành riêng vùng tạm M7000..M7679 và D7000..D7999; khởi tạo RawSpan 27648, không lưu trạng thái.
-- Ví dụ FX3U-4AD mode 4 có dải 0..4000 tương ứng 4..20 mA, theo `0c230f03bb59`, trang 98. Adapter phải chuyển về dải giả định 0..27648 và bảo toàn chẩn đoán; không coi 27648 là dải native của module.
+- Per bindings, use X000..X010, Y000..Y007 (octal), M0..M10, T0..T2, D0 and REAL register pairs D2..D20. Timer 100 ms with K3, K3, K20. Source `42ccf0ec3a21`, pp. 90-105.
+- Automatically generated IL uses LD/LDI, ANB/ORB, OUT, SET/RST, FLT, DECMP and REAL arithmetic DEADD/DESUB/DEMUL/DEDIV. Source `42ccf0ec3a21`, pp. 185-193, 201-204, 489-492, 507-510, 519-520. Reserve temporary areas M7000..M7679 and D7000..D7999; initialize RawSpan to 27648, with no state retention.
+- For example, FX3U-4AD mode 4 has a range of 0..4000 corresponding to 4..20 mA, per `0c230f03bb59`, p. 98. The adapter must convert to the assumed range of 0..27648 and preserve diagnostics; do not treat 27648 as the native module range.
 
 ## Mitsubishi FX5U
 
-- Port logic và tên tag sang GX Works3, cấu hình timer và vùng không giữ. Nguồn `31932c6bc71b`, trang 55-56, 138-140 (OUT và timer). Xác nhận time base, lệnh REAL và dải analog của module cụ thể; IL FX3U là tài liệu tham khảo.
+- Port the logic and tag names to GX Works3, configure timer and non-retentive areas. Source `31932c6bc71b`, pp. 55-56, 138-140 (OUT and timer). Confirm time base, REAL instructions and the analog range of the specific module; FX3U IL is reference material.
 
 ## CODESYS
 
-- Tham khảo program.st và program.plcopen.xml, gán I/O theo thiết bị và task 100 ms. Instance IEC TON với IN/PT/Q theo `63b123cc9026`, trang 40-41. Các biến trạng thái không RETAIN/PERSISTENT, đọc Q sau gọi.
-- Xác nhận kiểu INT có dấu, REAL, scale, diagnostic và thứ tự scan. Chưa import/compile trên target.
+- Refer to program.st and program.plcopen.xml, assign I/O according to the device and task 100 ms. IEC TON instance with IN/PT/Q per `63b123cc9026`, pp. 40-41. State variables are non-RETAIN/PERSISTENT, read Q after the call.
+- Confirm signed INT, REAL, scale, diagnostic and scan order. Not yet imported/compiled on target.
 
-## Nghiệm thu sa bàn
+## Training rig acceptance testing
 
-Kiểm tra cực tính, mất dây, ngưỡng, lọc, trip mức cao, timeout, reset, đổi chế độ và khởi động lạnh. Mạch dừng khẩn và bảo vệ độc lập bằng phần cứng; logic này dùng cho học tập.
+Check polarity, wire break, thresholds, filtering, high-level trip, timeout, reset, mode change and cold start. Emergency stop and protection circuits are independent hardware circuits; this logic is for educational use.

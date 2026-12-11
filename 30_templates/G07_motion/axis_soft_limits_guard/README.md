@@ -1,12 +1,12 @@
-# axis_soft_limits_guard - GĐ 6.7 - S40 luồng C - analog_v1 - software_checked
+# axis_soft_limits_guard - phase 6.7 - S40 lane C - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Lớp bảo vệ giới hạn mềm. Chặn mục tiêu ngoài dải, tính hướng cho phép, theo dõi vị trí đang chạy, cảnh báo khi chưa home và chỉ cho jog chậm để dò gốc. Mẫu cho sa bàn kỹ sư PLC, không vận hành máy thật.
+Soft limit protection layer. Reject out-of-range targets, determine permitted directions, monitor running position, warn when not homed and permit only slow jog for reference search. Template for a PLC engineer training rig, not for actual machine operation.
 
-## Biến + ánh xạ FX3U
+## Variables + FX3U mapping
 
-| Biến | Kiểu/vai trò | FX3U |
+| Variable | Type/role | FX3U |
 |---|---|---|
 | `Enable` | BOOL / input | `X000` |
 | `StopOK` | BOOL / input | `X001` |
@@ -57,37 +57,37 @@ Lớp bảo vệ giới hạn mềm. Chặn mục tiêu ngoài dải, tính hư�
 | `MoveTimer` | TON / instance | `T0` |
 | `StopTimer` | TON / instance | `T1` |
 
-Các X/Y/M/D là ảnh logic mô phỏng, được sinh theo `bindings.mitsubishi_fx3u`. BOOL input X, BOOL output Y, nội bộ M, INT một D và DINT hai D liên tiếp trong D0–D6999. Tên symbolic dùng ở tầng ứng dụng, không ngầm định chân PTO. DINT vị trí/khoảng cách = 0,01 mm; vận tốc = 0,01 mm/s và phải dương. Mốc min/max mô phỏng phụ thuộc hành trình sa bàn. Giá trị ở đầu scan đến từ adapter.
+X/Y/M/D are simulated logic images, generated according to `bindings.mitsubishi_fx3u`. BOOL input X, BOOL output Y, internal M, INT occupies one D and DINT two consecutive D registers in D0–D6999. Symbolic names are used at the application layer, without implying PTO terminals. DINT position/distance = 0,01 mm; velocity = 0,01 mm/s and must be positive. Simulated min/max values depend on the training rig travel. Values at the start of the scan come from the adapter.
 
-## Giao diện trục trừu tượng & hợp đồng handshake
+## Abstract axis interface & handshake contract
 
-Output adapter: `AxEnable` (mức tương tự `MC_Power.Enable`), `AxResetExec`, `AxHomeExec`, `AxMoveAbsExec`, `AxMoveRelExec`, `AxVelExec`, `AxStopExec`, `AxHaltExec`, `AxJogFwd`, `AxJogRev`, `AxTargetPos`, `AxDistance`, `AxVelocity`. Input adapter: `AxPowered`, `AxHomed`, `AxStandstill`, `AxBusy`, `AxDone`, `AxError`, `AxErrorId`, `AxAborted`, `AxActPos`, `LimitPosOK`, `LimitNegOK`. LimitPosOK/NegOK TRUE nghĩa là **chưa chạm hành trình**.
+Output adapter: `AxEnable` (level similar to `MC_Power.Enable`), `AxResetExec`, `AxHomeExec`, `AxMoveAbsExec`, `AxMoveRelExec`, `AxVelExec`, `AxStopExec`, `AxHaltExec`, `AxJogFwd`, `AxJogRev`, `AxTargetPos`, `AxDistance`, `AxVelocity`. Input adapter: `AxPowered`, `AxHomed`, `AxStandstill`, `AxBusy`, `AxDone`, `AxError`, `AxErrorId`, `AxAborted`, `AxActPos`, `LimitPosOK`, `LimitNegOK`. LimitPosOK/NegOK TRUE means **travel limit not reached**.
 
-Lệnh `*Exec` được giữ TRUE từ cạnh khởi phát đến khi `Done/Error/Aborted`, sau đó hạ tối thiểu **một scan** trước cạnh kế tiếp. Adapter phải giữ phản hồi `Done/Error/Aborted` TRUE khi Execute còn TRUE (PLCopen `adac5d8d5f77` tr.19–25) và MUX phản hồi đúng lệnh sở hữu, không trộn phản hồi của các FB. Adapter phát xung native hoặc giữ EN native đúng loại lệnh hãng. `AxJogFwd/Rev` là yêu cầu mức. Trong mẫu này chỉ một lệnh motion được sở hữu tại một thời điểm; các output Exec không dùng giữ FALSE.
+The `*Exec` command remains TRUE from the triggering edge until `Done/Error/Aborted`, then goes low for at least **one scan** before the next edge. The adapter must keep `Done/Error/Aborted` feedback TRUE while Execute remains TRUE (PLCopen `adac5d8d5f77` pp.19–25) and MUX feedback from the owning command, without mixing feedback from different FBs. The adapter issues a native pulse or holds native EN according to the vendor instruction type. `AxJogFwd/Rev` are level requests. In this template only one motion command is owned at a time; unused Exec outputs remain FALSE.
 
 ## Logic theo rung
 
-1. `ConfigOK` đòi `SoftMin < SoftMax`, `TargetOK` buộc mục tiêu nằm trong dải, kể cả hai biên. `MoveAllowedFwd/Rev` kiểm tra chiều, home, limit, Enable và lỗi.
-2. `StartRise` lấy cạnh từ `PrevStart`. `MovePending` chốt yêu cầu hợp lệ, target được lấy tại thời điểm chốt. `MoveTimer` 5 s giám sát hoàn tất, lỗi hoặc Aborted.
-3. `UnsafeMotion` bắt vượt dải khi Busy, cấu hình sai hoặc hành trình tác động. Alarm chốt, `StopPending` ưu tiên phát `AxStopExec`, `StopTimer` 3 s theo dõi Standstill.
-4. `AxJogFwd/Rev` chỉ cho một chiều và giữ mức. Khi chưa home chỉ jog với vận tốc mô phỏng 100 = 1 mm/s, kèm `WarningUnhomed`. Jog đã home cũng dùng tốc độ này. Hết lỗi cần Ack và cạnh Start mới.
+1. `ConfigOK` requires `SoftMin < SoftMax`, `TargetOK` requires the target within the range, including both limits. `MoveAllowedFwd/Rev` checks direction, home, limit, Enable and faults.
+2. `StartRise` detects the edge from `PrevStart`. `MovePending` latches a valid request, the target is captured at the latching instant. `MoveTimer` 5 s monitors completion, error or Aborted.
+3. `UnsafeMotion` detects range violations while Busy, invalid configuration or actuated travel limits. Alarm latches, `StopPending` issues `AxStopExec` with priority, `StopTimer` 3 s monitors Standstill.
+4. `AxJogFwd/Rev` permit only one direction and hold the level. When not homed, jog only at simulated velocity 100 = 1 mm/s, with `WarningUnhomed`. Homed jog also uses this speed. After fault clearance, Ack and a new Start edge are required.
 
-Các rung trong JSON được xử lý trên xuống, action sau thấy kết quả trước trong cùng scan. TON chạy liên tục từng scan, không gọi điều kiện. Lỗi Alarm chốt đến khi có `AlarmAck` trong trạng thái dừng an toàn; Start mới là cạnh `FALSE → TRUE`, nên giữ Start TRUE qua lỗi không gây tự chạy.
+JSON rungs execute top to bottom, later actions see earlier results in the same scan. TON runs continuously every scan, without conditional calls. Alarm faults remain latched until `AlarmAck` in a safe stopped state; a new Start is a `FALSE → TRUE` edge, so holding Start TRUE through a fault does not cause automatic restart.
 
-## An toàn/giả định/giới hạn
+## Safety/assumptions/limitations
 
-`SoftMin/SoftMax` cần cấu hình trước khi khởi động. Trong trạng thái chưa home soft limit chưa có hiệu lực, chỉ jog chậm và điều kiện hardware limit vẫn được kiểm soát. Không phát absolute khi chưa home. Cảnh báo limit tác động chốt lỗi, kể cả khi không Busy. Stop giữ yêu cầu trong quá trình dừng, timeout Stop hạ Enable. Trường hợp lệnh jog mức dùng adapter jog có watchdog riêng theo cấu hình hãng.
+`SoftMin/SoftMax` must be configured before startup. When not homed, soft limits are not active, only slow jog is permitted and hardware limit conditions remain monitored. Do not issue absolute moves before homing. Travel limit activation latches a fault, even when not Busy. Stop holds the request throughout stopping, Stop timeout drops Enable. Level jog commands use a jog adapter with its own watchdog according to vendor configuration.
 
-Stop ưu tiên mọi chuyển động, `AxError` / `StopOK=FALSE` / `Enable=FALSE` hủy Exec chuyển động. Không chạy tuyệt đối khi chưa homed; không chạy vào chiều chạm hành trình. Watchdog giả định chu kỳ scan 100 ms. Cờ Done/Aborted/Error là kết quả lệnh đang giữ Execute, adapter phải bảo đảm thứ tự này. Không tự khởi động sau lỗi. Mạch dừng khẩn/STO/hành trình cứng nằm ngoài phạm vi mẫu, hoạt động độc lập. Test chỉ khẳng định software_checked; chưa import/build IDE, chưa chạy CPU/drive thực.
+Stop takes priority over all motion, `AxError` / `StopOK=FALSE` / `Enable=FALSE` cancels motion Exec. Do not run absolute moves when not homed; do not move toward an actuated travel limit. The watchdog assumes a 100 ms scan cycle. Done/Aborted/Error flags are results of the command holding Execute, the adapter must preserve this order. No automatic restart after a fault. Emergency stop/STO/hard travel limit circuits are outside the template scope, operating independently. Tests establish only software_checked; no IDE import/build or actual CPU/drive execution.
 
-## Ánh xạ sang hãng thật
+## Mapping to actual vendors
 
-Xem [`vendor_motion.md`](vendor_motion.md), gồm PLCopen/CODESYS, FX3U/FX5, Siemens S7-1200 PTO, Veichi VC/VC5 và tình trạng Inovance. Đổi đơn vị DINT ứng dụng sang kỹ thuật/step native và chọn giới hạn tăng tốc, giảm tốc, home theo project, không suy ra từ ví dụ.
+See [`vendor_motion.md`](vendor_motion.md), covering PLCopen/CODESYS, FX3U/FX5, Siemens S7-1200 PTO, Veichi VC/VC5 and Inovance status. Convert application DINT units to native engineering/step units and select acceleration, deceleration and homing limits according to the project, without inferring them from the example.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn. `testcases.json` là ca mô phỏng. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` chỉ do lệnh `python tools/ladder_ir.py export 30_templates/G07_motion/axis_soft_limits_guard/program.ladder.json --out 30_templates/G07_motion/axis_soft_limits_guard` tạo. Không sửa tay file sinh.
+`program.ladder.json` is the source of truth. `testcases.json` contains simulation cases. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated only by `python tools/ladder_ir.py export 30_templates/G07_motion/axis_soft_limits_guard/program.ladder.json --out 30_templates/G07_motion/axis_soft_limits_guard`. Do not edit generated files manually.
 
-## Kiểm thử
+## Testing
 
-`python tools/ladder_ir.py validate 30_templates/G07_motion/axis_soft_limits_guard/program.ladder.json` → VALID. `python tools/evaluate_templates.py --group G07_motion --only axis_soft_limits_guard --no-report` → PASS. XSD → PASS 1/1. Bộ kiểm thử gồm **13 ca, 21 invariant** trên ST + FX3U IL. Automut bỏ từng contact lệnh: **16/25 bị bắt**, **9 tương đương** do các rung chặn phía trước. Bổ sung kiểm tra từng scan cho `AxEnable`, lệnh Stop, jog đơn hướng và đích thay đổi trong khi chạy. Cần kiểm tra lại hợp đồng adapter, tham số motion và trạng thái lệnh bằng IDE trước khi tích hợp.
+`python tools/ladder_ir.py validate 30_templates/G07_motion/axis_soft_limits_guard/program.ladder.json` → VALID. `python tools/evaluate_templates.py --group G07_motion --only axis_soft_limits_guard --no-report` → PASS. XSD → PASS 1/1. Test suite includes **13 cases, 21 invariants** on ST + FX3U IL. Automut removes each command contact: **16/25 detected**, **9 equivalent** due to preceding blocking rungs. Additional per-scan checks for `AxEnable`, Stop command, unidirectional jog and target changes during motion. Verify the adapter contract, motion parameters and command status in the IDE before integration.

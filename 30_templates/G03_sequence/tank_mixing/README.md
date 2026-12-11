@@ -1,13 +1,13 @@
-# Trộn hai chất lỏng
+# Mixing Two Liquids
 
-`tank_mixing` · GĐ 6.3 · S35 luồng B · `core_scan_v1` · `software_checked`
+`tank_mixing` · phase 6.3 · S35 flow B · `core_scan_v1` · `software_checked`
 
-## Dùng cho
-Mẫu học tập, sa bàn và điểm khởi đầu cho kỹ sư. Logic ứng dụng là thiết kế nội bộ, không phải quy trình công nghệ được manual xác nhận.
-Nạp A tới Mid → nạp B tới High → khuấy 10 s → xả tới Low FALSE → xả thêm 2 s → Idle hoặc lặp nếu CycleMode.
+## Use cases
+Template for learning, training rigs and as a starting point for engineers. The application logic is an internal design, not a process validated by the manual.
+Fill A to Mid → fill B to High → mix for 10 s → drain until Low is FALSE → continue draining for an additional 2 s → Idle or repeat if CycleMode.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | StartPB | BOOL | input | X000 |
 | ResetPB | BOOL | input | X001 |
@@ -47,10 +47,10 @@ Nạp A tới Mid → nạp B tới High → khuấy 10 s → xả tới Low FAL
 | DrainTimer | TON | instance | T3 |
 | TailTimer | TON | instance | T4 |
 
-StartPB/ResetPB là nút lệnh; các tín hiệu ...OK TRUE khi khoẻ. LevelLow/Mid/High TRUE khi chất lỏng đạt công tắc tương ứng. TempReached là công tắc đạt nhiệt, không phải giá trị analog. Valve*/Heater/Mixer là lệnh chấp hành; Alarm là báo lỗi tự giữ. Tr* là ảnh điều kiện chuyển trước khi cập nhật step, Permit/Abort/Fault là bit điều phối.
+StartPB/ResetPB are command pushbuttons; ...OK signals are TRUE when healthy. LevelLow/Mid/High are TRUE when the liquid reaches the corresponding switch. TempReached is a temperature-reached switch, not an analog value. Valve*/Heater/Mixer are actuator commands; Alarm is a latched fault alarm. Tr* are snapshots of the transition conditions before the step update, Permit/Abort/Fault are coordination bits.
 
-## Sơ đồ bước/chuyển tiếp
-| Bước | Điều kiện chuyển (kèm Permit) | Bước sau |
+## Step/transition diagram
+| Step | Transition condition (with Permit) | Next step |
 |---|---|---|
 | Idle | `StartPulse` | FillA |
 | FillA | `LevelMid` | FillB |
@@ -59,93 +59,93 @@ StartPB/ResetPB là nút lệnh; các tín hiệu ...OK TRUE khi khoẻ. LevelLo
 | Drain | `NOT LevelLow` | Tail |
 | Tail | `(TailTimer.Q AND NOT CycleMode)` | Idle |
 | Tail | `(TailTimer.Q AND CycleMode)` | FillA |
-| Mọi bước | StopOK FALSE / Alarm / ResetPB | Idle, mọi chấp hành OFF |
+| All steps | StopOK FALSE / Alarm / ResetPB | Idle, all actuators OFF |
 
-Mỗi scan chỉ một chuyển tiếp từ ảnh bước đầu scan. Tất cả Tr* tính trước SET/RST nên không nhảy qua nhiều bước nếu nhiều cảm biến đã TRUE. One-hot là bất biến cuối scan; SET bước sau rồi RST bước trước có trạng thái trung gian không dùng để điều khiển output.
+Each scan allows only one transition from the step snapshot at the beginning of the scan. All Tr* are calculated before SET/RST, preventing multiple steps from being skipped if several sensors are already TRUE. One-hot is an end-of-scan invariant; SET of the next step followed by RST of the previous step produces an intermediate state that is not used to control the output.
 
 ## Rung (Ladder-IR)
-| Rung | Hành động | Điều kiện | Ý nghĩa |
+| Rung | Action | Condition | Meaning |
 |---|---|---|---|
-| r1 | set Idle | `(NOT Idle AND NOT FillA AND NOT FillB AND NOT Mix AND NOT Drain AND NOT Tail)` | Khởi tạo Idle khi chưa có bước; cold start mọi bit FALSE. |
-| r2 | normal StartPulse | `(StartPB AND NOT StartPrev)` | Tạo cạnh lên Start bằng bit nhớ scan trước. |
-| r3 | normal StartPrev | `StartPB` | Lưu Start kể cả khi dừng/lỗi/reset để không tự khởi động lại. |
-| r4 | TON FillATimer 30000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (FillA AND NOT LevelMid))` | TON FillATimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện. |
-| r5 | TON FillBTimer 30000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (FillB AND NOT LevelHigh))` | TON FillBTimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện. |
-| r6 | TON MixTimer 10000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND Mix)` | TON MixTimer 10000 ms; gọi mỗi scan, reset khi không còn điều kiện. |
-| r7 | TON DrainTimer 30000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (Drain AND LevelLow))` | TON DrainTimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện. |
-| r8 | TON TailTimer 2000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (Tail AND NOT LevelLow))` | TON TailTimer 2000 ms; gọi mỗi scan, reset khi không còn điều kiện. |
-| r9 | normal Fault | `(NOT HighHighOK OR NOT OverloadOK OR (LevelHigh AND NOT LevelMid) OR (LevelMid AND NOT LevelLow) OR FillATimer.Q OR FillBTimer.Q OR DrainTimer.Q OR (Mix AND NOT LevelLow))` | Phát hiện bảo vệ, cảm biến mức mâu thuẫn, mất mức khi xử lý và timeout. |
-| r10 | normal Alarm | `(Fault OR (Alarm AND NOT ResetPB))` | Alarm tự giữ; lỗi đang tồn tại thắng Reset. |
-| r11 | normal Permit | `(StopOK AND NOT Alarm AND NOT ResetPB)` | Cho phép chuỗi; dừng, Alarm và Reset ưu tiên Start. |
-| r12 | normal Abort | `(NOT StopOK OR Alarm OR ResetPB)` | Huỷ chuỗi và trở về Idle, không xả tự động. |
-| r13 | normal Tr0 | `(Permit AND Idle AND StartPulse)` | Chụp chuyển tiếp Idle → FillA trước mọi cập nhật bước. |
-| r14 | normal Tr1 | `(Permit AND FillA AND LevelMid)` | Chụp chuyển tiếp FillA → FillB trước mọi cập nhật bước. |
-| r15 | normal Tr2 | `(Permit AND FillB AND LevelHigh)` | Chụp chuyển tiếp FillB → Mix trước mọi cập nhật bước. |
-| r16 | normal Tr3 | `(Permit AND Mix AND MixTimer.Q)` | Chụp chuyển tiếp Mix → Drain trước mọi cập nhật bước. |
-| r17 | normal Tr4 | `(Permit AND Drain AND NOT LevelLow)` | Chụp chuyển tiếp Drain → Tail trước mọi cập nhật bước. |
-| r18 | normal Tr5 | `(Permit AND Tail AND (TailTimer.Q AND NOT CycleMode))` | Chụp chuyển tiếp Tail → Idle trước mọi cập nhật bước. |
-| r19 | normal Tr6 | `(Permit AND Tail AND (TailTimer.Q AND CycleMode))` | Chụp chuyển tiếp Tail → FillA trước mọi cập nhật bước. |
-| r20 | set FillA | `Tr0` | SET bước sau FillA. |
-| r21 | reset Idle | `Tr0` | RST bước cũ Idle; dùng bit chuyển tiếp đã chụp. |
-| r22 | set FillB | `Tr1` | SET bước sau FillB. |
-| r23 | reset FillA | `Tr1` | RST bước cũ FillA; dùng bit chuyển tiếp đã chụp. |
-| r24 | set Mix | `Tr2` | SET bước sau Mix. |
-| r25 | reset FillB | `Tr2` | RST bước cũ FillB; dùng bit chuyển tiếp đã chụp. |
-| r26 | set Drain | `Tr3` | SET bước sau Drain. |
-| r27 | reset Mix | `Tr3` | RST bước cũ Mix; dùng bit chuyển tiếp đã chụp. |
-| r28 | set Tail | `Tr4` | SET bước sau Tail. |
-| r29 | reset Drain | `Tr4` | RST bước cũ Drain; dùng bit chuyển tiếp đã chụp. |
-| r30 | set Idle | `Tr5` | SET bước sau Idle. |
-| r31 | reset Tail | `Tr5` | RST bước cũ Tail; dùng bit chuyển tiếp đã chụp. |
-| r32 | set FillA | `Tr6` | SET bước sau FillA. |
-| r33 | reset Tail | `Tr6` | RST bước cũ Tail; dùng bit chuyển tiếp đã chụp. |
-| r34 | reset FillA | `Abort` | Huỷ bước FillA khi dừng/lỗi/reset. |
-| r35 | reset FillB | `Abort` | Huỷ bước FillB khi dừng/lỗi/reset. |
-| r36 | reset Mix | `Abort` | Huỷ bước Mix khi dừng/lỗi/reset. |
-| r37 | reset Drain | `Abort` | Huỷ bước Drain khi dừng/lỗi/reset. |
-| r38 | reset Tail | `Abort` | Huỷ bước Tail khi dừng/lỗi/reset. |
-| r39 | set Idle | `Abort` | Dừng/lỗi/reset ưu tiên cuối cùng trên trạng thái. |
-| r40 | normal ValveA | `(Permit AND FillA AND NOT LevelMid AND NOT ValveB AND NOT ValveDrain)` | Van A khoá chéo B và xả; đóng ở mức giữa. |
-| r41 | normal ValveB | `(Permit AND FillB AND NOT LevelHigh AND NOT ValveA AND NOT ValveDrain)` | Van B khoá chéo A và xả; đóng ở mức cao. |
-| r42 | normal Mixer | `(Permit AND Mix AND LevelLow)` | Khuấy 10 s; không cho chạy khô. |
-| r43 | normal ValveDrain | `(Permit AND (Drain OR Tail) AND NOT ValveA AND NOT ValveB)` | Xả đến hết mức thấp rồi thêm 2 s, khoá chéo hai van nạp. |
+| r1 | set Idle | `(NOT Idle AND NOT FillA AND NOT FillB AND NOT Mix AND NOT Drain AND NOT Tail)` | Initialize Idle when no step is active; all bits are FALSE on cold start. |
+| r2 | normal StartPulse | `(StartPB AND NOT StartPrev)` | Generate the rising edge of Start using the previous-scan memory bit. |
+| r3 | normal StartPrev | `StartPB` | Store Start even during stop/fault/reset to prevent automatic restart. |
+| r4 | TON FillATimer 30000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (FillA AND NOT LevelMid))` | TON FillATimer 30000 ms; called every scan and reset when its condition is no longer met. |
+| r5 | TON FillBTimer 30000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (FillB AND NOT LevelHigh))` | TON FillBTimer 30000 ms; called every scan and reset when its condition is no longer met. |
+| r6 | TON MixTimer 10000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND Mix)` | TON MixTimer 10000 ms; called every scan and reset when its condition is no longer met. |
+| r7 | TON DrainTimer 30000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (Drain AND LevelLow))` | TON DrainTimer 30000 ms; called every scan, reset when the condition is no longer met. |
+| r8 | TON TailTimer 2000 ms | `(StopOK AND NOT ResetPB AND NOT Alarm AND (Tail AND NOT LevelLow))` | TON TailTimer 2000 ms; called on every scan and reset when the condition is no longer met. |
+| r9 | normal Fault | `(NOT HighHighOK OR NOT OverloadOK OR (LevelHigh AND NOT LevelMid) OR (LevelMid AND NOT LevelLow) OR FillATimer.Q OR FillBTimer.Q OR DrainTimer.Q OR (Mix AND NOT LevelLow))` | Detects protection trips, conflicting level sensors, level loss during processing, and timeouts. |
+| r10 | normal Alarm | `(Fault OR (Alarm AND NOT ResetPB))` | Alarm is latched; an active fault takes priority over Reset. |
+| r11 | normal Permit | `(StopOK AND NOT Alarm AND NOT ResetPB)` | Enables the sequence; Stop, Alarm, and Reset take priority over Start. |
+| r12 | normal Abort | `(NOT StopOK OR Alarm OR ResetPB)` | Aborts the sequence and returns to Idle without automatic draining. |
+| r13 | normal Tr0 | `(Permit AND Idle AND StartPulse)` | Captures the Idle → FillA transition before any step updates. |
+| r14 | normal Tr1 | `(Permit AND FillA AND LevelMid)` | Captures the FillA → FillB transition before any step updates. |
+| r15 | normal Tr2 | `(Permit AND FillB AND LevelHigh)` | Captures the FillB → Mix transition before any step updates. |
+| r16 | normal Tr3 | `(Permit AND Mix AND MixTimer.Q)` | Captures the Mix → Drain transition before any step updates. |
+| r17 | normal Tr4 | `(Permit AND Drain AND NOT LevelLow)` | Captures the Drain → Tail transition before any step updates. |
+| r18 | normal Tr5 | `(Permit AND Tail AND (TailTimer.Q AND NOT CycleMode))` | Captures the Tail → Idle transition before any step updates. |
+| r19 | normal Tr6 | `(Permit AND Tail AND (TailTimer.Q AND CycleMode))` | Captures the Tail → FillA transition before any step updates. |
+| r20 | set FillA | `Tr0` | SET the next step to FillA. |
+| r21 | reset Idle | `Tr0` | RST the old Idle step; use the captured transition bit. |
+| r22 | set FillB | `Tr1` | SET the next step to FillB. |
+| r23 | reset FillA | `Tr1` | RST the old FillA step; use the captured transition bit. |
+| r24 | set Mix | `Tr2` | SET the next step to Mix. |
+| r25 | reset FillB | `Tr2` | RST the old FillB step; use the captured transition bit. |
+| r26 | set Drain | `Tr3` | SET the next step to Drain. |
+| r27 | reset Mix | `Tr3` | RST the old Mix step; use the captured transition bit. |
+| r28 | set Tail | `Tr4` | SET the next step to Tail. |
+| r29 | reset Drain | `Tr4` | RST the old Drain step; use the captured transition bit. |
+| r30 | set Idle | `Tr5` | SET the next step to Idle. |
+| r31 | reset Tail | `Tr5` | RST the old Tail step; use the captured transition bit. |
+| r32 | set FillA | `Tr6` | SET the next step to FillA. |
+| r33 | reset Tail | `Tr6` | RST the old Tail step; use the captured transition bit. |
+| r34 | reset FillA | `Abort` | Cancels the FillA step on Stop/fault/Reset. |
+| r35 | reset FillB | `Abort` | Cancels the FillB step on Stop/fault/Reset. |
+| r36 | reset Mix | `Abort` | Cancels the Mix step on Stop/fault/Reset. |
+| r37 | reset Drain | `Abort` | Cancels the Drain step on Stop/fault/Reset. |
+| r38 | reset Tail | `Abort` | Cancels the Tail step on Stop/fault/Reset. |
+| r39 | set Idle | `Abort` | Stop/fault/Reset takes final priority over the state. |
+| r40 | normal ValveA | `(Permit AND FillA AND NOT LevelMid AND NOT ValveB AND NOT ValveDrain)` | ValveA is interlocked with ValveB and ValveDrain; it closes at the mid level. |
+| r41 | normal ValveB | `(Permit AND FillB AND NOT LevelHigh AND NOT ValveA AND NOT ValveDrain)` | ValveB is interlocked with ValveA and ValveDrain; it closes at the high level. |
+| r42 | normal Mixer | `(Permit AND Mix AND LevelLow)` | Mix for 10 s; dry running is not allowed. |
+| r43 | normal ValveDrain | `(Permit AND (Drain OR Tail) AND NOT ValveA AND NOT ValveB)` | Drains until the low level is reached, then continues for another 2 s; it is interlocked with both inlet valves. |
 
-## An toàn, giả định và giới hạn
-- Thiết kế ứng dụng nội bộ cho học tập/sa bàn; software_checked, chưa IDE/PLC thật.
-- StopOK/OverloadOK/HighHighOK/OverTempOK (nếu có) TRUE khi khoẻ. Stop hoặc lỗi đóng mọi van, dừng khuấy/gia nhiệt; không tự xả vì chưa xác nhận đường thu hồi an toàn.
-- E-Stop phải là mạch an toàn cứng độc lập; khoá chéo cứng van nạp/xả và bảo vệ nhiệt/mức/contactors theo thiết kế tủ.
-- Mức có thứ tự Low <= Mid <= High theo độ cao; High TRUE kéo theo Mid/Low TRUE. Mức mâu thuẫn gây Alarm. Mất mức khi khuấy/gia nhiệt gây Alarm.
-- Reset huỷ chuỗi, chỉ xoá Alarm khi nguyên nhân hết; lỗi hiện hữu thắng Reset. Start giữ qua lỗi/reset không tạo cạnh mới. Cold start Start TRUE được coi là cạnh mới; cần quy trình chống tự khởi động ngoài mẫu nếu yêu cầu.
-- Mọi biến không lưu. One-hot được kiểm ở cuối scan sau SET/RST, không khẳng định giữa hai rung; không có task/ngắt đọc bước trung gian.
-- Timer cố định, scan mô hình 100 ms. Timer gọi trước chuyển bước nên bắt đầu ở scan sau khi vào bước, TRUE đầu tiên ET=0; Q sau P/100 khoảng scan. Cảm biến đích đến đúng hạn ưu tiên thành công vì ngắt timer chờ; Stop/bảo vệ vẫn thắng.
-- Timeout nạp và xả 30 s mỗi bước; khuấy 10 s; xả thêm 2 s liên tục khi Low FALSE, Low trở lại TRUE reset TailTimer. Tail chưa có watchdog tổng riêng.
-- Output chỉ là lệnh, chưa có phản hồi van/contactor; địa chỉ FX3U ví dụ bát phân. Không chẩn đoán được cảm biến kẹt ở trạng thái hợp lý.
-- CycleMode chỉ lặp từ Tail khi hoàn tất bình thường; không cho tự khởi động từ Idle sau Stop/Alarm. Khi lặp, khoá chéo ảnh van xả cũ gây một scan đóng hết trước nạp A.
+## Safety, assumptions and limitations
+- Application design for internal training/bench use; software_checked, not tested in an actual IDE/PLC.
+- StopOK/OverloadOK/HighHighOK/OverTempOK (if present) are TRUE when healthy. Stop or a fault closes all valves and stops mixing/heating; no automatic draining because a safe recovery path has not been confirmed.
+- E-Stop must be an independent hardwired safety circuit; hardwired interlocking of the fill/drain valves and thermal/level/contactor protection must follow the control panel design.
+- Level signals are ordered Low <= Mid <= High by height; High TRUE implies Mid/Low TRUE. Contradictory levels trigger Alarm. Level loss during mixing/heating triggers Alarm.
+- Reset aborts the sequence and clears Alarm only after the cause is removed; an active fault takes priority over Reset. Start held through a fault/reset does not create a new edge. On cold start, Start TRUE is treated as a new edge; add an anti-restart procedure outside this template if required.
+- All variables are non-retentive. The one-hot state is checked at the end of each scan after SET/RST and is not guaranteed between two rungs; no task/interrupt reads intermediate step states.
+- Fixed timers, 100 ms model scan. Timers are called before step transitions, so they start on the scan after entering a step. The first TRUE occurs at ET=0. Q occurs after approximately P/100 scans. Reaching the target sensor by the deadline takes priority as a successful completion because the timeout timer is disabled; Stop/protection still takes priority.
+- 30 s timeout for filling and draining at each step; mixing for 10 s; continue draining for another 2 s continuously while Low is FALSE. When Low returns TRUE, reset TailTimer. Tail has no separate overall watchdog.
+- Outputs are commands only, with no valve/contactor feedback. FX3U addresses are octal examples. A sensor stuck at a plausible state cannot be diagnosed.
+- CycleMode repeats from Tail only after normal completion; it does not auto-start from Idle after Stop/Alarm. On a repeat, the previous drain-valve interlock state causes all valves to close for one scan before filling A.
 
-Stop không cho xả: đóng kín bồn để tránh đưa chất lỏng nóng/hỗn hợp chưa xử lý vào đường xả chưa được xác nhận. Việc thu hồi bồn sau lỗi cần quy trình riêng; mẫu không có chế độ xả tay. Khóa chéo phần mềm không xác nhận van đã đóng cơ khí.
+Stop does not initiate draining. The tank remains sealed to prevent hot liquid/untreated mixture from entering an unverified drain line. Tank recovery after a fault requires a separate procedure; this template has no manual drain mode. Software interlocking does not confirm that a valve has mechanically closed.
 
-## Ánh xạ sang SFC/STL thật
-- FX3U: ánh xạ Idle sang S0, các bước sang S20 trở đi; khởi tạo S0, dùng STL cho vùng bước và RET kết thúc. Cần thiết kế lại nhánh Stop/Alarm và reset toàn chuỗi. File sinh hiện tại chỉ dùng bit M và SET/RST, không chứa STL/RET. Xem 42ccf0ec3a21 tr.762–765.
-- FX5: dựng step, transition và action tương ứng trong SFC/GX Works3 (51d7829ad405 tr.7). Chọn instance timer và cấu hình khởi tạo của dự án, không sao chép địa chỉ FX3U.
-- S7-1500: dùng GRAPH với bước khởi đầu Idle và liên động bảo vệ ở action; GRAPH không có trên S7-1200 theo fed04eaddbee tr.11. File siemens_lad.md chỉ hướng dẫn LAD, không phải GRAPH import.
-- CODESYS: khi triển khai SFC, ánh xạ mỗi bit bước thành step, Tr* thành transition, đầu ra thành action không lưu; timer reset khi rời step. Đây là hướng dẫn thiết kế nội bộ, cần kiểm tra action qualifier, initial step và thư viện của phiên bản đích, chưa có project SFC đã compile.
-Nên dùng SFC gốc khi chuỗi dài, nhiều nhánh/song song, cần giám sát bước hoặc phục hồi thủ công. Không thay SET/RST bằng STL một cách máy móc: phải kiểm chứng lại thời điểm chuyển bước, thứ tự action, ưu tiên bảo vệ và reset timer.
+## Mapping to actual SFC/STL
+- FX3U: map Idle to S0 and subsequent steps to S20 onward; initialize S0, use STL for the step region, and end with RET. Redesign the Stop/Alarm branch and the reset of the entire sequence. The current generated file uses only M bits and SET/RST, with no STL/RET. See 42ccf0ec3a21 pp.762–765.
+- FX5: create the corresponding steps, transitions, and actions in SFC/GX Works3 (51d7829ad405 p.7). Select the timer instance and project initialization settings. Do not copy FX3U addresses.
+- S7-1500: use GRAPH with Idle as the initial step and protection interlocks in the actions; GRAPH is unavailable on S7-1200 according to fed04eaddbee p.11. The siemens_lad.md file documents LAD only and is not a GRAPH import file.
+- CODESYS: when implementing SFC, map each step bit to a step, Tr* to a transition, and each output to a non-retentive action. Reset timers when leaving a step. This is internal design guidance. Verify the action qualifier, initial step, and target-version libraries. No compiled SFC project is available yet.
+Native SFC is recommended when the sequence is long, has multiple/parallel branches, requires step monitoring, or needs manual recovery. Do not mechanically replace SET/RST with STL. Re-verify step transition timing, action order, protection priority, and timer resets.
 
-## File và sinh lại
-Nguồn chuẩn: program.ladder.json. Bốn file sinh tự động: program.st, program.fx3u.il, program.plcopen.xml, siemens_lad.md. testcases.json chứa kịch bản và bất biến.
+## Files and regeneration
+Source of truth: program.ladder.json. Four auto-generated files: program.st, program.fx3u.il, program.plcopen.xml, siemens_lad.md. testcases.json contains scenarios and invariants.
 
 `python tools/ladder_ir.py export 30_templates/G03_sequence/tank_mixing/program.ladder.json --out 30_templates/G03_sequence/tank_mixing`
 
-## Kiểm thử
-21 case, 2165 scan mỗi mô hình, 23 bất biến kiểm ở mỗi scan. Phủ chu trình, Stop ở mọi bước hoạt động, giữ Start qua dừng/lỗi, Reset, bảo vệ, mâu thuẫn mức và biên timer.
+## Testing
+21 cases, 2165 scans per model, 23 invariants checked on every scan. Coverage includes the full cycle, Stop at every active step, Start held through Stop/fault, Reset, protection, contradictory level signals, and timer boundaries.
 `python tools/evaluate_templates.py --group G03_sequence --only tank_mixing --no-report`
 
-XSD TC6 2.01 kiểm bằng tools/evaluate_ladder_xml.ps1. Hồ sơ kết quả và đột biến ở tracking/s35_review_sample.json. Chỉ mô hình con ST/IL, chưa GX Works/CODESYS/TIA import/compile hoặc PLC thật.
+XSD TC6 2.01 validated with tools/evaluate_ladder_xml.ps1. Test results and mutation records are in tracking/s35_review_sample.json. Only the ST/IL submodels have been tested. No GX Works/CODESYS/TIA import/compile or actual PLC testing has been performed.
 
-## Nguồn (trang PDF 1-based đã đọc trong 10_processed/text)
-- `42ccf0ec3a21` tr.97–98: State relay và chuyển bước; không phải công thức trộn bồn.
-- `42ccf0ec3a21` tr.100: Timer thường, cơ sở thời gian FX3U.
-- `42ccf0ec3a21` tr.102: Preset K và sai số thời gian theo scan.
-- `42ccf0ec3a21` tr.762–765: Gán bước/điều kiện, khởi tạo S0, STL và RET.
-- `51d7829ad405` tr.7: FX5 hỗ trợ SFC biểu diễn bước và điều kiện thực thi.
-- `fed04eaddbee` tr.11: GRAPH có trên S7-1500, không có trên S7-1200.
+## Sources (1-based PDF pages read in 10_processed/text)
+- `42ccf0ec3a21` pp.97–98: State relays and step transitions; not a tank-mixing formula.
+- `42ccf0ec3a21` p.100: Standard timers and the FX3U time base.
+- `42ccf0ec3a21` p.102: K preset and scan-time error.
+- `42ccf0ec3a21` pp.762–765: Step/condition assignment, S0 initialization, STL, and RET.
+- `51d7829ad405` p.7: FX5 supports SFC representation of steps and execution conditions.
+- `fed04eaddbee` p.11: GRAPH is available on S7-1500 and unavailable on S7-1200.

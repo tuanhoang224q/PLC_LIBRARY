@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "recipe_select_load",
-  "title": "Chọn và nạp 4 công thức khi máy dừng",
+  "title": "Select and load 4 recipes while the machine is stopped",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -201,7 +201,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Báo lỗi số công thức ngoài dải 1 đến 4",
+      "comment": "Report error for recipe number outside range 1 to 4",
       "action": {
         "kind": "coil",
         "target": "RecipeFault",
@@ -233,7 +233,7 @@
     },
     {
       "id": "r2",
-      "comment": "Phát hiện cạnh lên yêu cầu nạp",
+      "comment": "Detect load request rising edge",
       "action": {
         "kind": "coil",
         "target": "LoadPulse",
@@ -257,7 +257,7 @@
     },
     {
       "id": "r3",
-      "comment": "Chỉ cho nạp khi đang dừng và chỉ số hợp lệ",
+      "comment": "Allow loading only when stopped and index is valid",
       "action": {
         "kind": "coil",
         "target": "LoadAllowed",
@@ -286,7 +286,7 @@
     },
     {
       "id": "r4",
-      "comment": "Nạp công thức 1 - nhiệt độ",
+      "comment": "Load recipe 1 - temperature",
       "action": {
         "kind": "move",
         "src": "R1_Temp",
@@ -314,7 +314,7 @@
     },
     {
       "id": "r5",
-      "comment": "Nạp công thức 1 - thời gian trộn",
+      "comment": "Load recipe 1 - mixing time",
       "action": {
         "kind": "move",
         "src": "R1_MixTime",
@@ -342,7 +342,7 @@
     },
     {
       "id": "r6",
-      "comment": "Nạp công thức 1 - tốc độ",
+      "comment": "Load recipe 1 - speed",
       "action": {
         "kind": "move",
         "src": "R1_Speed",
@@ -370,7 +370,7 @@
     },
     {
       "id": "r7",
-      "comment": "Nạp công thức 2 - nhiệt độ",
+      "comment": "Load recipe 2 - temperature",
       "action": {
         "kind": "move",
         "src": "R2_Temp",
@@ -398,7 +398,7 @@
     },
     {
       "id": "r8",
-      "comment": "Nạp công thức 2 - thời gian trộn",
+      "comment": "Load recipe 2 - mixing time",
       "action": {
         "kind": "move",
         "src": "R2_MixTime",
@@ -426,7 +426,7 @@
     },
     {
       "id": "r9",
-      "comment": "Nạp công thức 2 - tốc độ",
+      "comment": "Load recipe 2 - speed",
       "action": {
         "kind": "move",
         "src": "R2_Speed",
@@ -454,7 +454,7 @@
     },
     {
       "id": "r10",
-      "comment": "Nạp công thức 3 - nhiệt độ",
+      "comment": "Load recipe 3 - temperature",
       "action": {
         "kind": "move",
         "src": "R3_Temp",
@@ -482,7 +482,7 @@
     },
     {
       "id": "r11",
-      "comment": "Nạp công thức 3 - thời gian trộn",
+      "comment": "Load recipe 3 - mixing time",
       "action": {
         "kind": "move",
         "src": "R3_MixTime",
@@ -510,7 +510,7 @@
     },
     {
       "id": "r12",
-      "comment": "Nạp công thức 3 - tốc độ",
+      "comment": "Load recipe 3 - speed",
       "action": {
         "kind": "move",
         "src": "R3_Speed",
@@ -538,7 +538,7 @@
     },
     {
       "id": "r13",
-      "comment": "Nạp công thức 4 - nhiệt độ",
+      "comment": "Load recipe 4 - temperature",
       "action": {
         "kind": "move",
         "src": "R4_Temp",
@@ -566,7 +566,7 @@
     },
     {
       "id": "r14",
-      "comment": "Nạp công thức 4 - thời gian trộn",
+      "comment": "Load recipe 4 - mixing time",
       "action": {
         "kind": "move",
         "src": "R4_MixTime",
@@ -594,7 +594,7 @@
     },
     {
       "id": "r15",
-      "comment": "Nạp công thức 4 - tốc độ",
+      "comment": "Load recipe 4 - speed",
       "action": {
         "kind": "move",
         "src": "R4_Speed",
@@ -622,7 +622,7 @@
     },
     {
       "id": "r16",
-      "comment": "Cập nhật số công thức đã nạp sau ba tham số",
+      "comment": "Update the loaded recipe number after all three parameters",
       "action": {
         "kind": "move",
         "src": "RecipeNo",
@@ -636,7 +636,7 @@
     },
     {
       "id": "r17",
-      "comment": "Xung hoàn tất duy nhất trong scan nạp hợp lệ",
+      "comment": "Single completion pulse in the valid load scan",
       "action": {
         "kind": "coil",
         "target": "LoadDone",
@@ -650,7 +650,7 @@
     },
     {
       "id": "r18",
-      "comment": "Nhớ yêu cầu cuối scan để không lặp khi giữ nút",
+      "comment": "Store the request at the end of the scan to prevent repetition while the button is held",
       "action": {
         "kind": "coil",
         "target": "PrevLoadReq",
@@ -706,10 +706,10 @@
     }
   ],
   "assumptions": [
-    "Chu kỳ quét mô phỏng 100 ms, HMI phát LoadReq từ mức thấp lên mức cao.",
-    "Bốn bộ tham số gốc lưu dưới dạng internal initial và được khởi tạo lại tại cold start.",
-    "Nhiệt độ đơn vị 0,1 độ C, thời gian trộn đơn vị giây, tốc độ đơn vị 0,01 Hz.",
-    "MachineRunning TRUE khóa nạp, kể cả khi đổi RecipeNo; không chốt lệnh LoadReq bị từ chối.",
-    "RecipeFault chỉ báo trạng thái RecipeNo ngoài 1..4, LoadDone kéo đúng một scan ở cạnh nạp hợp lệ."
+    "Simulation scan cycle is 100 ms, HMI drives LoadReq from low to high.",
+    "Four original parameter sets are stored as internal initial values and reinitialized at cold start.",
+    "Temperature in units of 0,1 degrees C, mixing time in seconds, speed in units of 0,01 Hz.",
+    "MachineRunning TRUE inhibits loading, even when RecipeNo changes; rejected LoadReq commands are not latched.",
+    "RecipeFault indicates RecipeNo outside 1..4, LoadDone is asserted for exactly one scan on a valid load edge."
   ]
 }

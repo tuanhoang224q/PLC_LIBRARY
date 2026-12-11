@@ -2,128 +2,128 @@
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (Gap AND NOT Active AND NOT AxDone AND NOT AxAborted AND NOT AxError) → coil reset Gap.
+Condition (Gap AND NOT Active AND NOT AxDone AND NOT AxAborted AND NOT AxError) → coil reset Gap.
 
 ## r2
 
-Điều kiện (HomeCmd AND NOT PrevCmd) → coil normal StartEdge.
+Condition (HomeCmd AND NOT PrevCmd) → coil normal StartEdge.
 
 ## r3
 
-Điều kiện HomeCmd → coil normal PrevCmd.
+Condition HomeCmd → coil normal PrevCmd.
 
 ## r4
 
-Điều kiện (Enable AND StopOK AND AxPowered AND NOT AxError AND NOT Alarm) → coil normal Permit.
+Condition (Enable AND StopOK AND AxPowered AND NOT AxError AND NOT Alarm) → coil normal Permit.
 
 ## r5
 
-Điều kiện (AxError OR AxAborted) → coil normal Failed.
+Condition (AxError OR AxAborted) → coil normal Failed.
 
 ## r6
 
-Điều kiện (AxDone OR Failed) → coil normal Finished.
+Condition (AxDone OR Failed) → coil normal Finished.
 
 ## r7
 
-Điều kiện (Ack AND NOT HomeCmd AND AxStandstill AND NOT Active AND NOT AxError) → coil reset Alarm.
+Condition (Ack AND NOT HomeCmd AND AxStandstill AND NOT Active AND NOT AxError) → coil reset Alarm.
 
 ## r8
 
-Điều kiện (Ack AND NOT HomeCmd AND NOT Active) → coil reset RejectFault.
+Condition (Ack AND NOT HomeCmd AND NOT Active) → coil reset RejectFault.
 
 ## r9
 
-Điều kiện (Enable AND StopOK AND NOT AxError AND NOT Alarm) → coil normal AxEnable.
+Condition (Enable AND StopOK AND NOT AxError AND NOT Alarm) → coil normal AxEnable.
 
 ## r10
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxResetExec.
+Condition (Enable AND NOT Enable) → coil normal AxResetExec.
 
 ## r11
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxMoveRelExec.
+Condition (Enable AND NOT Enable) → coil normal AxMoveRelExec.
 
 ## r12
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxVelExec.
+Condition (Enable AND NOT Enable) → coil normal AxVelExec.
 
 ## r13
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxStopExec.
+Condition (Enable AND NOT Enable) → coil normal AxStopExec.
 
 ## r14
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxHaltExec.
+Condition (Enable AND NOT Enable) → coil normal AxHaltExec.
 
 ## r15
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxJogFwd.
+Condition (Enable AND NOT Enable) → coil normal AxJogFwd.
 
 ## r16
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxJogRev.
+Condition (Enable AND NOT Enable) → coil normal AxJogRev.
 
 ## r17
 
-EN = NOT Enable; AxDistance := DINT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT Enable; AxDistance := DINT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r18
 
-EN = Enable; AxVelocity := DINT#1000. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Enable; AxVelocity := DINT#1000. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r19
 
-Điều kiện (Permit AND AxStandstill AND NOT AxBusy AND NOT Gap AND NOT Active AND LimitNegOK AND LimitPosOK) → coil normal HomeReady.
+Condition (Permit AND AxStandstill AND NOT AxBusy AND NOT Gap AND NOT Active AND LimitNegOK AND LimitPosOK) → coil normal HomeReady.
 
 ## r20
 
-Điều kiện (NOT Enable OR NOT AxPowered OR AxError) → coil reset HomedLatch.
+Condition (NOT Enable OR NOT AxPowered OR AxError) → coil reset HomedLatch.
 
 ## r21
 
-Điều kiện (Active AND AxDone AND AxHomed AND Permit) → coil set HomedLatch.
+Condition (Active AND AxDone AND AxHomed AND Permit) → coil set HomedLatch.
 
 ## r22
 
-Điều kiện (Active AND AxDone AND NOT AxHomed) → coil reset HomedLatch.
+Condition (Active AND AxDone AND NOT AxHomed) → coil reset HomedLatch.
 
 ## r23
 
-Điều kiện (StartEdge AND HomeReady) → coil set Active.
+Condition (StartEdge AND HomeReady) → coil set Active.
 
 ## r24
 
-TON instance Watchdog: IN=(Active AND NOT Finished AND Permit); PT=T#30000ms. Đọc Q ở network sau.
+TON instance Watchdog: IN=(Active AND NOT Finished AND Permit); PT=T#30000ms. Read Q in a subsequent network.
 
 ## r25
 
-Điều kiện (Watchdog.Q AND Active) → coil set Alarm.
+Condition (Watchdog.Q AND Active) → coil set Alarm.
 
 ## r26
 
-Điều kiện (Active AND Failed) → coil set Alarm.
+Condition (Active AND Failed) → coil set Alarm.
 
 ## r27
 
-Điều kiện (Finished OR Watchdog.Q OR NOT Permit OR NOT LimitPosOK OR NOT LimitNegOK) → coil reset Active.
+Condition (Finished OR Watchdog.Q OR NOT Permit OR NOT LimitPosOK OR NOT LimitNegOK) → coil reset Active.
 
 ## r28
 
-Điều kiện (Finished OR Watchdog.Q OR NOT Permit OR NOT LimitPosOK OR NOT LimitNegOK) → coil set Gap.
+Condition (Finished OR Watchdog.Q OR NOT Permit OR NOT LimitPosOK OR NOT LimitNegOK) → coil set Gap.
 
 ## r29
 
-Điều kiện (Active AND Permit AND NOT Finished AND NOT Watchdog.Q AND LimitPosOK AND LimitNegOK) → coil normal AxHomeExec.
+Condition (Active AND Permit AND NOT Finished AND NOT Watchdog.Q AND LimitPosOK AND LimitNegOK) → coil normal AxHomeExec.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

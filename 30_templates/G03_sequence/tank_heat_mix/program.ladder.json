@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "tank_heat_mix",
-  "title": "Gia nhiệt và khuấy bồn",
+  "title": "Tank heating and mixing",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -284,7 +284,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Khởi tạo Idle khi chưa có bước; cold start mọi bit FALSE.",
+      "comment": "Initialize Idle when no step is active; all bits are FALSE on cold start.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -323,7 +323,7 @@
     },
     {
       "id": "r2",
-      "comment": "Tạo cạnh lên Start bằng bit nhớ scan trước.",
+      "comment": "Generate a rising edge for Start using the previous-scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -347,7 +347,7 @@
     },
     {
       "id": "r3",
-      "comment": "Lưu Start kể cả khi dừng/lỗi/reset để không tự khởi động lại.",
+      "comment": "Store Start even during Stop/fault/Reset to prevent automatic restart.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -361,7 +361,7 @@
     },
     {
       "id": "r4",
-      "comment": "TON FillTimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "comment": "TON FillTimer 30000 ms; call every scan and reset when the condition is no longer met.",
       "action": {
         "kind": "ton",
         "instance": "FillTimer",
@@ -405,7 +405,7 @@
     },
     {
       "id": "r5",
-      "comment": "TON HeatTimer 60000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "comment": "TON HeatTimer 60000 ms; call every scan and reset when the condition is no longer met.",
       "action": {
         "kind": "ton",
         "instance": "HeatTimer",
@@ -449,7 +449,7 @@
     },
     {
       "id": "r6",
-      "comment": "TON HoldTimer 15000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "comment": "TON HoldTimer 15000 ms; call every scan and reset when the condition is no longer met.",
       "action": {
         "kind": "ton",
         "instance": "HoldTimer",
@@ -483,7 +483,7 @@
     },
     {
       "id": "r7",
-      "comment": "TON DrainTimer 30000 ms; gọi mỗi scan, reset khi không còn điều kiện.",
+      "comment": "TON DrainTimer 30000 ms; call every scan and reset when the condition is no longer met.",
       "action": {
         "kind": "ton",
         "instance": "DrainTimer",
@@ -527,7 +527,7 @@
     },
     {
       "id": "r8",
-      "comment": "Phát hiện bảo vệ, cảm biến mức mâu thuẫn, mất mức khi xử lý và timeout.",
+      "comment": "Detect protection trips, conflicting level sensor signals, loss of level during operation, and timeout.",
       "action": {
         "kind": "coil",
         "target": "Fault",
@@ -626,7 +626,7 @@
     },
     {
       "id": "r9",
-      "comment": "Alarm tự giữ; lỗi đang tồn tại thắng Reset.",
+      "comment": "Alarm is latched; an active fault takes priority over Reset.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -660,7 +660,7 @@
     },
     {
       "id": "r10",
-      "comment": "Cho phép chuỗi; dừng, Alarm và Reset ưu tiên Start.",
+      "comment": "Enable the sequence; Stop, Alarm, and Reset take priority over Start.",
       "action": {
         "kind": "coil",
         "target": "Permit",
@@ -689,7 +689,7 @@
     },
     {
       "id": "r11",
-      "comment": "Huỷ chuỗi và trở về Idle, không xả tự động.",
+      "comment": "Cancel the sequence and return to Idle without automatic draining.",
       "action": {
         "kind": "coil",
         "target": "Abort",
@@ -718,7 +718,7 @@
     },
     {
       "id": "r12",
-      "comment": "Chụp chuyển tiếp Idle → Fill trước mọi cập nhật bước.",
+      "comment": "Capture the Idle -> Fill transition before any step updates.",
       "action": {
         "kind": "coil",
         "target": "Tr0",
@@ -747,7 +747,7 @@
     },
     {
       "id": "r13",
-      "comment": "Chụp chuyển tiếp Fill → Heat trước mọi cập nhật bước.",
+      "comment": "Capture the Fill -> Heat transition before any step updates.",
       "action": {
         "kind": "coil",
         "target": "Tr1",
@@ -776,7 +776,7 @@
     },
     {
       "id": "r14",
-      "comment": "Chụp chuyển tiếp Heat → Hold trước mọi cập nhật bước.",
+      "comment": "Capture the Heat -> Hold transition before any step updates.",
       "action": {
         "kind": "coil",
         "target": "Tr2",
@@ -805,7 +805,7 @@
     },
     {
       "id": "r15",
-      "comment": "Chụp chuyển tiếp Hold → Drain trước mọi cập nhật bước.",
+      "comment": "Capture the Hold -> Drain transition before any step updates.",
       "action": {
         "kind": "coil",
         "target": "Tr3",
@@ -834,7 +834,7 @@
     },
     {
       "id": "r16",
-      "comment": "Chụp chuyển tiếp Drain → Idle trước mọi cập nhật bước.",
+      "comment": "Capture the Drain -> Idle transition before any step updates.",
       "action": {
         "kind": "coil",
         "target": "Tr4",
@@ -863,7 +863,7 @@
     },
     {
       "id": "r17",
-      "comment": "SET bước sau Fill.",
+      "comment": "SET the next step Fill.",
       "action": {
         "kind": "coil",
         "target": "Fill",
@@ -877,7 +877,7 @@
     },
     {
       "id": "r18",
-      "comment": "RST bước cũ Idle; dùng bit chuyển tiếp đã chụp.",
+      "comment": "RST the previous step Idle; use the captured transition bit.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -891,7 +891,7 @@
     },
     {
       "id": "r19",
-      "comment": "SET bước sau Heat.",
+      "comment": "SET the next step Heat.",
       "action": {
         "kind": "coil",
         "target": "Heat",
@@ -905,7 +905,7 @@
     },
     {
       "id": "r20",
-      "comment": "RST bước cũ Fill; dùng bit chuyển tiếp đã chụp.",
+      "comment": "RST the previous step Fill; use the captured transition bit.",
       "action": {
         "kind": "coil",
         "target": "Fill",
@@ -919,7 +919,7 @@
     },
     {
       "id": "r21",
-      "comment": "SET bước sau Hold.",
+      "comment": "SET the next step Hold.",
       "action": {
         "kind": "coil",
         "target": "Hold",
@@ -933,7 +933,7 @@
     },
     {
       "id": "r22",
-      "comment": "RST bước cũ Heat; dùng bit chuyển tiếp đã chụp.",
+      "comment": "RST the previous step Heat; use the captured transition bit.",
       "action": {
         "kind": "coil",
         "target": "Heat",
@@ -947,7 +947,7 @@
     },
     {
       "id": "r23",
-      "comment": "SET bước sau Drain.",
+      "comment": "SET the next step Drain.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -961,7 +961,7 @@
     },
     {
       "id": "r24",
-      "comment": "RST bước cũ Hold; dùng bit chuyển tiếp đã chụp.",
+      "comment": "RST the previous step Hold; use the captured transition bit.",
       "action": {
         "kind": "coil",
         "target": "Hold",
@@ -975,7 +975,7 @@
     },
     {
       "id": "r25",
-      "comment": "SET bước sau Idle.",
+      "comment": "SET next step Idle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -989,7 +989,7 @@
     },
     {
       "id": "r26",
-      "comment": "RST bước cũ Drain; dùng bit chuyển tiếp đã chụp.",
+      "comment": "RST the previous step Drain; use the captured transition bit.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -1003,7 +1003,7 @@
     },
     {
       "id": "r27",
-      "comment": "Huỷ bước Fill khi dừng/lỗi/reset.",
+      "comment": "Cancel the Fill step on Stop/fault/Reset.",
       "action": {
         "kind": "coil",
         "target": "Fill",
@@ -1017,7 +1017,7 @@
     },
     {
       "id": "r28",
-      "comment": "Huỷ bước Heat khi dừng/lỗi/reset.",
+      "comment": "Cancel the Heat step on stop/fault/reset.",
       "action": {
         "kind": "coil",
         "target": "Heat",
@@ -1031,7 +1031,7 @@
     },
     {
       "id": "r29",
-      "comment": "Huỷ bước Hold khi dừng/lỗi/reset.",
+      "comment": "Cancel the Hold step on stop/fault/reset.",
       "action": {
         "kind": "coil",
         "target": "Hold",
@@ -1045,7 +1045,7 @@
     },
     {
       "id": "r30",
-      "comment": "Huỷ bước Drain khi dừng/lỗi/reset.",
+      "comment": "Cancel the Drain step on stop/fault/reset.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -1059,7 +1059,7 @@
     },
     {
       "id": "r31",
-      "comment": "Dừng/lỗi/reset ưu tiên cuối cùng trên trạng thái.",
+      "comment": "Stop/fault/reset have final priority over the state.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "r32",
-      "comment": "Van nạp khoá chéo van xả, đóng ngay khi đầy.",
+      "comment": "Interlock the fill valve with the drain valve and close it immediately when full.",
       "action": {
         "kind": "coil",
         "target": "ValveFill",
@@ -1107,7 +1107,7 @@
     },
     {
       "id": "r33",
-      "comment": "Khuấy trong gia nhiệt/giữ nhiệt, chỉ khi có chất lỏng.",
+      "comment": "Agitate during heating/temperature holding, only when liquid is present.",
       "action": {
         "kind": "coil",
         "target": "Mixer",
@@ -1146,7 +1146,7 @@
     },
     {
       "id": "r34",
-      "comment": "Gia nhiệt có mức chống khô và lệnh khuấy; bảo vệ quá nhiệt.",
+      "comment": "Heating requires dry-run protection level and an agitation command; protect against overheating.",
       "action": {
         "kind": "coil",
         "target": "Heater",
@@ -1190,7 +1190,7 @@
     },
     {
       "id": "r35",
-      "comment": "Van xả khoá chéo van nạp.",
+      "comment": "Interlock the drain valve with the fill valve.",
       "action": {
         "kind": "coil",
         "target": "ValveDrain",
@@ -1223,48 +1223,48 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 97,
       "page_end": 98,
-      "note": "State relay và chuyển bước; không phải công thức trộn bồn."
+      "note": "State relay and step transitions; not a tank mixing recipe."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer thường, cơ sở thời gian FX3U."
+      "note": "Standard timer, FX3U time base."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 102,
       "page_end": 102,
-      "note": "Preset K và sai số thời gian theo scan."
+      "note": "Preset K and scan-dependent timing error."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 762,
       "page_end": 765,
-      "note": "Gán bước/điều kiện, khởi tạo S0, STL và RET."
+      "note": "Assign steps/conditions, initialize S0, STL and RET."
     },
     {
       "doc_id": "51d7829ad405",
       "page_start": 7,
       "page_end": 7,
-      "note": "FX5 hỗ trợ SFC biểu diễn bước và điều kiện thực thi."
+      "note": "FX5 supports SFC for representing steps and execution conditions."
     },
     {
       "doc_id": "fed04eaddbee",
       "page_start": 11,
       "page_end": 11,
-      "note": "GRAPH có trên S7-1500, không có trên S7-1200."
+      "note": "GRAPH is available on S7-1500, but not on S7-1200."
     }
   ],
   "assumptions": [
-    "Thiết kế ứng dụng nội bộ cho học tập/sa bàn; software_checked, chưa IDE/PLC thật.",
-    "StopOK/OverloadOK/HighHighOK/OverTempOK (nếu có) TRUE khi khoẻ. Stop hoặc lỗi đóng mọi van, dừng khuấy/gia nhiệt; không tự xả vì chưa xác nhận đường thu hồi an toàn.",
-    "E-Stop phải là mạch an toàn cứng độc lập; khoá chéo cứng van nạp/xả và bảo vệ nhiệt/mức/contactors theo thiết kế tủ.",
-    "Mức có thứ tự Low <= Mid <= High theo độ cao; High TRUE kéo theo Mid/Low TRUE. Mức mâu thuẫn gây Alarm. Mất mức khi khuấy/gia nhiệt gây Alarm.",
-    "Reset huỷ chuỗi, chỉ xoá Alarm khi nguyên nhân hết; lỗi hiện hữu thắng Reset. Start giữ qua lỗi/reset không tạo cạnh mới. Cold start Start TRUE được coi là cạnh mới; cần quy trình chống tự khởi động ngoài mẫu nếu yêu cầu.",
-    "Mọi biến không lưu. One-hot được kiểm ở cuối scan sau SET/RST, không khẳng định giữa hai rung; không có task/ngắt đọc bước trung gian.",
-    "Timer cố định, scan mô hình 100 ms. Timer gọi trước chuyển bước nên bắt đầu ở scan sau khi vào bước, TRUE đầu tiên ET=0; Q sau P/100 khoảng scan. Cảm biến đích đến đúng hạn ưu tiên thành công vì ngắt timer chờ; Stop/bảo vệ vẫn thắng.",
-    "Timeout nạp và xả 30 s mỗi bước; gia nhiệt 60 s, giữ nhiệt 15 s không điều khiển PID.",
-    "Output chỉ là lệnh, chưa có phản hồi van/contactor; địa chỉ FX3U ví dụ bát phân. Không chẩn đoán được cảm biến kẹt ở trạng thái hợp lý."
+    "Internal application design for learning/training rigs; software_checked, not yet tested on an IDE/actual PLC.",
+    "StopOK/OverloadOK/HighHighOK/OverTempOK (if present) are TRUE when healthy. Stop or a fault closes all valves and stops agitation/heating; no automatic draining because the recovery path has not been confirmed safe.",
+    "E-Stop must use an independent hardwired safety circuit; hardwired interlocking of fill/drain valves and temperature/level/contactor protection according to the panel design.",
+    "Levels are ordered Low <= Mid <= High by height; High TRUE implies Mid/Low TRUE. Inconsistent levels trigger Alarm. Loss of level during agitation/heating triggers Alarm.",
+    "Reset cancels the sequence and clears Alarm only when the cause is gone; an active fault overrides Reset. Holding Start through a fault/reset does not generate a new edge. Cold start with Start TRUE is treated as a new edge; an external anti-restart procedure is required if specified.",
+    "All variables are non-retentive. One-hot is checked at the end of the scan after SET/RST and is not guaranteed between rungs; no task/interrupt reads intermediate step states.",
+    "Fixed timer, model scan 100 ms. The timer is called before step transitions, so it starts on the scan after step entry, with ET=0 on the first TRUE; Q after P/100 scan intervals. If the target sensor activates by the deadline, success takes priority because it disables the waiting timer; Stop/protection still takes priority.",
+    "Fill and drain timeout 30 s per step; heating 60 s, temperature holding 15 s without PID control.",
+    "Output is a command only, with no valve/contactor feedback yet; example FX3U addresses are octal. Sensors stuck in a plausible state cannot be diagnosed."
   ]
 }

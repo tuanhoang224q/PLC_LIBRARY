@@ -51,7 +51,7 @@ CHECK_NAMES = (
 )
 PAGE_MARKER = re.compile(r"(?m)^<!--\s*page:\s*(\d+)\s*-->\s*$")
 DOC_ID = re.compile(r"(?i)(?<![0-9a-f])[0-9a-f]{12}(?![0-9a-f])")
-PAGE_LABEL = re.compile(r"(?i)\b(?:pdf|tr(?:ang)?\.?|pp?\.?)(?=\s|\d|[~≈]|$)\s*(?:pdf\s*)?(?:\*\*)?(?:~|≈)?\s*")
+PAGE_LABEL = re.compile(r"(?i)\b(?:pdf|tr(?:ang)?\.?|pages?|pp?\.?)(?=\s|\d|[~≈]|$)\s*(?:pdf\s*)?(?:\*\*)?(?:~|≈)?\s*")
 SYMBOL_WORDS = (
     ("<>", "ne"),
     (">=", "ge"),

@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "on_delay",
-  "title": "TON không lưu, trễ 2 giây",
+  "title": "Non-retentive TON, 2-second delay",
   "variables": [
     {
       "name": "Enable",
@@ -39,7 +39,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Gọi TON mỗi scan kể cả khi Enable=FALSE.",
+      "comment": "Call TON on every scan, including when Enable=FALSE.",
       "action": {
         "kind": "ton",
         "instance": "Delay",
@@ -53,7 +53,7 @@
     },
     {
       "id": "r2",
-      "comment": "Đọc Q sau khi gọi FB.",
+      "comment": "Read Q after calling the FB.",
       "action": {
         "kind": "coil",
         "target": "Done",
@@ -79,7 +79,7 @@
     }
   ],
   "assumptions": [
-    "FX3U T0 dùng cơ sở 100 ms: 2000 ms = K20. Không dùng timer có lưu.",
-    "Sai số thời điểm phần cứng phụ thuộc tick và scan; mô hình logic kiểm tra ở mốc tick, không chứng nhận thời gian thực."
+    "FX3U T0 uses a 100 ms base. 2000 ms = K20. Do not use a retentive timer.",
+    "Hardware timing error depends on the tick and scan. The logic model checks at tick boundaries and does not certify real-time timing."
   ]
 }

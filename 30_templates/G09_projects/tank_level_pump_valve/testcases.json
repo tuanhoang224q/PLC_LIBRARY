@@ -1,7 +1,7 @@
 {
   "template": "tank_level_pump_valve",
   "scan_ms": 100,
-  "note": "Mỗi ca khởi động lạnh; input giữ giữa các bước. Kỳ vọng độc lập theo trình tự và biên thời gian.",
+  "note": "Each case starts cold; inputs are retained between steps. Expectations are independent and based on sequence and timing boundaries.",
   "invariants": [
     "NOT ((PumpCmd OR FillValve OR DrainValve) AND (NOT MasterEnable OR NOT StopOK OR NOT OverloadOK OR NOT SupplyLowOK OR LevelHighHigh OR SensorInvalid OR Reset))",
     "NOT (PumpCmd AND DrainValve)",
@@ -34,7 +34,7 @@
   ],
   "cases": [
     {
-      "name": "Liên động yêu cầu nội bộ và nút giữ khi chuyển chế độ",
+      "name": "Internal request interlocks and held buttons during mode transition",
       "steps": [
         {
           "in": {
@@ -208,7 +208,7 @@
       ]
     },
     {
-      "name": "Auto: trễ mức, dừng đầy, khởi động lại",
+      "name": "Auto: level hysteresis, stop when full, restart",
       "steps": [
         {
           "in": {
@@ -308,7 +308,7 @@
       ]
     },
     {
-      "name": "Dừng khẩn, reset giữ không tự khởi động",
+      "name": "Emergency stop, held reset does not restart automatically",
       "steps": [
         {
           "in": {
@@ -420,7 +420,7 @@
       ]
     },
     {
-      "name": "Tràn tự giữ, reset chỉ khi hết lỗi",
+      "name": "Overflow latch, reset only after fault clears",
       "steps": [
         {
           "in": {
@@ -538,7 +538,7 @@
       ]
     },
     {
-      "name": "Mất nước nguồn khi bơm, bồn nhận cạn vẫn nạp được",
+      "name": "Source water loss while pumping, empty receiving tank can still be filled",
       "steps": [
         {
           "in": {
@@ -643,7 +643,7 @@
       ]
     },
     {
-      "name": "Cảm biến High không có Low",
+      "name": "High sensor without Low",
       "steps": [
         {
           "in": {
@@ -733,7 +733,7 @@
       ]
     },
     {
-      "name": "Mâu thuẫn Low/LowLow và HighHigh/High",
+      "name": "Low/LowLow and HighHigh/High inconsistencies",
       "steps": [
         {
           "in": {
@@ -850,7 +850,7 @@
       ]
     },
     {
-      "name": "Manual nạp/xả, xung đột nút, cạn, đầy",
+      "name": "Manual fill/drain, conflicting buttons, empty, full",
       "steps": [
         {
           "in": {
@@ -984,7 +984,7 @@
       ]
     },
     {
-      "name": "Chuyển Auto/Manual và khoá chéo một scan",
+      "name": "Auto/Manual transition and one-scan interlock",
       "steps": [
         {
           "in": {
@@ -1133,7 +1133,7 @@
       ]
     },
     {
-      "name": "Timeout nạp 120 s và phục hồi",
+      "name": "Fill timeout 120 s and recovery",
       "steps": [
         {
           "in": {
@@ -1227,7 +1227,7 @@
       ]
     },
     {
-      "name": "High đúng biên 120 s",
+      "name": "High exactly at the 120 s boundary",
       "steps": [
         {
           "in": {
@@ -1299,7 +1299,7 @@
       ]
     },
     {
-      "name": "Timeout xả 180 s",
+      "name": "Drain timeout 180 s",
       "steps": [
         {
           "in": {
@@ -1398,7 +1398,7 @@
       ]
     },
     {
-      "name": "Cạn đúng biên 180 s",
+      "name": "Empty exactly at the 180 s boundary",
       "steps": [
         {
           "in": {
@@ -1463,7 +1463,7 @@
       ]
     },
     {
-      "name": "Cold start Manual giữ nút, reset không hợp lệ",
+      "name": "Cold start Manual with held button, invalid reset",
       "steps": [
         {
           "in": {
@@ -1534,7 +1534,7 @@
       ]
     },
     {
-      "name": "Quá tải, giữ Reset và lệnh tay",
+      "name": "Overload, held Reset and manual command",
       "steps": [
         {
           "in": {
@@ -1654,7 +1654,7 @@
       ]
     },
     {
-      "name": "Giữ Reset chặn tải và xoá trễ Auto",
+      "name": "Held Reset blocks loads and clears Auto hysteresis",
       "steps": [
         {
           "in": {

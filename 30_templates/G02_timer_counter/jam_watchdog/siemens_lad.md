@@ -1,55 +1,55 @@
-# Siemens LAD mapping — Giám sát kẹt băng tải bằng watchdog 8 s
+# Siemens LAD mapping — Conveyor jam monitoring with an 8 s watchdog
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (StartPB AND NOT StartPrev) → coil normal StartPulse.
+Condition (StartPB AND NOT StartPrev) → coil normal StartPulse.
 
 ## r2
 
-Điều kiện StartPB → coil normal StartPrev.
+Condition StartPB → coil normal StartPrev.
 
 ## r3
 
-Điều kiện (AckPB AND NOT AckPrev) → coil normal AckPulse.
+Condition (AckPB AND NOT AckPrev) → coil normal AckPulse.
 
 ## r4
 
-Điều kiện AckPB → coil normal AckPrev.
+Condition AckPB → coil normal AckPrev.
 
 ## r5
 
-Điều kiện ((PartSensor AND NOT SensorPrev) OR (NOT PartSensor AND SensorPrev)) → coil normal SensorChanged.
+Condition ((PartSensor AND NOT SensorPrev) OR (NOT PartSensor AND SensorPrev)) → coil normal SensorChanged.
 
 ## r6
 
-Điều kiện PartSensor → coil normal SensorPrev.
+Condition PartSensor → coil normal SensorPrev.
 
 ## r7
 
-Điều kiện (AckPulse AND NOT ConveyorRun AND StopOK AND NOT StartPB) → coil reset JamAlarm.
+Condition (AckPulse AND NOT ConveyorRun AND StopOK AND NOT StartPB) → coil reset JamAlarm.
 
 ## r8
 
-Điều kiện (StopOK AND NOT JamAlarm AND ((StartPulse AND NOT AckPB) OR ConveyorRun)) → coil normal RunRequest.
+Condition (StopOK AND NOT JamAlarm AND ((StartPulse AND NOT AckPB) OR ConveyorRun)) → coil normal RunRequest.
 
 ## r9
 
-TON instance Watchdog: IN=(RunRequest AND NOT SensorChanged); PT=T#8000ms. Đọc Q ở network sau.
+TON instance Watchdog: IN=(RunRequest AND NOT SensorChanged); PT=T#8000ms. Read Q in a subsequent network.
 
 ## r10
 
-Điều kiện Watchdog.Q → coil set JamAlarm.
+Condition Watchdog.Q → coil set JamAlarm.
 
 ## r11
 
-Điều kiện (RunRequest AND NOT JamAlarm) → coil normal ConveyorRun.
+Condition (RunRequest AND NOT JamAlarm) → coil normal ConveyorRun.

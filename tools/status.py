@@ -95,13 +95,43 @@ def has_verified_split_parts(row: dict) -> bool:
     return False
 
 
+def brief() -> int:
+    """Session start digest: last SESSION_LOG entry, next queued package, warnings count."""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    log = (root / "tracking/SESSION_LOG.md").read_text(encoding="utf-8").split("\n")
+    heads = [i for i, line in enumerate(log) if line.startswith("## ")]
+    print("=== LAST LOG ENTRY (tracking/SESSION_LOG.md) ===")
+    print("\n".join(log[heads[-1]:]).strip() if heads else "(empty)")
+    goal = (root / "GOAL_MAP.md").read_text(encoding="utf-8").split("\n")
+    print("\n=== NEXT PACKAGE (GOAL_MAP.md queue) ===")
+    start = next((i for i, line in enumerate(goal) if line.startswith("## ") and "ng đợi" in line), None)
+    nxt = None
+    if start is not None:
+        for line in goal[start + 1:]:
+            if line.startswith("## "):
+                break
+            if line.startswith(("- ", "* ")) or line.strip()[:2].rstrip(".").isdigit():
+                nxt = line.strip()
+                break
+    print(nxt or "(no queue found - read GOAL_MAP.md)")
+    reg, pkgs = load_registry(), load_packages()
+    new = sum(1 for r in reg if r["status"] == "NEW")
+    err = sum(1 for r in reg if r["status"] == "ERROR")
+    print(f"\n=== REGISTRY ===\n{len(reg)} files; NEW={new}; ERROR={err}"
+          + ("  !! run: python tools/ingest.py --session Sxx" if new or err else "  OK"))
+    return 0
+
+
 def main() -> int:
     console_utf8()
     ap = argparse.ArgumentParser()
+    ap.add_argument("--brief", action="store_true", help="last log entry + next package + warnings")
     ap.add_argument("--group")
     ap.add_argument("--todo", choices=STATUS_FLOW[1:], help="list docs waiting for this step")
     ap.add_argument("--limit", type=int, default=50)
     args = ap.parse_args()
+    if args.brief:
+        return brief()
 
     reg, pkgs = load_registry(), load_packages()
     if args.group:

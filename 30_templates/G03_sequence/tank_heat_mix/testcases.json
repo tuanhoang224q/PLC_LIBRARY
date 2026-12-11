@@ -1,7 +1,7 @@
 {
   "template": "tank_heat_mix",
   "scan_ms": 100,
-  "note": "Input giữ nguyên giữa step; expect_each kiểm từng scan, mỗi case cold start. Các kỳ vọng được thiết kế từ bảng bước và thời gian, không lấy từ mô hình.",
+  "note": "Inputs are held between steps; expect_each checks each scan, each case starts cold. Expectations are derived from the step and timing tables, independently of the model.",
   "invariants": [
     "(Idle OR Fill OR Heat OR Hold OR Drain)",
     "NOT (Idle AND Fill)",
@@ -24,7 +24,7 @@
   ],
   "cases": [
     {
-      "name": "Chu trình đầy đủ và biên timer chính xác",
+      "name": "Full cycle and exact timer boundaries",
       "steps": [
         {
           "in": {
@@ -177,7 +177,7 @@
       ]
     },
     {
-      "name": "Low chưa đủ điều kiện kết thúc nạp",
+      "name": "Low does not yet satisfy the fill completion condition",
       "steps": [
         {
           "in": {
@@ -259,7 +259,7 @@
       ]
     },
     {
-      "name": "Stop tại Fill và khởi động lại",
+      "name": "Stop at Fill and restart",
       "steps": [
         {
           "in": {
@@ -380,7 +380,7 @@
       ]
     },
     {
-      "name": "Stop tại Heat và khởi động lại",
+      "name": "Stop at Heat and restart",
       "steps": [
         {
           "in": {
@@ -522,7 +522,7 @@
       ]
     },
     {
-      "name": "Stop tại Hold và khởi động lại",
+      "name": "Stop at Hold and restart",
       "steps": [
         {
           "in": {
@@ -682,7 +682,7 @@
       ]
     },
     {
-      "name": "Stop tại Drain và khởi động lại",
+      "name": "Stop at Drain and restart",
       "steps": [
         {
           "in": {
@@ -876,7 +876,7 @@
       ]
     },
     {
-      "name": "Stop đồng thời Start từ Idle",
+      "name": "Simultaneous Stop and Start from Idle",
       "steps": [
         {
           "in": {
@@ -921,7 +921,7 @@
       ]
     },
     {
-      "name": "Timeout Fill chốt lỗi và Reset",
+      "name": "Fill timeout latches fault and Reset",
       "steps": [
         {
           "in": {
@@ -1092,7 +1092,7 @@
       ]
     },
     {
-      "name": "Timeout Heat chốt lỗi và Reset",
+      "name": "Heat timeout latches fault and Reset",
       "steps": [
         {
           "in": {
@@ -1284,7 +1284,7 @@
       ]
     },
     {
-      "name": "Timeout Drain chốt lỗi và Reset",
+      "name": "Drain timeout latches fault and Reset",
       "steps": [
         {
           "in": {
@@ -1528,7 +1528,7 @@
       ]
     },
     {
-      "name": "Bảo vệ HighHighOK tại Fill",
+      "name": "HighHighOK protection at Fill",
       "steps": [
         {
           "in": {
@@ -1664,7 +1664,7 @@
       ]
     },
     {
-      "name": "Bảo vệ OverloadOK tại Heat",
+      "name": "OverloadOK protection at Heat",
       "steps": [
         {
           "in": {
@@ -1821,7 +1821,7 @@
       ]
     },
     {
-      "name": "Bảo vệ OverTempOK tại Heat",
+      "name": "OverTempOK protection at Heat",
       "steps": [
         {
           "in": {
@@ -1978,7 +1978,7 @@
       ]
     },
     {
-      "name": "Bảo vệ OverTempOK tại Hold",
+      "name": "OverTempOK protection at Hold",
       "steps": [
         {
           "in": {
@@ -2153,7 +2153,7 @@
       ]
     },
     {
-      "name": "Mất mức khi xử lý",
+      "name": "Level lost during processing",
       "steps": [
         {
           "in": {
@@ -2258,7 +2258,7 @@
       ]
     },
     {
-      "name": "Mức mâu thuẫn và lỗi ưu tiên Reset",
+      "name": "Conflicting levels and fault takes priority over Reset",
       "steps": [
         {
           "in": {
@@ -2308,7 +2308,7 @@
       ]
     },
     {
-      "name": "Reset giữa chuỗi không khởi động lại",
+      "name": "Reset mid-sequence without restart",
       "steps": [
         {
           "in": {
@@ -2410,7 +2410,7 @@
       ]
     },
     {
-      "name": "Cảm biến đến đúng hạn nạp",
+      "name": "Sensor reached at the fill deadline",
       "steps": [
         {
           "in": {
@@ -2490,7 +2490,7 @@
       ]
     },
     {
-      "name": "Stop đúng hạn timer xử lý",
+      "name": "Stop at the processing timer deadline",
       "steps": [
         {
           "in": {
@@ -2607,7 +2607,7 @@
       ]
     },
     {
-      "name": "Nhiệt đạt đúng hạn 60 s",
+      "name": "Temperature reached at the 60 s deadline",
       "steps": [
         {
           "in": {
@@ -2706,7 +2706,7 @@
       ]
     },
     {
-      "name": "Mất mức giữa nhưng Low còn TRUE",
+      "name": "Intermediate level lost but Low remains TRUE",
       "steps": [
         {
           "in": {
@@ -2790,7 +2790,7 @@
       ]
     },
     {
-      "name": "Giữ nhiệt không bật lại Heater khi nhiệt giảm",
+      "name": "Temperature hold does not turn Heater back on when temperature drops",
       "steps": [
         {
           "in": {

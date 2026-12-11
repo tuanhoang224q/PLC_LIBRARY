@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "runtime_hour_meter",
-  "title": "Đếm giờ chạy và bảo trì động cơ",
+  "title": "Motor runtime hour meter and maintenance",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -152,7 +152,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Gán RestoreActive",
+      "comment": "Assign RestoreActive",
       "action": {
         "kind": "coil",
         "target": "RestoreActive",
@@ -176,7 +176,7 @@
     },
     {
       "id": "r2",
-      "comment": "Gán RestoreFault",
+      "comment": "Assign RestoreFault",
       "action": {
         "kind": "coil",
         "target": "RestoreFault",
@@ -236,7 +236,7 @@
     },
     {
       "id": "r3",
-      "comment": "Giới hạn dữ liệu khôi phục Hours",
+      "comment": "Clamp restored Hours data",
       "action": {
         "kind": "limit",
         "mn": {
@@ -258,7 +258,7 @@
     },
     {
       "id": "r4",
-      "comment": "Giới hạn dữ liệu khôi phục HoursSinceService",
+      "comment": "Clamp restored HoursSinceService data",
       "action": {
         "kind": "limit",
         "mn": {
@@ -280,7 +280,7 @@
     },
     {
       "id": "r5",
-      "comment": "Giới hạn dữ liệu khôi phục Seconds",
+      "comment": "Clamp restored Seconds data",
       "action": {
         "kind": "limit",
         "mn": {
@@ -302,7 +302,7 @@
     },
     {
       "id": "r6",
-      "comment": "Gán ConfigFault",
+      "comment": "Assign ConfigFault",
       "action": {
         "kind": "coil",
         "target": "ConfigFault",
@@ -349,7 +349,7 @@
     },
     {
       "id": "r8",
-      "comment": "Gán Tick",
+      "comment": "Assign Tick",
       "action": {
         "kind": "coil",
         "target": "Tick",
@@ -373,7 +373,7 @@
     },
     {
       "id": "r9",
-      "comment": "Gán Rollover",
+      "comment": "Assign Rollover",
       "action": {
         "kind": "coil",
         "target": "Rollover",
@@ -401,7 +401,7 @@
     },
     {
       "id": "r10",
-      "comment": "Tính Seconds",
+      "comment": "Calculate Seconds",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -430,7 +430,7 @@
     },
     {
       "id": "r11",
-      "comment": "Chép Seconds",
+      "comment": "Copy Seconds",
       "action": {
         "kind": "move",
         "src": {
@@ -447,7 +447,7 @@
     },
     {
       "id": "r12",
-      "comment": "Tính Hours",
+      "comment": "Calculate Hours",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -480,7 +480,7 @@
     },
     {
       "id": "r13",
-      "comment": "Tính HoursSinceService",
+      "comment": "Calculate HoursSinceService",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -513,7 +513,7 @@
     },
     {
       "id": "r14",
-      "comment": "Gán AckPulse",
+      "comment": "Assign AckPulse",
       "action": {
         "kind": "coil",
         "target": "AckPulse",
@@ -547,7 +547,7 @@
     },
     {
       "id": "r15",
-      "comment": "Chép HoursSinceService",
+      "comment": "Copy HoursSinceService",
       "action": {
         "kind": "move",
         "src": {
@@ -564,7 +564,7 @@
     },
     {
       "id": "r16",
-      "comment": "Tính phút từ giây, DIV 60 chỉ bật khi đồng bộ xong",
+      "comment": "Calculate minutes from seconds, enable DIV 60 only after synchronization is complete",
       "action": {
         "kind": "math",
         "operator": "DIV",
@@ -593,7 +593,7 @@
     },
     {
       "id": "r17",
-      "comment": "Gán ServiceDue",
+      "comment": "Assign ServiceDue",
       "action": {
         "kind": "coil",
         "target": "ServiceDue",
@@ -608,7 +608,7 @@
     },
     {
       "id": "r18",
-      "comment": "Gán PrevServiceAck",
+      "comment": "Assign PrevServiceAck",
       "action": {
         "kind": "coil",
         "target": "PrevServiceAck",
@@ -622,7 +622,7 @@
     },
     {
       "id": "r19",
-      "comment": "Gán Initialized",
+      "comment": "Assign Initialized",
       "action": {
         "kind": "coil",
         "target": "Initialized",
@@ -734,9 +734,9 @@
     }
   ],
   "assumptions": [
-    "Scan thử nghiệm 100 ms; TON 1 s tự reset cần một scan hạ Q nên chu kỳ đếm xấp xỉ 1,2 s trong mô hình.",
-    "Adapter chỉ phát RestoreReq trong scan đầu và chuyển ba giá trị khôi phục từ kho lưu ngoại vi.",
-    "RestoreHours và RestoreSinceService thuộc 0..2147483647, RestoreSeconds thuộc 0..3599; giá trị sai được kẹp và bật RestoreFault.",
-    "ServiceInterval là ngưỡng giờ DINT dương; AckAuthorized do tầng phân quyền cung cấp."
+    "Test scan is 100 ms; the self-resetting TON 1 s requires one scan to clear Q, so the counting cycle is approximately 1,2 s in the model.",
+    "The Adapter issues RestoreReq only in the first scan and transfers three restore values from external storage.",
+    "RestoreHours and RestoreSinceService are within 0..2147483647, RestoreSeconds is within 0..3599; invalid values are clamped and RestoreFault is set.",
+    "ServiceInterval is a positive DINT hour threshold; AckAuthorized is provided by the authorization layer."
   ]
 }

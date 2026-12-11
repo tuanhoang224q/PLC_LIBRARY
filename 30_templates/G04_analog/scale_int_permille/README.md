@@ -1,14 +1,14 @@
-# Chuyển raw analog sang phần nghìn bằng số nguyên
+# Convert analog raw to per mille using integers
 
-`scale_int_permille` - GĐ 6.4 - S37 luồng A - `analog_v1` - `software_checked`.
+`scale_int_permille` - phase 6.4 - S37 workstream A - `analog_v1` - `software_checked`.
 
-## Dùng cho
+## Use cases
 
-Sa bàn PLC cần đổi raw analog thành phần nghìn 0..1000 khi muốn tránh số thực. Logic ứng dụng là thiết kế nội bộ phục vụ học tập.
+PLC training rigs requiring conversion of analog raw to per mille 0..1000 to avoid floating-point arithmetic. Application logic is an internal design for learning.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | Raw | INT | input | D0 |
@@ -24,44 +24,44 @@ Sa bàn PLC cần đổi raw analog thành phần nghìn 0..1000 khi muốn trá
 | Quotient | DINT | internal | D16-D17 |
 | Permille | DINT | output | D18-D19 |
 
-**Giả định module**: FX5 analog board chế độ 4-20 mA, raw **0..3200**, theo `6ea6d6739f2f` trang PDF 787. `RawMin` và `RawMax` là tham số đầu vào của ví dụ, giá trị mặc định 0/3200. Khi chuyển sang FX3U phải cấu hình đúng module AI và cấp raw vào D0; dải dữ liệu của FX3U-4AD/4AD-ADP phụ thuộc chế độ và cấu hình, không mặc định 0..3200.
+**Module assumption**: FX5 analog board in 4-20 mA mode, raw **0..3200**, according to `6ea6d6739f2f` PDF page 787. `RawMin` and `RawMax` are example input parameters, default values 0/3200. When migrating to FX3U, configure the correct AI module and supply raw to D0; the FX3U-4AD/4AD-ADP data range depends on mode and configuration, with no default 0..3200 assumption.
 
-## Công thức và rung
+## Formula and rungs
 
 `Permille = LIMIT(0, TRUNC(((DINT)Raw - (DINT)RawMin) * 1000 / ((DINT)RawMax - (DINT)RawMin)), 1000)`.
 
-Rung 1-2 đặt/xóa `ConfigFault` theo `RawMax <= RawMin` khi Enable bật. Rung 3-5 đổi INT sang DINT rõ ràng, rung 6-7 tính `Delta`, `Span`. Rung 8 nhân DINT với 1000; rung 9 DIV chỉ khi Enable, cấu hình hợp lệ và `Span != 0`; rung 10 LIMIT DINT vào 0..1000. Chia nguyên cắt về 0, sai số lượng tử `<1` phần nghìn khi nội suy bên trong dải. Khi cấu hình sai, giữ `Permille` cuối hợp lệ. EN FALSE giữ kết quả và bit lỗi.
+Rungs 1-2 set/clear `ConfigFault` according to `RawMax <= RawMin` when Enable is on. Rungs 3-5 explicitly convert INT to DINT, rungs 6-7 calculate `Delta`, `Span`. Rung 8 multiplies DINT by 1000; rung 9 performs DIV only when Enable, configuration is valid and `Span != 0`; rung 10 limits DINT to 0..1000 with LIMIT. Integer division truncates toward 0, quantization error is `<1` per mille when interpolating within range. For invalid configuration, hold the last valid `Permille`. EN FALSE holds the result and fault bit.
 
-**So sánh REAL**: cùng raw 1601/3200, cách REAL trả `500.3125` phần nghìn; số nguyên trả 500. Với raw 1, REAL `0.3125`, số nguyên 0. Cách REAL bảo lưu phần thập phân nhưng có sai số float32; DINT chia nguyên chủ động bỏ phần lẻ. Đối với raw -800 hoặc 3201, LIMIT buộc 0 hoặc 1000 nếu cấu hình hợp lệ. Cách này không tự phát hiện đứt dây.
+**REAL comparison**: for the same raw 1601/3200, REAL returns `500.3125` per mille; integer returns 500. For raw 1, REAL `0.3125`, integer 0. REAL retains the fractional part but has float32 error; DINT integer division deliberately discards the fractional part. For raw -800 or 3201, LIMIT forces 0 or 1000 if configuration is valid. This method does not automatically detect wire break.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-- Dùng DINT trước phép nhân vì INT có thể tràn với raw lớn. Dải INT đầu vào -32768..32767 bảo đảm độ lớn `(Raw - RawMin)*1000` tối đa 65,535,000 trong DINT.
-- Cấu hình `RawMax <= RawMin` bao gồm chia 0 hoặc đảo dải, báo lỗi và giữ kết quả. Khi cấu hình hợp lệ trở lại, tự tính tiếp.
-- Raw ngoài dải được kẹp ra 0..1000. Board FX5 có thể kẹp raw khi quá dải, nên phải sử dụng cờ diagnostic kênh và đường bảo vệ độc lập trong triển khai thật.
-- Mô hình scan 100 ms lý tưởng, không có lọc, timer hoặc mảng. Không sử dụng làm chức năng an toàn máy. Chưa có kiểm thử trên PLC thực tế.
+- Use DINT before multiplication because INT may overflow with large raw values. The INT input range -32768..32767 ensures the maximum magnitude of `(Raw - RawMin)*1000` is 65,535,000 within DINT.
+- Configuration `RawMax <= RawMin` includes division by 0 or inverted range, reports a fault and holds the result. When configuration becomes valid again, calculation resumes automatically.
+- Out-of-range raw is clamped to 0..1000. The FX5 board may clamp raw on overrange, so use channel diagnostic flags and independent protection in the actual implementation.
+- Ideal 100 ms scan model, with no filter, timer or array. Do not use as a machine safety function. Not yet tested on an actual PLC.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-- FX3U: dùng chuyển INT sang DINT, DSUB, DMUL, DDIV cùng giới hạn DINT tương đương; đọc raw qua tầng cấu hình module analog. Kiểm địa chỉ D đôi và vùng tạm lệnh.
-- FX5: dùng bộ phép tính DINT/giới hạn tương ứng trên iQ-F và board analog được cấu hình thực tế.
-- S7-1200: có thể dùng số học DINT với `LIMIT`; nếu dùng `NORM_X`/`SCALE_X`, tính theo REAL và kiểm định cách làm tròn khi đổi sang số nguyên.
-- CODESYS: phép tính DINT và chia nguyên có điều kiện như `program.st`; chú ý ngữ nghĩa TRUNC khi so với bản REAL.
+- FX3U: use INT-to-DINT conversion, DSUB, DMUL, DDIV and equivalent DINT limiting; read raw through the analog module configuration layer. Check paired D addresses and instruction temporary areas.
+- FX5: use corresponding DINT arithmetic/limiting on iQ-F and the actual configured analog board.
+- S7-1200: DINT arithmetic with `LIMIT` can be used; if using `NORM_X`/`SCALE_X`, calculate in REAL and verify rounding on conversion to integer.
+- CODESYS: DINT arithmetic and conditional integer division as in `program.st`; note TRUNC semantics when comparing with the REAL version.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn, `testcases.json` là dữ liệu kiểm. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` sinh bằng exporter.
+`program.ladder.json` is the canonical source, `testcases.json` contains test data. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated by the exporter.
 
 `python tools/ladder_ir.py export 30_templates/G04_analog/scale_int_permille/program.ladder.json --out 30_templates/G04_analog/scale_int_permille`
 
-## Kiểm thử
+## Tests
 
-Biên raw 0/3200, giá trị trong/ngoài dải, dải âm, thay đổi RawMin/RawMax, cấu hình đảo/0 và EN FALSE. `python tools/evaluate_templates.py --group G04_analog --only scale_int_permille --no-report`. Kết quả XSD và kiểm thử đột biến nằm ở `tracking/s37_review_sample.json`. Mức `software_checked` chỉ xác nhận trên mô hình.
+Raw boundaries 0/3200, in-range/out-of-range values, negative range, RawMin/RawMax changes, inverted/0 configuration and EN FALSE. `python tools/evaluate_templates.py --group G04_analog --only scale_int_permille --no-report`. XSD and mutation test results are in `tracking/s37_review_sample.json`. The `software_checked` level confirms the model only.
 
-## Nguồn (doc_id và trang PDF 1-based đã đọc)
+## Sources (doc_id and 1-based PDF pages read)
 
-- `6ea6d6739f2f` trang 787: FX5 analog board 4-20 mA, raw 0..3200 và giới hạn/kẹp.
-- `42ccf0ec3a21` trang 280: phép DIV số nguyên; trang 519: chuyển kiểu số (tham khảo).
-- `2858fe1bb0a9` trang 268: cách chuẩn hóa và scale với NORM_X/SCALE_X để đối chiếu.
+- `6ea6d6739f2f` page 787: FX5 analog board 4-20 mA, raw 0..3200 and limits/clamping.
+- `42ccf0ec3a21` page 280: integer DIV; page 519: numeric type conversion (reference).
+- `2858fe1bb0a9` page 268: normalization and scaling with NORM_X/SCALE_X for comparison.
 
-Công thức phần nghìn, lựa chọn ngưỡng và xử lý lỗi là thiết kế nội bộ.
+The per mille formula, threshold selection and fault handling are internal designs.

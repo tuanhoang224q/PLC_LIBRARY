@@ -1,137 +1,137 @@
-# Siemens LAD mapping — Khởi động/dừng và đảo chiều VFD có khoá chéo
+# Siemens LAD mapping — VFD Start/Stop and Reversing with Interlocking
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (Enable OR NOT Enable) → coil normal Always.
+Condition (Enable OR NOT Enable) → coil normal Always.
 
 ## r2
 
-Điều kiện (Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT StopPB) → coil normal Healthy.
+Condition (Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT StopPB) → coil normal Healthy.
 
 ## r3
 
-Điều kiện (StartFwd AND NOT PrevFwd) → coil normal FwdEdge.
+Condition (StartFwd AND NOT PrevFwd) → coil normal FwdEdge.
 
 ## r4
 
-Điều kiện (StartRev AND NOT PrevRev) → coil normal RevEdge.
+Condition (StartRev AND NOT PrevRev) → coil normal RevEdge.
 
 ## r5
 
-Điều kiện (ResetPB AND NOT PrevReset) → coil normal ResetEdge.
+Condition (ResetPB AND NOT PrevReset) → coil normal ResetEdge.
 
 ## r6
 
-Điều kiện StartFwd → coil normal PrevFwd.
+Condition StartFwd → coil normal PrevFwd.
 
 ## r7
 
-Điều kiện StartRev → coil normal PrevRev.
+Condition StartRev → coil normal PrevRev.
 
 ## r8
 
-Điều kiện ResetPB → coil normal PrevReset.
+Condition ResetPB → coil normal PrevReset.
 
 ## r9
 
-EN = Always; SpeedSafe := SpeedHz. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; SpeedSafe := SpeedHz. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r10
 
-EN = (SpeedSafe < REAL#0.0); SpeedSafe := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (SpeedSafe < REAL#0.0); SpeedSafe := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r11
 
-EN = (SpeedSafe > REAL#50.0); SpeedSafe := REAL#50.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (SpeedSafe > REAL#50.0); SpeedSafe := REAL#50.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r12
 
-EN = Always; SpeedScaled := (SpeedSafe * REAL#100.0). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; SpeedScaled := (SpeedSafe * REAL#100.0). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r13
 
-EN = Always; FreqRef := DINT_TO_INT(TRUNC(SpeedScaled)). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; FreqRef := DINT_TO_INT(TRUNC(SpeedScaled)). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r14
 
-Điều kiện (FreqOut <= INT#50) → coil normal ZeroSpeed.
+Condition (FreqOut <= INT#50) → coil normal ZeroSpeed.
 
 ## r15
 
-Điều kiện (Healthy AND ((RunFwd AND RevEdge) OR (RunRev AND FwdEdge))) → coil normal SwitchReq.
+Condition (Healthy AND ((RunFwd AND RevEdge) OR (RunRev AND FwdEdge))) → coil normal SwitchReq.
 
 ## r16
 
-Điều kiện NOT Healthy → coil reset PendingRev.
+Condition NOT Healthy → coil reset PendingRev.
 
 ## r17
 
-Điều kiện NOT Healthy → coil reset PendingFwd.
+Condition NOT Healthy → coil reset PendingFwd.
 
 ## r18
 
-Điều kiện (Healthy AND RunFwd AND RevEdge) → coil set PendingRev.
+Condition (Healthy AND RunFwd AND RevEdge) → coil set PendingRev.
 
 ## r19
 
-Điều kiện (Healthy AND RunRev AND FwdEdge) → coil set PendingFwd.
+Condition (Healthy AND RunRev AND FwdEdge) → coil set PendingFwd.
 
 ## r20
 
-Điều kiện (NOT Healthy OR SwitchReq OR PendingRev) → coil reset RunFwd.
+Condition (NOT Healthy OR SwitchReq OR PendingRev) → coil reset RunFwd.
 
 ## r21
 
-Điều kiện (NOT Healthy OR SwitchReq OR PendingFwd) → coil reset RunRev.
+Condition (NOT Healthy OR SwitchReq OR PendingFwd) → coil reset RunRev.
 
 ## r22
 
-Điều kiện (Healthy AND FwdEdge AND NOT RevEdge AND NOT RunRev AND NOT PendingRev AND NOT PendingFwd AND ZeroSpeed) → coil set RunFwd.
+Condition (Healthy AND FwdEdge AND NOT RevEdge AND NOT RunRev AND NOT PendingRev AND NOT PendingFwd AND ZeroSpeed) → coil set RunFwd.
 
 ## r23
 
-Điều kiện (Healthy AND RevEdge AND NOT FwdEdge AND NOT RunFwd AND NOT PendingFwd AND NOT PendingRev AND ZeroSpeed) → coil set RunRev.
+Condition (Healthy AND RevEdge AND NOT FwdEdge AND NOT RunFwd AND NOT PendingFwd AND NOT PendingRev AND ZeroSpeed) → coil set RunRev.
 
 ## r24
 
-TON instance WaitZero: IN=(Healthy AND NOT RunFwd AND NOT RunRev AND ZeroSpeed AND (PendingFwd OR PendingRev)); PT=T#1000ms. Đọc Q ở network sau.
+TON instance WaitZero: IN=(Healthy AND NOT RunFwd AND NOT RunRev AND ZeroSpeed AND (PendingFwd OR PendingRev)); PT=T#1000ms. Read Q in a subsequent network.
 
 ## r25
 
-Điều kiện (Healthy AND PendingFwd AND WaitZero.Q) → coil set RunFwd.
+Condition (Healthy AND PendingFwd AND WaitZero.Q) → coil set RunFwd.
 
 ## r26
 
-Điều kiện (Healthy AND PendingRev AND WaitZero.Q) → coil set RunRev.
+Condition (Healthy AND PendingRev AND WaitZero.Q) → coil set RunRev.
 
 ## r27
 
-Điều kiện WaitZero.Q → coil reset PendingFwd.
+Condition WaitZero.Q → coil reset PendingFwd.
 
 ## r28
 
-Điều kiện WaitZero.Q → coil reset PendingRev.
+Condition WaitZero.Q → coil reset PendingRev.
 
 ## r29
 
-Điều kiện (Healthy AND (RunFwd OR RunRev)) → coil normal DrvRun.
+Condition (Healthy AND (RunFwd OR RunRev)) → coil normal DrvRun.
 
 ## r30
 
-Điều kiện (DrvRun AND RunRev) → coil normal DrvRev.
+Condition (DrvRun AND RunRev) → coil normal DrvRev.
 
 ## r31
 
-Điều kiện (ResetEdge AND NOT DrvRun AND StopOK AND CommOK AND NOT StopPB) → coil normal FaultReset.
+Condition (ResetEdge AND NOT DrvRun AND StopOK AND CommOK AND NOT StopPB) → coil normal FaultReset.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

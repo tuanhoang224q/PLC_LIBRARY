@@ -1,165 +1,165 @@
-# Siemens LAD mapping — Trạm cấp liệu phễu đo mức siêu âm
+# Siemens LAD mapping — Ultrasonic Hopper Level Feeding Station
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r01
 
-Điều kiện (NOT SignalOK OR (Raw < INT#0) OR (Raw > INT#27648)) → coil normal SensorFault.
+Condition (NOT SignalOK OR (Raw < INT#0) OR (Raw > INT#27648)) → coil normal SensorFault.
 
 ## r02
 
-EN = NOT SensorFault; RawReal := INT_TO_REAL(Raw). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; RawReal := INT_TO_REAL(Raw). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r03
 
-EN = (NOT SensorFault AND (RawSpan > REAL#0.0)); Fraction := (RawReal / RawSpan). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (NOT SensorFault AND (RawSpan > REAL#0.0)); Fraction := (RawReal / RawSpan). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r04
 
-EN = NOT SensorFault; DistanceIn := (Fraction * REAL#9.0). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; DistanceIn := (Fraction * REAL#9.0). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r05
 
-EN = NOT SensorFault; DistanceIn := (DistanceIn + REAL#3.0). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; DistanceIn := (DistanceIn + REAL#3.0). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r06
 
-EN = NOT SensorFault; InstantLevel := (REAL#1.0 - Fraction). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; InstantLevel := (REAL#1.0 - Fraction). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r07
 
-EN = NOT SensorFault; InstantLevel := (InstantLevel * REAL#100.0). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; InstantLevel := (InstantLevel * REAL#100.0). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r08
 
-EN = NOT SensorFault; Delta := (InstantLevel - Level). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; Delta := (InstantLevel - Level). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r09
 
-EN = NOT SensorFault; WeightedDelta := (Delta * REAL#0.5). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; WeightedDelta := (Delta * REAL#0.5). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r10
 
-EN = NOT SensorFault; Level := (Level + WeightedDelta). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; Level := (Level + WeightedDelta). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r11
 
-EN = (NOT SensorFault AND NOT Initialized); Level := InstantLevel. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (NOT SensorFault AND NOT Initialized); Level := InstantLevel. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r12
 
-Điều kiện NOT SensorFault → coil set Initialized.
+Condition NOT SensorFault → coil set Initialized.
 
 ## r13
 
-TON instance LowDelay: IN=(NOT SensorFault AND (Level < REAL#25.0)); PT=T#300ms. Đọc Q ở network sau.
+TON instance LowDelay: IN=(NOT SensorFault AND (Level < REAL#25.0)); PT=T#300ms. Read Q in a subsequent network.
 
 ## r14
 
-TON instance HighDelay: IN=(NOT SensorFault AND (Level > REAL#75.0)); PT=T#300ms. Đọc Q ở network sau.
+TON instance HighDelay: IN=(NOT SensorFault AND (Level > REAL#75.0)); PT=T#300ms. Read Q in a subsequent network.
 
 ## r15
 
-Điều kiện LowDelay.Q → coil set LowAlarm.
+Condition LowDelay.Q → coil set LowAlarm.
 
 ## r16
 
-Điều kiện (NOT SensorFault AND (Level >= REAL#37.5)) → coil reset LowAlarm.
+Condition (NOT SensorFault AND (Level >= REAL#37.5)) → coil reset LowAlarm.
 
 ## r17
 
-Điều kiện HighDelay.Q → coil set HighAlarm.
+Condition HighDelay.Q → coil set HighAlarm.
 
 ## r18
 
-Điều kiện (NOT SensorFault AND (Level <= REAL#62.5)) → coil reset HighAlarm.
+Condition (NOT SensorFault AND (Level <= REAL#62.5)) → coil reset HighAlarm.
 
 ## r19
 
-Điều kiện ((Auto AND NOT PrevAuto) OR (NOT Auto AND PrevAuto)) → coil normal ModeChanged.
+Condition ((Auto AND NOT PrevAuto) OR (NOT Auto AND PrevAuto)) → coil normal ModeChanged.
 
 ## r20
 
-Điều kiện (EStopOK AND StopOK AND OverloadOK AND NOT SensorFault AND HighSwitchOK) → coil normal Healthy.
+Condition (EStopOK AND StopOK AND OverloadOK AND NOT SensorFault AND HighSwitchOK) → coil normal Healthy.
 
 ## r21
 
-Điều kiện (Reset AND NOT PrevReset AND NOT Start AND NOT ManualFeed AND Healthy) → coil normal ResetAllowed.
+Condition (Reset AND NOT PrevReset AND NOT Start AND NOT ManualFeed AND Healthy) → coil normal ResetAllowed.
 
 ## r22
 
-Điều kiện (ResetAllowed AND (InstantLevel <= REAL#75.0)) → coil reset HighTrip.
+Condition (ResetAllowed AND (InstantLevel <= REAL#75.0)) → coil reset HighTrip.
 
 ## r23
 
-Điều kiện (NOT HighSwitchOK OR (NOT SensorFault AND (InstantLevel >= REAL#87.5))) → coil set HighTrip.
+Condition (NOT HighSwitchOK OR (NOT SensorFault AND (InstantLevel >= REAL#87.5))) → coil set HighTrip.
 
 ## r24
 
-EN = NOT SensorFault; RiseAmount := (InstantLevel - ProgressBase). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT SensorFault; RiseAmount := (InstantLevel - ProgressBase). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r25
 
-Điều kiện (RiseAmount >= REAL#2.0) → coil normal Progress.
+Condition (RiseAmount >= REAL#2.0) → coil normal Progress.
 
 ## r26
 
-EN = (NOT SensorFault AND (NOT FeedCmd OR Progress)); ProgressBase := InstantLevel. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (NOT SensorFault AND (NOT FeedCmd OR Progress)); ProgressBase := InstantLevel. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r27
 
-TON instance ProgressTimer: IN=(FeedCmd AND Healthy AND NOT Progress AND NOT ModeChanged AND NOT Reset); PT=T#2000ms. Đọc Q ở network sau.
+TON instance ProgressTimer: IN=(FeedCmd AND Healthy AND NOT Progress AND NOT ModeChanged AND NOT Reset); PT=T#2000ms. Read Q in a subsequent network.
 
 ## r28
 
-Điều kiện ResetAllowed → coil reset TimeoutFault.
+Condition ResetAllowed → coil reset TimeoutFault.
 
 ## r29
 
-Điều kiện ProgressTimer.Q → coil set TimeoutFault.
+Condition ProgressTimer.Q → coil set TimeoutFault.
 
 ## r30
 
-Điều kiện (Healthy AND NOT HighTrip AND NOT TimeoutFault AND NOT Reset) → coil normal MasterEnable.
+Condition (Healthy AND NOT HighTrip AND NOT TimeoutFault AND NOT Reset) → coil normal MasterEnable.
 
 ## r31
 
-Điều kiện (MasterEnable AND NOT ModeChanged AND (RunEnabled OR (Start AND StartReleased))) → coil normal RunEnabled.
+Condition (MasterEnable AND NOT ModeChanged AND (RunEnabled OR (Start AND StartReleased))) → coil normal RunEnabled.
 
 ## r32
 
-Điều kiện (RunEnabled AND Auto AND ((Level < REAL#25.0) OR (AutoDemand AND (Level <= REAL#75.0)))) → coil normal AutoDemand.
+Condition (RunEnabled AND Auto AND ((Level < REAL#25.0) OR (AutoDemand AND (Level <= REAL#75.0)))) → coil normal AutoDemand.
 
 ## r33
 
-Điều kiện (MasterEnable AND RunEnabled AND (AutoDemand OR (NOT Auto AND ManualFeed AND (Level <= REAL#75.0)))) → coil normal FeedCmd.
+Condition (MasterEnable AND RunEnabled AND (AutoDemand OR (NOT Auto AND ManualFeed AND (Level <= REAL#75.0)))) → coil normal FeedCmd.
 
 ## r34
 
-Điều kiện (SensorFault OR HighTrip OR TimeoutFault OR NOT EStopOK OR NOT OverloadOK) → coil normal AlarmLamp.
+Condition (SensorFault OR HighTrip OR TimeoutFault OR NOT EStopOK OR NOT OverloadOK) → coil normal AlarmLamp.
 
 ## r35
 
-Điều kiện FeedCmd → coil normal RunLamp.
+Condition FeedCmd → coil normal RunLamp.
 
 ## r36
 
-Điều kiện Auto → coil normal PrevAuto.
+Condition Auto → coil normal PrevAuto.
 
 ## r37
 
-Điều kiện NOT Start → coil normal StartReleased.
+Condition NOT Start → coil normal StartReleased.
 
 ## r38
 
-Điều kiện Reset → coil normal PrevReset.
+Condition Reset → coil normal PrevReset.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

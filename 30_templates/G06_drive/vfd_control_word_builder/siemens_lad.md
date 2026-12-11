@@ -2,168 +2,168 @@
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT Off2Req AND NOT Off3Req) → coil normal Permissive.
+Condition (Enable AND StopOK AND CommOK AND NOT DrvFault AND NOT Off2Req AND NOT Off3Req) → coil normal Permissive.
 
 ## r2
 
-Điều kiện (RunReq AND NOT PrevRun) → coil normal StartEdge.
+Condition (RunReq AND NOT PrevRun) → coil normal StartEdge.
 
 ## r3
 
-Điều kiện NOT Permissive → coil reset RunLatched.
+Condition NOT Permissive → coil reset RunLatched.
 
 ## r4
 
-Điều kiện NOT RunReq → coil reset RunLatched.
+Condition NOT RunReq → coil reset RunLatched.
 
 ## r5
 
-Điều kiện (StartEdge AND Permissive) → coil set RunLatched.
+Condition (StartEdge AND Permissive) → coil set RunLatched.
 
 ## r6
 
-Điều kiện (DrvRun AND ((RevReq AND NOT PrevRev) OR (NOT RevReq AND PrevRev))) → coil normal DirectionChanged.
+Condition (DrvRun AND ((RevReq AND NOT PrevRev) OR (NOT RevReq AND PrevRev))) → coil normal DirectionChanged.
 
 ## r7
 
-Điều kiện DirectionChanged → coil reset RunLatched.
+Condition DirectionChanged → coil reset RunLatched.
 
 ## r8
 
-Điều kiện (RunLatched AND Permissive) → coil normal DrvRun.
+Condition (RunLatched AND Permissive) → coil normal DrvRun.
 
 ## r9
 
-Điều kiện (DrvRun AND RevReq) → coil normal DrvRev.
+Condition (DrvRun AND RevReq) → coil normal DrvRev.
 
 ## r10
 
-Điều kiện (ResetReq AND NOT PrevReset) → coil normal AckEdge.
+Condition (ResetReq AND NOT PrevReset) → coil normal AckEdge.
 
 ## r11
 
-Điều kiện (AckEdge AND NOT DrvRun AND NOT RunReq AND Enable AND StopOK AND CommOK) → coil normal FaultReset.
+Condition (AckEdge AND NOT DrvRun AND NOT RunReq AND Enable AND StopOK AND CommOK) → coil normal FaultReset.
 
 ## r12
 
-Điều kiện (Enable AND StopOK AND CommOK AND NOT Off2Req) → coil normal Off2OK.
+Condition (Enable AND StopOK AND CommOK AND NOT Off2Req) → coil normal Off2OK.
 
 ## r13
 
-Điều kiện (Enable AND StopOK AND CommOK AND NOT Off3Req) → coil normal Off3OK.
+Condition (Enable AND StopOK AND CommOK AND NOT Off3Req) → coil normal Off3OK.
 
 ## r14
 
-Điều kiện DrvRun → coil normal OnBit.
+Condition DrvRun → coil normal OnBit.
 
 ## r15
 
-Điều kiện Permissive → coil normal EnableBit.
+Condition Permissive → coil normal EnableBit.
 
 ## r16
 
-Điều kiện DrvRev → coil normal DirBit.
+Condition DrvRev → coil normal DirBit.
 
 ## r17
 
-EN = Always; FreqRef := LIMIT(INT#0, FreqMax, INT#5000). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; FreqRef := LIMIT(INT#0, FreqMax, INT#5000). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r18
 
-EN = Always; FreqRef := LIMIT(INT#0, FreqCmd, FreqRef). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; FreqRef := LIMIT(INT#0, FreqCmd, FreqRef). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r19
 
-EN = NOT DrvRun; FreqRef := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT DrvRun; FreqRef := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r20
 
-EN = Always; WOn := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; WOn := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r21
 
-EN = OnBit; WOn := INT#1. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = OnBit; WOn := INT#1. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r22
 
-EN = Always; WOff2 := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; WOff2 := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r23
 
-EN = Off2OK; WOff2 := INT#2. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Off2OK; WOff2 := INT#2. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r24
 
-EN = Always; WOff3 := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; WOff3 := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r25
 
-EN = Off3OK; WOff3 := INT#4. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Off3OK; WOff3 := INT#4. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r26
 
-EN = Always; WEnable := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; WEnable := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r27
 
-EN = EnableBit; WEnable := INT#8. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = EnableBit; WEnable := INT#8. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r28
 
-EN = Always; WAck := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; WAck := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r29
 
-EN = FaultReset; WAck := INT#16. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = FaultReset; WAck := INT#16. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r30
 
-EN = Always; WDir := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; WDir := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r31
 
-EN = DirBit; WDir := INT#32. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = DirBit; WDir := INT#32. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r32
 
-EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(WOn) + INT_TO_LINT(WOff2))). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(WOn) + INT_TO_LINT(WOff2))). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r33
 
-EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WOff3))). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WOff3))). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r34
 
-EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WEnable))). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WEnable))). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r35
 
-EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WAck))). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WAck))). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r36
 
-EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WDir))). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Always; CtrlWord := LINT_TO_INT((INT_TO_LINT(CtrlWord) + INT_TO_LINT(WDir))). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r37
 
-Điều kiện RunReq → coil normal PrevRun.
+Condition RunReq → coil normal PrevRun.
 
 ## r38
 
-Điều kiện ResetReq → coil normal PrevReset.
+Condition ResetReq → coil normal PrevReset.
 
 ## r39
 
-Điều kiện RevReq → coil normal PrevRev.
+Condition RevReq → coil normal PrevRev.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

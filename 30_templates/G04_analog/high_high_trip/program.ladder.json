@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "high_high_trip",
-  "title": "Trip mức rất cao tự giữ và khoá đầu ra",
+  "title": "High-high level trip with latch and output lockout",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -90,7 +90,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Ngưỡng reset an toàn",
+      "comment": "Safe reset threshold",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -106,7 +106,7 @@
     },
     {
       "id": "r2",
-      "comment": "Reset có điều kiện",
+      "comment": "Conditional reset",
       "action": {
         "kind": "coil",
         "mode": "reset",
@@ -141,7 +141,7 @@
     },
     {
       "id": "r3",
-      "comment": "Lỗi cảm biến hoặc quá cao thắng Reset",
+      "comment": "Sensor fault or high-high condition takes priority over Reset",
       "action": {
         "kind": "coil",
         "mode": "set",
@@ -176,7 +176,7 @@
     },
     {
       "id": "r4",
-      "comment": "Trip cắt lệnh bơm trong cùng scan",
+      "comment": "Trip cuts the pump command in the same scan",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -237,9 +237,9 @@
     }
   ],
   "assumptions": [
-    "Ví dụ nội bộ học tập/sa bàn, software_checked; chưa kiểm chứng IDE hoặc PLC.",
-    "PV là giá trị REAL đã scale từ module analog theo cấu hình thiết bị thực.",
-    "High/Low/Hyst cần cấu hình nhất quán bởi ứng dụng; không kiểm tra tham số cấu hình trong profile.",
-    "Cold start không lưu, scan kiểm thử 100 ms."
+    "Internal training/test-bench example, software_checked. Not verified in an IDE or on a PLC.",
+    "PV is a REAL value scaled from the analog module according to the actual device configuration.",
+    "High/Low/Hyst must be configured consistently by the application. Configuration parameters are not checked in this profile.",
+    "Cold-start values are not retained. Test scan time is 100 ms."
   ]
 }

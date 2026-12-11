@@ -1,12 +1,12 @@
-# axis_home_sequence - GĐ 6.7 - S40 luồng B - analog_v1 - software_checked
+# axis_home_sequence - phase 6.7 - S40 flow B - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Trình tự tìm gốc một trục, mẫu học tập/sa bàn một trục servo hoặc stepper. Nguồn chuẩn là Ladder-IR tầng ứng dụng, lệnh motion do adapter triển khai riêng.
+Single-axis homing sequence, a learning/demo model for a single servo or stepper axis. The authoritative source is the application-layer Ladder-IR. Motion instructions are implemented separately by the adapter.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U minh họa |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | `Enable` | BOOL | input | `X000` |
 | `StopOK` | BOOL | input | `X001` |
@@ -51,32 +51,32 @@ Trình tự tìm gốc một trục, mẫu học tập/sa bàn một trục serv
 | `HomedLatch` | BOOL | output | `Y014` |
 | `HomeReady` | BOOL | internal | `M7` |
 
-BOOL input `X`, output `Y`, nội bộ `M`; timer `T` và INT/DINT `D`. DINT chiếm hai thanh ghi D liên tiếp. Mọi địa chỉ là ánh xạ minh họa cho sa bàn, không phải chân servo. Trục trả tọa độ DINT theo 0,01 mm. `AxVelocity` là 0,01 mm/s và mặc định ứng dụng cấp 1000 (10 mm/s) khi `Enable`. Ngưỡng thời gian giả định scan 100 ms.
+BOOL inputs `X`, outputs `Y`, internal `M`; timer `T` and INT/DINT `D`. DINT occupies two consecutive D registers. All addresses are illustrative mappings for the demo rig, not servo terminals. The axis returns DINT coordinates in 0,01 mm. `AxVelocity` is in 0,01 mm/s, and the application supplies a default value of 1000 (10 mm/s) when `Enable`. Time thresholds assume a 100 ms scan.
 
-## Giao diện trục trừu tượng và hợp đồng handshake
+## Abstract axis interface and handshake contract
 
-Adapter cập nhật `AxPowered`, `AxHomed`, `AxStandstill`, `AxBusy`, `AxDone`, `AxError`, `AxErrorId`, `AxAborted`, `AxActPos`, `LimitPosOK`, `LimitNegOK` trước mỗi scan. Mẫu phát `AxEnable` dạng mức và `AxHomeExec` dạng Execute cho adapter. Các tín hiệu motion còn lại (`AxResetExec`, `AxHomeExec`, `AxMoveAbsExec`, `AxMoveRelExec`, `AxVelExec`, `AxStopExec`, `AxHaltExec`, `AxJogFwd`, `AxJogRev`) có mặt trong giao diện và mặc định FALSE nếu không được dùng. `AxDistance`, `AxTargetPos`, `AxVelocity` là DINT.
+The adapter updates `AxPowered`, `AxHomed`, `AxStandstill`, `AxBusy`, `AxDone`, `AxError`, `AxErrorId`, `AxAborted`, `AxActPos`, `LimitPosOK`, `LimitNegOK` before each scan. The sample asserts `AxEnable` as a level and `AxHomeExec` as Execute for the adapter. The remaining motion signals (`AxResetExec`, `AxHomeExec`, `AxMoveAbsExec`, `AxMoveRelExec`, `AxVelExec`, `AxStopExec`, `AxHaltExec`, `AxJogFwd`, `AxJogRev`) are included in the interface and default to FALSE when unused. `AxDistance`, `AxTargetPos`, `AxVelocity` are DINT.
 
-`AxHomeExec` giữ TRUE từ cạnh chấp nhận lệnh cho tới khi nhận `AxDone`, `AxError`, `AxAborted` hoặc hủy an toàn. Adapter phải giữ phản hồi Done/Error/Aborted TRUE khi Execute còn TRUE theo PLCopen `adac5d8d5f77` tr.19–25. Sau khi hạ Execute, chèn ít nhất một scan thấp trước cạnh mới. Adapter gộp phản hồi của lệnh hiện hành, không chia sẻ phản hồi còn tồn của lệnh khác. Lệnh đầu vào cần nhả FALSE trước khi tái yêu cầu. `AxEnable` phản ánh yêu cầu MC_Power.Enable nhưng khi dùng CODESYS SoftMotion phải ánh xạ thêm bRegulatorOn/bDriveStart (`S09_PLCOPEN_SOFTMOTION.md`).
+`AxHomeExec` remains TRUE from the command-acceptance edge until `AxDone`, `AxError`, or `AxAborted` is received, or the command is safely cancelled. The adapter must hold the Done/Error/Aborted response TRUE while Execute remains TRUE, according to PLCopen `adac5d8d5f77` pp.19–25. After lowering Execute, insert at least one low scan before a new edge. The adapter combines responses for the current command and does not share stale responses from another command. The input command must return to FALSE before it can be requested again. `AxEnable` reflects the MC_Power.Enable request, but when using CODESYS SoftMotion, bRegulatorOn/bDriveStart must also be mapped (`S09_PLCOPEN_SOFTMOTION.md`).
 
 ## Logic theo rung
 
-`HomeCmd` bắt cạnh lên khi trục đã cấp nguồn, đứng yên, hai giới hạn cho phép. `HomedLatch` chỉ SET khi Done đồng thời AxHomed. Mất nguồn hoặc AxError xóa latch. TON 30 s chốt Alarm. Các rung dùng `SET/RST` cho trạng thái Active, Gap và Alarm tự giữ; TON gọi mỗi scan và reset khi không Active. `StartEdge` chỉ được nhận sau khi đầu vào lệnh đã trở về FALSE. `Gap` loại trừ lần gọi liên tiếp trong scan kết thúc. Khi lỗi, Reset alarm chỉ qua `Ack` lúc trục đứng yên, không còn Active, đã nhả lệnh và AxError đã FALSE.
+`HomeCmd` detects a rising edge when the axis is powered, stationary, and both limits permit movement. `HomedLatch` is SET only when Done and AxHomed are both TRUE. Loss of power or AxError clears the latch. TON 30 s latches Alarm. The rungs use `SET/RST` for the latched Active, Gap, and Alarm states. TON is called every scan and reset when not Active. `StartEdge` is accepted only after the command input has returned to FALSE. `Gap` prevents consecutive calls in the ending scan. On error, the alarm is reset only through `Ack` when the axis is stationary, no longer Active, the command has been released, and AxError is FALSE.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-StopOK FALSE, Enable FALSE, AxError TRUE hoặc Alarm TRUE hạ mọi Execute chuyển động trong scan. Không tự chạy lại sau lỗi. Đầu vào giới hạn TRUE khi chưa chạm. Hành trình cứng, dừng khẩn cấp và STO là mạch phần cứng riêng. Chức năng này chỉ mô phỏng, chưa import/build IDE hoặc kiểm thử máy thật. Mẫu Home bảo thủ chặn thao tác khi một trong hai giới hạn không OK, adapter phải xác nhận phương pháp tìm gốc tương ứng. Mẫu Move bắt buộc AxHomed và kiểm tra hướng tới mục tiêu theo vị trí thực; giới hạn mềm trên cả tọa độ mục tiêu và giá trị hợp lệ của cặp biên.
+StopOK FALSE, Enable FALSE, AxError TRUE, or Alarm TRUE lowers all motion Execute signals in the same scan. No automatic restart after an error. Limit inputs are TRUE when not reached. Hard travel limits, emergency stop, and STO are separate hardware circuits. This function is simulation only and has not been imported/built in the IDE or tested on a real machine. The conservative Home sample blocks operation when either limit is not OK. The adapter must confirm the corresponding homing method. The Move sample requires AxHomed and checks the direction to the target against the actual position, with soft limits applied to both the target coordinate and the valid range of the limit pair.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Đọc `vendor_motion.md` trong thư mục này. PLCopen `adac5d8d5f77` tr.29–35; Mitsubishi FX3U `42ccf0ec3a21` tr.550,556,562; FX5 `31932c6bc71b` tr.1018–1020,1057; Siemens S7-1200 `2858fe1bb0a9` tr.536–537; Veichi VC `8d9225e42bea` tr.240,243; VC5 `55c9c3ae219d` tr.47,63. Cần tra hướng phát xung, cờ busy/done/error và hành trình theo CPU, module, drive đúng mã trước khi tích hợp. Inovance cần manual motion – chưa có trong kho.
+Read `vendor_motion.md` in this directory. PLCopen `adac5d8d5f77` pp.29–35; Mitsubishi FX3U `42ccf0ec3a21` pp.550,556,562; FX5 `31932c6bc71b` pp.1018–1020,1057; Siemens S7-1200 `2858fe1bb0a9` pp.536–537; Veichi VC `8d9225e42bea` pp.240,243; VC5 `55c9c3ae219d` pp.47,63. Check pulse-output direction, busy/done/error flags, and travel limits for the exact CPU, module, and drive before integration. Inovance requires a motion manual, which is not yet available in the repository.
 
-## File và sinh lại
+## Files and regeneration
 
-Sửa `program.ladder.json`, rồi chạy `python tools/ladder_ir.py validate 30_templates/G07_motion/axis_home_sequence/program.ladder.json` và `python tools/ladder_ir.py export 30_templates/G07_motion/axis_home_sequence/program.ladder.json --out 30_templates/G07_motion/axis_home_sequence`. Bốn file sinh là `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`; `vendor_motion.md` viết tay.
+Edit `program.ladder.json`, then run `python tools/ladder_ir.py validate 30_templates/G07_motion/axis_home_sequence/program.ladder.json` and `python tools/ladder_ir.py export 30_templates/G07_motion/axis_home_sequence/program.ladder.json --out 30_templates/G07_motion/axis_home_sequence`. The four generated files are `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`; `vendor_motion.md` is maintained manually.
 
-## Kiểm thử
+## Testing
 
-`python tools/evaluate_templates.py --group G07_motion --only axis_home_sequence --no-report` đối chiếu ST/IL scan 100 ms; `tools/evaluate_ladder_xml.ps1` kiểm XSD. Các trường hợp bình thường, ngắt Stop, lỗi, aborted, timeout, hành trình và phục hồi có trong `testcases.json`. Đánh giá chỉ ở mức `software_checked`.
+`python tools/evaluate_templates.py --group G07_motion --only axis_home_sequence --no-report` compares ST/IL at a 100 ms scan; `tools/evaluate_ladder_xml.ps1` checks the XSD. Normal, Stop interruption, error, aborted, timeout, travel-limit, and recovery cases are in `testcases.json`. Evaluation is at the `software_checked` level only.
 
-Kết quả S40: Ladder-IR VALID, export thành công; 8 ca kiểm thử, 7 bất biến (kiểm tra chung hai mẫu đạt 62 check); PLCopen XML XSD PASS 1/1; 5/5 đột biến logic bị phát hiện. Chưa thử import IDE hay phần cứng.
+S40 results: Ladder-IR VALID, export successful; 8 test cases, 7 invariants (the common checks for both samples passed 62 checks); PLCopen XML XSD PASS 1/1; all 5/5 logic mutations were detected. IDE import and hardware testing have not been performed.

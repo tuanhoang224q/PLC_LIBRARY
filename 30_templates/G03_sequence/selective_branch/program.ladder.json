@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "selective_branch",
-  "title": "Rẽ nhánh chọn lọc và hợp nhánh",
+  "title": "Selective branching and merging",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -299,7 +299,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Tạo cạnh lên từ bit nhớ scan trước.",
+      "comment": "Generate a rising edge from the previous scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -323,7 +323,7 @@
     },
     {
       "id": "r2",
-      "comment": "Cập nhật nhớ cạnh, kể cả khi dừng/lỗi.",
+      "comment": "Update edge memory, including during stop/fault.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -337,7 +337,7 @@
     },
     {
       "id": "r3",
-      "comment": "Tạo cạnh lên từ bit nhớ scan trước.",
+      "comment": "Generate a rising edge from the previous scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "ResetPulse",
@@ -361,7 +361,7 @@
     },
     {
       "id": "r4",
-      "comment": "Cập nhật nhớ cạnh, kể cả khi dừng/lỗi.",
+      "comment": "Update edge memory, including during stop/fault.",
       "action": {
         "kind": "coil",
         "target": "ResetPrev",
@@ -375,7 +375,7 @@
     },
     {
       "id": "r5",
-      "comment": "Khởi tạo Idle khi không có bước nào active.",
+      "comment": "Initialize Idle when no step is active.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -419,7 +419,7 @@
     },
     {
       "id": "r6",
-      "comment": "Xác nhận lỗi khi đã Idle và Start nhả.",
+      "comment": "Acknowledge the fault when Idle is active and Start is released.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -458,7 +458,7 @@
     },
     {
       "id": "r7",
-      "comment": "TON StartStep: 1000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "comment": "TON StartStep: 1000 ms; always call every scan to reset when IN FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StartTimer",
@@ -497,7 +497,7 @@
     },
     {
       "id": "r8",
-      "comment": "TON A1: 2000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "comment": "TON A1: 2000 ms; always call every scan to reset when IN FALSE.",
       "action": {
         "kind": "ton",
         "instance": "A1Timer",
@@ -536,7 +536,7 @@
     },
     {
       "id": "r9",
-      "comment": "TON A2: 2000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "comment": "TON A2: 2000 ms; always call every scan to reset when IN FALSE.",
       "action": {
         "kind": "ton",
         "instance": "A2Timer",
@@ -575,7 +575,7 @@
     },
     {
       "id": "r10",
-      "comment": "TON B1: 4000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "comment": "TON B1: 4000 ms; always call every scan to reset when IN FALSE.",
       "action": {
         "kind": "ton",
         "instance": "B1Timer",
@@ -614,7 +614,7 @@
     },
     {
       "id": "r11",
-      "comment": "TON Finish: 1000 ms; luôn gọi mỗi scan để reset khi IN FALSE.",
+      "comment": "TON Finish: 1000 ms; always call every scan to reset when IN FALSE.",
       "action": {
         "kind": "ton",
         "instance": "FinishTimer",
@@ -653,7 +653,7 @@
     },
     {
       "id": "r12",
-      "comment": "Lỗi ưu tiên sau reset; tự giữ đến cạnh Reset hợp lệ.",
+      "comment": "Fault takes priority after reset; latch until a valid Reset edge.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -667,7 +667,7 @@
     },
     {
       "id": "r13",
-      "comment": "Cho phép chuyển bước và đầu ra.",
+      "comment": "Enable step transitions and outputs.",
       "action": {
         "kind": "coil",
         "target": "Permit",
@@ -701,7 +701,7 @@
     },
     {
       "id": "r14",
-      "comment": "Huỷ chu trình khi dừng, lỗi hoặc Reset.",
+      "comment": "Abort the sequence on stop, fault or Reset.",
       "action": {
         "kind": "coil",
         "target": "Abort",
@@ -715,7 +715,7 @@
     },
     {
       "id": "r15",
-      "comment": "Chụp điều kiện Idle -> StartStep trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the Idle -> StartStep condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "GoStart",
@@ -744,7 +744,7 @@
     },
     {
       "id": "r16",
-      "comment": "Chụp điều kiện StartStep -> A1 trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the StartStep -> A1 condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "ChooseA",
@@ -783,7 +783,7 @@
     },
     {
       "id": "r17",
-      "comment": "Chụp điều kiện StartStep -> B1 trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the StartStep -> B1 condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "ChooseB",
@@ -822,7 +822,7 @@
     },
     {
       "id": "r18",
-      "comment": "Chụp điều kiện A1 -> A2 trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the A1 -> A2 condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "GoA2",
@@ -851,7 +851,7 @@
     },
     {
       "id": "r19",
-      "comment": "Chụp điều kiện A2 -> Finish trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the A2 -> Finish condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "AJoin",
@@ -880,7 +880,7 @@
     },
     {
       "id": "r20",
-      "comment": "Chụp điều kiện B1 -> Finish trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the B1 -> Finish condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "BJoin",
@@ -909,7 +909,7 @@
     },
     {
       "id": "r21",
-      "comment": "Chụp điều kiện Finish -> Idle trước khi ghi bất kỳ bước nào.",
+      "comment": "Capture the Finish -> Idle condition before writing any step.",
       "action": {
         "kind": "coil",
         "target": "GoIdle",
@@ -938,7 +938,7 @@
     },
     {
       "id": "r22",
-      "comment": "SET bước sau StartStep bằng GoStart.",
+      "comment": "SET the next step StartStep using GoStart.",
       "action": {
         "kind": "coil",
         "target": "StartStep",
@@ -952,7 +952,7 @@
     },
     {
       "id": "r23",
-      "comment": "RST bước trước Idle bằng cùng bit chuyển tiếp GoStart.",
+      "comment": "RST the previous step Idle using the same transition bit GoStart.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -966,7 +966,7 @@
     },
     {
       "id": "r24",
-      "comment": "SET bước sau A1 bằng ChooseA.",
+      "comment": "SET the next step A1 using ChooseA.",
       "action": {
         "kind": "coil",
         "target": "A1",
@@ -980,7 +980,7 @@
     },
     {
       "id": "r25",
-      "comment": "RST bước trước StartStep bằng cùng bit chuyển tiếp ChooseA.",
+      "comment": "RST the previous step StartStep using the same transition bit ChooseA.",
       "action": {
         "kind": "coil",
         "target": "StartStep",
@@ -994,7 +994,7 @@
     },
     {
       "id": "r26",
-      "comment": "SET bước sau B1 bằng ChooseB.",
+      "comment": "SET the next step B1 using ChooseB.",
       "action": {
         "kind": "coil",
         "target": "B1",
@@ -1008,7 +1008,7 @@
     },
     {
       "id": "r27",
-      "comment": "RST bước trước StartStep bằng cùng bit chuyển tiếp ChooseB.",
+      "comment": "RST the previous step StartStep using the same transition bit ChooseB.",
       "action": {
         "kind": "coil",
         "target": "StartStep",
@@ -1022,7 +1022,7 @@
     },
     {
       "id": "r28",
-      "comment": "SET bước sau A2 bằng GoA2.",
+      "comment": "SET the next step A2 using GoA2.",
       "action": {
         "kind": "coil",
         "target": "A2",
@@ -1036,7 +1036,7 @@
     },
     {
       "id": "r29",
-      "comment": "RST bước trước A1 bằng cùng bit chuyển tiếp GoA2.",
+      "comment": "RST the previous step A1 using the same transition bit GoA2.",
       "action": {
         "kind": "coil",
         "target": "A1",
@@ -1050,7 +1050,7 @@
     },
     {
       "id": "r30",
-      "comment": "SET bước sau Finish bằng AJoin.",
+      "comment": "SET the next step Finish using AJoin.",
       "action": {
         "kind": "coil",
         "target": "Finish",
@@ -1064,7 +1064,7 @@
     },
     {
       "id": "r31",
-      "comment": "RST bước trước A2 bằng cùng bit chuyển tiếp AJoin.",
+      "comment": "RST the previous step A2 using the same transition bit AJoin.",
       "action": {
         "kind": "coil",
         "target": "A2",
@@ -1078,7 +1078,7 @@
     },
     {
       "id": "r32",
-      "comment": "SET bước sau Finish bằng BJoin.",
+      "comment": "SET the next step Finish using BJoin.",
       "action": {
         "kind": "coil",
         "target": "Finish",
@@ -1092,7 +1092,7 @@
     },
     {
       "id": "r33",
-      "comment": "RST bước trước B1 bằng cùng bit chuyển tiếp BJoin.",
+      "comment": "RST the previous step B1 using the same transition bit BJoin.",
       "action": {
         "kind": "coil",
         "target": "B1",
@@ -1106,7 +1106,7 @@
     },
     {
       "id": "r34",
-      "comment": "SET bước sau Idle bằng GoIdle.",
+      "comment": "SET the next step Idle using GoIdle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1120,7 +1120,7 @@
     },
     {
       "id": "r35",
-      "comment": "RST bước trước Finish bằng cùng bit chuyển tiếp GoIdle.",
+      "comment": "RST the previous step Finish using the same transition bit GoIdle.",
       "action": {
         "kind": "coil",
         "target": "Finish",
@@ -1134,7 +1134,7 @@
     },
     {
       "id": "r36",
-      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "comment": "Stop/protection takes priority and clears the active step.",
       "action": {
         "kind": "coil",
         "target": "StartStep",
@@ -1148,7 +1148,7 @@
     },
     {
       "id": "r37",
-      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "comment": "Stop/protection takes priority and clears the active step.",
       "action": {
         "kind": "coil",
         "target": "A1",
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "r38",
-      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "comment": "Stop/protection takes priority and clears the active step.",
       "action": {
         "kind": "coil",
         "target": "A2",
@@ -1176,7 +1176,7 @@
     },
     {
       "id": "r39",
-      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "comment": "Stop/protection takes priority and clears the active step.",
       "action": {
         "kind": "coil",
         "target": "B1",
@@ -1190,7 +1190,7 @@
     },
     {
       "id": "r40",
-      "comment": "Dừng/bảo vệ ưu tiên, xoá bước đang chạy.",
+      "comment": "Stop/protection takes priority and clears the active step.",
       "action": {
         "kind": "coil",
         "target": "Finish",
@@ -1204,7 +1204,7 @@
     },
     {
       "id": "r41",
-      "comment": "Dừng/bảo vệ đưa về Idle trong cùng scan.",
+      "comment": "Stop/protection returns to Idle in the same scan.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1218,7 +1218,7 @@
     },
     {
       "id": "r42",
-      "comment": "Lệnh StartStep; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "comment": "StartStep instruction; interlock all other steps after all step transitions.",
       "action": {
         "kind": "coil",
         "target": "OutStart",
@@ -1267,7 +1267,7 @@
     },
     {
       "id": "r43",
-      "comment": "Lệnh A1; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "comment": "A1 instruction; interlock all other steps after all step transitions.",
       "action": {
         "kind": "coil",
         "target": "OutA1",
@@ -1316,7 +1316,7 @@
     },
     {
       "id": "r44",
-      "comment": "Lệnh A2; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "comment": "A2 instruction; interlock all other steps after all step transitions.",
       "action": {
         "kind": "coil",
         "target": "OutA2",
@@ -1365,7 +1365,7 @@
     },
     {
       "id": "r45",
-      "comment": "Lệnh B1; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "comment": "B1 instruction; interlock all other steps after all step transitions.",
       "action": {
         "kind": "coil",
         "target": "OutB1",
@@ -1414,7 +1414,7 @@
     },
     {
       "id": "r46",
-      "comment": "Lệnh Finish; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước.",
+      "comment": "Finish instruction; interlock all other steps after all step transitions.",
       "action": {
         "kind": "coil",
         "target": "OutFinish",
@@ -1463,7 +1463,7 @@
     },
     {
       "id": "r47",
-      "comment": "Đèn báo có bước làm việc active.",
+      "comment": "Indicator lamp showing that a step is active.",
       "action": {
         "kind": "coil",
         "target": "Running",
@@ -1516,71 +1516,71 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 97,
       "page_end": 97,
-      "note": "State relay S, STL và SFC."
+      "note": "State relays S, STL, and SFC."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer thường và cơ sở thời gian FX3U."
+      "note": "Standard timers and the FX3U time base."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 102,
       "page_end": 102,
-      "note": "Preset K và sai số timer theo scan."
+      "note": "K preset and timer scan-cycle error."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "SET/RST giữ và xoá bit theo thứ tự thực thi."
+      "note": "SET/RST bit retention and clearing in execution order."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 762,
       "page_end": 762,
-      "note": "Gán bước ban đầu S0-S9, bước sau và điều kiện chuyển."
+      "note": "Assignment of initial steps S0-S9, next steps, and transition conditions."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 766,
       "page_end": 766,
-      "note": "Khoá chéo trong chương trình và ngoài PLC; timer ở bước kề nhau."
+      "note": "Interlocking inside and outside the PLC program; timers in adjacent steps."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 773,
       "page_end": 774,
-      "note": "Selective branch và selective recombination khác nhánh song song."
+      "note": "Selective branch and selective recombination differ from parallel branching."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 790,
       "page_end": 791,
-      "note": "STL/RET, chuyển trạng thái và OUT cho jump/repeat."
+      "note": "STL/RET, state transitions, and OUT for jump/repeat."
     },
     {
       "doc_id": "51d7829ad405",
       "page_start": 7,
       "page_end": 7,
-      "note": "FX5 hỗ trợ SFC theo bước và điều kiện thực thi."
+      "note": "FX5 supports SFC steps and execution conditions."
     },
     {
       "doc_id": "fed04eaddbee",
       "page_start": 11,
       "page_end": 11,
-      "note": "GRAPH được hỗ trợ trên S7-1500, không trên S7-1200."
+      "note": "GRAPH is supported on S7-1500, but not on S7-1200."
     }
   ],
   "assumptions": [
-    "Thiết kế ứng dụng nội bộ cho học tập và sa bàn; software_checked, chưa IDE/PLC thật.",
-    "Cold start không lưu. Start TRUE khi cấp điện được coi là cạnh lên. Alarm không lưu qua mất điện.",
-    "StopOK/OverloadOK TRUE khi khoẻ. Stop, lỗi hoặc Reset đưa về Idle; giữ Start không tự chạy lại.",
-    "Reset chỉ xoá Alarm bằng cạnh lên khi đầu scan đã Idle, bảo vệ khoẻ và Start nhả; sau đó nhả Reset và nhấn Start mới.",
-    "Chụp tất cả chuyển tiếp trước SET/RST: tối đa một chuyển mỗi scan. One-hot kiểm tại cuối scan; SET bước sau rồi RST bước trước tạo chồng bit nội bộ tạm thời giữa hai rung, chưa cập nhật đầu ra.",
-    "Timer chạy trước chuyển tiếp nên bắt đầu ở scan sau scan vào bước. Q đạt sau P/100+1 lần gọi TRUE, scan mô hình 100 ms.",
-    "E-Stop là mạch an toàn cứng độc lập. Đầu ra có khoá chéo bằng các bit bước khác; tải loại trừ nhau cần khoá chéo cứng và thời gian nhả cơ khí phù hợp.",
-    "Start 1 s; A1/A2 mỗi bước 2 s; B1 4 s; Finish 1 s. Recipe chỉ đọc tại chuyển khỏi StartStep. Không có bước chờ cảm biến nên không thêm watchdog timer; OverloadOK tạo Alarm giữ."
+    "Internal application design for training and demonstration rigs; software_checked, not yet tested in an IDE/on an actual PLC.",
+    "Cold start does not retain data. Start TRUE at power-up is treated as a rising edge. Alarm is not retained through a power loss.",
+    "StopOK/OverloadOK are TRUE when healthy. Stop, a fault, or Reset returns to Idle; holding Start does not restart automatically.",
+    "Reset clears Alarm only on a rising edge when the scan begins in Idle, the protections are healthy, and Start is released; then release Reset and press Start again.",
+    "Capture all transitions before SET/RST: at most one transition per scan. One-hot is checked at the end of the scan; SET of the next step followed by RST of the previous step creates a temporary internal bit overlap between two rungs, before outputs are updated.",
+    "The timer runs before transitions, so it starts on the scan after entering the step. Q is reached after P/100+1 TRUE calls, with a 100 ms model scan.",
+    "E-Stop is an independent hardwired safety circuit. Outputs are interlocked by the other step bits; mutually exclusive loads require hardwired interlocking and a suitable mechanical release time.",
+    "Start 1 s; A1/A2 each run for 2 s; B1 runs for 4 s; Finish runs for 1 s. Read the recipe only on the transition out of StartStep. There is no sensor-wait step, so no watchdog timer is added; OverloadOK generates a latched Alarm."
   ]
 }

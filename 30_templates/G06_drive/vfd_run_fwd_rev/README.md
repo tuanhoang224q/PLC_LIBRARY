@@ -1,10 +1,10 @@
-# vfd_run_fwd_rev - GĐ 6.6 - S39 luồng A - analog_v1 - software_checked
+# vfd_run_fwd_rev - phase 6.6 - S39 flow A - analog_v1 - software_checked
 
-## Dùng cho
-Khởi động thuận/nghịch và dừng ưu tiên, đảo hướng có xác nhận tốc độ ≤0.5 Hz và TON 1 s. Mẫu học tập trên sa bàn và mô hình scan 100 ms.
+## Use cases
+Forward/reverse start and priority stop, with direction reversal allowed only after speed ≤0.5 Hz is confirmed and TON 1 s has elapsed. Training template for a test bench and a 100 ms scan model.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U minh họa |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | `Enable` | BOOL | input | `X000` |
 | `StopOK` | BOOL | input | `X001` |
@@ -39,26 +39,26 @@ Khởi động thuận/nghịch và dừng ưu tiên, đảo hướng có xác n
 | `SpeedScaled` | REAL | internal | `D6` |
 | `WaitZero` | TON | instance | `T0` |
 
-## Giao diện biến tần trừu tượng
-Input StartFwd/StartRev/StopPB/ResetPB là nút mô phỏng. SpeedHz REAL do HMI mô phỏng cung cấp. Mẫu điều khiển xuất `DrvRun`, `DrvRev`, `FreqRef` (INT, 0.01 Hz) và `FaultReset` (xung). Nhận `DrvRunning`, `DrvFault`, `FreqOut` (INT, 0.01 Hz), `CommOK` từ adapter. Không có giao dịch truyền thông trực tiếp trong Ladder-IR.
+## Abstract inverter interface
+StartFwd/StartRev/StopPB/ResetPB inputs are simulated buttons. REAL SpeedHz is supplied by the simulated HMI. The control template outputs `DrvRun`, `DrvRev`, `FreqRef` (INT, 0.01 Hz), and `FaultReset` (pulse). It receives `DrvRunning`, `DrvFault`, `FreqOut` (INT, 0.01 Hz), and `CommOK` from the adapter. No direct communication transaction is implemented in Ladder-IR.
 
-Hợp đồng driver: Req vận hành là **mức giữ liên tục** `DrvRun`/`DrvRev` và setpoint cập nhật mỗi scan; không dùng xung Done/Error tại tầng ứng dụng. `FaultReset` là **xung một scan** theo cạnh lên của nút reset. Adapter phải đệm giao dịch, đồng bộ hoá ảnh trạng thái ở đầu mỗi scan, cập nhật ít nhất mỗi 100 ms theo cấu hình sa bàn; quá hạn phải hạ `CommOK`. Các write tới VFD có thể mất nhiều scan, adapter phải sắp thứ tự stop → xác nhận dừng → đảo chiều. Status không được coi là mới khi CommOK FALSE. Không giả định một lệnh IVDR hoàn tất trong một scan. `DrvRunning` chỉ phản ánh trạng thái đã xác thực, không suy từ `DrvRun`.
+Driver contract: Operating Req is a **continuously held level** `DrvRun`/`DrvRev`, and the setpoint is updated every scan. Do not use Done/Error pulses at the application layer. `FaultReset` is a **one-scan pulse** on the reset button's rising edge. The adapter must buffer transactions, synchronize the status image at the start of each scan, and update at least every 100 ms according to the test-bench configuration. On timeout, it must deassert `CommOK`. Writes to the VFD may take multiple scans, so the adapter must sequence stop → stop confirmation → direction reversal. Status must not be treated as fresh when CommOK is FALSE. Do not assume an IVDR command completes in one scan. `DrvRunning` reflects only a validated status and must not be inferred from `DrvRun`.
 
 ## Logic theo rung
-Bắt cạnh Start để không chạy lại khi giữ nút qua lỗi. Chốt Pending khi yêu cầu hướng đối nghịch, bỏ Run hiện tại, chờ ZeroSpeed liên tục một giây rồi mới chốt hướng mới. Kẹp SpeedHz, nhân 100 và truncate để ra 0.01 Hz. FaultReset chỉ khi không chạy và còn liên lạc.
+Detect the Start edge to prevent restarting when the button is held through a fault. Latch Pending when an opposite-direction request is received, deassert the current Run, wait until ZeroSpeed remains true continuously for one second, and only then latch the new direction. Clamp SpeedHz, multiply by 100, and truncate to obtain 0.01 Hz. Allow FaultReset only when stopped and communication is available.
 
-## An toàn, giả định và giới hạn
-Hai lệnh Start đồng thời trong trạng thái nghỉ có thể tạo yêu cầu cạnh tranh; chương trình cần kiểm tra tình huống này qua invariants trước khi triển khai. StopOK TRUE khi khoẻ. Mất Enable/StopOK/CommOK hay DrvFault TRUE buộc bỏ run và huỷ yêu cầu đảo chiều, không tự khởi động lại khi hồi phục. Dừng khẩn cấp/STO là phần cứng độc lập ngoài mô hình. Cần adapter có watchdog độc lập với chu kỳ polling; cấp lệnh dừng VFD trên mất kết nối phải xác nhận với tích hợp thực tế. Các địa chỉ FX là gợi ý trong vùng D0–D6999/M0–M6999. REAL đầu vào hữu hạn, miền khuyến nghị −100..100 Hz, kẹp về 0..50 trước khi đổi sang INT; không sử dụng REAL EQ/NE. Cold start nonretentive.
+## Safety, assumptions and limitations
+Two simultaneous Start commands in the idle state can create competing requests. The program must check this case through invariants before deployment. StopOK is TRUE when healthy. Loss of Enable/StopOK/CommOK or DrvFault becoming TRUE must deassert Run and cancel the reversal request. Do not restart automatically after recovery. Emergency stop/STO is independent hardware outside this model. The adapter needs a watchdog independent of the polling cycle. Issuing a VFD stop command on connection loss must be validated with the actual integration. FX addresses are suggestions within the D0–D6999/M0–M6999 ranges. REAL inputs must be finite, with a recommended range of −100..100 Hz, and clamped to 0..50 before conversion to INT. Do not use REAL EQ/NE. Cold start is nonretentive.
 
-## Ánh xạ sang hãng thật
-Xem `vendor_drive.md` và nguồn `42ccf0ec3a21` tr.687–698, `59d55abddfe3` tr.349–353, `2858fe1bb0a9` tr.922–925, `e01b21f7169d` tr.580–581, `8d9225e42bea` tr.200–201, `40ed6fcc29a3` tr.39. Các bảng mã chạy/tần số của VFD cần kiểm theo model và tham số vận hành trước khi triển khai.
+## Vendor-specific mapping
+See `vendor_drive.md` and sources `42ccf0ec3a21` pp.687–698, `59d55abddfe3` pp.349–353, `2858fe1bb0a9` pp.922–925, `e01b21f7169d` pp.580–581, `8d9225e42bea` pp.200–201, and `40ed6fcc29a3` p.39. VFD run/frequency code tables must be checked against the model and operating parameters before deployment.
 
-## File và sinh lại
-`program.ladder.json` là nguồn chuẩn, `testcases.json` là kiểm thử. Chỉ sinh `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` bằng:
+## Files and regeneration
+`program.ladder.json` is the source of truth, and `testcases.json` contains the tests. Generate only `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` using:
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G06_drive/vfd_run_fwd_rev/program.ladder.json --out 30_templates/G06_drive/vfd_run_fwd_rev
 ```
 
-## Kiểm thử
-`python tools/evaluate_templates.py --group G06_drive --only vfd_run_fwd_rev --no-report`. Kiểm tra scan, bất biến, XSD và đột biến ghi trong `tracking/s39_review_sample.json`. `software_checked` chưa có build IDE hoặc thử PLC/biến tần thật.
+## Testing
+`python tools/evaluate_templates.py --group G06_drive --only vfd_run_fwd_rev --no-report`. Check scan behavior, invariants, XSD, and write mutations in `tracking/s39_review_sample.json`. `software_checked` has not been built in an IDE or tested on a real PLC/VFD.

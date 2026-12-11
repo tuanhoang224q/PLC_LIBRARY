@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "washing_machine",
-  "title": "Máy giặt đơn giản",
+  "title": "Simple washing machine",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -368,7 +368,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Khởi tạo Idle khi mọi bước đều OFF (cold start).",
+      "comment": "Initialize Idle when all steps are OFF (cold start).",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -427,7 +427,7 @@
     },
     {
       "id": "r2",
-      "comment": "Tạo cạnh Start bằng bit scan trước.",
+      "comment": "Generate the Start edge using the previous-scan bit.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -451,7 +451,7 @@
     },
     {
       "id": "r3",
-      "comment": "Nhớ Start kể cả khi Stop hoặc lỗi; giữ nút không tái khởi động.",
+      "comment": "Remember Start even during Stop or a fault. Holding the button does not restart the cycle.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -465,7 +465,7 @@
     },
     {
       "id": "r4",
-      "comment": "Ảnh chu trình đang chạy trước chuyển bước.",
+      "comment": "Snapshot of the running cycle before the step transition.",
       "action": {
         "kind": "coil",
         "target": "Active",
@@ -514,7 +514,7 @@
     },
     {
       "id": "r5",
-      "comment": "TON FillTimer: 30000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON FillTimer: 30000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "FillTimer",
@@ -558,7 +558,7 @@
     },
     {
       "id": "r6",
-      "comment": "TON FwdTimer: 5000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON FwdTimer: 5000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "FwdTimer",
@@ -602,7 +602,7 @@
     },
     {
       "id": "r7",
-      "comment": "TON PauseFwdTimer: 1000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON PauseFwdTimer: 1000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "PauseFwdTimer",
@@ -646,7 +646,7 @@
     },
     {
       "id": "r8",
-      "comment": "TON RevTimer: 5000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON RevTimer: 5000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "RevTimer",
@@ -690,7 +690,7 @@
     },
     {
       "id": "r9",
-      "comment": "TON PauseRevTimer: 1000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON PauseRevTimer: 1000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "PauseRevTimer",
@@ -734,7 +734,7 @@
     },
     {
       "id": "r10",
-      "comment": "TON DrainTimer: 30000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON DrainTimer: 30000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "DrainTimer",
@@ -778,7 +778,7 @@
     },
     {
       "id": "r11",
-      "comment": "TON SpinTimer: 10000 ms; luôn gọi để reset khi điều kiện mất.",
+      "comment": "TON SpinTimer: 10000 ms; always call to reset when the condition is lost.",
       "action": {
         "kind": "ton",
         "instance": "SpinTimer",
@@ -822,7 +822,7 @@
     },
     {
       "id": "r12",
-      "comment": "Lỗi ưu tiên Reset. Alarm tự giữ; chỉ xoá khi khoẻ, Reset và Start đã nhả.",
+      "comment": "Fault has priority over Reset. Alarm is latched. Clear it only when the system is healthy and Reset and Start have both been released.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -976,7 +976,7 @@
     },
     {
       "id": "r13",
-      "comment": "Dừng/bảo vệ/Reset huỷ chu trình, ưu tiên mọi chuyển bước.",
+      "comment": "Stop, protection, or Reset aborts the cycle and takes priority over all step transitions.",
       "action": {
         "kind": "coil",
         "target": "Abort",
@@ -1015,7 +1015,7 @@
     },
     {
       "id": "r14",
-      "comment": "Đếm một lần khi hết nghỉ sau nghịch; CTU K3, reset tại Idle/Abort.",
+      "comment": "Count once when the pause after reverse rotation ends; CTU K3, reset at Idle/Abort.",
       "action": {
         "kind": "ctu",
         "instance": "WashCount",
@@ -1059,7 +1059,7 @@
     },
     {
       "id": "r15",
-      "comment": "Chốt chuyển Idle → Fill; chưa ghi bước.",
+      "comment": "Latch the Idle → Fill transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "GoStart",
@@ -1088,7 +1088,7 @@
     },
     {
       "id": "r16",
-      "comment": "Chốt chuyển Fill → WashFwd; chưa ghi bước.",
+      "comment": "Latch the Fill → WashFwd transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go0",
@@ -1117,7 +1117,7 @@
     },
     {
       "id": "r17",
-      "comment": "Chốt chuyển WashFwd → PauseFwd; chưa ghi bước.",
+      "comment": "Latch the WashFwd → PauseFwd transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go1",
@@ -1146,7 +1146,7 @@
     },
     {
       "id": "r18",
-      "comment": "Chốt chuyển PauseFwd → WashRev; chưa ghi bước.",
+      "comment": "Latch the PauseFwd → WashRev transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go2",
@@ -1175,7 +1175,7 @@
     },
     {
       "id": "r19",
-      "comment": "Chốt chuyển WashRev → PauseRev; chưa ghi bước.",
+      "comment": "Latch the WashRev → PauseRev transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go3",
@@ -1204,7 +1204,7 @@
     },
     {
       "id": "r20",
-      "comment": "Chốt chuyển PauseRev → WashFwd; chưa ghi bước.",
+      "comment": "Latch the PauseRev → WashFwd transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go4",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "r21",
-      "comment": "Chốt chuyển PauseRev → Drain; chưa ghi bước.",
+      "comment": "Latch the PauseRev → Drain transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go5",
@@ -1282,7 +1282,7 @@
     },
     {
       "id": "r22",
-      "comment": "Chốt chuyển Drain → Spinning; chưa ghi bước.",
+      "comment": "Latch the Drain → Spinning transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go6",
@@ -1311,7 +1311,7 @@
     },
     {
       "id": "r23",
-      "comment": "Chốt chuyển Spinning → Complete; chưa ghi bước.",
+      "comment": "Latch the Spinning → Complete transition; do not write the step yet.",
       "action": {
         "kind": "coil",
         "target": "Go7",
@@ -1340,7 +1340,7 @@
     },
     {
       "id": "r24",
-      "comment": "SET bước sau Fill khi GoStart.",
+      "comment": "SET the next step Fill when GoStart is active.",
       "action": {
         "kind": "coil",
         "target": "Fill",
@@ -1354,7 +1354,7 @@
     },
     {
       "id": "r25",
-      "comment": "RST bước trước Idle bằng cùng xung đã chốt.",
+      "comment": "RST the previous Idle step using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1368,7 +1368,7 @@
     },
     {
       "id": "r26",
-      "comment": "SET bước sau WashFwd khi Go0.",
+      "comment": "SET the next step WashFwd when Go0 is active.",
       "action": {
         "kind": "coil",
         "target": "WashFwd",
@@ -1382,7 +1382,7 @@
     },
     {
       "id": "r27",
-      "comment": "RST bước trước Fill bằng cùng xung đã chốt.",
+      "comment": "RST the previous step Fill using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "Fill",
@@ -1396,7 +1396,7 @@
     },
     {
       "id": "r28",
-      "comment": "SET bước sau PauseFwd khi Go1.",
+      "comment": "SET the next step PauseFwd when Go1 is active.",
       "action": {
         "kind": "coil",
         "target": "PauseFwd",
@@ -1410,7 +1410,7 @@
     },
     {
       "id": "r29",
-      "comment": "RST bước trước WashFwd bằng cùng xung đã chốt.",
+      "comment": "RST the previous step WashFwd using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "WashFwd",
@@ -1424,7 +1424,7 @@
     },
     {
       "id": "r30",
-      "comment": "SET bước sau WashRev khi Go2.",
+      "comment": "SET the next step WashRev when Go2 is active.",
       "action": {
         "kind": "coil",
         "target": "WashRev",
@@ -1438,7 +1438,7 @@
     },
     {
       "id": "r31",
-      "comment": "RST bước trước PauseFwd bằng cùng xung đã chốt.",
+      "comment": "RST the previous step PauseFwd using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "PauseFwd",
@@ -1452,7 +1452,7 @@
     },
     {
       "id": "r32",
-      "comment": "SET bước sau PauseRev khi Go3.",
+      "comment": "SET the next step PauseRev when Go3 is active.",
       "action": {
         "kind": "coil",
         "target": "PauseRev",
@@ -1466,7 +1466,7 @@
     },
     {
       "id": "r33",
-      "comment": "RST bước trước WashRev bằng cùng xung đã chốt.",
+      "comment": "RST the previous step WashRev using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "WashRev",
@@ -1480,7 +1480,7 @@
     },
     {
       "id": "r34",
-      "comment": "SET bước sau WashFwd khi Go4.",
+      "comment": "SET the next step WashFwd when Go4 is active.",
       "action": {
         "kind": "coil",
         "target": "WashFwd",
@@ -1494,7 +1494,7 @@
     },
     {
       "id": "r35",
-      "comment": "RST bước trước PauseRev bằng cùng xung đã chốt.",
+      "comment": "RST the previous step PauseRev using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "PauseRev",
@@ -1508,7 +1508,7 @@
     },
     {
       "id": "r36",
-      "comment": "SET bước sau Drain khi Go5.",
+      "comment": "SET the next step Drain when Go5 is active.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -1522,7 +1522,7 @@
     },
     {
       "id": "r37",
-      "comment": "RST bước trước PauseRev bằng cùng xung đã chốt.",
+      "comment": "RST the previous step PauseRev using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "PauseRev",
@@ -1536,7 +1536,7 @@
     },
     {
       "id": "r38",
-      "comment": "SET bước sau Spinning khi Go6.",
+      "comment": "SET the next step Spinning when Go6 is active.",
       "action": {
         "kind": "coil",
         "target": "Spinning",
@@ -1550,7 +1550,7 @@
     },
     {
       "id": "r39",
-      "comment": "RST bước trước Drain bằng cùng xung đã chốt.",
+      "comment": "RST the previous step Drain using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -1564,7 +1564,7 @@
     },
     {
       "id": "r40",
-      "comment": "SET bước sau Complete khi Go7.",
+      "comment": "SET the next step Complete when Go7 is active.",
       "action": {
         "kind": "coil",
         "target": "Complete",
@@ -1578,7 +1578,7 @@
     },
     {
       "id": "r41",
-      "comment": "RST bước trước Spinning bằng cùng xung đã chốt.",
+      "comment": "RST the previous step Spinning using the same latched pulse.",
       "action": {
         "kind": "coil",
         "target": "Spinning",
@@ -1592,7 +1592,7 @@
     },
     {
       "id": "r42",
-      "comment": "Abort thắng chuyển bước: Idle về ON.",
+      "comment": "Abort overrides step transitions. Set Idle ON.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1606,7 +1606,7 @@
     },
     {
       "id": "r43",
-      "comment": "Abort thắng chuyển bước: Fill về OFF.",
+      "comment": "Abort overrides step transitions: Fill goes OFF.",
       "action": {
         "kind": "coil",
         "target": "Fill",
@@ -1620,7 +1620,7 @@
     },
     {
       "id": "r44",
-      "comment": "Abort thắng chuyển bước: WashFwd về OFF.",
+      "comment": "Abort overrides step transitions: WashFwd goes OFF.",
       "action": {
         "kind": "coil",
         "target": "WashFwd",
@@ -1634,7 +1634,7 @@
     },
     {
       "id": "r45",
-      "comment": "Abort thắng chuyển bước: PauseFwd về OFF.",
+      "comment": "Abort overrides step transitions: PauseFwd goes OFF.",
       "action": {
         "kind": "coil",
         "target": "PauseFwd",
@@ -1648,7 +1648,7 @@
     },
     {
       "id": "r46",
-      "comment": "Abort thắng chuyển bước: WashRev về OFF.",
+      "comment": "Abort overrides step transitions: WashRev goes OFF.",
       "action": {
         "kind": "coil",
         "target": "WashRev",
@@ -1662,7 +1662,7 @@
     },
     {
       "id": "r47",
-      "comment": "Abort thắng chuyển bước: PauseRev về OFF.",
+      "comment": "Abort takes priority over the step transition: PauseRev goes OFF.",
       "action": {
         "kind": "coil",
         "target": "PauseRev",
@@ -1676,7 +1676,7 @@
     },
     {
       "id": "r48",
-      "comment": "Abort thắng chuyển bước: Drain về OFF.",
+      "comment": "Abort takes priority over the step transition: Drain goes OFF.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -1690,7 +1690,7 @@
     },
     {
       "id": "r49",
-      "comment": "Abort thắng chuyển bước: Spinning về OFF.",
+      "comment": "Abort takes priority over the step transition: Spinning goes OFF.",
       "action": {
         "kind": "coil",
         "target": "Spinning",
@@ -1704,7 +1704,7 @@
     },
     {
       "id": "r50",
-      "comment": "Abort thắng chuyển bước: Complete về OFF.",
+      "comment": "Abort takes priority over step transition: Complete OFF.",
       "action": {
         "kind": "coil",
         "target": "Complete",
@@ -1718,7 +1718,7 @@
     },
     {
       "id": "r51",
-      "comment": "Giải mã đầu ra FillValve sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the FillValve output after the transition, with permissive and interlock as required.",
       "action": {
         "kind": "coil",
         "target": "FillValve",
@@ -1752,7 +1752,7 @@
     },
     {
       "id": "r52",
-      "comment": "Giải mã đầu ra DrainValve sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the DrainValve output after the transition, with permissive and interlock as required.",
       "action": {
         "kind": "coil",
         "target": "DrainValve",
@@ -1786,7 +1786,7 @@
     },
     {
       "id": "r53",
-      "comment": "Giải mã đầu ra MotorFwd sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the MotorFwd output after the transition, with permissive and interlock as required.",
       "action": {
         "kind": "coil",
         "target": "MotorFwd",
@@ -1820,7 +1820,7 @@
     },
     {
       "id": "r54",
-      "comment": "Giải mã đầu ra MotorRev sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the MotorRev output after the transition, with permissive and interlock as required.",
       "action": {
         "kind": "coil",
         "target": "MotorRev",
@@ -1854,7 +1854,7 @@
     },
     {
       "id": "r55",
-      "comment": "Giải mã đầu ra Spin sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the Spin output after the transition, with permissive and interlock as required.",
       "action": {
         "kind": "coil",
         "target": "Spin",
@@ -1898,7 +1898,7 @@
     },
     {
       "id": "r56",
-      "comment": "Giải mã đầu ra DoorLock sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the DoorLock output after the transition, with permissive and interlock as required.",
       "action": {
         "kind": "coil",
         "target": "DoorLock",
@@ -1927,7 +1927,7 @@
     },
     {
       "id": "r57",
-      "comment": "Giải mã đầu ra Done sau chuyển bước, có cho phép và khoá chéo khi cần.",
+      "comment": "Decode the Done output after the step transition, with enable conditions and interlocks as required.",
       "action": {
         "kind": "coil",
         "target": "Done",
@@ -1955,58 +1955,58 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 97,
       "page_end": 98,
-      "note": "State relay S, bước đầu và chuyển bước."
+      "note": "State relays S, initial step, and step transitions."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer thường và cơ sở thời gian FX3U."
+      "note": "Standard timers and the FX3U time base."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "SET/RST, counter C0 đếm cạnh và bão hoà preset."
+      "note": "SET/RST, counter C0 edge counting, and preset saturation."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 762,
       "page_end": 765,
-      "note": "Gán state/transition, khởi tạo S0, STL và RET."
+      "note": "State/transition assignment, S0 initialization, STL, and RET."
     },
     {
       "doc_id": "51d7829ad405",
       "page_start": 7,
       "page_end": 7,
-      "note": "FX5 hỗ trợ ngôn ngữ SFC."
+      "note": "FX5 supports the SFC language."
     },
     {
       "doc_id": "fed04eaddbee",
       "page_start": 11,
       "page_end": 11,
-      "note": "GRAPH trên S7-1500; không có trên S7-1200."
+      "note": "GRAPH on S7-1500; unavailable on S7-1200."
     },
     {
       "doc_id": "63b123cc9026",
       "page_start": 4,
       "page_end": 4,
-      "note": "IEC: chương trình và FB có thể chứa phần tử SFC; không phải tài liệu API CODESYS."
+      "note": "IEC: programs and FBs can contain SFC elements; this is not CODESYS API documentation."
     }
   ],
   "assumptions": [
-    "Thiết kế logic ứng dụng nội bộ cho học tập/sa bàn và điểm khởi đầu kỹ thuật; software_checked, chưa IDE/PLC thật.",
-    "StopOK/OverloadOK TRUE khi khoẻ; Stop ưu tiên Start. Reset huỷ chu trình. Alarm cần Reset khi khoẻ và Start đã nhả, sau đó cạnh Start mới.",
-    "Cold start không lưu, mọi BOOL FALSE; rung đầu tạo Idle. Start đang TRUE lúc cấp nguồn được xem là cạnh lên. Không phục hồi bước sau mất điện.",
-    "One-hot kiểm ở cuối scan; cặp SET bước sau/RST bước trước có khoảng trung gian hai bit ON trong nội bộ scan. Không task/ngắt khác đọc vùng bước.",
-    "Mỗi chuyển tiếp chốt trước SET/RST, tối đa một chuyển tiếp/scan. Timer đọc bước đầu scan, đầu ra đọc bước cuối scan: mỗi pha timer kéo dài preset + 1 scan (100 ms) tính từ lúc vào bước.",
-    "Timer preset cố định; mô hình 100 ms, lần TRUE đầu tiên ET=0. Không dùng ET/CV, số học, so sánh, cạnh chuyên dụng hoặc STL trong IR.",
-    "Địa chỉ FX3U chỉ minh hoạ, X/Y bát phân. Cấu hình M/T/C không lưu; ánh xạ I/O và kiểm chứng trên CPU đích trước sử dụng.",
-    "E-Stop là mạch an toàn cứng độc lập. Liên động điện/cơ cứng cho contactor đảo chiều và van loại trừ nhau; phần mềm không phát hiện contactor hàn dính.",
-    "Cấp/xả timeout 30 s (giả định sa bàn). Cảm biến tới đúng scan timeout thắng timeout; hai cảm biến Full/Empty cùng TRUE báo lỗi.",
-    "Quay thuận 5 s, nghỉ 1 s, nghịch 5 s, nghỉ 1 s; CTU đếm sau nghỉ nghịch, đủ 3 vòng mới xả. Vắt 10 s; mất LevelEmpty khi vắt báo lỗi.",
-    "Mở cửa trong chu trình ngắt mọi tải và giữ Alarm; mở cửa tại Done xoá Done về Idle. DoorLock chỉ là lệnh, không có phản hồi khoá hay xác nhận tốc độ bằng 0.",
-    "Theo quy ước Stop về Idle, DoorLock tắt cả khi dừng/lỗi. Máy thật cần bộ khoá cửa an toàn giữ tới hết quán tính và mức nước an toàn; không dùng mẫu này làm chức năng an toàn cửa.",
-    "Done giữ tới mở cửa/Reset; Stop hoặc mất bảo vệ cũng xoá Done. Không có gia nhiệt, cân bằng tải, kiểm tốc độ hay xả tự động sau lỗi."
+    "Internal application logic design for learning/trainer use and as a technical starting point; software_checked, not yet tested on an actual IDE/PLC.",
+    "StopOK/OverloadOK are TRUE when healthy; Stop has priority over Start. Reset cancels the cycle. Alarm can be reset when healthy and Start is released, then a new Start edge is required.",
+    "Cold start is non-retentive, with all BOOL values FALSE; the first rung creates Idle. Start already TRUE at power-up is treated as a rising edge. Do not restore the step after power loss.",
+    "One-hot is checked at the end of the scan; the SET next step/RST previous step pair has an intermediate interval with two bits ON within the scan. No other task/interrupt reads the step area.",
+    "Each transition is latched before SET/RST, with a maximum of one transition per scan. The timer reads the step at the start of the scan, and outputs read the step at the end of the scan: each phase timer lasts preset + 1 scan (100 ms) from step entry.",
+    "Timer preset is fixed; 100 ms model, first TRUE occurrence has ET=0. ET/CV, arithmetic, comparisons, dedicated edge instructions, or STL are not used in the IR.",
+    "FX3U addresses are illustrative only, with X/Y in octal. M/T/C configuration is non-retentive; map I/O and verify on the target CPU before use.",
+    "E-Stop is an independent hardwired safety circuit. Hardwired electrical/mechanical interlocks are provided for reversing contactors and mutually exclusive valves; the software does not detect welded contactors.",
+    "Fill/drain timeout 30 s (test-bench assumption). A sensor reaching its target on the timeout scan takes priority over the timeout. Full and Empty both TRUE indicate a fault.",
+    "Forward rotation 5 s, rest 1 s, reverse rotation 5 s, rest 1 s. CTU counts after the reverse rest, and draining starts only after 3 cycles. Spin for 10 s. Loss of LevelEmpty during spinning indicates a fault.",
+    "Opening the door during a cycle de-energizes all loads and holds Alarm. Opening the door at Done clears Done and returns to Idle. DoorLock is command-only, with no lock feedback or 0-speed confirmation.",
+    "By convention, Stop returns to Idle, and DoorLock is OFF during stop/fault. A real machine requires a safety door lock that remains engaged until inertia has dissipated and the water level is safe. Do not use this example as a door safety function.",
+    "Done remains set until the door is opened/Reset. Stop or loss of protection also clears Done. No heating, load balancing, speed monitoring, or automatic draining after a fault."
   ]
 }

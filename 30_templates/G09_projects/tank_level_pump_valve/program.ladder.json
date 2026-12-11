@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "tank_level_pump_valve",
-  "title": "Điều khiển mức bồn, bơm cấp và van xả",
+  "title": "Tank Level, Fill Pump and Drain Valve Control",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -358,7 +358,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Cạnh lên Reset.",
+      "comment": "Reset rising edge.",
       "action": {
         "kind": "coil",
         "target": "ResetRise",
@@ -382,7 +382,7 @@
     },
     {
       "id": "r2",
-      "comment": "Lưu ảnh nút Reset.",
+      "comment": "Store the Reset button image.",
       "action": {
         "kind": "coil",
         "target": "PrevReset",
@@ -396,7 +396,7 @@
     },
     {
       "id": "r3",
-      "comment": "Kiểm tra thứ tự mức.",
+      "comment": "Check level sequence.",
       "action": {
         "kind": "coil",
         "target": "SensorInvalid",
@@ -455,7 +455,7 @@
     },
     {
       "id": "r4",
-      "comment": "Điều kiện bảo vệ hiện tại.",
+      "comment": "Current protection conditions.",
       "action": {
         "kind": "coil",
         "target": "Healthy",
@@ -494,7 +494,7 @@
     },
     {
       "id": "r5",
-      "comment": "Chỉ nhận reset mới khi khoẻ và nút tay đã nhả.",
+      "comment": "Accept a new reset only when healthy and manual buttons are released.",
       "action": {
         "kind": "coil",
         "target": "ResetOK",
@@ -528,7 +528,7 @@
     },
     {
       "id": "r6",
-      "comment": "Dùng MasterEnable scan trước; dừng ưu tiên.",
+      "comment": "Use MasterEnable from the previous scan; stop takes priority.",
       "action": {
         "kind": "coil",
         "target": "Permit",
@@ -557,7 +557,7 @@
     },
     {
       "id": "r7",
-      "comment": "Vào Manual phải nhả cả hai nút.",
+      "comment": "Both buttons must be released when entering Manual.",
       "action": {
         "kind": "coil",
         "target": "ManualReady",
@@ -606,7 +606,7 @@
     },
     {
       "id": "r8",
-      "comment": "Trễ hai ngưỡng Low/High.",
+      "comment": "Low/High threshold hysteresis.",
       "action": {
         "kind": "coil",
         "target": "AutoDemand",
@@ -650,7 +650,7 @@
     },
     {
       "id": "r9",
-      "comment": "Yêu cầu nạp, khoá ảnh van xả scan trước.",
+      "comment": "Fill request, interlocked by the previous scan drain valve image.",
       "action": {
         "kind": "coil",
         "target": "FillRequest",
@@ -704,7 +704,7 @@
     },
     {
       "id": "r10",
-      "comment": "Yêu cầu xả, dừng khi cạn; khoá ảnh bơm scan trước.",
+      "comment": "Drain request, stop when empty; interlocked by the previous scan pump image.",
       "action": {
         "kind": "coil",
         "target": "DrainRequest",
@@ -743,7 +743,7 @@
     },
     {
       "id": "r11",
-      "comment": "Giám sát yêu cầu nạp liên tục 120 s.",
+      "comment": "Monitor continuous fill request for 120 s.",
       "action": {
         "kind": "ton",
         "instance": "FillTimer",
@@ -757,7 +757,7 @@
     },
     {
       "id": "r12",
-      "comment": "Giám sát yêu cầu xả liên tục 180 s.",
+      "comment": "Monitor continuous drain request for 180 s.",
       "action": {
         "kind": "ton",
         "instance": "DrainTimer",
@@ -771,7 +771,7 @@
     },
     {
       "id": "r13",
-      "comment": "Tràn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "comment": "Overflow: latch, active cause takes priority.",
       "action": {
         "kind": "coil",
         "target": "FaultOverflow",
@@ -805,7 +805,7 @@
     },
     {
       "id": "r14",
-      "comment": "Thiếu nước nguồn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "comment": "Low source water: latch, active cause takes priority.",
       "action": {
         "kind": "coil",
         "target": "FaultDryRun",
@@ -839,7 +839,7 @@
     },
     {
       "id": "r15",
-      "comment": "Mức mâu thuẫn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "comment": "Inconsistent levels: latch, active cause takes priority.",
       "action": {
         "kind": "coil",
         "target": "FaultSensor",
@@ -873,7 +873,7 @@
     },
     {
       "id": "r16",
-      "comment": "Quá tải: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "comment": "Overload: latch, active cause takes priority.",
       "action": {
         "kind": "coil",
         "target": "FaultOverload",
@@ -907,7 +907,7 @@
     },
     {
       "id": "r17",
-      "comment": "Nạp quá hạn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "comment": "Fill timeout: latch, active cause takes priority.",
       "action": {
         "kind": "coil",
         "target": "FaultFillTimeout",
@@ -941,7 +941,7 @@
     },
     {
       "id": "r18",
-      "comment": "Xả quá hạn: tự giữ, nguyên nhân hiện hữu ưu tiên.",
+      "comment": "Drain timeout: latch, active cause takes priority.",
       "action": {
         "kind": "coil",
         "target": "FaultDrainTimeout",
@@ -975,7 +975,7 @@
     },
     {
       "id": "r19",
-      "comment": "Tổng hợp lỗi.",
+      "comment": "Combine faults.",
       "action": {
         "kind": "coil",
         "target": "FaultAny",
@@ -1019,7 +1019,7 @@
     },
     {
       "id": "r20",
-      "comment": "MCR phần mềm, chỉ phục hồi bằng cạnh Reset hợp lệ.",
+      "comment": "Software MCR, restore only on a valid Reset edge.",
       "action": {
         "kind": "coil",
         "target": "MasterEnable",
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "r21",
-      "comment": "Lệnh bơm cấp.",
+      "comment": "Fill pump command.",
       "action": {
         "kind": "coil",
         "target": "PumpCmd",
@@ -1087,7 +1087,7 @@
     },
     {
       "id": "r22",
-      "comment": "Van cấp theo bơm.",
+      "comment": "Fill valve follows the pump.",
       "action": {
         "kind": "coil",
         "target": "FillValve",
@@ -1101,7 +1101,7 @@
     },
     {
       "id": "r23",
-      "comment": "Van xả, khoá chéo với bơm.",
+      "comment": "Drain valve, interlocked with the pump.",
       "action": {
         "kind": "coil",
         "target": "DrainValve",
@@ -1130,7 +1130,7 @@
     },
     {
       "id": "r24",
-      "comment": "Đèn bơm.",
+      "comment": "Pump indicator.",
       "action": {
         "kind": "coil",
         "target": "RunLamp",
@@ -1144,7 +1144,7 @@
     },
     {
       "id": "r25",
-      "comment": "Đèn báo lỗi hoặc dừng khẩn.",
+      "comment": "Fault or emergency stop indicator.",
       "action": {
         "kind": "coil",
         "target": "AlarmLamp",
@@ -1168,7 +1168,7 @@
     },
     {
       "id": "r26",
-      "comment": "Đèn xả.",
+      "comment": "Drain indicator.",
       "action": {
         "kind": "coil",
         "target": "DrainLamp",
@@ -1182,7 +1182,7 @@
     },
     {
       "id": "r27",
-      "comment": "Trạng thái Auto.",
+      "comment": "Auto status.",
       "action": {
         "kind": "coil",
         "target": "AutoMode",
@@ -1206,7 +1206,7 @@
     },
     {
       "id": "r28",
-      "comment": "Trạng thái Manual.",
+      "comment": "Manual status.",
       "action": {
         "kind": "coil",
         "target": "ManualMode",
@@ -1230,7 +1230,7 @@
     },
     {
       "id": "r29",
-      "comment": "Trạng thái nạp.",
+      "comment": "Filling status.",
       "action": {
         "kind": "coil",
         "target": "FillActive",
@@ -1244,7 +1244,7 @@
     },
     {
       "id": "r30",
-      "comment": "Trạng thái xả.",
+      "comment": "Draining status.",
       "action": {
         "kind": "coil",
         "target": "DrainActive",
@@ -1258,7 +1258,7 @@
     },
     {
       "id": "r31",
-      "comment": "Bồn nhận cạn.",
+      "comment": "Receiving tank empty.",
       "action": {
         "kind": "coil",
         "target": "TankEmpty",
@@ -1272,7 +1272,7 @@
     },
     {
       "id": "r32",
-      "comment": "Bồn nhận đầy.",
+      "comment": "Receiving tank full.",
       "action": {
         "kind": "coil",
         "target": "TankFull",
@@ -1290,19 +1290,19 @@
       "doc_id": "f68fdb80e0e9",
       "page_start": 1,
       "page_end": 2,
-      "note": "Bảng I/O và chức năng dự án gốc."
+      "note": "Original project I/O and function table."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 90,
       "page_end": 103,
-      "note": "Vùng X/Y/M/T và timer FX3U."
+      "note": "FX3U X/Y/M/T areas and timers."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 185,
       "page_end": 193,
-      "note": "Tiếp điểm và OUT."
+      "note": "Contacts and OUT."
     },
     {
       "doc_id": "42ccf0ec3a21",
@@ -1314,13 +1314,13 @@
       "doc_id": "31932c6bc71b",
       "page_start": 54,
       "page_end": 55,
-      "note": "Tiếp điểm, OUT và OUT T FX5U."
+      "note": "FX5U contacts, OUT and OUT T."
     },
     {
       "doc_id": "2858fe1bb0a9",
       "page_start": 81,
       "page_end": 95,
-      "note": "Vùng nhớ Siemens."
+      "note": "Siemens memory areas."
     },
     {
       "doc_id": "2858fe1bb0a9",
@@ -1336,12 +1336,12 @@
     }
   ],
   "assumptions": [
-    "Sa bàn học tập; bảo vệ và khoá chéo cứng độc lập.",
-    "Bốn công tắc bồn nhận TRUE khi ngập; LowLow thấp nhất, HighHigh cao nhất.",
-    "SupplyLowOK là công tắc nguồn hút riêng, TRUE khi đủ nước; không dùng mức bồn nhận để suy ra chạy khô.",
-    "StopOK và OverloadOK TRUE khi khoẻ. Mọi trạng thái không lưu qua cold start.",
-    "Reset cạnh lên khi khoẻ, cả nút tay nhả; giữ Reset chặn lệnh tải. Auto có thể nạp khi nhả Reset.",
-    "Manual nhấn giữ, hai nút cùng bật thì dừng; chuyển nạp/xả có một scan không tải.",
-    "Giám sát lệnh liên tục, không có feedback thiết bị; 120 s nạp, 180 s xả."
+    "Training rig; independent hardwired protection and interlocks.",
+    "Four receiving tank switches are TRUE when submerged; LowLow is the lowest, HighHigh is the highest.",
+    "SupplyLowOK is a separate suction supply switch, TRUE when sufficient water is available; do not infer dry running from the receiving tank level.",
+    "StopOK and OverloadOK are TRUE when healthy. All states are non-retentive across a cold start.",
+    "Reset on a rising edge when healthy and both manual buttons are released; holding Reset inhibits load commands. Auto can fill when Reset is released.",
+    "Manual uses hold-to-run; stop if both buttons are active; allow one scan with no load when switching between filling and draining.",
+    "Monitor continuous commands, with no device feedback; 120 s filling, 180 s draining."
   ]
 }

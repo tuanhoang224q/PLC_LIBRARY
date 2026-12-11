@@ -1,19 +1,19 @@
 # Adapter motion cho axis_move_absolute_handshake
 
-Adapter gọi FB/lệnh hãng theo chu kỳ. Tầng ứng dụng chỉ giao tiếp qua `AxMoveAbsExec` và các status trừu tượng. DINT tọa độ dùng 0,01 mm, chuyển sang đơn vị trục thật tại biên adapter. Với PLCopen, Done/Error/CommandAborted giữ đến cạnh xuống Execute (`adac5d8d5f77` tr.19–20). Không gán cờ đặc biệt, địa chỉ xung hay tham số drive giả định.
+The adapter calls vendor FBs/commands cyclically. The application layer communicates only through `AxMoveAbsExec` and abstract status signals. DINT coordinates use 0,01 mm. Convert them to actual axis units at the adapter boundary. For PLCopen, Done/Error/CommandAborted are held until the falling edge of Execute (`adac5d8d5f77` pp.19–20). Do not assign assumed special flags, pulse addresses, or drive parameters.
 
 ## PLCopen / CODESYS SoftMotion
 
-| Trừu tượng | FB/chân |
+| Abstraction | FB/pins |
 |---|---|
 | `AxEnable`, `AxPowered` | `MC_Power.Enable`, `Status` |
 | `AxMoveAbsExec`, `AxDone`, `AxBusy` | `MC_MoveAbsolute.Execute`, `Done`, `Busy` |
 | `AxError`, `AxErrorId`, `AxAborted` | `MC_MoveAbsolute.Error`, `ErrorID`, `CommandAborted` |
-| `AxHomed`, `AxStandstill`, `AxActPos` | trạng thái trục do adapter đọc qua FB status/position |
-| `AxTargetPos`, `AxVelocity` | `MC_MoveAbsolute.Position`, `Velocity` nếu di chuyển tuyệt đối |
+| `AxHomed`, `AxStandstill`, `AxActPos` | Axis states read by the adapter through status/position FBs |
+| `AxTargetPos`, `AxVelocity` | `MC_MoveAbsolute.Position`, `Velocity` when moving in absolute mode |
 
 ```st
-(* Pseudo-ST của adapter, gọi mỗi scan, chọn FB theo loại mẫu. *)
+(* Adapter pseudo-ST, called every scan. Select the FB according to the sample type. *)
 Power(Axis := AxisRef, Enable := AxEnable);
 MC_MoveAbsoluteFB(Axis := AxisRef, Execute := AxMoveAbsExec);
 AxDone := MC_MoveAbsoluteFB.Done;
@@ -22,34 +22,34 @@ AxAborted := MC_MoveAbsoluteFB.CommandAborted;
 AxError := MC_MoveAbsoluteFB.Error;
 ```
 
-Với Home nối `Position := 0.0` theo hệ tọa độ ứng dụng, với MoveAbsolute nối `Position := DINT_TO_LREAL(AxTargetPos) / 100.0` và `Velocity := DINT_TO_LREAL(AxVelocity) / 100.0`; bổ sung gia tốc/giảm tốc phù hợp drive. `adac5d8d5f77` tr.29–30,35. CODESYS SM3_Basic 4.17 dùng `AXIS_REF_SM3` và LREAL, MC_Power cần `bRegulatorOn`/`bDriveStart`, đối chiếu `S09_PLCOPEN_SOFTMOTION.md`. Tên/chữ ký thư viện phải kiểm tra khi import.
+For Home, connect `Position := 0.0` in the application coordinate system. For MoveAbsolute, connect `Position := DINT_TO_LREAL(AxTargetPos) / 100.0` and `Velocity := DINT_TO_LREAL(AxVelocity) / 100.0`; add acceleration/deceleration appropriate for the drive. `adac5d8d5f77` pp.29–30,35. CODESYS SM3_Basic 4.17 uses `AXIS_REF_SM3` and LREAL. MC_Power requires `bRegulatorOn`/`bDriveStart`. Refer to `S09_PLCOPEN_SOFTMOTION.md`. Library names/signatures must be checked during import.
 
 ## Mitsubishi FX3U/FX5
 
-| Trừu tượng | Lệnh / phản hồi adapter |
+| Abstraction | Adapter command / response |
 |---|---|
-| `AxHomeExec` | FX3U `DSZR` (dog search) hoặc `ZRN` tìm gốc; FX5 `DSZR`/`DDSZR` |
-| `AxMoveAbsExec`, `AxTargetPos` | FX3U/FX5 `DRVA`, chuyển tọa độ sang số xung và tần số native |
-| `AxDone`, `AxBusy`, `AxError` | Adapter chốt trạng thái lệnh theo tài liệu CPU và module vị trí |
-| `LimitPosOK`, `LimitNegOK` | Điều kiện liên động ứng dụng, đồng thời giữ bảo vệ phần cứng riêng |
+| `AxHomeExec` | FX3U `DSZR` (dog search) or `ZRN` homing; FX5 `DSZR`/`DDSZR` |
+| `AxMoveAbsExec`, `AxTargetPos` | FX3U/FX5 `DRVA`, convert coordinates to native pulse count and frequency |
+| `AxDone`, `AxBusy`, `AxError` | Adapter latches command status according to the CPU and positioning module documentation |
+| `LimitPosOK`, `LimitNegOK` | Application interlock condition, while maintaining separate hardware protection |
 
 ```st
-(* Pseudo-code adapter FX; điều khiển lệnh phát xung theo đặc tả CPU. *)
+(* FX adapter pseudocode; control pulse-output commands according to CPU specifications. *)
 IF AxMoveAbsExec AND NOT NativeActive THEN NativeStart := TRUE; END_IF;
 IF NativeComplete THEN AxDone := TRUE; END_IF;
 IF NOT AxMoveAbsExec THEN AxDone := FALSE; END_IF;
 ```
 
-FX3U `42ccf0ec3a21` tr.550 (DSZR),556 (ZRN),562 (DRVA). FX5 `31932c6bc71b` tr.1018–1020 (DSZR),1057 (DRVA). Lệnh phát xung kích theo điều kiện rung khác Execute PLCopen. Tài liệu vị trí chi tiết/đặc tả cờ hoàn tất và đang phát xung cần xác nhận theo cấu hình thật; không suy đoán M8xxx/SM hay ngầm coi ENO là Done.
+FX3U `42ccf0ec3a21` pp.550 (DSZR),556 (ZRN),562 (DRVA). FX5 `31932c6bc71b` pp.1018–1020 (DSZR),1057 (DRVA). Pulse-output instructions are triggered by rung conditions, unlike PLCopen Execute. Detailed positioning documentation and specifications for completion and pulse-output-active flags must be confirmed for the actual configuration. Do not assume M8xxx/SM or implicitly treat ENO as Done.
 
 ## Siemens S7-1200
 
-| Trừu tượng | Technology object PTO |
+| Abstraction | PTO technology object |
 |---|---|
 | `AxEnable`, `AxPowered` | `MC_Power.Enable`, `Status` |
 | `AxMoveAbsExec` | `MC_MoveAbsolute.Execute` |
 | `AxDone`, `AxBusy`, `AxAborted`, `AxError`, `AxErrorId` | `Done`, `Busy`, `CommandAborted`, `Error`, `ErrorID` |
-| `AxTargetPos`, `AxVelocity` | `Position`, `Velocity` của `MC_MoveAbsolute` |
+| `AxTargetPos`, `AxVelocity` | `Position`, `Velocity` of `MC_MoveAbsolute` |
 
 ```scl
 "MC_MoveAbsolute_DB"(Axis := AxisTO, Execute := AxMoveAbsExec,
@@ -57,34 +57,34 @@ FX3U `42ccf0ec3a21` tr.550 (DSZR),556 (ZRN),562 (DRVA). FX5 `31932c6bc71b` tr.10
     CommandAborted => AxAborted, Error => AxError);
 ```
 
-Với `MC_Home` cần nối `Position` và `Mode`; với `MC_MoveAbsolute` cần nối `Position`, `Velocity`, `Direction` bằng tham số phù hợp. Nguồn `2858fe1bb0a9` tr.534 (Power),536 (Home),537 (MoveAbsolute). Adapter giữ trạng thái kết thúc theo Execute và chọn TO cấu hình đúng.
+For `MC_Home`, connect `Position` and `Mode`. For `MC_MoveAbsolute`, connect `Position`, `Velocity`, and `Direction` using suitable parameters. Source `2858fe1bb0a9` p.534 (Power), p.536 (Home), p.537 (MoveAbsolute). The adapter maintains the completion state according to Execute and selects the correctly configured TO.
 
 ## Veichi
 
-| Trừu tượng | VC basic / VC5 EtherCAT |
+| Abstraction | VC basic / VC5 EtherCAT |
 |---|---|
 | `AxHomeExec` | VC `ZRN`, VC5 `MC_Home` |
 | `AxMoveAbsExec` | VC `DRVA`, VC5 `MC_MoveAbsolute` |
-| `AxDone`, `AxError`, `AxAborted` | Adapter dịch trạng thái của VC/VC5 sang handshake giữ mức |
+| `AxDone`, `AxError`, `AxAborted` | Adapter maps VC/VC5 states to a level-held handshake |
 
 ```st
-(* Pseudo-ST – gọi khối VC5 mỗi scan và giữ output hoàn thành. *)
+(* Pseudo-ST - call the VC5 block every scan and hold the completion output. *)
 VC5MoveOrHome(Execute := AxMoveAbsExec);
 IF VC5MoveOrHome.Done THEN AxDone := TRUE; END_IF;
 IF NOT AxMoveAbsExec THEN AxDone := FALSE; END_IF;
 ```
 
-VC basic `8d9225e42bea` tr.240 (ZRN),243 (DRVA); VC5 `55c9c3ae219d` tr.47 (MC_Home),63 (mô tả MC_MoveAbsolute). `ZRN`/`DRVA` sử dụng tham số tần số xung và địa chỉ xuất xung phụ thuộc cấu hình. VC5 có đầu vào Execute cạnh lên. Kiểm tài liệu drive cụ thể trước khi ánh xạ ErrorID.
+VC basic `8d9225e42bea` p.240 (ZRN),243 (DRVA); VC5 `55c9c3ae219d` p.47 (MC_Home), p.63 (MC_MoveAbsolute description). `ZRN`/`DRVA` use pulse-frequency parameters and pulse-output addresses that depend on the configuration. VC5 has a rising-edge Execute input. Check the specific drive documentation before mapping ErrorID.
 
 ## Inovance
 
-| Trừu tượng | Cách nối |
+| Abstraction | Connection method |
 |---|---|
-| `AxMoveAbsExec` và các status | cần manual motion/servo Inovance – chưa có trong kho |
+| `AxMoveAbsExec` and status signals | Inovance motion/servo manual required - not available in the repository |
 
 ```st
-(* Giữ interface trục trừu tượng đến khi có manual chính xác. *)
+(* Keep the abstract axis interface until the exact manual is available. *)
 NativeExecute := AxMoveAbsExec;
 ```
 
-Không xác nhận lệnh, chân hoặc cờ cho Inovance khi thiếu tài liệu nguồn.
+Do not confirm commands, pins, or flags for Inovance without source documentation.

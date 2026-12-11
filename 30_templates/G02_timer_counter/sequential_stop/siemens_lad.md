@@ -1,59 +1,59 @@
-# Siemens LAD mapping — Dừng tuần tự ba động cơ băng tải để xả hàng
+# Siemens LAD mapping — Sequential stopping of three conveyor motors for material discharge
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (StartPB AND NOT StartPrev) → coil normal StartPulse.
+Condition (StartPB AND NOT StartPrev) → coil normal StartPulse.
 
 ## r2
 
-Điều kiện StartPB → coil normal StartPrev.
+Condition StartPB → coil normal StartPrev.
 
 ## r3
 
-Điều kiện (StopOK AND Overload1OK AND Overload2OK AND Overload3OK) → coil normal Healthy.
+Condition (StopOK AND Overload1OK AND Overload2OK AND Overload3OK) → coil normal Healthy.
 
 ## r4
 
-Điều kiện (Healthy AND Motor3 AND (StopReqPB OR Drain)) → coil normal Drain.
+Condition (Healthy AND Motor3 AND (StopReqPB OR Drain)) → coil normal Drain.
 
 ## r5
 
-Điều kiện (Healthy AND NOT StopReqPB AND NOT Drain AND (Run OR (StartPulse AND NOT Motor3))) → coil normal Run.
+Condition (Healthy AND NOT StopReqPB AND NOT Drain AND (Run OR (StartPulse AND NOT Motor3))) → coil normal Run.
 
 ## r6
 
-TON instance Stop2Timer: IN=Drain; PT=T#5000ms. Đọc Q ở network sau.
+TON instance Stop2Timer: IN=Drain; PT=T#5000ms. Read Q in a subsequent network.
 
 ## r7
 
-TON instance Stop3Timer: IN=(Drain AND Stop2Timer.Q); PT=T#5000ms. Đọc Q ở network sau.
+TON instance Stop3Timer: IN=(Drain AND Stop2Timer.Q); PT=T#5000ms. Read Q in a subsequent network.
 
 ## r8
 
-Điều kiện (Healthy AND (Run OR (Drain AND Motor3 AND NOT Stop3Timer.Q))) → coil normal Motor3.
+Condition (Healthy AND (Run OR (Drain AND Motor3 AND NOT Stop3Timer.Q))) → coil normal Motor3.
 
 ## r9
 
-TON instance Start2Timer: IN=(Run AND Motor3); PT=T#5000ms. Đọc Q ở network sau.
+TON instance Start2Timer: IN=(Run AND Motor3); PT=T#5000ms. Read Q in a subsequent network.
 
 ## r10
 
-Điều kiện (Healthy AND Motor3 AND ((Run AND Start2Timer.Q) OR (Drain AND Motor2 AND NOT Stop2Timer.Q))) → coil normal Motor2.
+Condition (Healthy AND Motor3 AND ((Run AND Start2Timer.Q) OR (Drain AND Motor2 AND NOT Stop2Timer.Q))) → coil normal Motor2.
 
 ## r11
 
-TON instance Start1Timer: IN=(Run AND Motor2); PT=T#5000ms. Đọc Q ở network sau.
+TON instance Start1Timer: IN=(Run AND Motor2); PT=T#5000ms. Read Q in a subsequent network.
 
 ## r12
 
-Điều kiện (Run AND Motor2 AND Start1Timer.Q) → coil normal Motor1.
+Condition (Run AND Motor2 AND Start1Timer.Q) → coil normal Motor1.

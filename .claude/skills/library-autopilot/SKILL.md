@@ -1,49 +1,50 @@
 ---
 name: library-autopilot
-description: Tự chạy các gói việc còn lại của dự án PLC_LIBRARY (GĐ 5 còn lại, 7.2, ablation/cắt tỉa chỉ dẫn, bảo trì) theo vòng lặp có kiểm soát. Dùng khi người dùng nói "chạy tiếp dự án", "làm gói tiếp theo", "autopilot", hoặc bắt đầu phiên Sxx mới.
+description: Run the remaining work packages of PLC_LIBRARY in a controlled loop. Use when the user says continue the project, next package, autopilot, or starts a new session Sxx.
 ---
 
-# Autopilot PLC_LIBRARY
+# PLC_LIBRARY autopilot
 
-Giao tiếp tiếng Việt. Mỗi vòng = **1 gói việc**, rồi dừng và báo cáo. Chỉ lặp sang gói kế khi người dùng nói "tiếp tục".
+Communicate with the user in Vietnamese.
+One round = one work package. Stop and report; resume only when the user says to continue.
 
-## Vòng lặp
+## Work loop
 
-1. **Chọn gói**: chạy `python tools/status.py`, đọc mục cuối `tracking/SESSION_LOG.md`, rồi chọn gói đầu tiên trong "Hàng đợi" bên dưới còn chưa xong. Cảnh báo `!!` trong status → `python tools/ingest.py --session Sxx` trước.
-2. **Lập phạm vi**: ghi doc_id + dải trang (PDF 1-based, marker `<!-- page: N -->` trong `10_processed/text/<nhóm>/<doc_id>.md`) và file được phép sửa. Đọc README nhóm đích và `tracking/instructions_done.csv` để không trích trùng.
-3. **Trích xuất**: giao Codex theo "Chạy Codex" bên dưới (tối đa 4 luồng (người dùng chốt 2026-12-11), phạm vi không chồng nhau). Claude không tự trích hàng loạt.
-4. **Kiểm tra bằng máy (bắt buộc, Claude tự chạy lại, không tin báo cáo của Codex)**: `python tools/ci.py --quick`; thêm `python tools/validate_knowledge.py --group <nhóm>` (hoặc `validate_memory_map.py`, `evaluate_templates.py`, `mutate_templates.py`) theo loại dữ liệu; đối chiếu ≥10% bản ghi với trang PDF.
-5. **Gộp**: `python tools/build_aliases.py` → `python tools/evaluate_eval.py --eval 50_eval/eval_v1.json` (không được tụt so với `tracking/eval_baseline.json`) → ghi `instructions_done.csv` / `templates_done.csv` qua script.
-6. **Đóng phiên**: thêm mục vào `tracking/SESSION_LOG.md`, tick `GOAL_MAP.md` mục 5. Chỉ commit khi người dùng yêu cầu.
+1. Start with `python tools/status.py --brief` (latest session log entry and next package), then read `GOAL_MAP.md`. Select the first unfinished package in the Queue. If status shows `!!`, run `python tools/ingest.py --session Sxx` first.
+2. Scope: doc_id, PDF pages (1-based; markers `<!-- page: N -->` in `10_processed/text/<group>/<doc_id>.md`), schema and allowed files. Read group README and `tracking/instructions_done.csv` to avoid duplicates. Process registered documents only.
+3. Delegate bulk extraction to Codex with disjoint scopes. For L* packages follow GOAL_MAP.md section 3B: translate free text only; preserve IDs, mnemonics, pages, addresses, ST/IL/IR identifiers and numbers. Prefer manual terminology; clean documented noise. Approved knowledge requires proposals and review.
+4. Claude must independently rerun machine checks; never trust Codex's reported scores. Always run `python tools/ci.py --quick`. Run the applicable checks:
+   - `python tools/validate_knowledge.py --group <group>`
+   - `python tools/validate_memory_map.py`
+   - `python tools/evaluate_templates.py`
+   - `python tools/mutate_templates.py --group <G> --all`
+   Cross-check at least 10% of records against PDF pages.
+5. Integrate: `python tools/build_aliases.py`, `python tools/evaluate_mcp_tools.py`, then `python tools/evaluate_eval.py --eval 50_eval/eval_v2_en.json`. No regression against `tracking/eval_baseline_en.json`. Update instructions_done.csv / templates_done.csv via scripts as applicable.
+6. Update registry status, append `tracking/SESSION_LOG.md` and update `GOAL_MAP.md` progress. Commit only on request.
 
-## Hàng đợi (theo thứ tự)
+## Queue
 
-0. **ƯU TIÊN (chốt 2026-12-11)**: `GOAL_MAP.md` mục 3B – chuyển thư viện sang chỉ tiếng Anh + giảm token, làm lần lượt gói L0 → L8 (gói đầu tiên còn ⬜). Theo đúng "Nguyên tắc dịch" trong mục đó; tri thức đã duyệt đi qua `apply_proposal.py` + người duyệt.
-1. Hoàn tất ablation: `50_eval/ablation/` (đọc PREREGISTRATION.md; chạy lượt thiếu, kiểm response không phải lỗi bridge, `python tools/grade_ablation.py --key`), áp dụng luật cắt đã đăng ký, xoá chỉ dẫn thất bại, biến lỗi lặp lại thành lint/test.
-2. 5.7 Omron CP1E: SUB có carry/BCD, MUL, DIV (tr.206–220), số thực tr.265+. Manual Software User's Manual đang NEW → extract → classify → index rồi làm bảng vùng nhớ CP1E.
-3. 5.8 Panasonic FP0R: chương 13 Data Comparison từ tr.319.
-4. 5.4 gói tùy chọn Siemens: PID cơ bản (CONT_C/CONT_S), hàm 11.5–11.12, Motion S7-1500.
-5. 5.10 Truyền thông (Modbus, CC-Link, Profinet, EtherCAT), 5.11 gộp bảng đối chiếu hãng.
-6. 7.2 đề code khó hơn (ngoài biến thể mẫu); xử lý issue OPEN trong `tracking/knowledge_issues.csv`.
+Queue is the single source in GOAL_MAP.md section Queue.
 
-**Bỏ qua (người dùng chốt)**: 5.6 Inovance. DL405 lệnh cơ bản chờ manual khác, không làm khi chưa có file.
+Skipped by user: 5.6 Inovance; DL405 basic instructions wait for another manual.
 
-## Chạy Codex
+## Run Codex
 
-- Gọi `codex.exe` của extension VS Code (`~\.vscode\extensions\openai.chatgpt-*\bin\windows-x86_64\codex.exe`) qua bridge của người dùng (cổng 17841): `exec -C <repo> -s workspace-write -m chatgpt-web/gpt-6.2-sol -c model_reasoning_effort=high -o <out> -`, prompt qua stdin. Không đổi base_url, không gỡ bridge.
-- **Thử trước**: chạy một lệnh `python -c print(1)` qua Codex. Nếu trả 404/429/"turn token invalid" → dừng, báo người dùng, không chạy hàng loạt.
-- Tối đa 4 luồng, khởi chạy đồng thời. Mỗi luồng một thư mục/file riêng; phần dùng chung ghi vào `tracking/_parallel/` để Claude gộp rồi xoá tạm.
-- Prompt mở bằng "HÃY THỰC HIỆN NGAY bằng công cụ". Ghi doc_id + trang, schema, file được phép sửa. Yêu cầu ghi kết quả dần.
-- Sau mỗi đợt: grep ký tự hỏng `[0-9A-Za-z]\?[0-9A-Za-z]` trong `20_structured` rồi sửa; kiểm `response.md` không phải thông báo lỗi bridge (file nhỏ, chứa "HTTP 4xx"/"token").
-- Thí nghiệm có chấm điểm: không tin số Codex tự báo; đo lại bằng script.
+- Use the VS Code extension's `codex.exe` (`~/.vscode/extensions/openai.chatgpt-*/bin/windows-x86_64/codex.exe`) through the user's bridge (port 17841). Invoke `exec -C <repo> -s workspace-write -m chatgpt-web/gpt-6.2-sol -c model_reasoning_effort=medium -o <out> -` with the prompt on stdin. Keep bridge configuration unchanged.
+- Smoke-test `python -c "print(1)"` through Codex first. On HTTP 404/429 or invalid turn token, stop and report before starting bulk work.
+- Launch at most four workers concurrently (user decision); the bridge supports about five simultaneous sessions. Give each worker separate files or directories. Stage shared output in `tracking/_parallel/` for Claude to merge and clean up.
+- Begin prompts with "EXECUTE NOW using the tools". Specify doc_id, pages, schema, allowed files and incremental writes.
+- Never assign a whole large file to one worker (Windows command truncation). Extract strings, slice into 30–60 strings, translate into `tracking/<package>/out/slice_NNN.json`, then script check and apply. Use `tools/l2_translate.py` or `tools/l4_md.py`; approved knowledge requires proposal review.
+- Retry missing slice results at most three times. Stop workers stalled for over 10 minutes and rerun only missing work.
+- After each batch, scan `20_structured` for corruption (`[0-9A-Za-z]\?[0-9A-Za-z]`); fix matches. Check response files for HTTP 4xx/token errors. Score experiments with scripts.
 
-## Cổng người duyệt (KHÔNG tự làm)
+## Human approval gates
 
-- Ghi `tracking/approvals.csv` (chỉ người). Sửa tri thức đã duyệt đi qua `apply_proposal.py validate|plan|apply`.
-- Nâng mức `target_tested` (cần bằng chứng IDE/PLC thật).
-- Xoá hàng loạt file, commit/push, thay đổi cấu hình bridge Codex.
-- Không sửa `00_raw/`. Không đoán dữ liệu thiếu: ghi "chưa có nguồn".
+- Never write `tracking/approvals.csv` unless explicitly authorized in chat. Changes to approved knowledge use `tools/apply_proposal.py validate|plan|apply` with human approval.
+- Never promote to `target_tested` without human review and actual IDE/PLC evidence.
+- Obtain human approval for bulk deletion, commit/push and Codex bridge configuration changes.
+- Never modify `00_raw/`. Mark missing data as unavailable from sources; do not guess.
 
-## Dừng và báo cáo
+## Stop and report
 
-Khi xong một gói, hoặc bị chặn (bridge lỗi, thiếu nguồn, validator đỏ không sửa được), dừng và báo: đã làm gì, lệnh kiểm nào PASS/FAIL (kèm số), việc cần người duyệt, gói kế tiếp. Không báo "xong" khi chưa tự chạy lại kiểm tra.
+Stop after one package or when blocked by bridge errors, missing sources or unresolved validator failures. Report completed work, commands with PASS/FAIL and counts, items requiring human review, and the next package. Claim completion only after Claude independently reruns the checks.

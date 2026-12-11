@@ -1,19 +1,19 @@
-# Siemens LAD mapping — Quạt làm mát trễ tắt 30 giây theo Heater
+# Siemens LAD mapping — Cooling fan with a 30-second off-delay based on Heater
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-TON instance OffTimer: IN=(NOT Heater AND Fan AND FanOverloadOK); PT=T#30000ms. Đọc Q ở network sau.
+TON instance OffTimer: IN=(NOT Heater AND Fan AND FanOverloadOK); PT=T#30000ms. Read Q in a subsequent network.
 
 ## r2
 
-Điều kiện (FanOverloadOK AND (Heater OR (Fan AND NOT OffTimer.Q))) → coil normal Fan.
+Condition (FanOverloadOK AND (Heater OR (Fan AND NOT OffTimer.Q))) → coil normal Fan.

@@ -1,68 +1,68 @@
-# meter_dint_word_order - GĐ 6.5 - S38 luồng D - analog_v1 - software_checked
+# meter_dint_word_order - phase 6.5 - S38 flow D - analog_v1 - software_checked
 
-## Dùng cho
+## Use cases
 
-Mẫu sa bàn đọc hai holding register liên tiếp của đồng hồ điện bằng Modbus RTU FC03 qua driver giả lập, ghép thành bộ đếm DINT 32 bit có dấu, lựa chọn thứ tự word và quy đổi `EnergyKWh = EnergyCount * 0.01`. Hệ số 0.01 kWh/count chỉ là giả định ví dụ, phải kiểm tra tài liệu đúng model đồng hồ trước khi áp dụng. Thanh ghi và địa chỉ station cũng cần lấy từ manual thiết bị.
+A test-bench example that reads two consecutive holding registers from an electricity meter using Modbus RTU FC03 through a simulated driver, combines them into a signed 32-bit DINT counter, selects the word order, and converts using `EnergyKWh = EnergyCount * 0.01`. The 0.01 kWh/count factor is an example assumption only. Check the manual for the exact meter model before applying it. The registers and station address must also be taken from the device manual.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu/vai trò | FX3U minh họa | Ý nghĩa |
+| Variable | Type/role | FX3U example | Meaning |
 |---|---|---|---|
-| Enable, WordSwap | BOOL input | X000, X001 | Cho phép xử lý, đảo thứ tự word |
-| DrvDone, DrvError, DrvBusy | BOOL input | X002–X004 | Kết quả và trạng thái driver |
-| RegHi, RegLo, DrvErrCode | INT input | D0–D2 | Word thứ nhất/thứ hai và lỗi driver |
-| DrvReq | BOOL output | Y000 | Xung yêu cầu đọc 2 holding register |
-| Stale, CommFault, CounterRollback, Valid | BOOL output | Y001–Y004 | Cờ dữ liệu cũ, lỗi truyền thông, giảm bộ đếm, đã có mẫu hợp lệ |
-| DonePulse, DonePrev, ReqPrev, Accept | BOOL internal | M1–M4 | Chụp cạnh, chặn phát liên tiếp, cho phép cập nhật |
-| HiWord, LoWord | INT internal | D3, D4 | Word có trọng số cao/thấp sau WordSwap |
-| Hi32, Lo32, UnsignedLo, HiShift, Candidate | DINT internal | D6, D8, D10, D12, D14 | Trung gian ghép word |
-| EnergyCount | DINT output | D16–D17 | Bộ đếm được chấp nhận gần nhất |
-| CountReal, EnergyKWh | REAL | D18–D19, D20–D21 | Bộ đếm chuyển REAL, kWh đầu ra |
-| StaleTimer | TON instance | T0 | Bộ đo 2000 ms từ Done gần nhất |
+| Enable, WordSwap | BOOL input | X000, X001 | Enables processing and swaps word order |
+| DrvDone, DrvError, DrvBusy | BOOL input | X002–X004 | Driver result and status |
+| RegHi, RegLo, DrvErrCode | INT input | D0–D2 | First/second word and driver error |
+| DrvReq | BOOL output | Y000 | Pulse requesting a read of 2 holding registers |
+| Stale, CommFault, CounterRollback, Valid | BOOL output | Y001–Y004 | Flags for stale data, communication fault, counter decrease, and valid sample received |
+| DonePulse, DonePrev, ReqPrev, Accept | BOOL internal | M1–M4 | Edge capture, prevent consecutive triggering, allow update |
+| HiWord, LoWord | INT internal | D3, D4 | High-/low-weight word after WordSwap |
+| Hi32, Lo32, UnsignedLo, HiShift, Candidate | DINT internal | D6, D8, D10, D12, D14 | Intermediate values for combining words |
+| EnergyCount | DINT output | D16–D17 | Most recently accepted counter value |
+| CountReal, EnergyKWh | REAL | D18–D19, D20–D21 | Counter converted to REAL, output kWh |
+| StaleTimer | TON instance | T0 | 2000 ms timer since the most recent Done |
 
-Địa chỉ `Y` cho cờ và Req chỉ là ánh xạ thử nghiệm, không yêu cầu I/O phần cứng. Các cặp DINT/REAL chiếm hai thanh ghi, giữ trọn trong D0–D6999. Các biến được khởi tạo cold-start; không mô phỏng dữ liệu lưu qua mất điện.
+The `Y` addresses for flags and Req are test mappings and do not require hardware I/O. Each DINT/REAL pair occupies two registers and remains entirely within D0–D6999. Variables are initialized on cold start. Data retained across power loss is not simulated.
 
-## Hợp đồng driver
+## Driver contract
 
-`DrvReq` phát xung **một scan** khi `Enable` TRUE và `DrvBusy/DrvDone/DrvError` FALSE. Driver chỉ khởi động giao dịch ở cạnh lên Req, nhận yêu cầu **FC03, số lượng 2, cùng một địa chỉ bắt đầu đã cấu hình bên ngoài**; chỉ một request đang chạy. Driver báo `DrvBusy` trong lúc truyền và trả một xung `DrvDone` hoặc `DrvError` **đúng một scan**, hai cờ không đồng thời. `RegHi` là word ở địa chỉ thấp hơn, `RegLo` là word tiếp theo. Driver chỉ cập nhật hai biến này đồng thời, giữ ổn định ở scan `DrvDone`. Nếu lỗi, giữ dữ liệu cũ; `DrvErrCode` là mã driver trừu tượng và được đọc ở tầng tích hợp. Driver chịu trách nhiệm timeout, retry, CRC, giải mã big-endian trong từng thanh ghi, địa chỉ và kết thúc giao dịch. Khi mất `Enable`, tầng ứng dụng không phát lệnh mới; driver quản lý giao dịch đang chạy.
+`DrvReq` emits a **one-scan pulse** when `Enable` is TRUE and `DrvBusy/DrvDone/DrvError` are FALSE. The driver starts a transaction on the rising edge of Req and accepts a request for **FC03, quantity 2, at one externally configured start address**. Only one request may be active. The driver asserts `DrvBusy` during transmission and returns either a `DrvDone` or `DrvError` pulse for **exactly one scan**. The two flags are never asserted simultaneously. `RegHi` is the word at the lower address, and `RegLo` is the next word. The driver updates these two variables atomically and keeps them stable on the `DrvDone` scan. On error, retain the previous data. `DrvErrCode` is an abstract driver code read by the integration layer. The driver is responsible for timeout, retry, CRC, big-endian decoding within each register, addressing, and transaction completion. When `Enable` is lost, the application layer issues no new commands. The driver manages any transaction already in progress.
 
-Driver phải đưa `DrvDone` xuống FALSE ít nhất một scan giữa hai hoàn tất; tương tự với `DrvError`. `DrvReq` không phát khi `DrvBusy`/`DrvDone`/`DrvError` đang TRUE. Nếu driver để Busy FALSE trước khi bắt đầu xử lý Req, ứng dụng có thể phát lại sau một scan trống: driver phải nhận cạnh lên khi sẵn sàng, hoặc giữ Busy phù hợp. Để tránh dồn request, tầng tích hợp phải điều tiết chu kỳ poll hay giữ Busy cho tới khi muốn đọc tiếp. Không có cấu hình tốc độ poll trong IR.
+The driver must set `DrvDone` to FALSE for at least one scan between two completions. The same applies to `DrvError`. `DrvReq` is not emitted while `DrvBusy`/`DrvDone`/`DrvError` is TRUE. If the driver sets Busy FALSE before it starts processing Req, the application may issue the request again after one idle scan. The driver must accept the rising edge when ready or hold Busy as appropriate. To prevent request bursts, the integration layer must regulate the polling interval or keep Busy asserted until the next read is desired. The IR contains no polling-rate configuration.
 
 ## Logic theo rung
 
-Rung đầu phát Req khi đường truyền rảnh rồi lưu `ReqPrev`, tạo `DonePulse = Enable AND DrvDone AND NOT DonePrev AND NOT DrvError` trước khi lưu `DonePrev`. `CommFault` được set khi `DrvError`, reset khi hoàn tất thành công. TON 2 s chạy khi `Enable AND NOT DonePulse`; `Stale` TRUE khi chưa có mẫu hợp lệ, Enable tắt hoặc timer đạt 2 s.
+The first rung emits Req when the communication line is idle, then stores `ReqPrev`. It generates `DonePulse = Enable AND DrvDone AND NOT DonePrev AND NOT DrvError` before storing `DonePrev`. `CommFault` is set on `DrvError` and reset after successful completion. TON 2 s runs when `Enable AND NOT DonePulse`. `Stale` is TRUE when no valid sample has been received, Enable is disabled, or the timer reaches 2 s.
 
-Trên mỗi `DonePulse`, lựa chọn `HiWord = RegHi`, `LoWord = RegLo` nếu `WordSwap=FALSE`; đảo lại nếu TRUE. Chuyển `INT_TO_DINT`, tính `HiShift = Hi32 * 65536`, `UnsignedLo = Lo32 + 65536` khi `LoWord < 0`, rồi `Candidate = HiShift + UnsignedLo`. Số nguyên DINT tuân theo phép wrap 32 bit hai's complement, vì vậy high word âm và cực trị DINT vẫn tạo đúng bit pattern. Không xử lý ở mức bit của word.
+On each `DonePulse`, select `HiWord = RegHi`, `LoWord = RegLo` when `WordSwap=FALSE`. Swap them when TRUE. Convert using `INT_TO_DINT`, calculate `HiShift = Hi32 * 65536`, `UnsignedLo = Lo32 + 65536` when `LoWord < 0`, then `Candidate = HiShift + UnsignedLo`. DINT integers follow 32-bit two's-complement wraparound, so a negative high word and DINT extrema still produce the correct bit pattern. No bit-level processing of the word is performed.
 
-Ứng dụng chấp nhận giá trị đầu tiên, kể cả số âm để kiểm tra bit pattern; các lần sau chỉ chấp nhận `Candidate >= EnergyCount`. Khi giảm, bật cờ giữ `CounterRollback` và giữ `EnergyCount`/`EnergyKWh` cũ. Khi có lần đọc được chấp nhận tiếp theo, xóa cờ. `Valid` bật sau lần đọc đầu thành công được chấp nhận. Chỉ `Accept` mới cập nhật kWh bằng `DINT_TO_REAL` và `MUL 0.01`.
+The application accepts the first value, including a negative value for bit-pattern verification. Subsequent values are accepted only when `Candidate >= EnergyCount`. On a decrease, set and retain the `CounterRollback` flag and keep the previous `EnergyCount`/`EnergyKWh` values. Clear the flag when the next accepted read arrives. `Valid` is asserted after the first successfully accepted read. Only `Accept` updates kWh using `DINT_TO_REAL` and `MUL 0.01`.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-Ứng dụng giả định bộ đếm **DINT có dấu, tăng đơn điệu và không reset/wrap**; đầu vào âm là hợp lệ về mặt bit nhưng cần kiểm tra ý nghĩa trên đồng hồ thực. Một lần đọc thấp hơn có thể là reset, chuyển đổi thang đo hoặc rollover của bộ đếm. Ứng dụng cố ý giữ giá trị cũ và yêu cầu người vận hành/logic cấp trên xử lý, không tự động điều chỉnh offset. Khi đổi `WordSwap` giữa các lần đọc, có thể phát hiện rollback. Việc tính 32 bit của một mẫu tương ứng cùng giao dịch là trách nhiệm driver; không đọc hai register bằng hai yêu cầu độc lập. Khả năng snapshot nhất quán bên trong đồng hồ phải kiểm theo model. `Stale` phản ánh thời gian kể từ `Done`, kể cả khi Done chứa rollback; vì vậy cần xem thêm `CounterRollback` và `CommFault`. `Enable=FALSE` không làm mất giá trị cuối, `Stale=TRUE`.
+The application assumes a **signed, monotonically increasing DINT counter that does not reset/wrap**. A negative input is valid at the bit level, but its meaning must be checked on the actual meter. A lower reading may indicate a reset, scale change, or counter rollover. The application deliberately retains the previous value and requires the operator or higher-level logic to handle the condition. It does not automatically adjust the offset. Changing `WordSwap` between reads may trigger rollback detection. Combining the 32-bit value from a single sample is the driver's responsibility. Do not read the two registers with two separate requests. Consistent snapshot capability inside the meter must be checked for the model. `Stale` reflects the time since `Done`, including when Done contains a rollback. Therefore, also check `CounterRollback` and `CommFault`. `Enable=FALSE` does not discard the last value. `Stale=TRUE`.
 
-REAL float32 có độ phân giải hữu hạn gần DINT cực trị; kWh lớn có sai số làm tròn. Không phát lệnh điều khiển thiết bị thực.
+REAL float32 has finite precision near the DINT extremes, so large kWh values may have rounding errors. Do not issue commands to real equipment.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Chi tiết trong [vendor_comm.md](vendor_comm.md). FX3U qua FX3U-485ADP-MB/ADPRW cần đối chiếu CPU, module và chân trạng thái. FX5 có ADPRW. S7-1200 dùng `MB_COMM_LOAD` và `MB_MASTER`. CODESYS chưa có nguồn trong kho về FB Modbus, cần kiểm tên thư viện và API trên dự án cụ thể.
+See details in [vendor_comm.md](vendor_comm.md). FX3U via FX3U-485ADP-MB/ADPRW requires cross-checking the CPU, module, and status pins. FX5 has ADPRW. S7-1200 uses `MB_COMM_LOAD` and `MB_MASTER`. No source for CODESYS Modbus FBs is available in the repository. Check the library name and API in the specific project.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn, `testcases.json` là bộ thử scan. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` được sinh bằng:
+`program.ladder.json` is the authoritative source, and `testcases.json` is the scan test suite. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated using:
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G05_comm/meter_dint_word_order/program.ladder.json --out 30_templates/G05_comm/meter_dint_word_order
 ```
 
-## Kiểm thử
+## Testing
 
-Mô phỏng scan 100 ms. Kiểm tra word âm -1/0xFFFF, -32768/0x8000, high âm, DINT MIN/MAX, đảo WordSwap, không cập nhật khi thiếu Done, bỏ qua rollback, thông báo lỗi/timeout, phục hồi, Enable tắt và bắt cạnh Done. Các bất biến kiểm soát Req không phát khi Busy/Done/Error và cờ rollback chỉ khi có dữ liệu hợp lệ. Mức xác nhận `software_checked` dành cho mô phỏng IR và kiểm tra XML, chưa import/build IDE hoặc đo trên PLC.
+100 ms scan simulation. Check negative words -1/0xFFFF and -32768/0x8000, negative high word, DINT MIN/MAX, WordSwap reversal, no update when Done is missing, rollback rejection, error/timeout reporting, recovery, Enable disabled, and Done edge detection. The invariants verify that Req is not emitted while Busy/Done/Error is active and the rollback flag is set only when valid data is available. The `software_checked` level confirms IR simulation and XML validation only. It has not been imported/built in an IDE or measured on a PLC.
 
-## Nguồn đã đọc (trang PDF 1-based)
+## Sources reviewed (PDF pages, 1-based)
 
-- `f80d0d7132fd`, tr.5–7, 11, 15–16: mô hình register 16 bit, big-endian theo byte, địa chỉ PDU, FC03. Thứ tự hai **word** của DINT không do giao thức quy định.
-- `33e7897fdc8f`, tr.28–29: mẫu ladder FX5 đồng hồ điện dùng ADPRW, vùng đệm đọc và cờ hoàn tất, ví dụ phép ghép word; hình scan cần đối chiếu trực tiếp khi tích hợp.
-- `31932c6bc71b`, tr.1113–1115: FX5 ADPRW sáu/tám toán hạng, các vùng d2 và giới hạn.
-- `2858fe1bb0a9`, tr.1070–1077: cấu hình `MB_COMM_LOAD`, `MB_MASTER`, `DONE/ERROR` một scan, các tham số RTU.
-- `42ccf0ec3a21`, tr.251–253, 273–279, 338–339: MOV/DMOV, DINT toán học, chuyển kiểu.
+- `f80d0d7132fd`, pp.5–7, 11, 15–16: 16-bit register model, big-endian by byte, PDU addressing, FC03. The order of the two **words** in a DINT is not specified by the protocol.
+- `33e7897fdc8f`, pp.28–29: FX5 ladder meter example using ADPRW, read buffer and completion flag, example word-combination operation. The scan image must be checked directly during integration.
+- `31932c6bc71b`, pp.1113–1115: FX5 ADPRW with six/eight operands, d2 areas and limits.
+- `2858fe1bb0a9`, pp.1070–1077: `MB_COMM_LOAD`, `MB_MASTER` configuration, one-scan `DONE/ERROR`, RTU parameters.
+- `42ccf0ec3a21`, pp.251–253, 273–279, 338–339: MOV/DMOV, DINT arithmetic, type conversion.
 

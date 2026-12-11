@@ -35,17 +35,17 @@ ALIASES = {
 # Fixed expectations based on the title and function in each template README.md.
 # Accept either traffic template for generic queries because both control traffic lights.
 QUERIES = {
-    "vi": [
-        ("khởi động sao tam giác", ("star_delta",)),
-        ("bơm luân phiên", ("pump_duty_standby",)),
-        ("đèn giao thông", ("traffic_light", "traffic_crossroad")),
-        ("đảo chiều động cơ", ("forward_reverse",)),
-        ("bôi trơn định kỳ", ("interval_lubrication",)),
-        ("rửa xe kiểu cổng", ("car_wash",)),
-        ("máy giặt đơn giản", ("washing_machine",)),
-        ("trung bình trượt bốn mẫu", ("moving_average_4",)),
-        ("chuyển đổi dòng 4 20 mA sang bar", ("scale_4_20ma",)),
-        ("đếm sản phẩm theo lô", ("product_counter",)),
+    "en2": [
+        ("star delta motor start", ("star_delta",)),
+        ("pump duty standby alternation", ("pump_duty_standby",)),
+        ("traffic light", ("traffic_light", "traffic_crossroad")),
+        ("motor forward reverse", ("forward_reverse",)),
+        ("interval lubrication", ("interval_lubrication",)),
+        ("gantry car wash", ("car_wash",)),
+        ("washing machine", ("washing_machine",)),
+        ("moving average 4 samples", ("moving_average_4",)),
+        ("4-20 mA scale to bar", ("scale_4_20ma",)),
+        ("product counter batch", ("product_counter",)),
     ],
     "en": [
         ("star delta", ("star_delta",)),

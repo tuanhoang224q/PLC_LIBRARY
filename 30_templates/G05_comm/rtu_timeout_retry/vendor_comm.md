@@ -1,52 +1,52 @@
-# Nối driver Modbus RTU với lệnh hãng
+# Connect a Modbus RTU driver to vendor instructions
 
-Ví dụ mô phỏng giao dịch unicast trên RS-485. Driver chịu trách nhiệm cấu hình cổng, đóng khung, kiểm CRC, giám sát thiết bị, chuẩn hóa tín hiệu `DrvBusy`, `DrvDone`, `DrvError` và sao chép dữ liệu đọc vào `ReadWord` hoặc `ReadWord1/2`. Các địa chỉ trong ví dụ chỉ là giả định của sa bàn. Cần kiểm cấu hình cổng, địa chỉ slave, firmware và đúng module trước khi thử trong IDE.
+Simulated unicast transaction over RS-485. The driver is responsible for port configuration, framing, CRC checking, device monitoring, normalizing the `DrvBusy`, `DrvDone`, and `DrvError` signals, and copying read data to `ReadWord` or `ReadWord1/2`. Addresses in the example are training-rig assumptions. Verify the port configuration, slave address, firmware, and correct module before testing in the IDE.
 
-## Bảng chân và nguồn
+## Pin and source table
 
-| Hãng | Lệnh/chân | Chức năng | Nguồn PDF |
+| Vendor | Instruction/pins | Function | PDF source |
 |---|---|---|---|
-| FX3U | `ADPRW(EN,s,s1,s2,s3,s4)` | `s` slave, `s1` function, `s2` địa chỉ, `s3` count, `s4` dữ liệu đầu/đích; EN/ENO | `2276624772d5` tr.726-727 |
-| FX3U | `ADPRW` function 03/04/06 | Đọc holding/input register, ghi một register | `2276624772d5` tr.727 |
-| FX5 | `ADPRW(EN,s1,s2,s3,s4,s5,d1,d2)` dạng 6 operands | slave, function, tham số, buffer và ba bit trạng thái tại `d2` | `31932c6bc71b` tr.1113-1114 |
-| FX5 | `ADPRW_8` | Dạng kênh nhiều channel, chân `n` chọn kênh | `31932c6bc71b` tr.1115 |
-| S7-1200 | `MB_COMM_LOAD` `REQ`, `PORT`, `BAUD`, `PARITY`, `MB_DB`, `DONE`, `ERROR`, `STATUS` | Cấu hình RS-485 một lần trước MB_MASTER; tham số cổng phải kiểm theo phiên bản | `2858fe1bb0a9` tr.1068-1071, cần kiểm phần chân chưa mở |
-| S7-1200 | `MB_MASTER` `REQ`, `MB_ADDR`, `MODE`, `DATA_ADDR`, `DATA_LEN`, `DATA_PTR` | Gửi transaction RTU | `2858fe1bb0a9` tr.1071-1074 |
-| S7-1200 | `MB_MASTER` `DONE`, `BUSY`, `ERROR`, `STATUS` | DONE/ERROR chỉ một scan, STATUS hợp lệ lúc ERROR | `2858fe1bb0a9` tr.1072 |
+| FX3U | `ADPRW(EN,s,s1,s2,s3,s4)` | `s` slave, `s1` function, `s2` address, `s3` count, `s4` first data/destination; EN/ENO | `2276624772d5` pp.726–727 |
+| FX3U | `ADPRW` functions 03/04/06 | Read holding/input registers, write one register | `2276624772d5` p.727 |
+| FX5 | `ADPRW(EN,s1,s2,s3,s4,s5,d1,d2)` 6-operand form | slave, function, parameters, buffer, and three status bits at `d2` | `31932c6bc71b` pp.1113–1114 |
+| FX5 | `ADPRW_8` | Multi-channel form, `n` selects the channel | `31932c6bc71b` p.1115 |
+| S7-1200 | `MB_COMM_LOAD` `REQ`, `PORT`, `BAUD`, `PARITY`, `MB_DB`, `DONE`, `ERROR`, `STATUS` | Configure RS-485 once before MB_MASTER. Verify the port parameters against the version | `2858fe1bb0a9` pp.1068-1071, pin details still need verification |
+| S7-1200 | `MB_MASTER` `REQ`, `MB_ADDR`, `MODE`, `DATA_ADDR`, `DATA_LEN`, `DATA_PTR` | Send an RTU transaction | `2858fe1bb0a9` pp.1071-1074 |
+| S7-1200 | `MB_MASTER` `DONE`, `BUSY`, `ERROR`, `STATUS` | DONE/ERROR are valid for one scan only. STATUS is valid when ERROR is active | `2858fe1bb0a9` p.1072 |
 
-## FX3U - minh họa Ladder/ST
+## FX3U - Ladder/ST example
 
-Theo `2276624772d5` tr.726-727, ADPRW dùng được FX3U/FX3UC từ firmware 2.40 và không trộn ADPRW với RS/RS2/IVRD chung cổng. Module `FX3U-485ADP-MB` là cấu hình dự kiến của ví dụ, **cần kiểm** tương thích CPU/module tại project vì trang manual đã đọc chưa xác nhận model module. Pseudocode nối một transaction (địa chỉ 0-based):
+According to `2276624772d5` pp.726-727, ADPRW is supported on FX3U/FX3UC from firmware 2.40, and ADPRW must not be mixed with RS/RS2/IVRD on the same port. Module `FX3U-485ADP-MB` is the intended configuration for this example. **Verify CPU/module compatibility** in the project because the manual page reviewed does not confirm the module model. Pseudocode for one transaction (0-based address):
 
 ```text
 WHEN DrvReq AND NOT transaction_started:
     ADPRW(EN, slave, function_code, start_address, count, buffer_D)
     transaction_started := TRUE
 WHILE transaction_started:
-    read communication status / completion flags (cần kiểm mapping theo module)
+    read communication status / completion flags (verify mapping for the module)
 ON terminal_status:
     DrvDone := success for one scan
     DrvError := failure for one scan
     transaction_started := FALSE
 ```
 
-Đừng đồng nhất `ENO` với `DrvDone` khi chưa kiểm trạng thái hoàn tất thực tế. Driver cần chặn phát lại nếu `DrvReq` vẫn TRUE.
+Do not equate `ENO` with `DrvDone` before verifying the actual completion status. The driver must block re-triggering while `DrvReq` remains TRUE.
 
-## FX5 - minh họa
+## FX5 - example
 
-`31932c6bc71b` tr.1113-1115 xác nhận ADPRW sáu operands có trạng thái ba bit tại `d2` và dạng tám operands dùng `ADPRW_8` chọn kênh. Driver lấy trạng thái đang truyền/hoàn thành bình thường/lỗi, tạo xung Done/Error một scan rồi chờ Req về FALSE trước khi nhận giao dịch tiếp theo. Khả năng MODBUS RTU/CRC và function 03/04/06 được xác nhận tại `59d55abddfe3` tr.540. Thứ tự bit `d2` cụ thể **cần kiểm** trên cấu hình CPU, không đoán vị trí bit.
+`31932c6bc71b` pp.1113-1115 confirms that the six-operand ADPRW form has a three-bit status at `d2`, and the eight-operand form uses `ADPRW_8` to select the channel. The driver reads the transmitting, normal-completion, or error status, generates one-scan Done/Error pulses, then waits for Req to return to FALSE before accepting the next transaction. MODBUS RTU/CRC and functions 03/04/06 are confirmed at `59d55abddfe3` p.540. The specific `d2` bit order **must be verified** on the CPU configuration. Do not guess the bit position.
 
 ```text
 IF launch_edge THEN
-    (* minh họa chữ ký tham số từ manual *)
+    (* example of the parameter signature from the manual *)
     ENO := ADPRW(EN, Slave, Function, Address, Count, Buffer, StatusBits);
 END_IF;
-(* Chuẩn hóa StatusBits thành DrvBusy/Done/Error sau khi kiểm tài liệu CPU. *)
+(* Normalize StatusBits to DrvBusy/Done/Error after checking the CPU documentation. *)
 ```
 
-## S7-1200 - minh họa SCL
+## S7-1200 - SCL example
 
-`2858fe1bb0a9` tr.1070-1073 yêu cầu chạy MB_COMM_LOAD khởi tạo cổng trước MB_MASTER, liên tục gọi MB_MASTER trong program-cycle OB cho tới DONE/ERROR. `MB_MASTER.REQ` TRUE sau completion có thể phát request tiếp, nên adapter phải tạo xung một scan dù `DrvReq` giữ mức. Chỉ một instance DB chung trên mỗi port. Với `DATA_ADDR=40001`, `MODE=0` là đọc FC03; `MODE=1` và một word là ghi FC06 (`2858fe1bb0a9` tr.1073-1074).
+`2858fe1bb0a9` pp.1070-1073 requires MB_COMM_LOAD to initialize the port before MB_MASTER, and MB_MASTER to be called continuously in the program-cycle OB until DONE/ERROR. `MB_MASTER.REQ` remaining TRUE after completion can issue the next request, so the adapter must generate a one-scan pulse even if `DrvReq` remains high. Only one shared instance DB per port. With `DATA_ADDR=40001`, `MODE=0` reads FC03; `MODE=1` and one word writes FC06 (`2858fe1bb0a9` pp.1073-1074).
 
 ```scl
 "MB_MASTER_DB"(
@@ -65,12 +65,12 @@ DrvError := NativeError;
 DrvBusy := NativeBusy;
 ```
 
-Native STATUS kiểu WORD, còn `DrvErrCode` là INT ở IR. Muốn giữ nguyên mã hex trên 32767 phải thiết kế ánh xạ/diễn giải riêng, **cần kiểm**. MB_COMM_LOAD có `RETRIES` nội bộ (`2858fe1bb0a9` tr.1071); mẫu retry ứng dụng giả định driver đã tắt retry nội bộ hoặc ghi rõ tổng số lần thử thực tế. Timeout ứng dụng phải lớn hơn thời gian tối đa của giao dịch driver khi triển khai.
+Native STATUS is WORD, while `DrvErrCode` is INT in IR. To preserve the original hex code above 32767, a separate mapping/interpretation must be designed, **needs verification**. MB_COMM_LOAD has internal `RETRIES` (`2858fe1bb0a9` p.1071). The application retry example assumes the driver has disabled internal retry or documents the actual total number of attempts. The application timeout must exceed the driver's maximum transaction time in the deployed configuration.
 
 ## CODESYS
 
-**Chưa có nguồn trong kho** cho manual Modbus CODESYS. Chỉ nối giao diện trừu tượng sau khi xác minh FB/tên chân trên phiên bản thư viện được chọn; không suy đoán tên FB.
+**No source in the repository** for the CODESYS Modbus manual. Connect only the abstract interface after verifying the FB/pin names in the selected library version. Do not guess the FB name.
 
-## Khác biệt thời gian
+## Timing differences
 
-`85a91e278b26` tr.13 quy định khoảng im lặng RTU t3.5 và tr.10 giải thích turnaround sau broadcast. TON 200 ms trong chương trình là nhịp poll tầng ứng dụng 100 ms/scan, không thay cơ chế timing microsecond và turnaround trong driver. Địa chỉ 0 broadcast không dùng vì không có phản hồi (`85a91e278b26` tr.7-8). Đọc lỗi ngoại lệ của Modbus theo `f80d0d7132fd` tr.47-48.
+`85a91e278b26` p.13 specifies the RTU silent interval t3.5, and p.10 explains turnaround after broadcast. TON 200 ms in the program is an application-layer polling interval of 100 ms/scan. It does not replace microsecond timing and turnaround handling in the driver. Broadcast address 0 is not used because there is no response (`85a91e278b26` pp.7-8). Read Modbus exception errors according to `f80d0d7132fd` pp.47-48.

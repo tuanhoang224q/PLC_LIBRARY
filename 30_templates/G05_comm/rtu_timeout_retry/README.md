@@ -1,14 +1,14 @@
-# rtu_timeout_retry - GĐ 6.5 - S38 luồng A - analog_v1 - software_checked
+# rtu_timeout_retry - phase 6.5 - S38 flow A - analog_v1 - software_checked
 
-**RTU master: watchdog timeout và retry ba lần**
+**RTU master: watchdog timeout and three retries**
 
-## Dùng cho
+## Use cases
 
-Giao dịch đọc một slave trên RS-485, watchdog 500 ms, tối đa ba lần thử tổng cộng (lần đầu và hai lần thử lại) trước khi chốt `CommFault`. Mẫu học tập/sa bàn, không nối thiết bị thật.
+Read transaction with one slave over RS-485, 500 ms watchdog, maximum three total attempts (the initial attempt and two retries) before latching `CommFault`. Training/simulation rig only. Do not connect real equipment.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Role | FX3U minh họa |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | `Enable` | BOOL | input | `X000` |
 | `Ack` | BOOL | input | `X001` |
@@ -41,36 +41,36 @@ Giao dịch đọc một slave trên RS-485, watchdog 500 ms, tối đa ba lần
 | `GapTimer` | TON | instance | `T1` |
 | `Attempts` | CTU | instance | `C0` |
 
-Các thanh ghi dữ liệu `INT` là word 16-bit, một D/biến. Biến input là ảnh kết quả từ driver, không map cứng vào module analog. `DrvErrCode` là mã lỗi quy ước ứng dụng, không ép kiểu trực tiếp từ STATUS WORD của hãng.
+`INT` data registers are 16-bit words, one D/variable. Input variables are the result image from the driver, not hard-mapped to analog modules. `DrvErrCode` is an application-defined error code, not a direct cast from the vendor STATUS WORD.
 
-## Hợp đồng driver
+## Driver contract
 
-Driver đơn lẻ, **một request tại một thời điểm**. `DrvReq` **giữ mức TRUE** trong lúc Active và trở về FALSE ngay scan nhận kết thúc hoặc khi Enable FALSE. Driver nhận một request mới theo cạnh lên của Req, khóa `ReqIndex` và dữ liệu lúc nhận, giữ `DrvBusy` khi xử lý. `DrvDone` hoặc `DrvError` là **xung đúng một scan**, loại trừ nhau, chỉ xuất hiện sau khi đã nhận request. Không giữ xung kết thúc khi đã hạ Req. Driver phải hỗ trợ abort hoặc giải phóng giao dịch trên Enable FALSE và chỉ nhận request sau khi Busy đã FALSE. Khoảng nghỉ sau completion bằng TON 200 ms. Các input được cập nhật đầu scan, mọi output cuối scan. Nếu driver trả Done đồng thời Error thì logic ưu tiên Error, nhưng đó là vi phạm hợp đồng cần xử lý tại adapter.
+Single driver, **one request at a time**. `DrvReq` **remains TRUE** while Active and returns to FALSE in the scan that receives completion or when Enable is FALSE. The driver accepts a new request on the rising edge of Req, locks `ReqIndex` and the data when it is received, and keeps `DrvBusy` TRUE while processing. `DrvDone` or `DrvError` is a **one-scan pulse**, mutually exclusive, and appears only after the request has been accepted. Do not hold the completion pulse after lowering Req. The driver must support abort or release the transaction when Enable is FALSE and accept a request only after Busy is FALSE. The post-completion gap is 200 ms TON. Inputs are updated at the start of the scan and all outputs at the end. If the driver returns Done and Error simultaneously, the logic prioritizes Error, but this violates the contract and must be handled in the adapter.
 
 ## Logic theo rung
 
-`Watchdog` TON 500 ms chỉ chạy lúc Active, không Done/Error. `Bad` và `TimedOut` tạo hai xung riêng, `FailEvent` dùng CTU preset 3. `Trip` khi lỗi lần ba chốt CommFault. Lỗi tổng/loại được đếm INT bão hòa 32767. Success xóa CTU, đánh dấu Recovered. Ack chỉ xóa CommFault khi đã có Good sau Trip (Ack trước Good không đủ). Sau Trip vẫn poll thăm dò qua Gap 200 ms; người dùng có thể Ack sau khi thăm dò thành công. Enable FALSE hạ Req và xóa timer, vẫn lưu CommFault và bộ đếm lỗi.
+The `Watchdog` TON 500 ms runs only while Active and neither Done nor Error is set. `Bad` and `TimedOut` generate separate pulses, and `FailEvent` uses CTU preset 3. `Trip` latches CommFault on the third failure. Total and per-type errors are counted using saturating INT counters up to 32767. Success resets CTU and marks Recovered. Ack clears CommFault only after Good has occurred following Trip (Ack before Good is insufficient). After Trip, continue polling for recovery through Gap 200 ms. The user can Ack after a successful probe. Enable FALSE lowers Req and resets the timer while retaining CommFault and the error counters.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-Không có chức năng truyền thông trong Ladder-IR; CRC, parity, t3.5, response timeout của cổng, phát lại tầng dưới và chống trùng lặp lệnh ghi thuộc driver. TON 200 ms là nhịp ứng dụng, lớn hơn t3.5 trong ví dụ, nhưng không chứng minh thời gian RTU thực tế. Driver cần đảm bảo thời gian im lặng t3.5 theo tốc độ baud và turnaround nếu broadcast (`85a91e278b26` tr.10,13). Không dùng broadcast ở đây. Đầu ra là mô hình logic. Test với scan 100 ms, cold-start nonretentive. Cần chọn timeout đủ dài theo driver và slave ngoài sa bàn.
+Ladder-IR contains no communication functionality. CRC, parity, t3.5, port response timeout, lower-layer retransmission, and write-command duplicate suppression belong to the driver. The 200 ms TON is an application interval, longer than t3.5 in the example, but does not prove actual RTU timing. The driver must ensure t3.5 silence according to baud rate and turnaround for broadcast (`85a91e278b26` pp.10,13). No broadcast is used here. Outputs are a logic model. Test with a 100 ms scan and non-retentive cold start. Select a timeout long enough for the driver and slave outside the training rig.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-`vendor_comm.md` chứa bảng chân nguồn và đoạn minh họa FX3U ADPRW (`2276624772d5` tr.726-729), FX5 ADPRW (`31932c6bc71b` tr.1113-1115), S7-1200 MB_COMM_LOAD + MB_MASTER (`2858fe1bb0a9` tr.1070-1074). CODESYS **chưa có nguồn trong kho**, cần kiểm thư viện Modbus trên target.
+`vendor_comm.md` contains a vendor pin/source table and illustrative snippets for FX3U ADPRW (`2276624772d5` pp.726–729), FX5 ADPRW (`31932c6bc71b` pp.1113–1115), and S7-1200 MB_COMM_LOAD + MB_MASTER (`2858fe1bb0a9` pp.1070–1074). **No CODESYS source is available in the repository**, so check the Modbus library on the target.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn, `testcases.json` là kiểm thử. Các file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` sinh tự động, không sửa tay.
+`program.ladder.json` is the source of truth, and `testcases.json` contains the tests. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are generated automatically and must not be edited manually.
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G05_comm/rtu_timeout_retry/program.ladder.json --out 30_templates/G05_comm/rtu_timeout_retry
 ```
 
-## Kiểm thử
+## Testing
 
-4 chuỗi: 3 lần lỗi, timeout, phục hồi + Ack, disable giữa transaction, ưu tiên Done và biên bộ đếm. `testcases.json` có invariants kiểm tính an toàn Req/Enable, dải chỉ số và validity, bộ đếm. Đánh giá `software_checked`, chưa build trong IDE PLC hay trên phần cứng.
+4 sequences: 3 failures, timeout, recovery + Ack, disable during a transaction, Done priority, and counter boundary. `testcases.json` includes invariants that check Req/Enable safety, index ranges and validity, and counters. Rated `software_checked`. Not yet built in a PLC IDE or on hardware.
 
-## Nguồn đã đọc (trang PDF 1-based)
+## Sources reviewed (PDF pages, 1-based)
 
-`85a91e278b26` tr.7-8,10,13; `f80d0d7132fd` tr.47-48; `2276624772d5` tr.726-729; `31932c6bc71b` tr.1113-1115; `59d55abddfe3` tr.540; `2858fe1bb0a9` tr.1070-1076. Chính sách poll, retry, Ack là thiết kế nội bộ.
+`85a91e278b26` pp.7–8,10,13; `f80d0d7132fd` pp.47–48; `2276624772d5` pp.726–729; `31932c6bc71b` pp.1113–1115; `59d55abddfe3` p.540; `2858fe1bb0a9` pp.1070–1076. Polling, retry, and Ack policies are internal design choices.

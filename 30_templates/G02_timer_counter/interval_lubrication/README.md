@@ -1,81 +1,81 @@
-# Bôi trơn định kỳ 60 s chờ / 5 s bơm
+# Periodic lubrication 60 s wait / 5 s pump
 
-`interval_lubrication` · GĐ 6.2 nhóm timer/counter · profile `core_scan_v1` · trạng thái `software_checked`
+`interval_lubrication` · phase 6.2 timer/counter group · profile `core_scan_v1` · status `software_checked`
 
-## Dùng cho
-Bơm bôi trơn định kỳ cho máy có tín hiệu chạy và áp suất cho phép.
+## Use cases
+Periodic lubrication pump for machines with a run signal and pressure permissive.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U | Ghi chú |
+| Variable | Type | Role | FX3U | Notes |
 |---|---|---|---|---|
-| MachineRun | BOOL | Input | X000 | Lệnh máy chạy |
-| LubeTestPB | BOOL | Input | X001 | Nút thử khi máy dừng |
-| PressureOK | BOOL | Input | X002 | TRUE khi áp suất cho phép |
-| LubePump | BOOL | Output | Y000 | Lệnh bơm dầu |
-| CycleDone | BOOL | Nội bộ | M0 | Hết pha bơm scan trước |
+| MachineRun | BOOL | Input | X000 | Machine run command |
+| LubeTestPB | BOOL | Input | X001 | Test pushbutton when the machine is stopped |
+| PressureOK | BOOL | Input | X002 | TRUE when pressure permits operation |
+| LubePump | BOOL | Output | Y000 | Lubrication pump command |
+| CycleDone | BOOL | Internal | M0 | Pumping phase completed in the previous scan |
 | IntervalTimer | TON | Timer | T0 | 60 s |
 | PumpTimer | TON | Timer | T1 | 5 s |
 
-## Hoạt động
-- MachineRun và PressureOK TRUE: chờ 60 s, bơm 5 s, rồi lặp.
-- CycleDone lưu hết pha bơm để reset timer chờ ở scan sau.
-- MachineRun FALSE reset hai timer; giữ LubeTestPB chạy tay khi dừng và PressureOK TRUE. Mất PressureOK ngắt bơm ngay.
+## Operation
+- MachineRun and PressureOK TRUE: wait 60 s, pump for 5 s, then repeat.
+- CycleDone records the end of the pumping phase to reset the wait timer in the next scan.
+- MachineRun FALSE resets both timers; hold LubeTestPB for manual operation when stopped and PressureOK TRUE. Loss of PressureOK stops the pump immediately.
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Ghi chú |
+| Rung | Action | Condition / input | Notes |
 |---|---|---|---|
-| r1 | TON IntervalTimer 60000 ms | `(MachineRun AND PressureOK AND NOT CycleDone)` | Chờ 60 s; CycleDone scan trước reset vòng. |
-| r2 | TON PumpTimer 5000 ms | `IntervalTimer.Q` | Đo thời gian bơm. |
-| r3 | OUT CycleDone | `PumpTimer.Q` | Hết pha bơm; reset vòng ở scan sau. |
-| r4 | OUT LubePump | `(PressureOK AND ((MachineRun AND IntervalTimer.Q) OR (NOT MachineRun AND LubeTestPB)))` | Bơm tự động hoặc thử tay khi dừng. |
+| r1 | TON IntervalTimer 60000 ms | `(MachineRun AND PressureOK AND NOT CycleDone)` | Wait 60 s; CycleDone from the previous scan resets the cycle. |
+| r2 | TON PumpTimer 5000 ms | `IntervalTimer.Q` | Time the pumping phase. |
+| r3 | OUT CycleDone | `PumpTimer.Q` | End of pumping phase; reset the cycle in the next scan. |
+| r4 | OUT LubePump | `(PressureOK AND ((MachineRun AND IntervalTimer.Q) OR (NOT MachineRun AND LubeTestPB)))` | Automatic pumping or manual testing when stopped. |
 
-## Đấu nối và an toàn
-- Dùng bảo vệ động cơ và liên động áp suất cứng phù hợp; E-Stop ngoài PLC.
-- Xác nhận PressureOK cho phép chạy ngay trước khi bơm khởi động.
+## Wiring and safety
+- Use appropriate motor protection and hardwired pressure interlocks; E-Stop external to the PLC.
+- Verify that PressureOK permits operation immediately before the pump starts.
 
-## Giả định
-- Thiết kế nội bộ; 60 s là pha chờ, sau đó bơm 5 s. Khoảng cách bật liên tiếp khoảng 65 s.
-- PressureOK TRUE khi cho phép khởi động và duy trì bơm; mất áp suất ngắt cả tự động và tay, reset timer; khi hồi phục chờ lại đủ 60 s.
-- LubeTestPB là nút giữ để chạy khi máy dừng. Giữ nút khi máy dừng hoặc PressureOK phục hồi sẽ chạy tay.
-- Preset cố định 60000/5000 ms. Scan 100 ms lấy quan sát TRUE đầu tiên làm t=0: Q timer chờ ở quan sát thứ 601, bơm bật 51 scan, khoảng cách bật 652 scan (65,2 s).
-- Nếu PressureOK chỉ xuất hiện sau khi bơm chạy thì cần thiết kế liên động khác. E-Stop và bảo vệ bơm dùng mạch cứng.
-- X/Y bát phân, M/T thập phân; kiểm tra cấu hình I/O và vùng nhớ CPU. Profile chỉ hỗ trợ preset cố định, không đọc ET/CV; sai số scan và tick timer thực tế.
-- FX3U có STMR (FNC 65) hoặc ALT cho flicker (42ccf0ec3a21 trang PDF 103). FX5 có TP/TON (31932c6bc71b trang PDF 1391–1394); Siemens có TP/TON và timer tự reset (2858fe1bb0a9 trang PDF 201–204, 206). Nếu dùng TP, vẫn khoá đầu ra và xác nhận reset khi mất điều kiện.
+## Assumptions
+- Internal design; 60 s is the waiting phase, followed by 5 s of pumping. The interval between consecutive starts is approximately 65 s.
+- PressureOK TRUE permits pump startup and continued operation; loss of pressure stops both automatic and manual operation and resets the timers; upon recovery, wait the full 60 s again.
+- LubeTestPB is a hold-to-run pushbutton for operation when the machine is stopped. Holding the pushbutton when the machine stops or PressureOK recovers initiates manual operation.
+- Fixed preset 60000/5000 ms. A 100 ms scan treats the first TRUE observation as t=0: wait timer Q at observation 601, pump on for 51 scans, interval between starts 652 scans (65,2 s).
+- If PressureOK only becomes available after the pump starts, a different interlock design is required. E-Stop and pump protection use hardwired circuits.
+- X/Y octal, M/T decimal; check the I/O configuration and CPU memory areas. Profile supports fixed presets only, with no ET/CV reading; account for actual scan and timer tick errors.
+- FX3U has STMR (FNC 65) or ALT for flicker (42ccf0ec3a21 PDF p. 103). FX5 has TP/TON (31932c6bc71b PDF pp. 1391–1394); Siemens has TP/TON and self-resetting timers (2858fe1bb0a9 PDF pp. 201–204, 206). If using TP, still inhibit the output and verify reset when the enabling condition is lost.
 
 ## File
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| program.ladder.json | Nguồn chuẩn; sửa rồi export lại. |
+| program.ladder.json | Source of truth; edit and re-export. |
 | program.st | ST CODESYS Standard |
 | program.fx3u.il | Mnemonic FX3U cho GX Works |
 | program.plcopen.xml | PLCopen XML LD TC6 2.01 |
-| siemens_lad.md | Network LAD để dựng trong TIA Portal |
-| testcases.json | Kịch bản scan và bất biến |
+| siemens_lad.md | LAD networks for implementation in TIA Portal |
+| testcases.json | Scan scenarios and invariants |
 
-Sinh lại: `python tools/ladder_ir.py export 30_templates/G02_timer_counter/interval_lubrication/program.ladder.json --out 30_templates/G02_timer_counter/interval_lubrication`
+Regenerate: `python tools/ladder_ir.py export 30_templates/G02_timer_counter/interval_lubrication/program.ladder.json --out 30_templates/G02_timer_counter/interval_lubrication`
 
-## Kiểm thử
+## Testing
 
-4 kịch bản, 4640 scan mỗi mô hình; bất biến mỗi scan: `NOT (LubePump AND NOT PressureOK)`, `NOT (LubePump AND NOT MachineRun AND NOT LubeTestPB)`.
-- hai vòng và biên timer
-- mất áp suất giữa bơm và hồi phục
-- dừng giữa chờ và bơm
-- chạy tay khi dừng và áp suất khoẻ
+4 scenarios, 4640 scans per model; invariants for each scan: `NOT (LubePump AND NOT PressureOK)`, `NOT (LubePump AND NOT MachineRun AND NOT LubeTestPB)`.
+- two cycles and timer boundaries
+- pressure loss during pumping and recovery
+- stop during waiting and pumping
+- manual operation when stopped and pressure is healthy
 
-Chạy: `python tools/evaluate_templates.py --group G02_timer_counter --only interval_lubrication --no-report`.
-Chưa nhập/biên dịch GX Works, CODESYS, TIA Portal và chưa chạy PLC thật.
+Run: `python tools/evaluate_templates.py --group G02_timer_counter --only interval_lubrication --no-report`.
+Not yet imported/compiled in GX Works, CODESYS, or TIA Portal, and not yet run on a physical PLC.
 
-## Nguồn
-- Logic ứng dụng là thiết kế nội bộ; chưa tìm thấy ví dụ tương ứng trong kho.
-- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), trang PDF 100–100 – Timer thường FX3U 100 ms, reset khi mất điều kiện.
-- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), trang PDF 102–102 – Preset K và độ chính xác timer.
+## Sources
+- Application logic is an internal design; no corresponding example has been found in the repository.
+- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), PDF pp. 100–100 – Standard FX3U 100 ms timer, reset when the enabling condition is lost.
+- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), PDF pp. 102–102 – Preset K and timer accuracy.
 - 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), trang PDF 185–193 – LD/LDI, OUT, AND/ANI, OR/ORI.
-- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), trang PDF 202–203 – ORB và ANB.
-- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), trang PDF 103–103 – Ví dụ flicker hai pha và STMR/ALT.
-- 2858fe1bb0a9 S7-1200 System Manual V4.6, trang PDF 206–206 – Ví dụ timer tự reset định kỳ.
-- 31932c6bc71b FX5 Programming Manual (Instructions, Standard Functions/Function Blocks), trang PDF 1391–1392 – FX5 TP phát xung có độ rộng đặt trước.
-- 31932c6bc71b FX5 Programming Manual (Instructions, Standard Functions/Function Blocks), trang PDF 1393–1394 – FX5 TON và TON_10.
-- 2858fe1bb0a9 S7-1200 System Manual V4.6, trang PDF 201–204 – Siemens IEC TON và TP.
+- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), PDF pp. 202–203 – ORB and ANB.
+- 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), PDF pp. 103–103 – Two-phase flicker example and STMR/ALT.
+- 2858fe1bb0a9 S7-1200 System Manual V4.6, PDF pp. 206–206 – Periodic self-resetting timer example.
+- 31932c6bc71b FX5 Programming Manual (Instructions, Standard Functions/Function Blocks), PDF pp. 1391–1392 – FX5 TP generates a pulse with a preset width.
+- 31932c6bc71b FX5 Programming Manual (Instructions, Standard Functions/Function Blocks), PDF pp. 1393–1394 – FX5 TON and TON_10.
+- 2858fe1bb0a9 S7-1200 System Manual V4.6, PDF pp. 201–204 – Siemens IEC TON and TP.

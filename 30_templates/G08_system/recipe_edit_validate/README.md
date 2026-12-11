@@ -1,76 +1,76 @@
-# recipe_edit_validate – Đọc, sửa và kiểm tra công thức
+# recipe_edit_validate – Read, edit, and validate recipes
 
-## Chức năng
+## Function
 
-Mẫu quản lý ba recipe cho sa bàn. HMI chọn `RecipeNo` (1–3), đọc công thức bằng cạnh lên `ReadReq`, sửa ba giá trị `Edit_Temp`, `Edit_MixTime`, `Edit_Speed` và yêu cầu lưu bằng cạnh lên `SaveReq`. Chương trình chỉ ghi đủ cả ba tham số khi `EditEnable = TRUE`, `MachineRunning = FALSE`, số công thức hợp lệ và tất cả giá trị nằm trong giới hạn. Lỗi trả về qua `SaveReject` và `ErrorCode`; lưu thành công phát `SaveDone` một scan và cập nhật `SavedNo`.
+Template for managing three recipes on a training rig. The HMI selects `RecipeNo` (1–3), reads the recipe on the rising edge of `ReadReq`, edits the three values `Edit_Temp`, `Edit_MixTime`, `Edit_Speed` and requests a save on the rising edge of `SaveReq`. The program writes all three parameters only when `EditEnable = TRUE`, `MachineRunning = FALSE`, the recipe number is valid, and all values are within limits. Errors are returned via `SaveReject` and `ErrorCode`; a successful save pulses `SaveDone` for one scan and updates `SavedNo`.
 
-Ba tham số dùng kiểu `INT` nhiệt độ theo **0,1 °C**, `DINT` thời gian trộn theo **giây** và `INT` tốc độ theo **0,01 Hz**. `EditEnable` là quyền đã được HMI xác minh bằng khóa/mật khẩu; mẫu không tự quản lý mật khẩu.
+The three parameters use `INT` for temperature in **0,1 °C**, `DINT` for mixing time in **seconds**, and `INT` for speed in **0,01 Hz**. `EditEnable` is the permission verified by the HMI using a key/password; the template does not manage passwords itself.
 
-## Bảng I/O và ánh xạ Mitsubishi FX3U
+## I/O table and Mitsubishi FX3U mapping
 
-Địa chỉ ví dụ dùng cho mô hình học tập, cần nối HMI và các tín hiệu tầng máy vào các thiết bị hoặc tag phù hợp trước khi chạy thực tế. Danh sách đầy đủ nằm trong `bindings.mitsubishi_fx3u` của `program.ladder.json`.
+Example addresses are for a training model; connect the HMI and machine-level signals to the appropriate devices or tags before actual operation. The complete list is in `bindings.mitsubishi_fx3u` in `program.ladder.json`.
 
-| Biến | Kiểu, vai trò | FX3U | Ý nghĩa |
+| Variable | Type, role | FX3U | Description |
 |---|---|---|---|
-| `RecipeNo` | INT input | D0 | Chỉ số HMI, hợp lệ 1–3 |
-| `SaveReq` | BOOL input | X000 | Yêu cầu ghi, xử lý cạnh lên |
-| `ReadReq` | BOOL input | X001 | Yêu cầu đọc, xử lý cạnh lên |
-| `EditEnable` | BOOL input | X002 | Quyền sửa do HMI cấp |
-| `MachineRunning` | BOOL input | X003 | TRUE khi đang chạy, chặn ghi |
-| `Edit_Temp` | INT input | D2 | Giá trị HMI đang chỉnh, 0–1500 |
-| `Edit_MixTime` | DINT input | D4–D5 | Giá trị HMI đang chỉnh, 1–36000 giây |
-| `Edit_Speed` | INT input | D6 | Giá trị HMI đang chỉnh, 0–5000 |
-| `SaveDone` | BOOL output | Y000 | Xung một scan khi lưu thành công |
-| `SaveReject` | BOOL output | Y001 | Xung một scan khi lưu bị từ chối |
-| `ErrorCode` | INT output | D8 | Mã lỗi của lần nhấn lưu gần nhất |
-| `ReadDone` | BOOL output | Y002 | Xung một scan khi đã đọc |
-| `Buffer_Temp` | INT output | D10 | Nhiệt độ đã đọc để HMI hiển thị |
-| `Buffer_MixTime` | DINT output | D12–D13 | Thời gian đã đọc để HMI hiển thị |
-| `Buffer_Speed` | INT output | D14 | Tốc độ đã đọc để HMI hiển thị |
-| `SavedNo` | INT output | D16 | Recipe vừa lưu thành công, 0 sau cold start |
-| `PrevSaveReq`, `PrevReadReq` | BOOL internal | M0, M1 | Ảnh tín hiệu scan trước |
-| `SavePulse`, `ReadPulse` | BOOL internal | M2, M3 | Cạnh lên tạo bằng bit nhớ |
-| `RecipeValid` | BOOL internal | M4 | Chỉ số nằm trong 1–3 |
-| `ReadAllowed`, `SaveAllowed` | BOOL internal | M5, M6 | Điều kiện cho phép đọc và ghi |
+| `RecipeNo` | INT input | D0 | HMI index, valid range 1–3 |
+| `SaveReq` | BOOL input | X000 | Write request, rising-edge processing |
+| `ReadReq` | BOOL input | X001 | Read request, rising-edge processing |
+| `EditEnable` | BOOL input | X002 | Edit permission granted by HMI |
+| `MachineRunning` | BOOL input | X003 | TRUE while running, inhibits writing |
+| `Edit_Temp` | INT input | D2 | Value being edited on the HMI, 0–1500 |
+| `Edit_MixTime` | DINT input | D4–D5 | Value being edited on the HMI, 1–36000 seconds |
+| `Edit_Speed` | INT input | D6 | Value being edited on the HMI, 0–5000 |
+| `SaveDone` | BOOL output | Y000 | One-scan pulse on successful save |
+| `SaveReject` | BOOL output | Y001 | One-scan pulse when save is rejected |
+| `ErrorCode` | INT output | D8 | Error code from the most recent save button press |
+| `ReadDone` | BOOL output | Y002 | One-scan pulse on read completion |
+| `Buffer_Temp` | INT output | D10 | Temperature read for HMI display |
+| `Buffer_MixTime` | DINT output | D12–D13 | Time read for HMI display |
+| `Buffer_Speed` | INT output | D14 | Speed read for HMI display |
+| `SavedNo` | INT output | D16 | Recipe most recently saved successfully, 0 after cold start |
+| `PrevSaveReq`, `PrevReadReq` | BOOL internal | M0, M1 | Previous-scan signal image |
+| `SavePulse`, `ReadPulse` | BOOL internal | M2, M3 | Rising edges generated using memory bits |
+| `RecipeValid` | BOOL internal | M4 | Index within 1–3 |
+| `ReadAllowed`, `SaveAllowed` | BOOL internal | M5, M6 | Read and write permission conditions |
 
-| Recipe | Temp (`INT`) | MixTime (`DINT`) | Speed (`INT`) | Biến internal và địa chỉ FX3U |
+| Recipe | Temp (`INT`) | MixTime (`DINT`) | Speed (`INT`) | Internal variables and FX3U addresses |
 |---|---:|---:|---:|---|
 | R1 | 250 | 60 | 700 | `R1_Temp` D512, `R1_MixTime` D514–D515, `R1_Speed` D516 |
 | R2 | 500 | 300 | 1800 | `R2_Temp` D518, `R2_MixTime` D520–D521, `R2_Speed` D522 |
 | R3 | 1000 | 900 | 3500 | `R3_Temp` D524, `R3_MixTime` D526–D527, `R3_Speed` D528 |
 
-Mỗi recipe được đặt trong khối **sáu word** để thuận tiện thử `BMOV` ở tầng tích hợp. `DINT` chiếm hai word liên tiếp, phần còn lại có word đệm. Giá trị mặc định tương ứng R1 25,0 °C / 60 s / 7,00 Hz, R2 50,0 °C / 300 s / 18,00 Hz, R3 100,0 °C / 900 s / 35,00 Hz.
+Each recipe occupies a **six-word** block to facilitate testing `BMOV` at the integration layer. `DINT` occupies two consecutive words, with padding words in the remaining space. The corresponding default values are R1 25,0 °C / 60 s / 7,00 Hz, R2 50,0 °C / 300 s / 18,00 Hz, R3 100,0 °C / 900 s / 35,00 Hz.
 
-## Trình tự và mã lỗi
+## Sequence and error codes
 
-`ReadReq` chép recipe đã chọn vào ba đầu ra `Buffer_*` rồi phát `ReadDone`. HMI hiển thị hoặc chép ba giá trị này vào vùng nhập `Edit_*` để người dùng chỉnh sửa. Việc sao chép phía HMI là bước ghép giao diện, vì `Edit_*` là đầu vào do HMI sở hữu. Đọc được phép khi máy đang chạy và không làm thay đổi giá trị recipe. Yêu cầu đọc với `RecipeNo` không hợp lệ bị bỏ qua, `ReadDone` giữ FALSE và `Buffer_*` không đổi.
+`ReadReq` copies the selected recipe to the three `Buffer_*` outputs and then pulses `ReadDone`. The HMI displays or copies these three values to the `Edit_*` input area for the user to edit. Copying on the HMI side is an interface integration step, because `Edit_*` are HMI-owned inputs. Reading is permitted while the machine is running and does not change recipe values. A read request with an invalid `RecipeNo` is ignored, `ReadDone` remains FALSE and `Buffer_*` remains unchanged.
 
-Khi có cạnh `SaveReq`, chương trình đặt `ErrorCode = 0`, kiểm từng điều kiện theo thứ tự ưu tiên sau rồi chỉ cho phép các rung `MOVE` ghi recipe nếu mã vẫn bằng 0.
+On an edge of `SaveReq`, the program sets `ErrorCode = 0`, checks each condition in the following priority order and permits the `MOVE` rungs to write the recipe only if the code remains 0.
 
-| Mã | Điều kiện từ chối | Ưu tiên |
+| Code | Rejection condition | Priority |
 |---:|---|---:|
-| 5 | `MachineRunning = TRUE` | 1 – cao nhất |
+| 5 | `MachineRunning = TRUE` | 1 – highest |
 | 4 | `EditEnable = FALSE` | 2 |
-| 6 | `RecipeNo` ngoài 1–3 | 3 |
-| 7 | `ReadReq` và `SaveReq` cùng có cạnh lên | 4 – đọc vẫn thực hiện |
-| 1 | `Edit_Temp` ngoài 0–1500 | 5 |
-| 2 | `Edit_MixTime` ngoài 1–36000 | 6 |
-| 3 | `Edit_Speed` ngoài 0–5000 | 7 |
+| 6 | `RecipeNo` outside 1–3 | 3 |
+| 7 | `ReadReq` and `SaveReq` both have rising edges | 4 – read still executes |
+| 1 | `Edit_Temp` outside 0–1500 | 5 |
+| 2 | `Edit_MixTime` outside 1–36000 | 6 |
+| 3 | `Edit_Speed` outside 0–5000 | 7 |
 
-Mã 6 và 7 là quy ước bổ sung của mẫu để xử lý số recipe sai và yêu cầu đọc/lưu đồng thời. Trong một lần lưu bị từ chối, `SaveReject = TRUE` đúng một scan, `ErrorCode` được giữ đến cạnh `SaveReq` tiếp theo. Lệnh bị từ chối đã tiêu thụ cạnh, nên phải nhả nút trước khi thử lại. `SaveDone`, `SaveReject` và `ReadDone` luôn là xung một scan. Các lệnh `MOVE` của từng recipe thực thi tuần tự trong một scan mô phỏng; tầng HMI không được sửa đồng thời bộ đầu vào khi đang thực hiện yêu cầu lưu.
+Codes 6 and 7 are additional template conventions for handling invalid recipe numbers and simultaneous read/save requests. For a rejected save, `SaveReject = TRUE` for exactly one scan, and `ErrorCode` is retained until the next `SaveReq` edge. The rejected command consumes the edge, so the button must be released before retrying. `SaveDone`, `SaveReject` and `ReadDone` are always one-scan pulses. The `MOVE` instructions for each recipe execute sequentially in one simulated scan; the HMI layer must not modify the input set concurrently while a save request is being processed.
 
-## Bất biến, giả định và giới hạn
+## Invariants, assumptions and limitations
 
-- **Không ghi khi máy chạy**, thiếu quyền, recipe sai, dữ liệu ngoài dải hoặc có yêu cầu đọc/lưu đồng thời. Recipe không được chọn giữ nguyên giá trị. `SaveDone` và `SaveReject` loại trừ nhau.
-- Dữ liệu ngoài giới hạn không bị ép về cận và không được ghi một phần. Ưu tiên lỗi được quyết định trong cùng scan, lỗi cao hơn che lỗi thấp hơn.
-- Mô hình quét lý tưởng 100 ms; thao tác đọc và ghi nội bộ hoàn tất trong một scan, **không có timer hay timeout truyền thông**. Các ngưỡng 0–150,0 °C, 1–36000 giây và 0–50,00 Hz chỉ là **tham số mô phỏng**.
-- `startup = cold_nonretentive`: mọi biến, gồm ba recipe, nhận lại giá trị `initial` khi khởi động lạnh. Dữ liệu sửa tại runtime không được bảo đảm giữ sau mất điện. Khi triển khai thật cần vùng latch/retentive được cấu hình, pin hoặc cơ chế lưu thích hợp, cùng quy trình khởi tạo tránh ghi đè recipe đã lưu (xem `vendor_system.md`).
-- IR 1.1 `analog_v1` chưa hỗ trợ mảng, chỉ số gián tiếp hay lệnh cạnh chuyên dụng. Mỗi recipe có ba nhánh `EQ` + `MOVE`; cạnh được dựng từ `PrevSaveReq` và `PrevReadReq`.
-- E-Stop, dừng ưu tiên, liên động tải và mạch an toàn được xử lý độc lập bằng phần cứng và tầng điều khiển máy. Mẫu chỉ tiếp nhận trạng thái `MachineRunning`.
+- **Do not write while the machine is running**, when permission is missing, the recipe is invalid, data is out of range or simultaneous read/save requests occur. Unselected recipes retain their values. `SaveDone` and `SaveReject` are mutually exclusive.
+- Out-of-range data is neither clamped to limits nor partially written. Error priority is determined within the same scan, with higher-priority errors masking lower-priority errors.
+- Ideal scan model of 100 ms; internal read and write operations complete within one scan, **with no communication timer or timeout**. The thresholds of 0–150,0 °C, 1–36000 seconds and 0–50,00 Hz are only **simulation parameters**.
+- `startup = cold_nonretentive`: all variables, including the three recipes, revert to their `initial` values on cold start. Data edited at runtime is not guaranteed to survive power loss. Actual deployment requires a configured latch/retentive area, a battery or an appropriate storage mechanism, and an initialization procedure that avoids overwriting stored recipes (see `vendor_system.md`).
+- IR 1.1 `analog_v1` does not yet support arrays, indirect indexing or dedicated edge instructions. Each recipe has three `EQ` + `MOVE` branches; edges are constructed from `PrevSaveReq` and `PrevReadReq`.
+- E-Stop, priority stop, load interlocks and safety circuits are handled independently by hardware and the machine control layer. The template only receives the `MachineRunning` status.
 
-## Sinh mã và kiểm chứng
+## Code generation and verification
 
-`program.ladder.json` là **nguồn duy nhất**. Các file `program.st`, `program.fx3u.il`, `program.plcopen.xml` và `siemens_lad.md` được sinh bởi exporter. Mức **`software_checked`** gồm xác thực IR, so sánh exporter và chạy test trên mô hình ST/FX3U IL. Chưa kiểm chứng trên IDE hoặc PLC thật.
+`program.ladder.json` is the **single source of truth**. The files `program.st`, `program.fx3u.il`, `program.plcopen.xml` and `siemens_lad.md` are generated by the exporter. The **`software_checked`** level includes IR validation, exporter comparison and tests on ST/FX3U IL models. Verification on an IDE or actual PLC has not yet been performed.
 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
@@ -80,4 +80,4 @@ python tools/evaluate_templates.py --group G08_system --only recipe_edit_validat
 python tools/mutate_templates.py --group G08_system --only recipe_edit_validate --targets '^(SavePulse|ReadPulse|RecipeValid|ReadAllowed|SaveAllowed|SaveDone|SaveReject|ReadDone)$'
 ```
 
-`testcases.json` kiểm tra cold start, đọc ba công thức, lưu đúng và sát biên, giữ nút, quyền sửa, máy chạy, mã lỗi ưu tiên, chỉ số sai, đọc/lưu đồng thời và tính độc lập của các recipe. Đột biến hệ thống: `python tools/mutate_templates.py --group G08_system --only recipe_edit_validate --all --targets ".*"` bắt 17/18; đột biến còn lọt có lý do tương đương trong `tracking/s41_review_sample.json`.
+`testcases.json` tests cold start, reading three recipes, valid and boundary-value saves, button hold, edit permission, machine running, error code priority, invalid indices, simultaneous read/save and recipe independence. System mutation testing: `python tools/mutate_templates.py --group G08_system --only recipe_edit_validate --all --targets ".*"` detects 17/18; the surviving mutation has an equivalence rationale in `tracking/s41_review_sample.json`.

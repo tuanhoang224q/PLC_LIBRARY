@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "one_shot_toggle",
-  "title": "Một nút nhấn đảo trạng thái đèn (one-shot toggle)",
+  "title": "Toggle a light with one pushbutton (one-shot toggle)",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -48,7 +48,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Phát hiện cạnh lên bằng input hiện tại và bit nhớ scan trước.",
+      "comment": "Detect the rising edge using the current input and a memory bit from the previous scan.",
       "action": {
         "kind": "coil",
         "target": "Pulse",
@@ -72,7 +72,7 @@
     },
     {
       "id": "r2",
-      "comment": "Cập nhật bộ nhớ sau khi tính Pulse.",
+      "comment": "Update memory after calculating Pulse.",
       "action": {
         "kind": "coil",
         "target": "InPrev",
@@ -86,7 +86,7 @@
     },
     {
       "id": "r3",
-      "comment": "Đảo Light nếu Pulse; giữ Light nếu không có Pulse.",
+      "comment": "Toggle Light when Pulse is TRUE. Retain Light when Pulse is FALSE.",
       "action": {
         "kind": "coil",
         "target": "Light",
@@ -134,31 +134,31 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 185,
       "page_end": 193,
-      "note": "Tiếp điểm NO/NC và coil OUT."
+      "note": "NO/NC contacts and OUT coil."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 213,
       "page_end": 214,
-      "note": "PLS phát xung một scan ở cạnh lên."
+      "note": "PLS generates a one-scan pulse on the rising edge."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 413,
       "page_end": 414,
-      "note": "ALT/ALTP và ví dụ đảo trạng thái bằng bit M, nút nhấn."
+      "note": "ALT/ALTP and an example of toggling a state with an M bit and a pushbutton."
     },
     {
       "doc_id": "63b123cc9026",
       "page_start": 38,
       "page_end": 39,
-      "note": "IEC R_TRIG với Q := CLK AND NOT M, sau đó M := CLK."
+      "note": "IEC R_TRIG with Q := CLK AND NOT M, followed by M := CLK."
     },
     {
       "doc_id": "2858fe1bb0a9",
       "page_start": 199,
       "page_end": 200,
-      "note": "Siemens R_TRIG, bộ nhớ cạnh trong DB."
+      "note": "Siemens R_TRIG, edge memory in DB."
     },
     {
       "doc_id": "31932c6bc71b",
@@ -174,10 +174,10 @@
     }
   ],
   "assumptions": [
-    "Thiết kế nội bộ dựa trên ví dụ ALT và bit phụ trong manual FX3.",
-    "Cold start Light, InPrev và Pulse đều FALSE. Nếu nút đã giữ ở scan đầu, coi là một lần nhấn.",
-    "Profile không có lệnh cạnh độc lập hoặc XOR; dùng bit nhớ và hai nhánh series/parallel, một coil normal duy nhất cho Light.",
-    "Không lọc dội tiếp điểm. Cạnh phải được PLC quan sát; xung ngắn giữa hai scan có thể bị bỏ qua. Dùng lọc input hoặc debounce thích hợp khi triển khai.",
-    "Không dùng timer/counter, trạng thái không lưu qua mất nguồn."
+    "Internal design based on the ALT example and auxiliary bit in the FX3 manual.",
+    "At cold start, Light, InPrev, and Pulse are all FALSE. If the button is already held on the first scan, it is treated as a button press.",
+    "The target profile has no standalone edge instruction or XOR. Use a memory bit and two series/parallel branches, with a single normal coil for Light.",
+    "No contact bounce filtering is applied. The edge must be observed by the PLC. A short pulse between two scans may be missed. Use suitable input filtering or debounce during implementation.",
+    "No timer/counter is used. The state is not retained after power loss."
   ]
 }

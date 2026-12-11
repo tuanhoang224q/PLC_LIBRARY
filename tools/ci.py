@@ -50,8 +50,9 @@ def quick_steps() -> list[tuple[str, list[str]]]:
         ("self-test plc_templates", [PYTHON, "tools/plc_templates.py", "--self-test"]),
         ("self-test evaluate_code_eval", [PYTHON, "tools/evaluate_code_eval.py", "--self-test"]),
         ("self-test check_language", [PYTHON, "tools/check_language.py", "--self-test"]),
-        # Report mode only (GOAL_MAP 3B L0); L7 switches finished folders to --strict.
         ("language report", [PYTHON, "tools/check_language.py"]),
+        ("language strict (finished folders)", [PYTHON, "tools/check_language.py", "--strict",
+            "20_structured", "30_templates", "40_rules", "50_eval", ".claude/skills", "docs"]),
     ]
     for group in group_names(ROOT / "20_structured/instructions"):
         steps.append((

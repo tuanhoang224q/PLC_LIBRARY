@@ -1,45 +1,45 @@
-# Nối lớp chẩn đoán với driver Modbus hãng
+# Connecting the diagnostic layer to vendor Modbus drivers
 
-Đầu ra của driver được chuẩn hóa thành `DrvDone`, `DrvError`, `ErrClass` ở ảnh input của chương trình chẩn đoán, và lớp request chịu trách nhiệm một giao dịch tại một thời điểm. Mẫu chỉ chạy sau khi driver cập nhật các tín hiệu này. Các minh họa dưới đây là pseudocode ST/LAD kết nối, cần chuyển thành lệnh/FB thực tế của phiên bản IDE trước khi build.
+The driver's outputs are normalized to `DrvDone`, `DrvError`, and `ErrClass` in the input image of the diagnostic program. The request layer is responsible for allowing one transaction at a time. The template runs only after the driver updates these signals. The examples below are ST/LAD connection pseudocode and must be converted to actual instructions/FBs for the IDE version before building.
 
-## Bảng chuẩn hóa sự kiện và mã nguyên gốc
+## Event and original-code normalization table
 
-| Hãng và lệnh | Sự kiện/mã hãng đã đọc | ErrClass của ứng dụng | Nguồn PDF |
+| Vendor and instruction | Read vendor event/code | Application ErrClass | PDF source |
 |---|---|---|---|
 | Modbus exception | exception 01 / 02 / 03 / 04 | 1 / 2 / 3 / 4 | `f80d0d7132fd` tr.47-48 |
 | S7-1200 `MB_MASTER` RTU | STATUS `W#16#80C8`, slave timeout | 10 | `2858fe1bb0a9` tr.1076 |
 | S7-1200 `MB_MASTER` RTU | `80E1` parity, `80E2` framing | 11 | `2858fe1bb0a9` tr.1076 |
 | S7-1200 `MB_MASTER` RTU | `8180` invalid port/MB_COMM_LOAD, `8186` station address, `8189` data address, `818B` pointer size, `818C` pointer/blocked timeout | 20 | `2858fe1bb0a9` tr.1076 |
-| S7-1200 `MB_MASTER` RTU | `8200` port busy | khác, cần kiểm chiến lược retry | `2858fe1bb0a9` tr.1076 |
-| S7-1200 `MB_CLIENT` TCP | ERROR một scan, STATUS chỉ hợp lệ cùng scan | Phải tra STATUS theo bảng của MB_CLIENT trước khi map | `2858fe1bb0a9` tr.1053-1054 |
+| S7-1200 `MB_MASTER` RTU | `8200` port busy | other, retry strategy must be checked | `2858fe1bb0a9` p.1076 |
+| S7-1200 `MB_CLIENT` TCP | ERROR is one scan. STATUS is valid only in the same scan | Look up STATUS in the MB_CLIENT table before mapping | `2858fe1bb0a9` pp.1053-1054 |
 | FX5 Modbus serial | `7309H` slave response timeout | 10 | `59d55abddfe3` tr.866 |
 | FX5 Modbus serial | `7304H` CRC, `7010H` parity/overrun/framing | 11 | `59d55abddfe3` tr.865 |
-| FX5 Modbus serial | `730AH` exception response, byte thấp của chi tiết lỗi là exception code | 1..4 nếu byte thấp 01H..04H; khác = unknown | `59d55abddfe3` tr.866; `f80d0d7132fd` tr.48 |
-| FX5 Modbus serial | `730DH` invalid broadcast, `730EH` illegal request data, `7311H` duplicated port | 20 theo chính sách cấu hình ứng dụng | `59d55abddfe3` tr.866 |
-| FX5 Modbus serial | `730BH` station mismatch, `730CH` function mismatch | unknown, cần kiểm | `59d55abddfe3` tr.866 |
+| FX5 Modbus serial | `730AH` exception response. The low byte of the error detail is the exception code | 1..4 if the low byte is 01H..04H. Other values = unknown | `59d55abddfe3` p.866; `f80d0d7132fd` p.48 |
+| FX5 Modbus serial | `730DH` invalid broadcast, `730EH` illegal request data, `7311H` duplicated port | 20 under the application configuration policy | `59d55abddfe3` p.866 |
+| FX5 Modbus serial | `730BH` station mismatch, `730CH` function mismatch | unknown, verification required | `59d55abddfe3` p.866 |
 | S7-200 SMART Modbus TCP | error #1..4 = exception 01..04 | 1..4 | `e01b21f7169d` tr.528 |
-| S7-200 SMART Modbus TCP | 161 length, 162/163 buffer area/size, 164 table memory | 20 theo chính sách cấu hình ứng dụng | `e01b21f7169d` tr.528 |
-| S7-200 SMART Modbus TCP | 173 partner refused/dropped connection | unknown (cần kiểm timeout policy) | `e01b21f7169d` tr.528 |
-| FX3U `ADPRW` | Lệnh `ADPRW(EN,s,s1,s2,s3,s4)` với địa chỉ slave và command code | Mã lỗi cụ thể chưa xác minh trong các trang đã đọc, cần kiểm | `2276624772d5` tr.726-729 |
+| S7-200 SMART Modbus TCP | 161 length, 162/163 buffer area/size, 164 table memory | 20 under the application configuration policy | `e01b21f7169d` p.528 |
+| S7-200 SMART Modbus TCP | 173 partner refused/dropped connection | unknown (timeout policy must be checked) | `e01b21f7169d` p.528 |
+| FX3U `ADPRW` | `ADPRW(EN,s,s1,s2,s3,s4)` instruction with slave address and command code | Specific error code has not been verified in the pages reviewed. Verification required | `2276624772d5` pp.726-729 |
 
-Mã hãng ở dạng `16#8xxx` là WORD 16 bit không dấu. Nếu đưa nguyên bit-pattern vào `INT` 16 bit thì có thể thành số âm. Driver phải so sánh ở kiểu WORD/UINT hoặc chuẩn hóa bit-pattern trước, rồi chỉ truyền giá trị `ErrClass` dương 0, 1..4, 10, 11, 20 hoặc mã unknown đã thống nhất.
+Vendor codes in the `16#8xxx` form are unsigned 16-bit WORD values. Passing the raw bit pattern into a 16-bit `INT` may produce a negative number. The driver must compare values as WORD/UINT or normalize the bit pattern first, then pass only the agreed positive `ErrClass` values 0, 1..4, 10, 11, 20, or an agreed unknown code.
 
-## Chân và điều kiện gọi đã đọc
+## Pins and call conditions reviewed
 
-| Lệnh | Chân/ý nghĩa cần nối | Nguồn PDF |
+| Instruction | Pins/meaning to connect | PDF source |
 |---|---|---|
-| FX3U `ADPRW` | `EN`, `s` địa chỉ slave, `s1` command, `s2/s3/s4` tham số, `ENO` trạng thái thực thi | `2276624772d5` tr.726 |
-| FX3U `ADPRW` | FX3U/FX3UC từ version 2.40; không dùng chung cổng với RS/RS2 hoặc IVCK/IVRD/IVWR… | `2276624772d5` tr.727 |
+| FX3U `ADPRW` | `EN`, `s` slave address, `s1` command, `s2/s3/s4` parameters, `ENO` execution status | `2276624772d5` p.726 |
+| FX3U `ADPRW` | FX3U/FX3UC from version 2.40. Do not share the port with RS/RS2 or IVCK/IVRD/IVWR… | `2276624772d5` p.727 |
 | S7-1200 `MB_CLIENT` | `REQ`, `DISCONNECT`, `CONNECT_ID`, `IP_OCTET_1..4`, `IP_PORT`, `MB_MODE`, `MB_DATA_ADDR`, `MB_DATA_LEN`, `MB_DATA_PTR`, `DONE`, `BUSY`, `ERROR`, `STATUS` | `2858fe1bb0a9` tr.1053-1054 |
-| S7-1200 `MB_MASTER` | `REQ`, `MB_ADDR`, `MODE`, `DATA_ADDR`, `DATA_LEN`, `DATA_PTR`, `DONE`, `BUSY`, `ERROR`, `STATUS`; cần `MB_COMM_LOAD` cấu hình cổng | `2858fe1bb0a9` tr.1070-1074 |
-| FX5 Modbus serial | `SM8402` lỗi Modbus CH1, `SM8403` lỗi chốt CH1, `SD8402` mã, `SD8403` chi tiết; CH2 tương ứng SM8422/SM8423, SD8422/SD8423 | `59d55abddfe3` tr.865 |
+| S7-1200 `MB_MASTER` | `REQ`, `MB_ADDR`, `MODE`, `DATA_ADDR`, `DATA_LEN`, `DATA_PTR`, `DONE`, `BUSY`, `ERROR`, `STATUS`. `MB_COMM_LOAD` is required to configure the port | `2858fe1bb0a9` pp.1070-1074 |
+| FX5 Modbus serial | `SM8402` CH1 Modbus error, `SM8403` CH1 latched error, `SD8402` code, `SD8403` detail. Corresponding CH2 devices are SM8422/SM8423, SD8422/SD8423 | `59d55abddfe3` p.865 |
 
-`MB_CLIENT` cho DONE/ERROR chỉ đúng một scan. STATUS hợp lệ trong scan ERROR, và REQ giữ TRUE có thể phát giao dịch tiếp khi xong, nên tầng driver phải điều khiển REQ và tránh phát lại ngoài ý muốn (`2858fe1bb0a9` tr.1054). `MB_MASTER` phải tiếp tục được gọi với EN bật đến DONE hoặc ERROR, và REQ giữ TRUE có thể khởi tạo giao dịch mới sau khi xong (`2858fe1bb0a9` tr.1073). Khác biệt thời gian hoàn tất và tín hiệu của FX3U ADPRW, FX5 ADPRW hoặc FB Modbus/TCP còn **cần kiểm** trên bản hướng dẫn lệnh và cấu hình phần cứng cụ thể trước khi dùng. Không suy diễn ENO là DONE hoặc tự xóa cờ lỗi hãng nếu manual chưa xác nhận.
+`MB_CLIENT` DONE/ERROR are valid for one scan only. STATUS is valid during the ERROR scan, and holding REQ TRUE may issue another transaction when the current one completes. Therefore, the driver layer must control REQ and prevent unintended re-triggering (`2858fe1bb0a9` p.1054). `MB_MASTER` must continue to be called with EN enabled until DONE or ERROR, and holding REQ TRUE may start a new transaction after completion (`2858fe1bb0a9` p.1073). Completion timing and signals for FX3U ADPRW, FX5 ADPRW, or Modbus/TCP FBs still **require verification** against the specific instruction manual and hardware configuration before use. Do not assume ENO means DONE or clear vendor error flags unless confirmed by the manual.
 
-## Minh họa nối chuẩn hóa
+## Normalized connection examples
 
 ```st
-(* Pseudocode của wrapper S7-1200, MB_MASTER/MB_CLIENT gọi riêng mỗi scan *)
+(* Pseudocode for the S7-1200 wrapper. Call MB_MASTER/MB_CLIENT separately on each scan. *)
 DrvDone := NativeDone;
 DrvError := NativeError;
 IF NativeError THEN
@@ -51,20 +51,20 @@ IF NativeError THEN
         ELSE ErrClass := -1;
     END_CASE;
 END_IF;
-(* Tiếp tục giải mã exception 01..04 theo đường STATUS của FB được chọn. *)
-(* Khóa request mới khi ErrClass = 20, cho đến khi xử lý cấu hình. *)
+(* Continue decoding exceptions 01..04 through the STATUS path of the selected FB. *)
+(* Block new requests when ErrClass = 20 until the configuration issue is resolved. *)
 ```
 
 ```text
-FX3U LAD minh họa kết nối
-  Điều kiện request + kiểm soát cổng -> ADPRW EN,s,s1,s2,s3,s4
-  Cờ/mã hoàn tất thực tế (cần kiểm theo cấu hình) -> wrapper Done/Error/ErrClass
-  Wrapper -> chẩn đoán theo ảnh scan mới nhất
+FX3U LAD connection example
+  Request condition + port control -> ADPRW EN,s,s1,s2,s3,s4
+  Actual completion flag/code (verify for the configuration) -> wrapper Done/Error/ErrClass
+  Wrapper -> diagnostics using the latest scan image
 
-FX5 LAD minh họa kết nối
-  ADPRW hoặc FB Modbus/TCP (cần kiểm chân FB) -> wrapper
-  Với serial, kiểm SD8402/SD8403 sau khi có sự kiện lỗi phù hợp
-  730AH -> lấy byte thấp của chi tiết làm exception code
+FX5 LAD connection example
+  ADPRW or Modbus/TCP FB (FB pins must be checked) -> wrapper
+  For serial, check SD8402/SD8403 after a relevant error event occurs
+  730AH -> use the low byte of the detail as the exception code
 ```
 
-Không có manual Modbus CODESYS trong kho. Tên FB, chân, kiểu STATUS, cơ chế Done/Error và map lỗi CODESYS đều **chưa có nguồn trong kho**, cần kiểm khi tích hợp. Tất cả đoạn minh họa dùng cho học tập, không thể thay bước build/test thực tế trên CPU.
+No CODESYS Modbus manual is available in the repository. FB names, pins, STATUS type, Done/Error mechanism, and CODESYS error mapping are all **not yet sourced in the repository** and must be checked during integration. All illustrative snippets are for learning and cannot replace an actual build/test on the CPU.

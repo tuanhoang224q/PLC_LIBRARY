@@ -1,65 +1,65 @@
-# Chẩn đoán lỗi truyền thông dùng chung
+# Shared communication error diagnostics
 
-`comm_error_diagnostics` - GĐ 6.5 - S38 luồng E - `analog_v1` - `software_checked`
+`comm_error_diagnostics` - phase 6.5 - S38 flow E - `analog_v1` - `software_checked`
 
-## Dùng cho
+## Use cases
 
-Thống kê và báo động các kết quả giao dịch Modbus đã được driver chuẩn hóa trên sa bàn học tập. Ladder-IR chỉ xử lý sự kiện ứng dụng, không có lệnh gửi/nhận Modbus. Mẫu không điều khiển thiết bị thật.
+Statistics and alarms for Modbus transaction results normalized by the driver on the training bench. Ladder-IR handles application events only and has no Modbus send/receive instructions. This template does not control real equipment.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu, vai trò | FX3U ví dụ | Ý nghĩa |
+| Variable | Type, role | FX3U example | Description |
 |---|---|---|---|
-| Enable, DrvDone, DrvError, ResetPB | BOOL, input | X000, X001, X002, X003 | Cho phép, thành công, lỗi, reset |
-| ErrClass, AlarmN | INT, input | D0, D1 | Lớp lỗi chuẩn hóa, số lỗi ngưỡng |
-| TotalErrors, ExceptionCount, TimeoutCount | INT, output | D2, D3, D4 | Tổng lỗi, exception 01-04, timeout |
-| FrameCount, ConfigCount, UnknownCount | INT, output | D5, D6, D7 | CRC/khung, cấu hình, khác |
-| ConsecErr, LastErrClass | INT, output | D8, D9 | Lỗi liên tiếp, lớp lỗi cuối |
-| ClampedN | INT, internal | D10 | Ngưỡng sau kẹp 1..10 |
-| CommAlarm, ConfigAlarm | BOOL, output | Y004, Y005 | Ngưỡng lỗi liên tiếp, lỗi cấu hình chốt |
-| ErrorPrev, DonePrev, ResetPrev | BOOL, internal | M6, M7, M8 | Ảnh scan trước |
-| ErrorRise, DoneRise, ResetRise | BOOL, internal | M9, M10, M11 | Xung cạnh lên một scan |
-| CountEvent, SuccessEvent | BOOL, internal | M12, M13 | Sự kiện lỗi, thành công được chấp nhận |
-| IsException, IsTimeout, IsFrame, IsConfig, IsUnknown | BOOL, internal | M14..M18 | Phân nhóm độc quyền |
+| Enable, DrvDone, DrvError, ResetPB | BOOL, input | X000, X001, X002, X003 | Enable, success, error, reset |
+| ErrClass, AlarmN | INT, input | D0, D1 | Normalized error class, error threshold |
+| TotalErrors, ExceptionCount, TimeoutCount | INT, output | D2, D3, D4 | Total errors, exceptions 01-04, timeouts |
+| FrameCount, ConfigCount, UnknownCount | INT, output | D5, D6, D7 | CRC/frame, configuration, other |
+| ConsecErr, LastErrClass | INT, output | D8, D9 | Consecutive errors, last error class |
+| ClampedN | INT, internal | D10 | Clamped threshold 1..10 |
+| CommAlarm, ConfigAlarm | BOOL, output | Y004, Y005 | Consecutive-error threshold, latched configuration error |
+| ErrorPrev, DonePrev, ResetPrev | BOOL, internal | M6, M7, M8 | Previous-scan snapshots |
+| ErrorRise, DoneRise, ResetRise | BOOL, internal | M9, M10, M11 | One-scan rising-edge pulses |
+| CountEvent, SuccessEvent | BOOL, internal | M12, M13 | Accepted error and success events |
+| IsException, IsTimeout, IsFrame, IsConfig, IsUnknown | BOOL, internal | M14..M18 | Mutually exclusive classification |
 
-Địa chỉ chỉ là ví dụ vùng D0..D10, M6..M18, không trùng và thuộc vùng FX3U được phép. Driver riêng phải map I/O vào biến đầu vào, không dùng các X vật lý nếu tín hiệu xuất phát từ FB.
+Addresses are examples in the D0..D10, M6..M18 ranges. They do not overlap and are within the permitted FX3U ranges. The dedicated driver must map I/O to input variables. Do not use physical X inputs when signals originate from an FB.
 
-## Hợp đồng driver
+## Driver contract
 
-- `DrvDone` và `DrvError` là **xung một scan** ở cuối mỗi giao dịch. Một request tại một thời điểm, không phát đồng thời Done/Error. Nếu đồng thời do lỗi tích hợp, Done ưu tiên, không ghi lỗi trong scan đó.
-- `ErrClass` ổn định trong scan `DrvError`. Mã 0 = không lỗi, 1..4 = Modbus exception 01..04, 10 = timeout, 11 = CRC/parity/khung, 20 = cấu hình/tham số, mọi giá trị khác (kể cả 0 kèm DrvError) = không xác định. Đây là mã **ứng dụng chuẩn hóa**, không phải mã nguyên gốc của hãng. Exception tham khảo `f80d0d7132fd`, tr.47-48.
-- `Enable=FALSE` bỏ qua mọi sự kiện Done/Error nhưng vẫn lấy mẫu bit nhớ cạnh, tránh replay khi Enable bật. Các số đếm, alarm và LastErrClass giữ nguyên. `ClampedN` vẫn cập nhật.
-- ResetPB cạnh lên ưu tiên cuối scan: xóa toàn bộ bộ đếm, LastErrClass, CommAlarm và ConfigAlarm. Giữ ResetPB không xóa lặp lại. Thả ResetPB rồi nhấn mới tạo reset mới.
-- Lớp driver phải **ngăn retry** sau lỗi cấu hình (ErrClass=20), chờ sửa cấu hình/xác nhận thích hợp. Mẫu chẩn đoán không cấp lệnh request hoặc tự retry.
+- `DrvDone` and `DrvError` are **one-scan pulses** at the end of each transaction. Only one request may be active at a time, and Done/Error must not be asserted simultaneously. If both are asserted due to an integration fault, Done takes priority and no error is recorded in that scan.
+- `ErrClass` is stable during the `DrvError` scan. Code 0 = no error, 1..4 = Modbus exceptions 01..04, 10 = timeout, 11 = CRC/parity/frame, 20 = configuration/parameter error, and any other value (including 0 with DrvError) = unknown. This is a **normalized application code**, not the vendor's original code. See exception reference `f80d0d7132fd`, pp.47-48.
+- `Enable=FALSE` ignores all Done/Error events while still sampling edge-memory bits to prevent replay when Enable is turned on. Counters, alarms, and LastErrClass retain their values. `ClampedN` continues to update.
+- A rising edge on ResetPB has end-of-scan priority. It clears all counters, LastErrClass, CommAlarm, and ConfigAlarm. Holding ResetPB does not repeatedly clear them. Release ResetPB and press it again to generate a new reset.
+- The driver layer must **prevent retries** after a configuration error (ErrClass=20) and wait for the configuration to be corrected/appropriately acknowledged. The diagnostic template does not issue request commands or retry automatically.
 
 ## Logic theo rung
 
-Rung 1..6 chụp cạnh ResetPB/DrvError/DrvDone trước khi cập nhật bit nhớ. Rung 7..8 tạo CountEvent/SuccessEvent có Enable và khóa ưu tiên reset; CountEvent cũng yêu cầu `NOT DrvDone`. Rung 9..11 kẹp AlarmN về 1..10. Rung 12..16 phân nhóm độc quyền theo ErrClass. Rung 17..22 tăng bão hòa sáu bộ đếm, chỉ khi giá trị < 32767. Rung 23 tăng bão hòa ConsecErr, rung 24 lưu lớp lỗi cuối, rung 25 xóa ConsecErr khi Done. Rung 26 bật CommAlarm ở ngưỡng, rung 27 xóa khi Done. Rung 28 chốt ConfigAlarm ngay ở lỗi cấu hình. Rung 29..38 reset số đếm và báo động khi có cạnh ResetPB.
+Rungs 1..6 capture the ResetPB/DrvError/DrvDone edges before updating the memory bits. Rungs 7..8 generate CountEvent/SuccessEvent with Enable and reset-priority interlocks. CountEvent also requires `NOT DrvDone`. Rungs 9..11 clamp AlarmN to 1..10. Rungs 12..16 perform mutually exclusive classification by ErrClass. Rungs 17..22 increment six saturating counters, only when the value is < 32767. Rung 23 saturating-increments ConsecErr. Rung 24 stores the last error class. Rung 25 clears ConsecErr on Done. Rung 26 turns on CommAlarm at the threshold. Rung 27 clears it on Done. Rung 28 latches ConfigAlarm immediately on a configuration error. Rungs 29..38 reset counters and alarms on a ResetPB rising edge.
 
-`CommAlarm` chốt khi đạt N lỗi liên tiếp, nhả sau một Done hợp lệ hoặc ResetPB. `ConfigAlarm` chốt đến ResetPB, không nhả theo Done. Tất cả bộ đếm INT bão hòa ở 32767. `LastErrClass` giữ lớp lỗi gần nhất, kể cả khi Done, đến reset.
+`CommAlarm` latches when N consecutive errors are reached and clears after a valid Done or ResetPB. `ConfigAlarm` remains latched until ResetPB and does not clear on Done. All INT counters saturate at 32767. `LastErrClass` retains the most recent error class, including after Done, until reset.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-Chỉ thống kê lỗi được driver trình ra. Timeout do driver phát hiện, không tự tính thời gian, nên timeout/chạy lại được cấu hình ở tầng driver. Đầu vào Done/Error cần được chụp đúng scan. Bắt cạnh dựa vào trạng thái scan trước, vì vậy nếu driver giữ `DrvError=TRUE` nhiều scan thì vẫn chỉ đếm một lần. Cold start các biến internal/output là 0/FALSE. Không lưu qua mất nguồn; warm restart và nhiều task chưa kiểm.
+Only errors reported by the driver are counted. The driver detects timeouts. The template does not measure time, so timeout/retry behavior must be configured at the driver layer. Done/Error inputs must be captured in the correct scan. Edge detection uses the previous-scan state, so if the driver holds `DrvError=TRUE` for multiple scans, it is counted only once. Internal/output variables are 0/FALSE on cold start. Values are not retained through power loss. Warm restart and multiple tasks have not been tested.
 
-Giới hạn INT bão hòa thay vì wrap. Các mã exception 05 trở lên được xếp Unknown nếu driver gửi nguyên giá trị, do hợp đồng này chỉ phân loại 01..04. Với ConfigAlarm, tầng phát request phải chặn gửi lại, kể cả sau Done cho request khác. Cần rà soát cách reset báo động theo quy trình hệ thống trước khi dùng ngoài sa bàn.
+INT counters saturate instead of wrapping. Exception codes 05 and above are classified as Unknown if the driver passes through the original value, because this contract classifies only 01..04. For ConfigAlarm, the request-issuing layer must block resubmission, including after Done for another request. Review the alarm-reset procedure against the system process before using this on a training bench.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-Xem [vendor_comm.md](vendor_comm.md) để nối FX3U ADPRW, FX5 RTU/ADPRW hoặc TCP FB, Siemens MB_MASTER/MB_CLIENT và các mã đã đọc. Không có manual CODESYS Modbus trong kho, cần kiểm tên FB/chân riêng khi triển khai. Việc export Ladder-IR không tạo chương trình driver truyền thông.
+See [vendor_comm.md](vendor_comm.md) for connecting FX3U ADPRW, FX5 RTU/ADPRW or TCP FBs, Siemens MB_MASTER/MB_CLIENT, and the codes already reviewed. No CODESYS Modbus manual is available in the repository. Verify the FB and pin names for the specific implementation. Exporting Ladder-IR does not create a communication-driver program.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn. `testcases.json` kiểm thử scan. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` sinh tự động bằng duy nhất lệnh
+`program.ladder.json` is the source of truth. `testcases.json` performs scan-based tests. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` are generated automatically using the single command
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G05_comm/comm_error_diagnostics/program.ladder.json --out 30_templates/G05_comm/comm_error_diagnostics
 ```
 
-## Kiểm thử
+## Testing
 
-Kiểm ca thành công/Done, exception 01..04, timeout, CRC, lỗi cấu hình chốt, lỗi không xác định, ResetPB cạnh lên, ngưỡng N ở hai biên, Enable FALSE, sự kiện đồng thời và Error kéo dài nhiều scan. Các bất biến kiểm mỗi scan: bộ đếm không âm/không vượt 32767, đếm nhóm không vượt tổng, ConsecErr không vượt tổng và alarm chỉ khi ConsecErr ≥ ClampedN. Mức `software_checked` chỉ xác nhận phần mềm, chưa build bằng IDE hãng.
+Test successful/Done cases, exceptions 01..04, timeout, CRC, latched configuration errors, unknown errors, ResetPB rising edge, threshold N at both boundaries, Enable FALSE, simultaneous events, and Error held across multiple scans. Check these invariants on every scan. Counters are non-negative and do not exceed 32767, category counts do not exceed the total, ConsecErr does not exceed the total, and alarms are active only when ConsecErr ≥ ClampedN. The `software_checked` level confirms software checks only. It has not been built with the vendor IDE.
 
-## Nguồn đã đọc (trang PDF 1-based)
+## Sources reviewed (PDF pages, 1-based)
 
-`f80d0d7132fd` tr.47-48; `2276624772d5` tr.726-729; `59d55abddfe3` tr.865-866; `2858fe1bb0a9` tr.1053-1054, 1073-1078; `e01b21f7169d` tr.528; `42ccf0ec3a21` tr.251-253. Quy tắc phân nhóm, bão hòa, latch và ưu tiên là thiết kế ứng dụng nội bộ.
+`f80d0d7132fd` pp.47-48; `2276624772d5` pp.726-729; `59d55abddfe3` pp.865-866; `2858fe1bb0a9` pp.1053-1054, 1073-1078; `e01b21f7169d` p.528; `42ccf0ec3a21` pp.251-253. Classification, saturation, latching, and priority rules are internal application design.

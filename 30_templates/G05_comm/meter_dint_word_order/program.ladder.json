@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "meter_dint_word_order",
-  "title": "Ghép DINT từ hai thanh ghi đồng hồ Modbus RTU có chọn thứ tự word",
+  "title": "Combine DINT from two Modbus RTU meter registers with selectable word order",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -341,7 +341,7 @@
     },
     {
       "id": "r7",
-      "comment": "Stale sau 2 giây không có Done mới",
+      "comment": "Stale after 2 seconds without a new Done",
       "action": {
         "kind": "ton",
         "instance": "StaleTimer",
@@ -785,10 +785,10 @@
     }
   ],
   "assumptions": [
-    "Sa bàn: mỗi request FC03 đọc đúng hai holding register liên tiếp, dữ liệu RegHi/RegLo cùng giao dịch.",
-    "Driver chốt yêu cầu trên cạnh lên DrvReq; DrvBusy lên trước scan có thể phát Req tiếp; Done/Error là xung một scan và không đồng thời.",
-    "WordSwap FALSE: RegHi là high word, TRUE: RegLo là high word; byte order trong mỗi word do driver xử lý.",
-    "Counter đơn điệu ở dạng DINT có dấu; không xử lý wrap hoặc reset đồng hồ. Giá trị âm đầu tiên được nhận để kiểm thử bit-pattern.",
-    "Scan kiểm thử 100 ms, timer 2 giây, nhân 0.01 kWh theo giả định ứng dụng."
+    "Training setup: each FC03 request reads exactly two consecutive holding registers, RegHi/RegLo data from the same transaction.",
+    "Driver latches the request on the rising edge of DrvReq; DrvBusy rises before the scan that can issue the next Req; Done/Error are one-scan pulses and are mutually exclusive.",
+    "WordSwap FALSE: RegHi is the high word, TRUE: RegLo is the high word; byte order within each word is handled by the driver.",
+    "Monotonic Counter in signed DINT format; meter wrap or reset is not handled. The first negative value is accepted for bit-pattern testing.",
+    "Test scan 100 ms, timer 2 seconds, multiply by 0.01 kWh as assumed for the application."
   ]
 }

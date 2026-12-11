@@ -1,33 +1,33 @@
-# Bốn nguồn trip với annunciator first-out
+# Four trip sources with a first-out annunciator
 
-## Chức năng
+## Function
 
-Bốn nguồn Src1–Src4 chốt Active1–Active4 ngay khi xuất hiện. Khi chưa có FirstOut, rung theo thứ tự 1, 2, 3, 4 chốt đúng một FirstOut. Nếu nhiều nguồn đến cùng scan, ưu tiên Src1 > Src2 > Src3 > Src4; nguồn đến sau chỉ chốt Active. FirstOutCode là INT 0..4 cho HMI, được cập nhật cùng scan từ các bit FirstOut.
+The four sources Src1–Src4 latch Active1–Active4 as soon as they occur. If no FirstOut is latched, the rungs in the order 1, 2, 3, 4 latch exactly one FirstOut. If multiple sources occur in the same scan, priority is Src1 > Src2 > Src3 > Src4; later sources latch Active only. FirstOutCode is an INT 0..4 for the HMI, updated in the same scan from the FirstOut bits.
 
-Reset chỉ xoá toàn bộ Active và FirstOut khi có cạnh lên và cả bốn đầu vào vật lý đều thấp. Giữ Reset không lặp reset; phải nhả trước khi kích lần nữa. TripOK FALSE nếu có bất kỳ Active. MachineRun bị cắt bởi TripOK hoặc StopOK và cần StartBtn mới để chạy lại. Không có TON lọc hay timeout trong mẫu này; đầu vào giả định đã lọc nhiễu.
+Reset clears all Active and FirstOut bits only on a rising edge and when all four physical inputs are low. Holding Reset does not repeat the reset; release it before triggering again. TripOK is FALSE if any Active bit is set. MachineRun is interrupted by TripOK or StopOK and requires a new StartBtn activation to restart. This template has no TON filter or timeout; the inputs are assumed to have been noise-filtered.
 
-## Bảng I/O và địa chỉ FX3U
+## I/O table and FX3U addresses
 
-| Vai trò | Biến | Địa chỉ | Ý nghĩa |
+| Role | Variable | Address | Description |
 |---|---|---|---|
-| Input | Src1–Src4 | X000–X003 | Nguồn trip |
-| Input | Reset, StartBtn, StopOK | X004–X006 | Reset, Start và dừng |
-| Output | Active1–Active4 | Y000–Y003 | Trip chốt từng nguồn |
-| Output | FirstOut1–FirstOut4 | Y004–Y007 | Cờ nguồn xảy ra đầu tiên |
-| Output | TripOK, MachineRun | Y010–Y011 | Cho phép và lệnh chạy |
-| Output INT | FirstOutCode | D0 | Mã HMI 0..4 |
-| Internal | ResetPulse, StartPulse, PrevReset, PrevStart | M0–M3 | Cạnh lên và nhớ scan |
-| Internal | AllClear, AnyTrip | M4–M5 | Nguồn đã hết và tổng trip |
+| Input | Src1–Src4 | X000–X003 | Trip sources |
+| Input | Reset, StartBtn, StopOK | X004–X006 | Reset, Start and stop |
+| Output | Active1–Active4 | Y000–Y003 | Latched trip for each source |
+| Output | FirstOut1–FirstOut4 | Y004–Y007 | First-occurring source flags |
+| Output | TripOK, MachineRun | Y010–Y011 | Permissive and run command |
+| Output INT | FirstOutCode | D0 | HMI code 0..4 |
+| Internal | ResetPulse, StartPulse, PrevReset, PrevStart | M0–M3 | Rising edges and scan memory |
+| Internal | AllClear, AnyTrip | M4–M5 | All sources cleared and aggregate trip |
 
-## Giả định và bất biến an toàn
+## Assumptions and safety invariants
 
-Mẫu học tập/sa bàn, scan_ms 100 ms, đọc đầu vào mỗi scan. Các bit và timer không retentive theo cold_nonretentive. StopOK TRUE khi khoẻ. Mạch E-Stop và bảo vệ an toàn độc lập nằm ngoài phạm vi. MachineRun chỉ được TRUE khi StopOK và TripOK TRUE, không tự chạy lại sau trip. Nút cạnh lên được giả định đã xử lý dội tại phần cứng/HMI.
+Training/bench template, scan_ms 100 ms, inputs read each scan. Bits and timers are non-retentive according to cold_nonretentive. StopOK is TRUE when healthy. The E-Stop circuit and independent safety protection are out of scope. MachineRun may be TRUE only when StopOK and TripOK are TRUE, with no automatic restart after a trip. Rising-edge pushbuttons are assumed to have been debounced in hardware/HMI.
 
-## Hạn chế và mức kiểm chứng
+## Limitations and verification level
 
-software_checked. Đã kiểm schema Ladder-IR, xuất ST, FX3U IL, PLCopen XML, mô tả Siemens LAD, mô hình scan và mutation. Chưa biên dịch trong IDE, chạy PLC thật hoặc xác nhận thiết bị đấu nối. Địa chỉ chỉ phục vụ sa bàn.
+software_checked. Ladder-IR schema, ST export, FX3U IL, PLCopen XML, Siemens LAD description, scan model and mutation have been checked. Compilation in the IDE, operation on a real PLC and verification of connected devices have not been performed. Addresses are for bench use only.
 
-## Lệnh kiểm tra
+## Verification commands
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'

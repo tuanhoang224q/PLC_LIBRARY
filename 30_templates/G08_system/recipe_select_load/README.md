@@ -1,56 +1,56 @@
-# recipe_select_load – Chọn và nạp bốn công thức
+# recipe_select_load – Select and load four recipes
 
-## Chức năng
+## Function
 
-Mẫu điều khiển recipe cho sa bàn. HMI chọn `RecipeNo` từ 1 đến 4, phát `LoadReq` và nhận `LoadDone` đúng một scan khi dữ liệu được chép sang bộ tham số hoạt động. Chỉ nạp khi `MachineRunning = FALSE`. Mỗi công thức cố định có nhiệt độ đặt `INT` theo 0,1 °C, thời gian trộn `DINT` theo giây và tốc độ `INT` theo 0,01 Hz. `LoadedNo` cho biết công thức đã nạp gần nhất. Đổi lựa chọn khi đang chạy không thay đổi `ActTemp`, `ActMixTime` hoặc `ActSpeed`.
+Recipe control template for a training rig. The HMI selects `RecipeNo` from 1 to 4, issues `LoadReq` and receives `LoadDone` for exactly one scan when data is copied to the active parameter set. Loading is allowed only when `MachineRunning = FALSE`. Each fixed recipe has an `INT` temperature setpoint in 0,1 °C units, a `DINT` mixing time in seconds and an `INT` speed in 0,01 Hz units. `LoadedNo` indicates the most recently loaded recipe. Changing the selection while running does not change `ActTemp`, `ActMixTime` or `ActSpeed`.
 
-## Bảng I/O và ánh xạ Mitsubishi FX3U
+## I/O table and Mitsubishi FX3U mapping
 
-Địa chỉ là ví dụ dành cho chương trình học tập. Dữ liệu HMI trong `D` và bit `X/Y` cần được ánh xạ vào giao diện, module hoặc bit trao đổi phù hợp khi tích hợp thật. `program.ladder.json` chứa đầy đủ `bindings.mitsubishi_fx3u`.
+Addresses are examples for the training program. HMI data in `D` and `X/Y` bits must be mapped to appropriate interfaces, modules or exchange bits during actual integration. `program.ladder.json` contains the complete `bindings.mitsubishi_fx3u`.
 
-| Biến | Kiểu, vai trò | FX3U | Ý nghĩa |
+| Variable | Type, role | FX3U | Description |
 |---|---|---|---|
-| `LoadReq` | BOOL input | X000 | Nút nạp, tác động cạnh lên |
-| `MachineRunning` | BOOL input | X001 | TRUE khi máy đang chạy, khóa nạp |
-| `RecipeNo` | INT input | D0 | Chỉ số HMI, hợp lệ 1–4 |
-| `LoadDone` | BOOL output | Y000 | Xung xác nhận một scan |
-| `RecipeFault` | BOOL output | Y001 | TRUE khi chỉ số ngoài 1–4 |
-| `ActTemp` | INT output | D2 | Nhiệt độ đặt 0,1 °C |
-| `ActMixTime` | DINT output | D4–D5 | Thời gian trộn, giây |
-| `ActSpeed` | INT output | D6 | Tốc độ đặt 0,01 Hz |
-| `LoadedNo` | INT output | D8 | Công thức đã nạp, 0 nếu chưa nạp |
-| `PrevLoadReq` | BOOL internal | M0 | Ảnh nút quét trước |
-| `LoadPulse` | BOOL internal | M1 | Cạnh lên nhân tạo |
-| `LoadAllowed` | BOOL internal | M2 | Quyền nạp trong scan hiện tại |
+| `LoadReq` | BOOL input | X000 | Load button, rising-edge triggered |
+| `MachineRunning` | BOOL input | X001 | TRUE when the machine is running, inhibits loading |
+| `RecipeNo` | INT input | D0 | HMI index, valid range 1–4 |
+| `LoadDone` | BOOL output | Y000 | One-scan acknowledgment pulse |
+| `RecipeFault` | BOOL output | Y001 | TRUE when the index is outside 1–4 |
+| `ActTemp` | INT output | D2 | Temperature setpoint in 0,1 °C units |
+| `ActMixTime` | DINT output | D4–D5 | Mixing time, seconds |
+| `ActSpeed` | INT output | D6 | Speed setpoint in 0,01 Hz units |
+| `LoadedNo` | INT output | D8 | Loaded recipe, 0 if none loaded |
+| `PrevLoadReq` | BOOL internal | M0 | Button state from previous scan |
+| `LoadPulse` | BOOL internal | M1 | Synthesized rising edge |
+| `LoadAllowed` | BOOL internal | M2 | Load permission for the current scan |
 
-| Công thức | Nhiệt độ (INT) | Thời gian (DINT) | Tốc độ (INT) | Bộ nhớ internal có `initial` |
+| Recipe | Temperature (INT) | Time (DINT) | Speed (INT) | internal memory with `initial` |
 |---|---:|---:|---:|---|
 | R1 | 300 | 60 | 800 | `R1_Temp` D512, `R1_MixTime` D514–D515, `R1_Speed` D516 |
 | R2 | 650 | 180 | 1200 | `R2_Temp` D518, `R2_MixTime` D520–D521, `R2_Speed` D522 |
 | R3 | 950 | 600 | 2500 | `R3_Temp` D524, `R3_MixTime` D526–D527, `R3_Speed` D528 |
 | R4 | 1200 | 1200 | 4200 | `R4_Temp` D530, `R4_MixTime` D532–D533, `R4_Speed` D534 |
 
-Để dễ thử chuyển khối, mỗi công thức dùng bước địa chỉ sáu word, có một word đệm sau `Temp` và sau `Speed`. `DINT` chiếm hai word liên tiếp, word thấp trước. Số liệu mẫu tương ứng R1 30,0 °C / 60 s / 8,00 Hz, R2 65,0 °C / 180 s / 12,00 Hz, R3 95,0 °C / 600 s / 25,00 Hz, R4 120,0 °C / 1200 s / 42,00 Hz.
+To facilitate block transfer testing, each recipe uses an address stride of six words, with one padding word after `Temp` and after `Speed`. `DINT` occupies two consecutive words, low word first. Example values are R1 30,0 °C / 60 s / 8,00 Hz, R2 65,0 °C / 180 s / 12,00 Hz, R3 95,0 °C / 600 s / 25,00 Hz, R4 120,0 °C / 1200 s / 42,00 Hz.
 
-## Trình tự và bất biến
+## Sequence and invariants
 
-1. Tính `RecipeFault` từ giới hạn 1–4 rồi tính `LoadPulse = LoadReq AND NOT PrevLoadReq`.
-2. `LoadAllowed = LoadPulse AND NOT MachineRunning AND NOT RecipeFault`. Chỉ các rung `MOVE` tương ứng `RecipeNo` hiện tại mới ghi ba tham số; sau đó mới cập nhật `LoadedNo`.
-3. Gán `LoadDone = LoadAllowed`, rồi cập nhật `PrevLoadReq` ở rung cuối. Nút giữ TRUE nhiều scan không phát xung mới. Yêu cầu bị từ chối cũng tiêu thụ cạnh, người vận hành phải thả rồi nhấn lại.
+1. Calculate `RecipeFault` from the 1–4 range, then calculate `LoadPulse = LoadReq AND NOT PrevLoadReq`.
+2. `LoadAllowed = LoadPulse AND NOT MachineRunning AND NOT RecipeFault`. Only the `MOVE` rungs corresponding to the current `RecipeNo` write the three parameters; `LoadedNo` is then updated.
+3. Assign `LoadDone = LoadAllowed`, then update `PrevLoadReq` in the final rung. Holding the button TRUE for multiple scans does not generate a new pulse. A rejected request also consumes the edge; the operator must release and press the button again.
 
-Bất biến: `LoadDone` chỉ TRUE ở cạnh hợp lệ khi máy dừng; chỉ số ngoài dải không làm thay đổi `Act*` hoặc `LoadedNo`; cả ba tham số chỉ đổi cùng một giao dịch nạp; công thức đang chạy được cô lập với lựa chọn mới. Máy dừng ưu tiên trước lệnh nạp. Các bất biến được kiểm chứng ở `testcases.json`.
+Invariants: `LoadDone` is TRUE only on a valid edge while the machine is stopped; an out-of-range index does not change `Act*` or `LoadedNo`; all three parameters change only within the same load transaction; the active recipe is isolated from the new selection. Machine stop takes priority over the load command. The invariants are verified in `testcases.json`.
 
-## Giả định và giới hạn
+## Assumptions and limitations
 
-- Mô phỏng một tác vụ tuần hoàn 100 ms. Thời điểm xử lý là đầu scan, không có timeout cho thao tác chép nội bộ tức thời. `RecipeFault` là trạng thái của chỉ số HMI, kể cả khi chưa nhấn `LoadReq`.
-- Dải dữ liệu công thức mẫu nằm trong 0–150,0 °C, 1–36000 giây và 0–50,00 Hz. Đây là tham số sa bàn, không phải giới hạn của cảm biến hoặc biến tần.
-- Theo `cold_nonretentive`, tất cả biến numeric/BOOL khởi tạo lại khi cold start. Dữ liệu recipe cố định đến từ `initial`, không phải cơ sở dữ liệu recipe lưu xuyên nguồn. Khi triển khai thay đổi recipe dài hạn phải dùng vùng latch/retentive thật, đặt chính sách khởi tạo lần đầu và lưu dự phòng theo `vendor_system.md`.
-- Quyền chạy/dừng được nhận qua `MachineRunning` từ tầng máy. E-Stop, contactor, interlock và mạch an toàn độc lập thuộc hệ thống phần cứng bên ngoài mẫu.
-- Không có mảng, địa chỉ gián tiếp hoặc cạnh chuyên dụng trong IR. Lựa chọn được diễn giải bằng bốn so sánh `EQ` và các `MOVE` có EN; bộ nhớ cạnh làm bằng bit `PrevLoadReq`.
+- Simulates a cyclic task of 100 ms. Processing occurs at the start of the scan, with no timeout for the instantaneous internal copy operation. `RecipeFault` represents the HMI index status, even if `LoadReq` has not been pressed.
+- Sample recipe data ranges are 0–150,0 °C, 1–36000 seconds and 0–50,00 Hz. These are training rig parameters, not sensor or inverter limits.
+- Under `cold_nonretentive`, all numeric/BOOL variables are reinitialized on cold start. Fixed recipe data comes from `initial`, not a recipe database retained across power cycles. For long-term recipe changes, use actual latch/retentive memory, define a first-time initialization policy and maintain backups according to `vendor_system.md`.
+- Run/stop permission is received via `MachineRunning` from the machine layer. E-Stop, contactor, interlock and independent safety circuits belong to the hardware system outside the template.
+- There are no arrays, indirect addressing or dedicated edge instructions in IR. Selection is implemented using four `EQ` comparisons and EN-enabled `MOVE` instructions; edge memory uses the `PrevLoadReq` bit.
 
-## Sinh mã và kiểm chứng
+## Code generation and verification
 
-`program.ladder.json` là **nguồn duy nhất**. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml` và `siemens_lad.md` do exporter sinh tự động. `software_checked` nghĩa là đã kiểm mô hình ST và FX3U IL theo scan, không xác nhận biên dịch trong GX Works, TIA Portal, CODESYS hay PLC thật.
+`program.ladder.json` is the **single source of truth**. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml` and `siemens_lad.md` are automatically generated by the exporter. `software_checked` means the ST and FX3U IL models have been checked scan by scan, without confirming compilation in GX Works, TIA Portal, CODESYS or on an actual PLC.
 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
@@ -60,4 +60,4 @@ python tools/evaluate_templates.py --group G08_system --only recipe_select_load 
 python tools/mutate_templates.py --group G08_system --only recipe_select_load --targets '^(LoadPulse|LoadAllowed|RecipeFault)$'
 ```
 
-Các ca bao gồm cold start, nạp đủ bốn công thức, giữ nút, thay recipe khi đang chạy, mọi ưu tiên khóa nạp và biên INT không hợp lệ. Đột biến hệ thống: `python tools/mutate_templates.py --group G08_system --only recipe_select_load --all --targets ".*"` bắt 3/3 (coil một contact như `LoadDone`, `PrevLoadReq` không có đột biến bỏ contact). Chi tiết ở `tracking/s41_review_sample.json`.
+Cases include cold start, loading all four recipes, holding the button, changing the recipe while running, all load inhibit priorities and invalid INT boundary values. System mutation testing: `python tools/mutate_templates.py --group G08_system --only recipe_select_load --all --targets ".*"` detects 3/3 (single-contact coils such as `LoadDone`, `PrevLoadReq` have no contact-removal mutation). See `tracking/s41_review_sample.json` for details.

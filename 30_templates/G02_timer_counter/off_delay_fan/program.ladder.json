@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "off_delay_fan",
-  "title": "Quạt làm mát trễ tắt 30 giây theo Heater",
+  "title": "Cooling fan with a 30-second off-delay based on Heater",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -47,7 +47,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Đếm khi heater tắt, quạt còn chạy từ scan trước và bảo vệ khoẻ.",
+      "comment": "Count while Heater is OFF, the fan was running in the previous scan, and protection is healthy.",
       "action": {
         "kind": "ton",
         "instance": "OffTimer",
@@ -76,7 +76,7 @@
     },
     {
       "id": "r2",
-      "comment": "Heater bật hoặc tự giữ trong thời gian trễ; quá tải ngắt ưu tiên.",
+      "comment": "Heater ON or latched during the delay. Overload trip has priority.",
       "action": {
         "kind": "coil",
         "target": "Fan",
@@ -124,13 +124,13 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 102,
-      "note": "FX3 timer, cơ sở thời gian và độ chính xác."
+      "note": "FX3 timer, time base, and accuracy."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 103,
       "page_end": 103,
-      "note": "Ví dụ off-delay timer và STMR."
+      "note": "Off-delay timer and STMR example."
     },
     {
       "doc_id": "42ccf0ec3a21",
@@ -142,26 +142,26 @@
       "doc_id": "63b123cc9026",
       "page_start": 40,
       "page_end": 41,
-      "note": "IEC 61131-3 (1996), TOF và biểu đồ thời gian."
+      "note": "IEC 61131-3 (1996), TOF, and timing diagram."
     },
     {
       "doc_id": "2858fe1bb0a9",
       "page_start": 201,
       "page_end": 206,
-      "note": "S7-1200 TOF, instance DB, thời điểm cập nhật."
+      "note": "S7-1200 TOF, instance DB, and update timing."
     },
     {
       "doc_id": "31932c6bc71b",
       "page_start": 1395,
       "page_end": 1396,
-      "note": "FX5 TOF và TOF_10."
+      "note": "FX5 TOF and TOF_10."
     }
   ],
   "assumptions": [
-    "Thiết kế nội bộ cho quạt/heater, dựa trên ví dụ off-delay của manual FX3.",
-    "Cold start không lưu; heater tắt thì quạt không chạy và không tự bắt đầu trễ.",
-    "Preset cố định 30.000 ms, không đọc ET. Mô hình ST/IL lấy scan TRUE đầu tiên là t=0: Q bật ở scan thứ 301 (sau 300 khoảng scan 100 ms). CPU thực có sai lệch theo tick và chu kỳ scan.",
-    "Khi quá tải, mất thời gian trễ đang chạy. Nếu bảo vệ hồi phục khi Heater vẫn TRUE, quạt tự chạy theo yêu cầu làm mát; nếu Heater FALSE, quạt vẫn tắt. Cần duyệt chính sách khởi động lại.",
-    "Địa chỉ chỉ là ví dụ; xác nhận cấu hình timer và module I/O."
+    "Internal fan/Heater design based on the FX3 manual off-delay example.",
+    "Not retained at cold start. If Heater is OFF, the fan does not run and no off-delay starts automatically.",
+    "Fixed preset of 30.000 ms. ET is not read. In the ST/IL model, the first TRUE scan is t=0. Q turns ON at scan 301 (after 300 intervals of 100 ms). Actual CPU timing varies with the tick and scan cycle.",
+    "On overload, the active delay is lost. If protection recovers while Heater remains TRUE, the fan runs automatically to meet the cooling demand. If Heater is FALSE, the fan remains OFF. The restart policy requires review.",
+    "Addresses are examples only. Confirm the timer configuration and I/O modules."
   ]
 }

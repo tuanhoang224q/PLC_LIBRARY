@@ -1,117 +1,117 @@
-# Trạm bơm áp suất PI và VFD
+# PI pressure control pump station with VFD
 
-`pump_station_pid_vfd` · GĐ 6.9 · `analog_v1` (schema 1.1) · `software_checked`
+`pump_station_pid_vfd` · phase 6.9 · `analog_v1` (schema 1.1) · `software_checked`
 
-## Dùng cho
+## Use cases
 
-Sa bàn một bơm tăng áp, điều khiển VFD ở Auto hoặc Manual, có MCR logic, liên động và báo lỗi tự giữ. Thiết kế 44 rung, dựa trên mẫu G04 `scale_4_20ma`, `pi_controller`, G06 `vfd_setpoint_ramp` và adapter VFD, G08 `pump_duty_standby` (khóa lỗi, reset, giám sát feedback), G03 `drilling_station` (dừng ưu tiên và chống tự khởi động). Mô tả chức năng lấy từ Project_05_Pump_Station_with_PID_Pressure_Control_and_VFD (MIT).
+Single booster pump test bench with VFD control in Auto or Manual, MCR logic, interlocks, and latched alarms. The 44-rung design is based on G04 templates `scale_4_20ma`, `pi_controller`, G06 `vfd_setpoint_ramp` and the VFD adapter, G08 `pump_duty_standby` (fault interlocks, reset, feedback monitoring), and G03 `drilling_station` (stop priority and automatic restart prevention). The functional description is taken from Project_05_Pump_Station_with_PID_Pressure_Control_and_VFD (MIT).
 
-## Biến và ánh xạ
+## Variables and mapping
 
-Các địa chỉ Siemens I/Q kế thừa bảng I/O nguồn (chuyển từ OpenPLC), MD20 và IW64/QW64 là ví dụ của nguồn. M0.0..M1.1 là đề xuất cho trạng thái nội bộ. DB/HMI/adapter là tag tượng trưng; không cấp trùng vùng nhớ. FX3U X/Y theo cơ số tám; REAL chiếm hai D liên tiếp. Y002..Y005 có thể dùng cho đèn sa bàn hoặc giám sát. Adapter phải đảo đúng tín hiệu DrvFault trước khi vào logic, kể cả khi dùng X005. Địa chỉ và cực tính thực cần xác nhận.
+Siemens I/Q addresses are inherited from the source I/O table (converted from OpenPLC), and MD20 and IW64/QW64 are source examples. M0.0..M1.1 is the proposed range for internal states. DB/HMI/adapter tags are symbolic; do not allocate overlapping memory areas. FX3U X/Y use octal addressing; REAL occupies two consecutive D registers. Y002..Y005 can be used for test bench indicator lights or monitoring. The adapter must correctly invert the DrvFault signal before it enters the logic, including when X005 is used. Actual addresses and polarity must be verified.
 
-| Biến | Kiểu | FX3U | S7-1200 (đề xuất) | Ý nghĩa |
+| Variable | Type | FX3U | S7-1200 (proposed) | Meaning |
 |---|---|---|---|---|
-| `EStopOK` | BOOL | `X000` | I0.0 | Dừng khẩn NC, TRUE khi khỏe |
-| `Reset` | BOOL | `X001` | I0.1 | Nút xác nhận lỗi, cạnh lên |
+| `EStopOK` | BOOL | `X000` | I0.0 | NC emergency stop, TRUE when healthy |
+| `Reset` | BOOL | `X001` | I0.1 | Fault acknowledgment button, rising edge |
 | `Auto` | BOOL | `X002` | I0.2 | TRUE Auto, FALSE Manual |
-| `OverloadOK` | BOOL | `X003` | I0.4 | Quá tải bơm NC |
-| `DrvRunning` | BOOL | `X004` | I1.0 | Phản hồi VFD chạy |
-| `DrvFault` | BOOL | `X005` | NOT I1.1 | Lỗi VFD TRUE; đảo tiếp điểm NC |
-| `SumpOK` | BOOL | `X006` | I1.2 | Mức nước đủ, NC |
-| `Start` | BOOL | `X007` | I1.3 | Nút chạy cho cả hai chế độ |
-| `StopOK` | BOOL | `X010` | I1.4 | Nút dừng NC |
-| `HighSwitchOK` | BOOL | `X011` | I1.7 | Công tắc áp cao độc lập, NC |
-| `CommOK` | BOOL | `X012` | DB adapter | Truyền thông/adapter khỏe |
-| `DrvRun` | BOOL | `Y000` | Q0.2 | Lệnh cho phép VFD chạy |
-| `Alarm` | BOOL | `Y001` | Q0.6 | Báo lỗi chung |
-| `SensorFault` | BOOL | `Y002` | DB | Raw ngoài miền hợp lệ |
-| `HighTrip` | BOOL | `Y003` | DB | Khóa áp cao tự giữ |
-| `LowTrip` | BOOL | `Y004` | DB | Khóa áp thấp tự giữ |
-| `FaultTrip` | BOOL | `Y005` | DB | Khóa lỗi nguồn, VFD, quá tải hoặc cảm biến |
-| `HealthyBase` | BOOL | `M0` | M0.0 | Tổng hợp điều kiện khỏe |
-| `ResetAllowed` | BOOL | `M1` | M0.1 | Cạnh Reset hợp lệ |
-| `PrevReset` | BOOL | `M2` | M0.2 | Reset scan trước |
-| `HighCause` | BOOL | `M3` | M0.3 | Nguyên nhân áp cao hiện tại |
-| `HighReset` | BOOL | `M4` | M0.4 | Điều kiện xóa khóa áp cao |
-| `FaultCause` | BOOL | `M5` | M0.5 | Nguyên nhân lỗi hiện tại |
+| `OverloadOK` | BOOL | `X003` | I0.4 | NC pump overload |
+| `DrvRunning` | BOOL | `X004` | I1.0 | VFD running feedback |
+| `DrvFault` | BOOL | `X005` | NOT I1.1 | VFD fault TRUE; invert NC contact |
+| `SumpOK` | BOOL | `X006` | I1.2 | Sufficient water level, NC |
+| `Start` | BOOL | `X007` | I1.3 | Start button for both modes |
+| `StopOK` | BOOL | `X010` | I1.4 | NC stop button |
+| `HighSwitchOK` | BOOL | `X011` | I1.7 | Independent high-pressure switch, NC |
+| `CommOK` | BOOL | `X012` | DB adapter | Communication/adapter healthy |
+| `DrvRun` | BOOL | `Y000` | Q0.2 | VFD run enable command |
+| `Alarm` | BOOL | `Y001` | Q0.6 | General alarm |
+| `SensorFault` | BOOL | `Y002` | DB | Raw outside valid range |
+| `HighTrip` | BOOL | `Y003` | DB | Latched high-pressure trip |
+| `LowTrip` | BOOL | `Y004` | DB | Latched low-pressure trip |
+| `FaultTrip` | BOOL | `Y005` | DB | Power supply, VFD, overload, or sensor fault interlock |
+| `HealthyBase` | BOOL | `M0` | M0.0 | Aggregate healthy conditions |
+| `ResetAllowed` | BOOL | `M1` | M0.1 | Valid Reset edge |
+| `PrevReset` | BOOL | `M2` | M0.2 | Previous-scan Reset |
+| `HighCause` | BOOL | `M3` | M0.3 | Current high-pressure cause |
+| `HighReset` | BOOL | `M4` | M0.4 | High-pressure trip reset condition |
+| `FaultCause` | BOOL | `M5` | M0.5 | Current fault cause |
 | `MasterEnable` | BOOL | `M6` | M0.6 | MCR logic |
-| `Armed` | BOOL | `M7` | M0.7 | Cho phép cạnh Start tiếp theo |
-| `Sample` | BOOL | `M8` | M1.0 | Xung mẫu PI |
-| `Integrate` | BOOL | `M9` | M1.1 | Cho phép cập nhật tích phân |
-| `FeedbackTimer` | TON | `T0` | DB instance | Giám sát phản hồi 1 s |
-| `LowTimer` | TON | `T1` | DB instance | Áp thấp 10 s |
-| `TickTimer` | TON | `T2` | DB instance | TON tạo nhịp PI |
-| `Raw` | INT | `D0` | IW64 | Raw INT 0..27648 sau chuẩn hóa module |
-| `ManualRef` | INT | `D1` | DB HMI | Đặt tay, 0,01 Hz |
-| `FreqRef` | INT | `D2` | DB adapter | Lệnh tần số, 0,01 Hz; adapter đưa ra QW64 nếu dùng AO |
-| `TargetRef` | INT | `D3` | DB | Đích trước dốc, 0,01 Hz |
-| `RampDelta` | INT | `D4` | DB | Sai lệch đích và lệnh scan trước |
-| `RawReal` | REAL | `D6` | DB | Raw đổi REAL |
-| `RawSpan` | REAL | `D8` | DB | Mẫu số cố định 27648 |
+| `Armed` | BOOL | `M7` | M0.7 | Allow the next Start edge |
+| `Sample` | BOOL | `M8` | M1.0 | PI sampling pulse |
+| `Integrate` | BOOL | `M9` | M1.1 | Allow integral update |
+| `FeedbackTimer` | TON | `T0` | DB instance | 1 s feedback monitoring |
+| `LowTimer` | TON | `T1` | DB instance | Low pressure for 10 s |
+| `TickTimer` | TON | `T2` | DB instance | TON generating the PI sampling pulse |
+| `Raw` | INT | `D0` | IW64 | Raw INT 0..27648 after module normalization |
+| `ManualRef` | INT | `D1` | DB HMI | Manual setting, 0,01 Hz |
+| `FreqRef` | INT | `D2` | DB adapter | Frequency command, 0,01 Hz; adapter outputs to QW64 when using AO |
+| `TargetRef` | INT | `D3` | DB | Pre-ramp target, 0,01 Hz |
+| `RampDelta` | INT | `D4` | DB | Difference between target and previous-scan command |
+| `RawReal` | REAL | `D6` | DB | Raw converted to REAL |
+| `RawSpan` | REAL | `D8` | DB | Fixed denominator 27648 |
 | `Normalized` | REAL | `D10` | DB | Raw chia RawSpan |
-| `Pressure` | REAL | `D12` | MD20 | Áp suất bar |
-| `Error` | REAL | `D14` | DB | Sai số SP - PV |
-| `P` | REAL | `D16` | DB | Thành phần tỷ lệ |
-| `I` | REAL | `D18` | DB | Thành phần tích phân |
-| `Sum` | REAL | `D20` | DB | Tổng trước tích phân |
-| `DeltaI` | REAL | `D22` | DB | Bước tích phân |
-| `TargetHz` | REAL | `D24` | DB | Đích REAL, Hz |
-| `ManualReal` | REAL | `D26` | DB | Lệnh tay đổi REAL |
-| `Scaled` | REAL | `D28` | DB | Đích Auto nhân 100 |
+| `Pressure` | REAL | `D12` | MD20 | Pressure in bar |
+| `Error` | REAL | `D14` | DB | SP - PV error |
+| `P` | REAL | `D16` | DB | Proportional term |
+| `I` | REAL | `D18` | DB | Integral term |
+| `Sum` | REAL | `D20` | DB | Sum before integration |
+| `DeltaI` | REAL | `D22` | DB | Integration step |
+| `TargetHz` | REAL | `D24` | DB | REAL target, Hz |
+| `ManualReal` | REAL | `D26` | DB | Manual command converted to REAL |
+| `Scaled` | REAL | `D28` | DB | Auto target multiplied by 100 |
 
-## Hoạt động
+## Operation
 
-| Tham số | Giá trị |
+| Parameter | Value |
 |---|---|
-| Cảm biến | 4-20 mA = 0..27648 raw = 0..16 bar |
+| Sensor | 4-20 mA = 0..27648 raw = 0..16 bar |
 | SP | 6 bar |
-| Kp, KiTs | 8 Hz/bar, 1 Hz/bar mỗi mẫu |
-| Tần số chạy | 10..50 Hz, FreqRef 1000..5000 |
-| Dốc | 200 đơn vị (2 Hz) mỗi scan, tương ứng 20 Hz/s ở scan 100 ms |
-| Áp cao | Trip >= 12 bar, cho reset <= 11,5 bar |
-| Áp thấp | < 4 bar liên tục 10 s khi có lệnh và phản hồi chạy |
-| Feedback | Mất phản hồi chạy liên tục 1 s |
-| Scan | 100 ms, TON lấy mẫu PT 100 ms, xung lặp 300 ms theo mô hình |
+| Kp, KiTs | 8 Hz/bar, 1 Hz/bar per sample |
+| Operating frequency | 10..50 Hz, FreqRef 1000..5000 |
+| Ramp | 200 units (2 Hz) per scan, equivalent to 20 Hz/s at a 100 ms scan |
+| High pressure | Trip >= 12 bar, reset allowed <= 11,5 bar |
+| Low pressure | < 4 bar continuously for 10 s when a run command is present and running feedback is active |
+| Feedback | Running feedback lost continuously for 1 s |
+| Scan | 100 ms, TON sampling PT 100 ms, repeating pulse every 300 ms in the model |
 
-Scale: Pressure = (REAL(Raw) / RawSpan) * 16. Raw ngoài [0, 27648] làm SensorFault TRUE, giữ giá trị PV cuối cùng để chẩn đoán và khóa bơm. r3 có EN kiểm tra RawSpan > 0 cùng raw hợp lệ. RawSpan là hằng cấu hình nội bộ không ghi trong runtime.
+Scale: Pressure = (REAL(Raw) / RawSpan) * 16. Raw outside [0, 27648] sets SensorFault TRUE, retains the last PV value for diagnostics and locks out the pump. r3 has EN checking RawSpan > 0 together with valid raw input. RawSpan is an internal configuration constant and is not written at runtime.
 
-Auto: Error = 6 - Pressure; P = 8 * Error. Tại Sample, tính Sum = P + I. Chỉ cập nhật I += Error khi Error > 0 và Sum < 50, hoặc Error < 0 và Sum > 10. Sau đó kẹp P + I về 10..50 Hz. Đây là PI rời rạc minh họa với tích phân có điều kiện chống windup. TickTimer tự reset một scan sau Q; với scan lý tưởng 100 ms, mẫu đầu ở scan chạy thứ hai, tiếp theo mỗi ba scan.
+Auto: Error = 6 - Pressure; P = 8 * Error. On Sample, calculate Sum = P + I. Update I += Error only when Error > 0 and Sum < 50, or Error < 0 and Sum > 10. Then clamp P + I to 10..50 Hz. This is an illustrative discrete PI controller with conditional integration for anti-windup. TickTimer resets itself one scan after Q. With an ideal 100 ms scan, the first sample occurs on the second running scan, then every three scans.
 
-Manual: kẹp ManualRef nguyên trong [1000, 5000], đổi sang Hz, tracking I = TargetHz - P. Khi đổi Auto, giữ đích cũ tới nhịp PI kế tiếp (sai số lượng tử hóa tối đa khoảng 0,01 Hz do REAL -> INT). Dốc bám đích mỗi scan. Khi khởi động lệnh nhảy lên tối thiểu 10 Hz; sau đó tăng/giảm tối đa 2 Hz mỗi scan. Khi mất điều kiện chạy, DrvRun FALSE và FreqRef = 0 ngay, không đợi dốc.
+Manual: clamp ManualRef as an integer to [1000, 5000], convert it to Hz, and track I = TargetHz - P. When switching to Auto, retain the previous target until the next PI tick (maximum quantization error of approximately 0,01 Hz due to REAL -> INT). The ramp follows the target each scan. On startup, the command jumps to at least 10 Hz, then increases/decreases by a maximum of 2 Hz per scan. When the run conditions are lost, DrvRun becomes FALSE and FreqRef = 0 immediately, without waiting for the ramp.
 
-## Trình tự và trạng thái
+## Sequence and states
 
-- r1-r8: kiểm tra raw, scale, tổng hợp điều kiện khỏe, gọi timer từ lệnh scan trước và xác định cạnh reset.
-- r9-r16: chốt áp cao, áp thấp, lỗi tổng hợp; tính Alarm và MasterEnable.
-- r17-r21: lệnh chạy tự giữ khi MasterEnable, Reset không tác động; chỉ Start mới sau khi nhả Start trong trạng thái khỏe mới được phép chạy. Nhớ Reset và phát xung lấy mẫu.
-- r22-r38: sai số, PI, tracking Manual, giới hạn và chuyển đổi đích.
-- r39-r44: tính dốc từ FreqRef scan trước, kẹp khởi động và xóa lệnh khi dừng.
+- r1-r8: validate raw input, scale it, combine healthy conditions, call timers using the previous-scan command, and detect the Reset edge.
+- r9-r16: latch high-pressure, low-pressure, and aggregate faults; calculate Alarm and MasterEnable.
+- r17-r21: latch the run command when MasterEnable is active and Reset is inactive. A new Start is permitted only after Start is released in the healthy state. Store Reset and generate the sampling pulse.
+- r22-r38: calculate error, PI, Manual tracking, limits, and target conversion.
+- r39-r44: calculate the ramp from the previous-scan FreqRef, apply the startup clamp, and clear the command on stop.
 
-Cold start không giữ trạng thái. Khi thiếu tín hiệu khỏe ngay scan đầu, có thể chốt HighTrip/FaultTrip; sau khi đủ tín hiệu, nhả Start và dùng cạnh Reset mới. Stop hoặc EStop không tự tạo trip nếu mọi lỗi khác đều khỏe, nhưng luôn hủy phiên chạy. Reset trong lúc chạy làm dừng; chỉ cạnh Reset ở scan đã dừng và Start nhả mới được chấp nhận. Nếu nguyên nhân còn tồn tại, trip có ưu tiên giữ. Khi xóa lỗi áp thấp, PV có thể vẫn thấp nếu bơm đã dừng và SumpOK khỏe; lần Start sau phải qua giám sát đầy đủ.
+Cold start does not retain state. If a healthy signal is missing on the first scan, HighTrip/FaultTrip may latch. After all signals are healthy, release Start and use a Reset edge. Stop or EStop does not generate a trip if all other faults are healthy, but always cancels the run session. Reset during operation stops the pump. Only a Reset edge while stopped and with Start released is accepted. If the cause remains, the trip latch takes priority. When clearing a low-pressure fault, PV may remain low if the pump has stopped and SumpOK is healthy. The next Start must pass the full monitoring sequence.
 
-## An toàn
+## Safety
 
-- Mất MasterEnable, StopOK hoặc EStopOK: DrvRun FALSE, FreqRef = 0 cùng scan ở cả hai chế độ.
-- Không tự chạy lại khi nhả dừng, phục hồi truyền thông hoặc reset. Phải nhả Start và tạo yêu cầu chạy mới.
-- Áp cao hoặc công tắc high-high tác động: HighTrip tự giữ, chỉ xóa khi áp <= 11,5 bar và Reset hợp lệ. Áp thấp/chạy khô có trễ khi bơm được xác nhận chạy. SumpOK mất thì khóa ngay.
-- Feedback, quá tải, lỗi VFD, lỗi raw hoặc CommOK mất đều khóa lỗi. Khi dừng, xóa tích phân và đích Hz. Timer không lưu.
-- MCR ở đây là cổng logic MasterEnable, dùng cho sa bàn. E-Stop, quá tải, chống chạy khô, áp cao và ngắt năng lượng phải có mạch cứng độc lập phù hợp thiết bị; tín hiệu PLC chỉ giám sát. Adapter phải ưu tiên STOP và có cơ chế mất truyền thông về trạng thái an toàn.
+- Loss of MasterEnable, StopOK, or EStopOK: DrvRun FALSE and FreqRef = 0 in the same scan in both modes.
+- No automatic restart when stop is released, communication is restored, or reset is performed. Release Start and issue a new run request.
+- High pressure or high-high switch activation: HighTrip latches and can only be cleared when pressure <= 11,5 bar and a valid Reset is received. Low pressure/dry running is delayed while the pump is confirmed running. Loss of SumpOK locks out immediately.
+- Loss of Feedback, overload, VFD fault, raw input fault, or CommOK locks out the system. When stopped, clear the integral and target frequency. Timers are non-retentive.
+- MCR here is the MasterEnable logic gate used for the training rig. E-Stop, overload, dry-run protection, high-pressure protection, and power isolation must have independent hardwired circuits suitable for the equipment. PLC signals are for monitoring only. The adapter must prioritize STOP and provide a fail-safe state on communication loss.
 
-## Khác bản gốc
+## Differences from the original
 
-Nguồn là trạm hai bơm với P1 VFD, P2 DOL dự phòng, flow/van và tổng thời gian. Mẫu này chọn một bơm VFD theo phạm vi S43, bỏ P2, duty swap, flow, van, tổng thời gian và Test Mode bypass. Dùng cùng nút Start/Stop trong Auto/Manual; không bypass bảo vệ. PI tự thiết kế lại, tần số lệnh theo 0,01 Hz thay cho phần trăm AO. Đưa việc mã hóa AO hoặc truyền thông vào adapter. Thêm kiểm tra raw, chống tự khởi động, reset theo cạnh, trip áp cao/thấp tự giữ, giới hạn và dốc. Không sao chép Ladder gốc.
+The source design is a two-pump station with P1 VFD, backup P2 DOL, flow/valve, and total runtime. This example selects one VFD pump within the S43 scope and omits P2, duty swap, flow, valve, total runtime, and Test Mode bypass. Use the same Start/Stop buttons in Auto/Manual. Do not bypass protection. Redesign the PI controller, with the command frequency in 0,01 Hz instead of AO percentage. Put AO encoding or communication in the adapter. Add raw input validation, restart prevention, edge-triggered reset, latched high/low-pressure trips, limits, and ramp. Do not copy the original Ladder.
 
-## Giả định
+## Assumptions
 
-- Adapter chuẩn hóa raw 4-20 mA vào miền đã nêu và không che mất lỗi ngoài dải. Nếu module kẹp raw, phải dùng bit chẩn đoán module ở tầng adapter để đưa lỗi về logic.
-- DrvRunning là feedback thật hoặc giả lập bên ngoài; DrvFault TRUE khi lỗi; StopOK, EStopOK, OverloadOK, SumpOK, HighSwitchOK, CommOK TRUE khi khỏe.
-- RawSpan cố định dương; các biến không retentive. Giữ một task tuần hoàn và thứ tự rung.
-- Tần số 10..50 Hz, gain, SP và thời gian là thông số minh họa. Hiệu chỉnh theo bơm, hệ thống nước và thời gian khởi động thật.
+- The adapter normalizes the 4-20 mA raw input to the specified range and does not mask out-of-range faults. If the module clamps raw input, use the module diagnostic bit in the adapter layer to pass the fault to the logic.
+- DrvRunning is actual or simulated external feedback; DrvFault is TRUE on a fault. StopOK, EStopOK, OverloadOK, SumpOK, HighSwitchOK, and CommOK are TRUE when healthy.
+- RawSpan is a fixed positive value. Variables are non-retentive. Use one cyclic task and preserve rung order.
+- Frequency 10..50 Hz, gain, SP, and time are illustrative parameters. Tune them to the actual pump, water system, and startup time.
 
-## Kiểm thử
+## Testing
 
-Từ gốc repo:
+From the repository root:
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G09_projects/pump_station_pid_vfd/program.ladder.json --out 30_templates/G09_projects/pump_station_pid_vfd
@@ -122,17 +122,17 @@ python tools/plc_lint.py 30_templates/G09_projects/pump_station_pid_vfd/program.
 python tools/mutate_templates.py --group G09_projects --only pump_station_pid_vfd --all --targets ".*"
 ```
 
-- Schema: VALID; evaluate: 51 checks đạt; plc_validate: ok true, 19/19 ca, 20 invariant.
-- Lint: 0 error, 0 warning, 5 info L011 do cố ý dùng trạng thái scan trước.
-- Mutation: 29/30, một đột biến tương đương cuối scan (r42 bỏ DrvRun, r44 luôn xóa FreqRef khi dừng). Không tính crash là đạt.
+- Schema: VALID; evaluate: 51 checks passed; plc_validate: ok true, 19/19 cases, 20 invariants.
+- Lint: 0 errors, 0 warnings, 5 info L011 due to intentional use of previous-scan state.
+- Mutation: 29/30, one equivalent mutation at the end of the scan (r42 removes DrvRun, r44 always clears FreqRef when stopped). Crashes do not count as passes.
 
-## Nguồn
+## Sources
 
-- Project_05, doc_id `9d6386c3bf57`, trang PDF 1, 3, 5, 7; README và giấy phép MIT trong kho nguồn.
-- FX3U `42ccf0ec3a21`: trang 90-105, 133-134 (thiết bị, timer, D); 185-193, 201-204 (logic); 273-282 (số học); 338-339, 489-492, 507-510, 519-520 (REAL); 656-657, 663-665 (so sánh, LIMIT); 478-481 (FNC88 PID).
-- Siemens `2858fe1bb0a9`, trang 81-95, 268-269 (vùng nhớ, kiểu dữ liệu, scale); `8a53125452ab`, trang 245-261 (PID_Compact).
-- IEC TON `63b123cc9026`, trang 40-41; FX5 `31932c6bc71b`, trang 55-56, 138-140. Chi tiết xem [vendor_project.md](vendor_project.md).
+- Project_05, doc_id `9d6386c3bf57`, PDF pp. 1, 3, 5, 7; README and MIT license in the source repository.
+- FX3U `42ccf0ec3a21`: pp. 90-105, 133-134 (devices, timer, D); 185-193, 201-204 (logic); 273-282 (arithmetic); 338-339, 489-492, 507-510, 519-520 (REAL); 656-657, 663-665 (comparison, LIMIT); 478-481 (FNC88 PID).
+- Siemens `2858fe1bb0a9`, pp. 81-95, 268-269 (memory areas, data types, scaling); `8a53125452ab`, pp. 245-261 (PID_Compact).
+- IEC TON `63b123cc9026`, pp. 40-41; FX5 `31932c6bc71b`, pp. 55-56, 138-140. See [vendor_project.md](vendor_project.md) for details.
 
-## Giới hạn
+## Limitations
 
-Đã kiểm chứng mô hình ST-subset và FX3U IL-subset trong kho với scan lý tưởng. Chưa import/compile GX Works, TIA Portal, CODESYS hoặc thử PLC/VFD thực. Trên thiết bị thật nên dùng PID_Compact (S7-1200) hoặc FNC88 PID (FX3U) khi thích hợp, có task lấy mẫu xác định, tuning và giới hạn độc lập; cần kiểm tra hỗ trợ CPU/firmware. Mẫu không mô hình hóa thủy lực, quán tính bơm, đặc tuyến cảm biến, tần số thực hoặc phản hồi cơ khí. Không dùng làm mạch an toàn thật.
+The ST-subset and FX3U IL-subset models in the repository have been verified with an ideal scan. Import/compile in GX Works, TIA Portal, CODESYS or testing on actual PLC/VFD hardware has not been performed. On actual hardware, use PID_Compact (S7-1200) or FNC88 PID (FX3U) as appropriate, with a deterministic sampling task, tuning and independent limits; verify CPU/firmware support. The sample does not model hydraulics, pump inertia, sensor characteristics, actual frequency or mechanical feedback. Do not use as an actual safety circuit.

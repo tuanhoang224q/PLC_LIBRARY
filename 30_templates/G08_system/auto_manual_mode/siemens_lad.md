@@ -1,161 +1,161 @@
-# Siemens LAD mapping — Chọn Off / Manual / Auto và dừng chu kỳ có kiểm soát
+# Siemens LAD mapping — Off / Manual / Auto selection and controlled cycle stop
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (ModeOffBtn AND NOT PrevOff) → coil normal OffRise.
+Condition (ModeOffBtn AND NOT PrevOff) → coil normal OffRise.
 
 ## r2
 
-Điều kiện (ModeManBtn AND NOT PrevMan) → coil normal ManRise.
+Condition (ModeManBtn AND NOT PrevMan) → coil normal ManRise.
 
 ## r3
 
-Điều kiện (ModeAutoBtn AND NOT PrevAuto) → coil normal AutoRise.
+Condition (ModeAutoBtn AND NOT PrevAuto) → coil normal AutoRise.
 
 ## r4
 
-Điều kiện (AutoStart AND NOT PrevStart) → coil normal StartRise.
+Condition (AutoStart AND NOT PrevStart) → coil normal StartRise.
 
 ## r5
 
-TON instance StopWatch: IN=(CycleStop AND AutoCycleActive AND StopOK AND NOT Alarm AND NOT StopFault); PT=T#5000ms. Đọc Q ở network sau.
+TON instance StopWatch: IN=(CycleStop AND AutoCycleActive AND StopOK AND NOT Alarm AND NOT StopFault); PT=T#5000ms. Read Q in a subsequent network.
 
 ## r6
 
-Điều kiện StopWatch.Q → coil set StopFault.
+Condition StopWatch.Q → coil set StopFault.
 
 ## r7
 
-Điều kiện (StopFaultAck AND StopOK AND NOT Alarm AND ModeOff AND NOT AutoCycleActive AND NOT CycleStop) → coil reset StopFault.
+Condition (StopFaultAck AND StopOK AND NOT Alarm AND ModeOff AND NOT AutoCycleActive AND NOT CycleStop) → coil reset StopFault.
 
 ## r8
 
-Điều kiện (StopOK AND NOT Alarm AND NOT StopFault) → coil normal SafeOK.
+Condition (StopOK AND NOT Alarm AND NOT StopFault) → coil normal SafeOK.
 
 ## r9
 
-Điều kiện (SafeOK AND AllHome) → coil normal AutoReady.
+Condition (SafeOK AND AllHome) → coil normal AutoReady.
 
 ## r10
 
-Điều kiện (ModeAuto AND AutoCycleActive AND SafeOK AND (OffRise OR ManRise)) → coil normal StopRequest.
+Condition (ModeAuto AND AutoCycleActive AND SafeOK AND (OffRise OR ManRise)) → coil normal StopRequest.
 
 ## r11
 
-Điều kiện StopRequest → coil set CycleStop.
+Condition StopRequest → coil set CycleStop.
 
 ## r12
 
-Điều kiện (OffRise OR NOT SafeOK) → coil reset PendingManual.
+Condition (OffRise OR NOT SafeOK) → coil reset PendingManual.
 
 ## r13
 
-Điều kiện (ManRise AND NOT OffRise AND ModeAuto AND AutoCycleActive AND SafeOK) → coil set PendingManual.
+Condition (ManRise AND NOT OffRise AND ModeAuto AND AutoCycleActive AND SafeOK) → coil set PendingManual.
 
 ## r14
 
-Điều kiện (ModeAuto AND AutoCycleActive AND CycleStop AND CycleDone AND SafeOK) → coil normal StopComplete.
+Condition (ModeAuto AND AutoCycleActive AND CycleStop AND CycleDone AND SafeOK) → coil normal StopComplete.
 
 ## r15
 
-Điều kiện (NOT SafeOK OR (OffRise AND (NOT ModeAuto OR NOT AutoCycleActive)) OR (StopComplete AND NOT PendingManual)) → coil normal ToOff.
+Condition (NOT SafeOK OR (OffRise AND (NOT ModeAuto OR NOT AutoCycleActive)) OR (StopComplete AND NOT PendingManual)) → coil normal ToOff.
 
 ## r16
 
-Điều kiện (SafeOK AND ((ManRise AND NOT OffRise AND (NOT ModeAuto OR NOT AutoCycleActive) AND NOT CycleStop) OR (StopComplete AND PendingManual))) → coil normal ToMan.
+Condition (SafeOK AND ((ManRise AND NOT OffRise AND (NOT ModeAuto OR NOT AutoCycleActive) AND NOT CycleStop) OR (StopComplete AND PendingManual))) → coil normal ToMan.
 
 ## r17
 
-Điều kiện (AutoReady AND AutoRise AND NOT OffRise AND NOT ManRise AND NOT CycleStop AND (NOT ModeAuto OR NOT AutoCycleActive)) → coil normal ToAuto.
+Condition (AutoReady AND AutoRise AND NOT OffRise AND NOT ManRise AND NOT CycleStop AND (NOT ModeAuto OR NOT AutoCycleActive)) → coil normal ToAuto.
 
 ## r18
 
-Điều kiện (AutoReady AND ModeAuto AND StartRise AND NOT AutoCycleActive AND NOT CycleStop AND NOT OffRise AND NOT ManRise AND NOT AutoRise AND NOT CycleDone) → coil normal StartPermit.
+Condition (AutoReady AND ModeAuto AND StartRise AND NOT AutoCycleActive AND NOT CycleStop AND NOT OffRise AND NOT ManRise AND NOT AutoRise AND NOT CycleDone) → coil normal StartPermit.
 
 ## r19
 
-Điều kiện (ToOff OR ToAuto) → coil reset ModeManual.
+Condition (ToOff OR ToAuto) → coil reset ModeManual.
 
 ## r20
 
-Điều kiện (ToOff OR ToMan) → coil reset ModeAuto.
+Condition (ToOff OR ToMan) → coil reset ModeAuto.
 
 ## r21
 
-Điều kiện ToMan → coil set ModeManual.
+Condition ToMan → coil set ModeManual.
 
 ## r22
 
-Điều kiện ToAuto → coil set ModeAuto.
+Condition ToAuto → coil set ModeAuto.
 
 ## r23
 
-Điều kiện (NOT ModeManual AND NOT ModeAuto) → coil normal ModeOff.
+Condition (NOT ModeManual AND NOT ModeAuto) → coil normal ModeOff.
 
 ## r24
 
-Điều kiện StartPermit → coil set AutoCycleActive.
+Condition StartPermit → coil set AutoCycleActive.
 
 ## r25
 
-Điều kiện (NOT SafeOK OR CycleDone OR NOT ModeAuto) → coil reset AutoCycleActive.
+Condition (NOT SafeOK OR CycleDone OR NOT ModeAuto) → coil reset AutoCycleActive.
 
 ## r26
 
-Điều kiện (StopComplete OR NOT SafeOK OR NOT AutoCycleActive) → coil reset CycleStop.
+Condition (StopComplete OR NOT SafeOK OR NOT AutoCycleActive) → coil reset CycleStop.
 
 ## r27
 
-Điều kiện (StopComplete OR NOT SafeOK OR NOT AutoCycleActive) → coil reset PendingManual.
+Condition (StopComplete OR NOT SafeOK OR NOT AutoCycleActive) → coil reset PendingManual.
 
 ## r28
 
-Điều kiện (SafeOK AND ModeManual AND Motor1Man AND NOT Motor2Man) → coil normal Motor1Jog.
+Condition (SafeOK AND ModeManual AND Motor1Man AND NOT Motor2Man) → coil normal Motor1Jog.
 
 ## r29
 
-Điều kiện (SafeOK AND ModeManual AND Motor2Man AND NOT Motor1Man) → coil normal Motor2Jog.
+Condition (SafeOK AND ModeManual AND Motor2Man AND NOT Motor1Man) → coil normal Motor2Jog.
 
 ## r30
 
-Điều kiện (SafeOK AND ModeAuto AND AutoCycleActive AND Motor1AutoReq AND NOT Motor2AutoReq) → coil normal Motor1Run.
+Condition (SafeOK AND ModeAuto AND AutoCycleActive AND Motor1AutoReq AND NOT Motor2AutoReq) → coil normal Motor1Run.
 
 ## r31
 
-Điều kiện (SafeOK AND ModeAuto AND AutoCycleActive AND Motor2AutoReq AND NOT Motor1AutoReq) → coil normal Motor2Run.
+Condition (SafeOK AND ModeAuto AND AutoCycleActive AND Motor2AutoReq AND NOT Motor1AutoReq) → coil normal Motor2Run.
 
 ## r32
 
-Điều kiện (SafeOK AND ((Motor1Jog AND NOT Motor1Run) OR (Motor1Run AND NOT Motor1Jog)) AND NOT Motor2Jog AND NOT Motor2Run) → coil normal Motor1.
+Condition (SafeOK AND ((Motor1Jog AND NOT Motor1Run) OR (Motor1Run AND NOT Motor1Jog)) AND NOT Motor2Jog AND NOT Motor2Run) → coil normal Motor1.
 
 ## r33
 
-Điều kiện (SafeOK AND ((Motor2Jog AND NOT Motor2Run) OR (Motor2Run AND NOT Motor2Jog)) AND NOT Motor1Jog AND NOT Motor1Run) → coil normal Motor2.
+Condition (SafeOK AND ((Motor2Jog AND NOT Motor2Run) OR (Motor2Run AND NOT Motor2Jog)) AND NOT Motor1Jog AND NOT Motor1Run) → coil normal Motor2.
 
 ## r34
 
-Điều kiện ModeOffBtn → coil normal PrevOff.
+Condition ModeOffBtn → coil normal PrevOff.
 
 ## r35
 
-Điều kiện ModeManBtn → coil normal PrevMan.
+Condition ModeManBtn → coil normal PrevMan.
 
 ## r36
 
-Điều kiện ModeAutoBtn → coil normal PrevAuto.
+Condition ModeAutoBtn → coil normal PrevAuto.
 
 ## r37
 
-Điều kiện AutoStart → coil normal PrevStart.
+Condition AutoStart → coil normal PrevStart.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

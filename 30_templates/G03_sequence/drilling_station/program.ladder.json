@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "drilling_station",
-  "title": "Trạm khoan kẹp – khoan – dwell – nâng – nhả – đếm",
+  "title": "Drilling station – clamping – drilling – dwell – lifting – release – counting",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -425,7 +425,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Khởi tạo bước Idle ở cold start.",
+      "comment": "Initialize the Idle step at cold start.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -439,7 +439,7 @@
     },
     {
       "id": "r2",
-      "comment": "Chốt cạnh lên Start bằng bit nhớ scan trước.",
+      "comment": "Latch the Start rising edge using the previous-scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -468,7 +468,7 @@
     },
     {
       "id": "r3",
-      "comment": "Cập nhật bộ nhớ Start sau khi lấy cạnh.",
+      "comment": "Update Start memory after edge detection.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -482,7 +482,7 @@
     },
     {
       "id": "r4",
-      "comment": "Chốt cạnh lên Reset bằng bit nhớ scan trước.",
+      "comment": "Latch the Reset rising edge using the previous-scan memory bit.",
       "action": {
         "kind": "coil",
         "target": "ResetPulse",
@@ -511,7 +511,7 @@
     },
     {
       "id": "r5",
-      "comment": "Cập nhật bộ nhớ Reset sau khi lấy cạnh.",
+      "comment": "Update Reset memory after edge detection.",
       "action": {
         "kind": "coil",
         "target": "ResetPrev",
@@ -525,7 +525,7 @@
     },
     {
       "id": "r6",
-      "comment": "Cho phép khi dừng và bảo vệ đều khoẻ.",
+      "comment": "Enable when both Stop and protection are healthy.",
       "action": {
         "kind": "coil",
         "target": "Healthy",
@@ -549,7 +549,7 @@
     },
     {
       "id": "r7",
-      "comment": "TON StepClampTimer giám sát StepClamp; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepClampTimer monitors StepClamp; called every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepClampTimer",
@@ -573,7 +573,7 @@
     },
     {
       "id": "r8",
-      "comment": "TON StepDownTimer giám sát StepDown; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepDownTimer monitors StepDown; called every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepDownTimer",
@@ -597,7 +597,7 @@
     },
     {
       "id": "r9",
-      "comment": "TON StepUpTimer giám sát StepUp; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepUpTimer monitors StepUp; called every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepUpTimer",
@@ -621,7 +621,7 @@
     },
     {
       "id": "r10",
-      "comment": "TON StepReleaseTimer giám sát StepRelease; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepReleaseTimer monitors StepRelease; called every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepReleaseTimer",
@@ -645,7 +645,7 @@
     },
     {
       "id": "r11",
-      "comment": "TON StepRecoverTimer giám sát StepRecover; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON StepRecoverTimer monitors StepRecover; called every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "StepRecoverTimer",
@@ -669,7 +669,7 @@
     },
     {
       "id": "r12",
-      "comment": "TON DwellTimer giám sát StepDwell; gọi mỗi scan, kể cả FALSE.",
+      "comment": "TON DwellTimer monitors StepDwell; called every scan, including when FALSE.",
       "action": {
         "kind": "ton",
         "instance": "DwellTimer",
@@ -693,7 +693,7 @@
     },
     {
       "id": "r13",
-      "comment": "Gộp timeout 8 s của các bước chờ cảm biến.",
+      "comment": "Combine the 8 s timeout for steps waiting for sensors.",
       "action": {
         "kind": "coil",
         "target": "Timeout",
@@ -732,7 +732,7 @@
     },
     {
       "id": "r14",
-      "comment": "Phát hiện mất kẹp trong pha khoan/nâng.",
+      "comment": "Detect clamp loss during the drilling/lifting phase.",
       "action": {
         "kind": "coil",
         "target": "LostClamp",
@@ -771,7 +771,7 @@
     },
     {
       "id": "r15",
-      "comment": "Đỉnh và đáy cùng TRUE là lỗi cảm biến.",
+      "comment": "Both top and bottom TRUE indicates a sensor fault.",
       "action": {
         "kind": "coil",
         "target": "SensorFault",
@@ -795,7 +795,7 @@
     },
     {
       "id": "r16",
-      "comment": "Chốt nhánh nâng phục hồi trước khi SET Alarm.",
+      "comment": "Latch the recovery-lift branch before setting Alarm.",
       "action": {
         "kind": "coil",
         "target": "EnterRecovery",
@@ -839,7 +839,7 @@
     },
     {
       "id": "r17",
-      "comment": "Reset lỗi khi ở đỉnh, kẹp nhả, Start nhả.",
+      "comment": "Reset the fault when at the top, the clamp is released, and Start is released.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -888,7 +888,7 @@
     },
     {
       "id": "r18",
-      "comment": "Giữ lỗi; mất chi tiết/quá tải dừng ngay, mất kẹp có nhánh phục hồi.",
+      "comment": "Latch the fault; workpiece loss/overload stops immediately, while clamp loss has a recovery branch.",
       "action": {
         "kind": "coil",
         "target": "Alarm",
@@ -962,7 +962,7 @@
     },
     {
       "id": "r19",
-      "comment": "Cho phép chuyển bước khi khoẻ và không có lỗi (Reset giữ khi đang chạy không treo bước).",
+      "comment": "Enable step transitions when the system is healthy and no fault is present (holding Reset during operation does not stall the step).",
       "action": {
         "kind": "coil",
         "target": "Enabled",
@@ -986,7 +986,7 @@
     },
     {
       "id": "r20",
-      "comment": "Chốt chuyển Idle → StepClamp. Reset đang nhấn thì không khởi động.",
+      "comment": "Latch the Idle → StepClamp transition. Do not start while Reset is pressed.",
       "action": {
         "kind": "coil",
         "target": "Go1",
@@ -1045,7 +1045,7 @@
     },
     {
       "id": "r21",
-      "comment": "Chốt chuyển StepClamp → StepDown.",
+      "comment": "Latch the StepClamp → StepDown transition.",
       "action": {
         "kind": "coil",
         "target": "Go2",
@@ -1084,7 +1084,7 @@
     },
     {
       "id": "r22",
-      "comment": "Chốt chuyển StepDown → StepDwell.",
+      "comment": "Latch the StepDown → StepDwell transition.",
       "action": {
         "kind": "coil",
         "target": "Go3",
@@ -1113,7 +1113,7 @@
     },
     {
       "id": "r23",
-      "comment": "Chốt chuyển StepDwell → StepUp.",
+      "comment": "Latch the StepDwell → StepUp transition.",
       "action": {
         "kind": "coil",
         "target": "Go4",
@@ -1142,7 +1142,7 @@
     },
     {
       "id": "r24",
-      "comment": "Chốt chuyển StepUp → StepRelease.",
+      "comment": "Latch the StepUp → StepRelease transition.",
       "action": {
         "kind": "coil",
         "target": "Go5",
@@ -1171,7 +1171,7 @@
     },
     {
       "id": "r25",
-      "comment": "Chốt chuyển StepRelease → StepDone.",
+      "comment": "Latch the StepRelease → StepDone transition.",
       "action": {
         "kind": "coil",
         "target": "Go6",
@@ -1200,7 +1200,7 @@
     },
     {
       "id": "r26",
-      "comment": "Chốt chuyển StepDone → Idle.",
+      "comment": "Latch the StepDone → Idle transition.",
       "action": {
         "kind": "coil",
         "target": "Go7",
@@ -1229,7 +1229,7 @@
     },
     {
       "id": "r27",
-      "comment": "Chốt chuyển StepRecover → Idle.",
+      "comment": "Latch the StepRecover → Idle transition.",
       "action": {
         "kind": "coil",
         "target": "Go8",
@@ -1258,7 +1258,7 @@
     },
     {
       "id": "r28",
-      "comment": "Chỉ đếm tại chuyển nhả kẹp thành công sang Done.",
+      "comment": "Count only when the transition from clamp release to Done succeeds.",
       "action": {
         "kind": "coil",
         "target": "CountPulse",
@@ -1272,7 +1272,7 @@
     },
     {
       "id": "r29",
-      "comment": "CTU lô thử 3 sản phẩm, reset riêng chỉ khi Idle/Done và Start nhả.",
+      "comment": "CTU test batch of 3 products; separate reset only in Idle/Done and with Start released.",
       "action": {
         "kind": "ctu",
         "instance": "ProductCount",
@@ -1316,7 +1316,7 @@
     },
     {
       "id": "r30",
-      "comment": "SET bước sau StepClamp.",
+      "comment": "SET next step StepClamp.",
       "action": {
         "kind": "coil",
         "target": "StepClamp",
@@ -1330,7 +1330,7 @@
     },
     {
       "id": "r31",
-      "comment": "RST bước trước Idle.",
+      "comment": "RST previous step Idle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1344,7 +1344,7 @@
     },
     {
       "id": "r32",
-      "comment": "SET bước sau StepDown.",
+      "comment": "SET next step StepDown.",
       "action": {
         "kind": "coil",
         "target": "StepDown",
@@ -1358,7 +1358,7 @@
     },
     {
       "id": "r33",
-      "comment": "RST bước trước StepClamp.",
+      "comment": "RST previous step StepClamp.",
       "action": {
         "kind": "coil",
         "target": "StepClamp",
@@ -1372,7 +1372,7 @@
     },
     {
       "id": "r34",
-      "comment": "SET bước sau StepDwell.",
+      "comment": "SET next step StepDwell.",
       "action": {
         "kind": "coil",
         "target": "StepDwell",
@@ -1386,7 +1386,7 @@
     },
     {
       "id": "r35",
-      "comment": "RST bước trước StepDown.",
+      "comment": "RST previous step StepDown.",
       "action": {
         "kind": "coil",
         "target": "StepDown",
@@ -1400,7 +1400,7 @@
     },
     {
       "id": "r36",
-      "comment": "SET bước sau StepUp.",
+      "comment": "SET next step StepUp.",
       "action": {
         "kind": "coil",
         "target": "StepUp",
@@ -1414,7 +1414,7 @@
     },
     {
       "id": "r37",
-      "comment": "RST bước trước StepDwell.",
+      "comment": "RST previous step StepDwell.",
       "action": {
         "kind": "coil",
         "target": "StepDwell",
@@ -1428,7 +1428,7 @@
     },
     {
       "id": "r38",
-      "comment": "SET bước sau StepRelease.",
+      "comment": "SET next step StepRelease.",
       "action": {
         "kind": "coil",
         "target": "StepRelease",
@@ -1442,7 +1442,7 @@
     },
     {
       "id": "r39",
-      "comment": "RST bước trước StepUp.",
+      "comment": "RST previous step StepUp.",
       "action": {
         "kind": "coil",
         "target": "StepUp",
@@ -1456,7 +1456,7 @@
     },
     {
       "id": "r40",
-      "comment": "SET bước sau StepDone.",
+      "comment": "SET next step StepDone.",
       "action": {
         "kind": "coil",
         "target": "StepDone",
@@ -1470,7 +1470,7 @@
     },
     {
       "id": "r41",
-      "comment": "RST bước trước StepRelease.",
+      "comment": "RST previous step StepRelease.",
       "action": {
         "kind": "coil",
         "target": "StepRelease",
@@ -1484,7 +1484,7 @@
     },
     {
       "id": "r42",
-      "comment": "SET bước sau Idle.",
+      "comment": "SET next step Idle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1498,7 +1498,7 @@
     },
     {
       "id": "r43",
-      "comment": "RST bước trước StepDone.",
+      "comment": "RST previous step StepDone.",
       "action": {
         "kind": "coil",
         "target": "StepDone",
@@ -1512,7 +1512,7 @@
     },
     {
       "id": "r44",
-      "comment": "SET bước sau Idle.",
+      "comment": "SET next step Idle.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1526,7 +1526,7 @@
     },
     {
       "id": "r45",
-      "comment": "RST bước trước StepRecover.",
+      "comment": "RST previous step StepRecover.",
       "action": {
         "kind": "coil",
         "target": "StepRecover",
@@ -1540,7 +1540,7 @@
     },
     {
       "id": "r46",
-      "comment": "SET bước nâng phục hồi khi mất kẹp.",
+      "comment": "SET the recovery-lift step on clamp loss.",
       "action": {
         "kind": "coil",
         "target": "StepRecover",
@@ -1554,7 +1554,7 @@
     },
     {
       "id": "r47",
-      "comment": "Huỷ Idle khi vào phục hồi.",
+      "comment": "Cancel Idle when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1568,7 +1568,7 @@
     },
     {
       "id": "r48",
-      "comment": "Huỷ StepClamp khi vào phục hồi.",
+      "comment": "Cancel StepClamp when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "StepClamp",
@@ -1582,7 +1582,7 @@
     },
     {
       "id": "r49",
-      "comment": "Huỷ StepDown khi vào phục hồi.",
+      "comment": "Cancel StepDown when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "StepDown",
@@ -1596,7 +1596,7 @@
     },
     {
       "id": "r50",
-      "comment": "Huỷ StepDwell khi vào phục hồi.",
+      "comment": "Cancel StepDwell when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "StepDwell",
@@ -1610,7 +1610,7 @@
     },
     {
       "id": "r51",
-      "comment": "Huỷ StepUp khi vào phục hồi.",
+      "comment": "Cancel StepUp when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "StepUp",
@@ -1624,7 +1624,7 @@
     },
     {
       "id": "r52",
-      "comment": "Huỷ StepRelease khi vào phục hồi.",
+      "comment": "Cancel StepRelease when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "StepRelease",
@@ -1638,7 +1638,7 @@
     },
     {
       "id": "r53",
-      "comment": "Huỷ StepDone khi vào phục hồi.",
+      "comment": "Cancel StepDone when entering recovery.",
       "action": {
         "kind": "coil",
         "target": "StepDone",
@@ -1652,7 +1652,7 @@
     },
     {
       "id": "r54",
-      "comment": "Dừng/lỗi ưu tiên sau mọi chuyển bước; mất chi tiết khi đang nâng phục hồi cũng huỷ.",
+      "comment": "Stop/fault takes priority after all step transitions; workpiece loss during recovery lifting also cancels the sequence.",
       "action": {
         "kind": "coil",
         "target": "Abort",
@@ -1716,7 +1716,7 @@
     },
     {
       "id": "r55",
-      "comment": "Trở về Idle khi Abort.",
+      "comment": "Return to Idle on Abort.",
       "action": {
         "kind": "coil",
         "target": "Idle",
@@ -1730,7 +1730,7 @@
     },
     {
       "id": "r56",
-      "comment": "Huỷ bước StepClamp khi Abort.",
+      "comment": "Cancel the StepClamp step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepClamp",
@@ -1744,7 +1744,7 @@
     },
     {
       "id": "r57",
-      "comment": "Huỷ bước StepDown khi Abort.",
+      "comment": "Cancel the StepDown step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepDown",
@@ -1758,7 +1758,7 @@
     },
     {
       "id": "r58",
-      "comment": "Huỷ bước StepDwell khi Abort.",
+      "comment": "Cancel the StepDwell step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepDwell",
@@ -1772,7 +1772,7 @@
     },
     {
       "id": "r59",
-      "comment": "Huỷ bước StepUp khi Abort.",
+      "comment": "Cancel the StepUp step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepUp",
@@ -1786,7 +1786,7 @@
     },
     {
       "id": "r60",
-      "comment": "Huỷ bước StepRelease khi Abort.",
+      "comment": "Cancel the StepRelease step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepRelease",
@@ -1800,7 +1800,7 @@
     },
     {
       "id": "r61",
-      "comment": "Huỷ bước StepDone khi Abort.",
+      "comment": "Cancel the StepDone step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepDone",
@@ -1814,7 +1814,7 @@
     },
     {
       "id": "r62",
-      "comment": "Huỷ bước StepRecover khi Abort.",
+      "comment": "Cancel the StepRecover step on Abort.",
       "action": {
         "kind": "coil",
         "target": "StepRecover",
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "r63",
-      "comment": "Giữ kẹp trong chu trình khoan bình thường.",
+      "comment": "Keep the clamp engaged during the normal drilling cycle.",
       "action": {
         "kind": "coil",
         "target": "Clamp",
@@ -1877,7 +1877,7 @@
     },
     {
       "id": "r64",
-      "comment": "Motor chạy trong khoan/dwell/nâng thường; mất kẹp tắt ngay.",
+      "comment": "Motor runs during drilling/dwell/normal raising; switch off immediately on loss of clamping.",
       "action": {
         "kind": "coil",
         "target": "DrillMotor",
@@ -1926,7 +1926,7 @@
     },
     {
       "id": "r65",
-      "comment": "Hạ mũi chỉ khi kẹp xác nhận, motor ON và khoá chéo Up.",
+      "comment": "Lower the drill bit only when clamping is confirmed, motor is ON and interlocked with Up.",
       "action": {
         "kind": "coil",
         "target": "DrillDown",
@@ -1975,7 +1975,7 @@
     },
     {
       "id": "r66",
-      "comment": "Nâng thường hoặc phục hồi, khoá chéo Down; có thể chờ một scan đảo chiều.",
+      "comment": "Normal or recovery raising, interlocked with Down; may wait one scan for reversal.",
       "action": {
         "kind": "coil",
         "target": "DrillUp",
@@ -2034,7 +2034,7 @@
     },
     {
       "id": "r67",
-      "comment": "Báo Done giữ đến khi lấy chi tiết ra.",
+      "comment": "Keep the Done indication active until the part is removed.",
       "action": {
         "kind": "coil",
         "target": "Done",
@@ -2048,7 +2048,7 @@
     },
     {
       "id": "r68",
-      "comment": "Báo đạt 3 sản phẩm; không khoá chạy, CV bão hoà 3.",
+      "comment": "Indicate that 3 products have been completed; do not inhibit operation, CV saturates at 3.",
       "action": {
         "kind": "coil",
         "target": "BatchFull",
@@ -2062,7 +2062,7 @@
     },
     {
       "id": "r69",
-      "comment": "Đánh dấu đã qua scan khởi tạo.",
+      "comment": "Mark completion of the initialization scan.",
       "action": {
         "kind": "coil",
         "target": "Initialized",
@@ -2090,70 +2090,70 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 97,
       "page_end": 97,
-      "note": "State relay S và lập trình bước STL/SFC."
+      "note": "State relay S and STL/SFC step programming."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer FX3U 100 ms và reset timer thường."
+      "note": "FX3U 100 ms timer and normal timer reset."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "SET/RST và đếm cạnh lên, bão hoà của counter."
+      "note": "SET/RST and rising-edge counting, counter saturation."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 760,
       "page_end": 762,
-      "note": "Chuyển bước, ánh xạ bước/điều kiện/tải, khởi tạo."
+      "note": "Step transitions, step/condition/load mapping, initialization."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 764,
       "page_end": 764,
-      "note": "Initial state S0–S9, khởi tạo và RET cuối chuỗi."
+      "note": "Initial state S0–S9, initialization and RET at the end of the sequence."
     },
     {
       "doc_id": "51d7829ad405",
       "page_start": 7,
       "page_end": 7,
-      "note": "FX5 hỗ trợ SFC: chuỗi bước và điều kiện thực thi."
+      "note": "FX5 supports SFC: step sequence and execution conditions."
     },
     {
       "doc_id": "fed04eaddbee",
       "page_start": 11,
       "page_end": 11,
-      "note": "GRAPH có trên S7-1500; không có trên S7-1200."
+      "note": "GRAPH is available on S7-1500; unavailable on S7-1200."
     },
     {
       "doc_id": "63b123cc9026",
       "page_start": 4,
       "page_end": 4,
-      "note": "Mô hình IEC cho phép phần tử SFC trong program/FB; không phải manual CODESYS."
+      "note": "The IEC model allows SFC elements in program/FB; this is not a CODESYS manual."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 106,
       "page_end": 106,
-      "note": "Counter 16-bit, K1–K32767, bão hoà và RST."
+      "note": "16-bit counter, K1–K32767, saturation and RST."
     }
   ],
   "assumptions": [
-    "Thiết kế ứng dụng nội bộ cho học tập và sa bàn; software_checked, chưa IDE/PLC thật.",
-    "StopOK và tín hiệu bảo vệ OK TRUE khi khoẻ. Stop ngắt mọi lệnh và về Idle trong scan hiện tại.",
-    "Cold start không lưu; scan đầu không nhận Start. Phải nhả rồi nhấn Start nếu giữ nút khi cấp nguồn.",
-    "Cạnh Start/Reset dựng bằng bit nhớ scan trước. Reset chỉ ở Idle, Start nhả và cảm biến gốc hợp lệ.",
-    "Chốt tất cả điều kiện chuyển trước khi SET/RST: tối đa một chuyển bình thường mỗi scan. One-hot được kiểm ở cuối scan, không phải giữa hai rung SET/RST.",
-    "Timer được gọi trước chuyển bước: bắt đầu ở scan sau khi vào bước. Quan sát TRUE đầu là t=0, timeout thắng cảm biến nếu cùng scan Q.",
-    "E-Stop là mạch an toàn cứng độc lập. Khoá chéo cứng và xác minh trạng thái cơ khí bắt buộc khi tích hợp tải thực.",
-    "Dwell 1 s là dừng tiến dao (Down/Up OFF), motor vẫn quay và kẹp giữ. Nâng thường giữ motor đến TopPosition, rồi tắt motor/nhả kẹp.",
-    "Mất kẹp trong Down/Dwell/Up: Alarm giữ ngay, motor tắt ngay, huỷ chu trình và nâng phục hồi tối đa 8 s nếu StopOK/OverloadOK khoẻ. Đây là thiết kế nội bộ, cần duyệt nguy cơ nâng khi chi tiết không còn kẹp.",
-    "Stop, quá tải, mất chi tiết, cảm biến mâu thuẫn hoặc timeout ngắt mọi lệnh về Idle; không tự nâng sau Stop. Khôi phục vị trí bằng quy trình riêng trước Reset/Start.",
-    "Clamp OFF là nhả kẹp trong mô hình. Cần cơ cấu giữ tải và liên động cứng phù hợp khi mất điện; mẫu không chứng minh giữ chi tiết an toàn.",
-    "CTU ProductCount PV=3 cố định để minh hoạ lô, bão hoà tại 3; BatchFull không ngăn chu trình mới. CountResetPB độc lập Reset lỗi. Không đọc CV trong Ladder-IR.",
-    "Done chờ PartPresent FALSE mới về Idle. Không đếm chu trình bị lỗi. Không lọc dội hoặc kiểm chứng mọi cảm biến stuck-ON."
+    "Internal application design for training and demonstration rigs; software_checked, not yet tested in an IDE/on an actual PLC.",
+    "StopOK and protective OK signals are TRUE when healthy. Stop cancels all commands and returns to Idle in the current scan.",
+    "Cold start is non-retentive; the first scan does not accept Start. Release and press Start again if the button is held at power-up.",
+    "Start/Reset edges are generated using previous-scan memory bits. Reset only in Idle, with Start released and home sensors valid.",
+    "Latch all transition conditions before SET/RST: at most one normal transition per scan. One-hot is checked at the end of the scan, not between the two SET/RST rungs.",
+    "Timer is called before step transitions: it starts in the scan after step entry. The first observed TRUE is t=0, timeout takes priority over the sensor if Q occurs in the same scan.",
+    "E-Stop is an independent hardwired safety circuit. Hardwired interlocks and mechanical state verification are mandatory when integrating actual loads.",
+    "Dwell 1 s stops the feed (Down/Up OFF), while the motor continues rotating and the clamp remains engaged. Normal raising keeps the motor running until TopPosition, then switches off the motor/releases the clamp.",
+    "Loss of clamping during Down/Dwell/Up: latch Alarm immediately, switch off the motor immediately, abort the cycle and raise for recovery for up to 8 s if StopOK/OverloadOK are healthy. This is an internal design; the hazard of raising when the part is no longer clamped requires review.",
+    "Stop, overload, loss of part, conflicting sensors or timeout cancels all commands and returns to Idle; no automatic raising after Stop. Restore position using a separate procedure before Reset/Start.",
+    "Clamp OFF releases the clamp in the model. Suitable load-holding mechanisms and hardwired interlocks are required on power loss; the example does not demonstrate safe part retention.",
+    "CTU ProductCount PV=3 is fixed for batch illustration, saturating at 3; BatchFull does not prevent a new cycle. CountResetPB is independent of fault Reset. CV is not read in Ladder-IR.",
+    "Done waits for PartPresent FALSE before returning to Idle. Do not count failed cycles. No debounce filtering or verification of all stuck-ON sensors."
   ]
 }

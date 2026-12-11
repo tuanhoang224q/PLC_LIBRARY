@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "moving_average_4",
-  "title": "Trung bình trượt bốn mẫu REAL",
+  "title": "Four-sample REAL moving average",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -137,7 +137,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "TON 100 ms, tự reset một scan sau khi Q lên.",
+      "comment": "TON 100 ms, resets itself one scan after Q turns ON.",
       "action": {
         "kind": "ton",
         "instance": "SampleTimer",
@@ -171,7 +171,7 @@
     },
     {
       "id": "r2",
-      "comment": "Lưu Q của TON cho scan tiếp theo.",
+      "comment": "Store the TON Q state for the next scan.",
       "action": {
         "kind": "coil",
         "target": "TimerDone",
@@ -185,7 +185,7 @@
     },
     {
       "id": "r3",
-      "comment": "Xung lấy mẫu một scan.",
+      "comment": "One-scan sampling pulse.",
       "action": {
         "kind": "coil",
         "target": "SamplePulse",
@@ -219,7 +219,7 @@
     },
     {
       "id": "r4",
-      "comment": "CTU đếm cạnh xung, đạt 4 mới Ready.",
+      "comment": "CTU counts pulse edges. Ready is set when the count reaches 4.",
       "action": {
         "kind": "ctu",
         "instance": "SampleCount",
@@ -238,7 +238,7 @@
     },
     {
       "id": "r5",
-      "comment": "Dịch S3 := S2 theo thứ tự rung.",
+      "comment": "Shift S3 := S2 in rung order.",
       "action": {
         "kind": "move",
         "src": "S2",
@@ -252,7 +252,7 @@
     },
     {
       "id": "r6",
-      "comment": "Dịch S2 := S1 theo thứ tự rung.",
+      "comment": "Shift S2 := S1 in rung order.",
       "action": {
         "kind": "move",
         "src": "S1",
@@ -266,7 +266,7 @@
     },
     {
       "id": "r7",
-      "comment": "Dịch S1 := S0 theo thứ tự rung.",
+      "comment": "Shift S1 := S0 in rung order.",
       "action": {
         "kind": "move",
         "src": "S0",
@@ -280,7 +280,7 @@
     },
     {
       "id": "r8",
-      "comment": "Dịch S0 := X theo thứ tự rung.",
+      "comment": "Shift S0 := X in rung order.",
       "action": {
         "kind": "move",
         "src": "X",
@@ -294,7 +294,7 @@
     },
     {
       "id": "r9",
-      "comment": "Reset S0 về 0.",
+      "comment": "Reset S0 to 0.",
       "action": {
         "kind": "move",
         "src": {
@@ -311,7 +311,7 @@
     },
     {
       "id": "r10",
-      "comment": "Reset S1 về 0.",
+      "comment": "Reset S1 to 0.",
       "action": {
         "kind": "move",
         "src": {
@@ -328,7 +328,7 @@
     },
     {
       "id": "r11",
-      "comment": "Reset S2 về 0.",
+      "comment": "Reset S2 to 0.",
       "action": {
         "kind": "move",
         "src": {
@@ -345,7 +345,7 @@
     },
     {
       "id": "r12",
-      "comment": "Reset S3 về 0.",
+      "comment": "Reset S3 to 0.",
       "action": {
         "kind": "move",
         "src": {
@@ -362,7 +362,7 @@
     },
     {
       "id": "r13",
-      "comment": "Cộng hai mẫu mới.",
+      "comment": "Add the two newest samples.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -378,7 +378,7 @@
     },
     {
       "id": "r14",
-      "comment": "Cộng hai mẫu cũ.",
+      "comment": "Add the two older samples.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -394,7 +394,7 @@
     },
     {
       "id": "r15",
-      "comment": "Tổng cửa sổ bốn mẫu.",
+      "comment": "Four-sample window total.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -410,7 +410,7 @@
     },
     {
       "id": "r16",
-      "comment": "Chia hằng 4.0 khác 0.",
+      "comment": "Divide by the constant 4.0 != 0.",
       "action": {
         "kind": "math",
         "operator": "DIV",
@@ -429,7 +429,7 @@
     },
     {
       "id": "r17",
-      "comment": "Reset Avg về 0.",
+      "comment": "Reset Avg to 0.",
       "action": {
         "kind": "move",
         "src": {
@@ -446,7 +446,7 @@
     },
     {
       "id": "r18",
-      "comment": "Ready sau bốn cạnh lên, reset bởi CTU.",
+      "comment": "Ready after four rising edges, reset by CTU.",
       "action": {
         "kind": "coil",
         "target": "Ready",
@@ -482,10 +482,10 @@
     }
   ],
   "assumptions": [
-    "Mô hình scan 100 ms, TON preset 100 ms với một scan reset, Ts hiệu dụng 300 ms.",
-    "X là REAL kỹ thuật đã chuẩn hóa bên ngoài mẫu, SignalValid từ tiền xử lý raw/đứt dây.",
-    "S0..S3 ban đầu 0, Avg tính với số 0 cho mẫu chưa đủ; Ready chỉ sau xung thứ tư.",
-    "Mỗi xung dịch S3 <- S2, S2 <- S1, S1 <- S0, S0 <- X theo đúng thứ tự rung.",
-    "DIV chỉ dùng hằng 4.0 khác 0; logic thiết kế nội bộ, software_checked."
+    "100 ms scan model. TON preset is 100 ms with a one-scan reset. Effective Ts is 300 ms.",
+    "X is an engineering REAL normalized outside the sample. SignalValid comes from raw-value/wire-break preprocessing.",
+    "S0..S3 initially 0. Avg uses value 0 for samples not yet available. Ready is set only after the fourth pulse.",
+    "Each pulse shifts S3 <- S2, S2 <- S1, S1 <- S0, S0 <- X in the specified rung order.",
+    "DIV uses only the constant 4.0 != 0. Internal design logic, software_checked."
   ]
 }

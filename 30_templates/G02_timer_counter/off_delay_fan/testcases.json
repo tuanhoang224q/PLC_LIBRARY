@@ -1,7 +1,7 @@
 {
   "template": "off_delay_fan",
   "scan_ms": 100,
-  "note": "Input giữ nguyên giữa các step; chỉ cập nhật giá trị thay đổi. Cold start mỗi case. expect ở scan cuối; expect_each và invariants ở mọi scan.",
+  "note": "Inputs are held between steps; update changed values only. Cold start each case. expect on the final scan; expect_each and invariants on every scan.",
   "invariants": [
     "NOT (Fan AND NOT FanOverloadOK)",
     "NOT (Heater AND FanOverloadOK AND NOT Fan)",
@@ -9,7 +9,7 @@
   ],
   "cases": [
     {
-      "name": "cold start và biên chính xác 30 s",
+      "name": "cold start and exact 30 s boundary",
       "steps": [
         {
           "in": {
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "name": "heater bật lại ngay trước hết trễ và đếm lại đủ 30 s",
+      "name": "heater turns on again just before delay expiry and restarts the full 30 s timing",
       "steps": [
         {
           "in": {
@@ -113,7 +113,7 @@
       ]
     },
     {
-      "name": "quá tải giữa trễ, hồi phục khi heater tắt",
+      "name": "overload during delay, recovery with heater off",
       "steps": [
         {
           "in": {
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "name": "quá tải ưu tiên khi heater bật đồng thời và hồi phục",
+      "name": "overload takes priority when heater turns on simultaneously and recovery",
       "steps": [
         {
           "in": {

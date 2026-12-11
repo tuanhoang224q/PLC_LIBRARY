@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "vfd_setpoint_ramp",
-  "title": "Dốc đặt tần số PLC cho VFD",
+  "title": "PLC Frequency Setpoint Ramp for VFD",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -270,7 +270,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Lỗi mất truyền thông hoặc StopOK FALSE cắt lệnh ngay.",
+      "comment": "Communication fault or StopOK FALSE immediately disables the command.",
       "action": {
         "kind": "coil",
         "target": "Healthy",
@@ -304,7 +304,7 @@
     },
     {
       "id": "r2",
-      "comment": "Nhả Start mới cho phép chu kỳ mới.",
+      "comment": "Release Start to enable a new cycle.",
       "action": {
         "kind": "coil",
         "target": "Arm",
@@ -333,7 +333,7 @@
     },
     {
       "id": "r3",
-      "comment": "Chốt chạy khi có Start mới và khỏe.",
+      "comment": "Latch run when a new Start is received and the system is healthy.",
       "action": {
         "kind": "coil",
         "target": "Active",
@@ -367,7 +367,7 @@
     },
     {
       "id": "r4",
-      "comment": "Start tiêu thụ Arm, lỗi hủy Arm.",
+      "comment": "Start consumes Arm; a fault cancels Arm.",
       "action": {
         "kind": "coil",
         "target": "Arm",
@@ -395,7 +395,7 @@
       }
     },
     {
-      "comment": "Chốt yêu cầu dừng mềm kể cả nút Stop đã nhả.",
+      "comment": "Latch the soft-stop request even after the Stop button is released.",
       "action": {
         "kind": "coil",
         "target": "Stopping",
@@ -419,7 +419,7 @@
       "id": "r5"
     },
     {
-      "comment": "Xóa trạng thái dừng khi Active đã OFF.",
+      "comment": "Clear the stop state when Active is OFF.",
       "action": {
         "kind": "coil",
         "target": "Stopping",
@@ -434,7 +434,7 @@
     },
     {
       "id": "r7",
-      "comment": "Fault, StopOK, CommOK hoặc Enable làm reset ngay.",
+      "comment": "Fault, StopOK, CommOK, or Enable causes an immediate reset.",
       "action": {
         "kind": "coil",
         "target": "Active",
@@ -448,7 +448,7 @@
     },
     {
       "id": "r8",
-      "comment": "Dừng mềm chỉ hạ Active khi dốc về ngưỡng.",
+      "comment": "Soft stop deactivates Active only when the ramp reaches the threshold.",
       "action": {
         "kind": "coil",
         "target": "Active",
@@ -505,7 +505,7 @@
     },
     {
       "id": "r10",
-      "comment": "Ví dụ chỉ chạy thuận: DrvRev luôn FALSE (ghi normal ở rung sau bằng điều kiện bất khả thi).",
+      "comment": "Forward-only example: DrvRev is always FALSE (write normal in the next rung using an impossible condition).",
       "action": {
         "kind": "coil",
         "target": "DrvRev",
@@ -529,7 +529,7 @@
     },
     {
       "id": "r11",
-      "comment": "Reset chỉ khi không lệnh chạy và StartReq đã nhả.",
+      "comment": "Reset only when there is no run command and StartReq has been released.",
       "action": {
         "kind": "coil",
         "target": "FaultReset",
@@ -558,7 +558,7 @@
     },
     {
       "id": "r12",
-      "comment": "TON preset 100 ms, Q một scan rồi tự reset; Ts hiệu dụng 300 ms khi scan 100 ms.",
+      "comment": "TON preset 100 ms, Q is on for one scan then resets automatically; effective Ts is 300 ms with a 100 ms scan.",
       "action": {
         "kind": "ton",
         "instance": "SampleTimer",
@@ -881,7 +881,7 @@
     },
     {
       "id": "r26",
-      "comment": "Mặc định target 0 để dừng mềm.",
+      "comment": "Default target is 0 for soft stop.",
       "action": {
         "kind": "move",
         "src": {
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "r37",
-      "comment": "Trip cứng: đặt dốc 0 cùng scan.",
+      "comment": "Hard trip: set the ramp to 0 in the same scan.",
       "action": {
         "kind": "move",
         "src": {
@@ -1225,7 +1225,7 @@
     },
     {
       "id": "r39",
-      "comment": "Chuyển Hz sang 0.01 Hz, cắt về 0, giới hạn <=30000.",
+      "comment": "Convert Hz to 0.01 Hz, clamp to 0, limit to <=30000.",
       "action": {
         "kind": "convert",
         "operator": "REAL_TO_INT",
@@ -1240,7 +1240,7 @@
     },
     {
       "id": "r40",
-      "comment": "Trip cứng đặt tham chiếu bằng 0.",
+      "comment": "Hard trip sets the reference to 0.",
       "action": {
         "kind": "move",
         "src": {

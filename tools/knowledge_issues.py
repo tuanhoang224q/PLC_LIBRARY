@@ -238,7 +238,7 @@ class Ledger:
 
 def eval_candidates(ledger):
     tracking = ledger.tracking
-    gold_path = ledger.root / '50_eval/eval_v1.json'
+    gold_path = ledger.root / '50_eval/eval_v2_en.json'
     gold = {r['id']: r for r in read_json(gold_path)['items']} if gold_path.exists() else {}
 
     def base(item, path):
@@ -249,7 +249,7 @@ def eval_candidates(ledger):
         return dict(source=f'tracking/{path.name}', record=item['id'], doc_id=doc_id, pages=pages)
 
     candidates = []
-    for name in ('eval_last.json', 'eval_baseline.json'):
+    for name in ('eval_last_en.json', 'eval_baseline_en.json', 'eval_last.json', 'eval_baseline.json'):
         path = tracking / name
         if not path.exists():
             continue

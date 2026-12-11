@@ -2,56 +2,56 @@
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (Enable AND ((Level > REAL#100.0) OR (Count > DINT#100))) → coil normal GT.
+Condition (Enable AND ((Level > REAL#100.0) OR (Count > DINT#100))) → coil normal GT.
 
 ## r2
 
-Điều kiện (Enable AND ((Level >= REAL#100.0) OR (Count >= DINT#100))) → coil normal GE.
+Condition (Enable AND ((Level >= REAL#100.0) OR (Count >= DINT#100))) → coil normal GE.
 
 ## r3
 
-Điều kiện (Enable AND ((Level < REAL#100.0) OR (Count < DINT#100))) → coil normal LT.
+Condition (Enable AND ((Level < REAL#100.0) OR (Count < DINT#100))) → coil normal LT.
 
 ## r4
 
-Điều kiện (Enable AND ((Level <= REAL#100.0) OR (Count <= DINT#100))) → coil normal LE.
+Condition (Enable AND ((Level <= REAL#100.0) OR (Count <= DINT#100))) → coil normal LE.
 
 ## r5
 
-Điều kiện (Enable AND (Raw = INT#100)) → coil normal EQ.
+Condition (Enable AND (Raw = INT#100)) → coil normal EQ.
 
 ## r6
 
-Điều kiện (Enable AND (Raw <> INT#100)) → coil normal NE.
+Condition (Enable AND (Raw <> INT#100)) → coil normal NE.
 
 ## r7
 
-EN = Enable; Clamp := Level. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Enable; Clamp := Level. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r8
 
-EN = (Enable AND (Clamp < REAL#0.0)); Clamp := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Enable AND (Clamp < REAL#0.0)); Clamp := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r9
 
-EN = (Enable AND (Clamp > REAL#100.0)); Clamp := REAL#100.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Enable AND (Clamp > REAL#100.0)); Clamp := REAL#100.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r10
 
-TON instance Timed: IN=(Level >= REAL#100.0); PT=T#100ms. Đọc Q ở network sau.
+TON instance Timed: IN=(Level >= REAL#100.0); PT=T#100ms. Read Q in a subsequent network.
 
 ## r11
 
-Điều kiện Timed.Q → coil normal Done.
+Condition Timed.Q → coil normal Done.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

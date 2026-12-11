@@ -1,99 +1,99 @@
-# Điều khiển mức bồn, bơm cấp và van xả
+# Tank level, supply pump and drain valve control
 
-`tank_level_pump_valve` · GĐ 6.9 · `core_scan_v1` · software_checked
+`tank_level_pump_valve` · phase 6.9 · `core_scan_v1` · software_checked
 
-## Dùng cho
+## Use cases
 
-Sa bàn điều khiển mức bồn bằng bốn công tắc số, một bơm cấp, một van cấp và một van xả. Dựa trên mẫu pump_duty_standby và tank_mixing; chức năng và I/O tham khảo Project_02_Tank_Level (MIT).
+Training rig for tank level control using four digital switches, one supply pump, one inlet valve and one drain valve. Based on the pump_duty_standby and tank_mixing samples; functions and I/O reference Project_02_Tank_Level (MIT).
 
-## Biến và ánh xạ
+## Variables and mapping
 
-| Biến | FX3U | S7-1200 | Ý nghĩa |
+| Variable | FX3U | S7-1200 | Description |
 |---|---|---|---|
-| StopOK | X000 | I0.0 | Dừng khẩn NC, TRUE khi khoẻ |
-| Reset | X001 | I0.1 | Nút reset |
+| StopOK | X000 | I0.0 | NC emergency stop, TRUE when healthy |
+| Reset | X001 | I0.1 | Reset button |
 | ModeAuto | X002 | I0.2 | TRUE Auto, FALSE Manual |
-| LevelLowLow | X003 | I0.3 | Mức cạn bồn nhận |
-| LevelLow | X004 | I0.4 | Ngưỡng bắt đầu nạp khi mất mức |
-| LevelHigh | X005 | I0.5 | Ngưỡng dừng nạp |
-| LevelHighHigh | X006 | I0.6 | Mức tràn |
-| ManDrain | X007 | I0.7 | Nút giữ xả |
-| ManFill | X010 | I1.0 | Nút giữ nạp (bổ sung) |
-| SupplyLowOK | X011 | I1.1 | Mức nguồn hút đủ (bổ sung) |
-| OverloadOK | X012 | I1.2 | Tiếp điểm bảo vệ quá tải (bổ sung) |
-| PumpCmd | Y000 | Q0.0 | Bơm cấp |
-| FillValve | Y001 | Q0.1 | Van cấp |
-| DrainValve | Y002 | Q0.2 | Van xả |
-| RunLamp | Y003 | Q0.3 | Đèn bơm |
-| AlarmLamp | Y004 | Q0.4 | Đèn lỗi |
-| DrainLamp | Y005 | Q0.5 | Đèn xả |
-| ResetRise | M0 | M1.4 | Bit nội bộ |
-| PrevReset | M1 | M1.5 | Bit nội bộ |
-| SensorInvalid | M2 | M1.6 | Bit nội bộ |
-| Healthy | M3 | M1.7 | Bit nội bộ |
-| ResetOK | M4 | M2.0 | Bit nội bộ |
-| Permit | M5 | M2.1 | Bit nội bộ |
-| ManualReady | M6 | M2.2 | Bit nội bộ |
-| AutoDemand | M7 | M2.3 | Bit nội bộ |
-| FillRequest | M8 | M2.4 | Bit nội bộ |
-| DrainRequest | M9 | M2.5 | Bit nội bộ |
-| FaultOverflow | M10 | M0.1 | Bit nội bộ |
-| FaultDryRun | M11 | M0.2 | Bit nội bộ |
-| FaultSensor | M12 | M2.6 | Bit nội bộ |
-| FaultOverload | M13 | M2.7 | Bit nội bộ |
-| FaultFillTimeout | M14 | M1.2 | Bit nội bộ |
-| FaultDrainTimeout | M15 | M1.3 | Bit nội bộ |
-| FaultAny | M16 | M0.3 | Bit nội bộ |
-| MasterEnable | M17 | M0.0 | Bit nội bộ |
-| AutoMode | M18 | M0.4 | Bit nội bộ |
-| ManualMode | M19 | M0.5 | Bit nội bộ |
-| FillActive | M20 | M0.6 | Bit nội bộ |
-| DrainActive | M21 | M0.7 | Bit nội bộ |
-| TankEmpty | M22 | M1.0 | Bit nội bộ |
-| TankFull | M23 | M1.1 | Bit nội bộ |
+| LevelLowLow | X003 | I0.3 | Receiving tank empty level |
+| LevelLow | X004 | I0.4 | Filling start threshold when level is lost |
+| LevelHigh | X005 | I0.5 | Filling stop threshold |
+| LevelHighHigh | X006 | I0.6 | Overflow level |
+| ManDrain | X007 | I0.7 | Hold-to-drain button |
+| ManFill | X010 | I1.0 | Hold-to-fill button (additional) |
+| SupplyLowOK | X011 | I1.1 | Sufficient suction source level (additional) |
+| OverloadOK | X012 | I1.2 | Overload protection contact (additional) |
+| PumpCmd | Y000 | Q0.0 | Supply pump |
+| FillValve | Y001 | Q0.1 | Fill valve |
+| DrainValve | Y002 | Q0.2 | Drain valve |
+| RunLamp | Y003 | Q0.3 | Pump indicator |
+| AlarmLamp | Y004 | Q0.4 | Fault indicator |
+| DrainLamp | Y005 | Q0.5 | Drain indicator |
+| ResetRise | M0 | M1.4 | Internal bit |
+| PrevReset | M1 | M1.5 | Internal bit |
+| SensorInvalid | M2 | M1.6 | Internal bit |
+| Healthy | M3 | M1.7 | Internal bit |
+| ResetOK | M4 | M2.0 | Internal bit |
+| Permit | M5 | M2.1 | Internal bit |
+| ManualReady | M6 | M2.2 | Internal bit |
+| AutoDemand | M7 | M2.3 | Internal bit |
+| FillRequest | M8 | M2.4 | Internal bit |
+| DrainRequest | M9 | M2.5 | Internal bit |
+| FaultOverflow | M10 | M0.1 | Internal bit |
+| FaultDryRun | M11 | M0.2 | Internal bit |
+| FaultSensor | M12 | M2.6 | Internal bit |
+| FaultOverload | M13 | M2.7 | Internal bit |
+| FaultFillTimeout | M14 | M1.2 | Internal bit |
+| FaultDrainTimeout | M15 | M1.3 | Internal bit |
+| FaultAny | M16 | M0.3 | Internal bit |
+| MasterEnable | M17 | M0.0 | Internal bit |
+| AutoMode | M18 | M0.4 | Internal bit |
+| ManualMode | M19 | M0.5 | Internal bit |
+| FillActive | M20 | M0.6 | Internal bit |
+| DrainActive | M21 | M0.7 | Internal bit |
+| TankEmpty | M22 | M1.0 | Internal bit |
+| TankFull | M23 | M1.1 | Internal bit |
 | FillTimer | T0 | DB_FillTimer | TON 120 s |
 | DrainTimer | T1 | DB_DrainTimer | TON 180 s |
 
-## Hoạt động
+## Operation
 
-- Auto: bơm và van cấp bật khi Low FALSE; tự giữ khi Low TRUE, dừng khi High TRUE. Khi High mất nhưng Low còn TRUE, bơm vẫn dừng.
-- Manual: giữ ManFill để nạp đến High, giữ ManDrain để xả đến khi LowLow FALSE. Hai nút cùng bật thì hai tải dừng. Phải nhả hai nút khi mới vào Manual.
-- Tràn HighHigh, mất nước nguồn, quá tải, mức mâu thuẫn hoặc timeout đều tự giữ lỗi, tắt MCR và tất cả tải. Đèn báo sáng liên tục.
-- Reset theo cạnh lên khi điều kiện khoẻ và nút tay nhả; giữ Reset chặn tải. Auto có thể chạy khi nhả Reset.
+- Auto: the pump and fill valve turn on when Low FALSE; seal in when Low TRUE, and stop when High TRUE. When High is no longer active but Low remains TRUE, the pump remains stopped.
+- Manual: hold ManFill to fill up to High, and hold ManDrain to drain until LowLow FALSE. If both buttons are active, both loads stop. Both buttons must be released upon entering Manual.
+- HighHigh overflow, loss of supply water, overload, inconsistent levels or timeout all latch the fault and turn off MCR and all loads. The alarm indicator remains continuously lit.
+- Reset on the rising edge when conditions are healthy and the manual buttons are released; holding Reset inhibits the loads. Auto can run when Reset is released.
 
-## Trình tự/trạng thái
+## Sequence/states
 
-R1-R5 bắt cạnh và xác nhận điều kiện. R6-R10 xác lập cho phép, nhu cầu Auto, Manual và khoá chéo theo ảnh tải scan trước. R11-R12 giám sát liên tục bằng TON. R13-R19 tự giữ và tổng hợp lỗi; R20 MCR. R21-R32 ghi tải và trạng thái. Chuyển trực tiếp từ nạp sang xả hoặc ngược lại có ít nhất một scan tắt cả hai tải.
+R1-R5 detect edges and confirm conditions. R6-R10 establish the permit, Auto demand, Manual operation and interlocking based on the previous scan load image. R11-R12 provide continuous monitoring with TON. R13-R19 latch and combine faults; R20 MCR. R21-R32 write loads and statuses. Direct transition from filling to draining or vice versa includes at least one scan with both loads off.
 
-## An toàn
+## Safety
 
-StopOK FALSE dừng ngay trong scan, mất nước nguồn hoặc quá tải cũng vậy. Mức phải thoả HighHigh kéo theo High, High kéo theo Low, Low kéo theo LowLow. Không tự khởi động lại sau dừng khẩn/lỗi khi chưa có cạnh Reset hợp lệ. E-stop, bảo vệ quá tải, tràn, cạn nguồn và khoá chéo phải có mạch cứng độc lập theo thiết kế thiết bị.
+StopOK FALSE stops immediately within the scan, as do loss of supply water and overload. Levels must satisfy HighHigh implies High, High implies Low, and Low implies LowLow. No automatic restart after emergency stop/fault until a valid Reset edge occurs. E-stop, overload protection, overflow protection, supply dry-run protection and interlocking must have independent hardwired circuits according to the equipment design.
 
-## Khác bản gốc
+## Differences from the original
 
-Bản gốc dùng LowLow của bồn nhận cho giám sát chạy khô 5 s. Khi bồn nhận cạn, điều này có thể chặn quá trình nạp hợp lệ. Mẫu dùng SupplyLowOK riêng ở nguồn hút, trip tức thời khi mất mức; LowLow bồn nhận chỉ giới hạn xả. Giữ địa chỉ I/Q/M gốc, thêm ManFill, SupplyLowOK, OverloadOK và bit phụ. Bổ sung kiểm tra thứ tự công tắc, reset theo cạnh, khoá chéo, Manual có điều kiện nhả nút, giám sát timeout nạp/xả và đèn báo liên tục. Tự thiết kế Ladder-IR; không sao chép bản in Ladder.
+The original uses the receiving tank LowLow for 5 s dry-run monitoring. When the receiving tank is empty, this can prevent valid filling. The template uses a separate SupplyLowOK at the suction source, with an immediate trip on loss of level; the receiving tank LowLow only limits draining. Retains the original I/Q/M addresses and adds ManFill, SupplyLowOK, OverloadOK and auxiliary bits. Adds switch sequence checks, edge-triggered reset, interlocking, Manual button-release conditions, fill/drain timeout monitoring and a continuous alarm indication. Independently designed Ladder-IR; no copying of the printed Ladder.
 
-## Giả định
+## Assumptions
 
-Công tắc bồn nhận TRUE khi ngập. StopOK, SupplyLowOK, OverloadOK TRUE khi khoẻ. Timeout nạp 120 s, xả 180 s là tham số sa bàn. TON gọi mỗi scan, IN TRUE lần đầu ET=0; mất điều kiện đúng biên ưu tiên dừng timer. Tất cả bit không lưu khi cold start. Lệnh tải dùng làm đại diện trạng thái chạy; chưa có phản hồi contactor/van.
+Receiving tank switches are TRUE when submerged. StopOK, SupplyLowOK, OverloadOK are TRUE when healthy. Fill timeout of 120 s and drain timeout of 180 s are training rig parameters. TON is called every scan, with ET=0 on the first IN TRUE; loss of the condition exactly at the boundary takes priority in stopping the timer. All bits are non-retentive on cold start. Load commands represent running status; contactor/valve feedback is not implemented.
 
-## Kiểm thử
+## Testing
 
 - `python tools/ladder_ir.py validate 30_templates/G09_projects/tank_level_pump_valve/program.ladder.json`: VALID.
-- `python tools/ladder_ir.py export 30_templates/G09_projects/tank_level_pump_valve/program.ladder.json --out 30_templates/G09_projects/tank_level_pump_valve`: EXPORTED; xuất lại giống byte. Trên Windows đặt newline LF trong tiến trình xuất để tuân thủ quy ước repo.
-- `python tools/evaluate_templates.py --group G09_projects --only tank_level_pump_valve --no-report`: 34 kiểm tra đạt.
-- `python tools/plc_validate.py --template tank_level_pump_valve`: ok true, 16/16 ca đạt.
-- `python tools/plc_lint.py 30_templates/G09_projects/tank_level_pump_valve/program.ladder.json`: 0 error, 0 warning, 4 info L011 do chủ đích đọc ảnh scan trước.
-- `python tools/mutate_templates.py --group G09_projects --only tank_level_pump_valve --all --targets ".*"`: 38/40; hai đột biến tương đương là bỏ /DrainValve tại r21 (r9 đã chặn) và /PumpCmd tại r23 (r7-r10 loại trừ yêu cầu nạp/xả). Giữ cả hai tiếp điểm dự phòng ngay ở coil tải.
+- `python tools/ladder_ir.py export 30_templates/G09_projects/tank_level_pump_valve/program.ladder.json --out 30_templates/G09_projects/tank_level_pump_valve`: EXPORTED; re-export is byte-identical. On Windows, set newline LF in the export process to comply with repo conventions.
+- `python tools/evaluate_templates.py --group G09_projects --only tank_level_pump_valve --no-report`: 34 checks passed.
+- `python tools/plc_validate.py --template tank_level_pump_valve`: ok true, 16/16 cases passed.
+- `python tools/plc_lint.py 30_templates/G09_projects/tank_level_pump_valve/program.ladder.json`: 0 error, 0 warning, 4 info L011 due to intentional reading of the previous scan image.
+- `python tools/mutate_templates.py --group G09_projects --only tank_level_pump_valve --all --targets ".*"`: 38/40; the two equivalent mutations are removal of /DrainValve at r21 (r9 already inhibits it) and /PumpCmd at r23 (r7-r10 make fill/drain requests mutually exclusive). Retain both redundant contacts directly at the load coil.
 
-## Nguồn
+## Sources
 
-- f68fdb80e0e9, trang 1-2: Project_02_Tank_Level, bảng I/O và yêu cầu (MIT).
-- 42ccf0ec3a21, trang 90-103, 185-193, 202-204: vùng nhớ, timer, tiếp điểm/OUT, ANB/ORB FX3U.
-- 31932c6bc71b, trang 54-55: tiếp điểm, OUT, OUT T FX5U.
-- 2858fe1bb0a9, trang 81-95, 201-206: vùng nhớ và TON S7-1200.
+- f68fdb80e0e9, pp. 1-2: Project_02_Tank_Level, I/O table and requirements (MIT).
+- 42ccf0ec3a21, pp. 90-103, 185-193, 202-204: memory areas, timer, contacts/OUT, FX3U ANB/ORB.
+- 31932c6bc71b, pp. 54-55: contacts, OUT, OUT T FX5U.
+- 2858fe1bb0a9, pp. 81-95, 201-206: memory areas and TON S7-1200.
 - 63b123cc9026, trang 40-41: TON IEC.
 
-## Giới hạn
+## Limitations
 
-Chỉ dùng học tập và sa bàn; không phải chương trình an toàn. Không phát hiện cảm biến kẹt ở tổ hợp hợp lý, mất lưu lượng khi lệnh bơm vẫn bật, van kẹt, hoặc phản hồi contactor. Chưa kiểm tra trên IDE/PLC thật.
+For learning and training rigs only; not a safety program. Does not detect sensors stuck in a valid combination, loss of flow while the pump command remains on, stuck valves, or contactor feedback. Not yet tested on an actual IDE/PLC.

@@ -1,30 +1,30 @@
-# Ghi chú triển khai theo hãng – machine_state_lite
+# Vendor-specific implementation notes – machine_state_lite
 
-Ví dụ dùng bảy bit trạng thái one-hot và `StateCode` INT cho HMI. Những input `StartReady`/`StopDone` cần kết nối với phản hồi thật của tầng trình tự. Khi tích hợp phải giữ ưu tiên `Abort`/`StopOK`, timeout, dừng, rồi các lệnh khác, cùng thứ tự network từ trên xuống.
+The example uses seven one-hot state bits and a `StateCode` INT for the HMI. The `StartReady`/`StopDone` inputs must be connected to actual feedback from the sequence layer. Integration must preserve the priority of `Abort`/`StopOK`, timeout, stop, and then other commands, as well as the top-to-bottom network order.
 
 ## Mitsubishi FX3U
 
-- X/Y là relay I/O, M là relay phụ trợ; vùng M latch và thường có thể tùy tham số CPU (`42ccf0ec3a21`, tr.90, 95). Dùng M0–M23 cho bit cạnh/đích chuyển và T0/T1 cho watchdog; Timer T có các cơ sở thời gian khác nhau theo số hiệu (`42ccf0ec3a21`, tr.100). Cần xác nhận 3000/4000 ms khi nạp project thực.
-- Các mạng tiếp điểm NO/NC, nối series/parallel có lệnh `LD`, `LDI`, `AND`, `ANI`, `OR`, `ORI` và nhóm lệnh ghép nhánh (`42ccf0ec3a21`, tr.185–193). `SET`/`RST` cho bit trạng thái (`42ccf0ec3a21`, tr.216–218). Giữ rung Reset rồi Set theo thứ tự IR để không phá one-hot trong scan chuyển.
-- Có thể tái thiết kế máy trạng thái bằng step relay S và step ladder `STL`/`RET`, có hướng dẫn khởi tạo bước và chuyển bước (`42ccf0ec3a21`, tr.75, 764, 788). Mẫu hiện dùng bit M one-hot để giữ tương đương ST/IL và tránh lệ thuộc khối STL trong nguồn IR.
-- Khi cần một xung khởi động đặc thù CPU, manual có M8002 trong nhóm monitor và initial pulse (`42ccf0ec3a21`, tr.867). Mẫu tính `Stopped` từ complement của sáu bit còn lại để xác định cold start. Khi chuyển sang latch hoặc restart kiểu warm cần thiết kế và thử lại chính sách khởi tạo.
+- X/Y are I/O relays and M are auxiliary relays; the M latch area may be configurable depending on the CPU (`42ccf0ec3a21`, pp.90, 95). Use M0–M23 for edge/transition target bits and T0/T1 for watchdogs; Timer T has different time bases depending on its number (`42ccf0ec3a21`, p.100). Confirm 3000/4000 ms when loading the actual project.
+- NO/NC contact networks, series/parallel connections use the `LD`, `LDI`, `AND`, `ANI`, `OR`, `ORI` instructions and branch-combination instruction groups (`42ccf0ec3a21`, pp.185–193). `SET`/`RST` are used for state bits (`42ccf0ec3a21`, pp.216–218). Keep Reset rungs before Set rungs in IR order to preserve one-hot behavior during a transition scan.
+- The state machine can be redesigned using step relays S and step ladder `STL`/`RET`, with documented step initialization and transition procedures (`42ccf0ec3a21`, pp.75, 764, 788). The current template uses one-hot M bits to maintain ST/IL equivalence and avoid dependence on the STL block in the IR source.
+- When a CPU-specific startup pulse is required, the manual lists M8002 under monitor and initial pulse (`42ccf0ec3a21`, p.867). The template derives `Stopped` from the complement of the other six bits to identify cold start. Switching to latch or warm-restart behavior requires redesigning and retesting the initialization policy.
 
 ## Mitsubishi FX5
 
-FX5 có `SET`/`RST` và mô tả tác động khi cùng đích bị set/reset trong scan (`31932c6bc71b`, tr.45). FX5 cũng hỗ trợ step ladder và bước SFC ở chương lệnh tương ứng (`31932c6bc71b`, tr.95, 961–962). Giữ thứ tự các network sinh từ IR, kiểm lại ưu tiên giữa `ToAborted`, `ToStopped`, timeout và phản hồi. Ánh xạ địa chỉ M/T/Y cho một model FX5 cụ thể: **chưa có nguồn trong kho** đủ cho cấu hình sa bàn này.
+FX5 provides `SET`/`RST` and describes the effect when the same destination is set and reset in one scan (`31932c6bc71b`, p.45). FX5 also supports step ladder and SFC steps in the corresponding instruction chapters (`31932c6bc71b`, pp.95, 961–962). Preserve the order of networks generated from the IR and recheck priority among `ToAborted`, `ToStopped`, timeout, and feedback. Address mapping for M/T/Y on a specific FX5 model: **no source in the repository is sufficient for this bench configuration**.
 
 ## Siemens S7-1200
 
-Đặt các bit trạng thái và nhớ cạnh trong DB với thuộc tính nonretentive. S7-1200 cho phép cấu hình retain cho memory M/DB (`2858fe1bb0a9`, tr.81–82). Tài liệu mô tả network `S`/`R` và chốt `RS`/`SR` có tính ưu tiên khác nhau (`2858fe1bb0a9`, tr.196–197). Có thể triển khai riêng network theo thứ tự IR hoặc dùng CASE SCL có hành vi tương đương, sau đó kiểm lại one-hot, StateCode và RunEnable trên target. Việc ánh xạ địa chỉ I/O, time base timer và HMI cho CPU thực tế: **chưa có nguồn trong kho** xác nhận project cụ thể.
+Store state bits and edge memory in a DB with the nonretentive attribute. The S7-1200 allows retain configuration for M/DB memory (`2858fe1bb0a9`, pp.81–82). The documentation describes `S`/`R` networks and `RS`/`SR` latches with different priorities (`2858fe1bb0a9`, pp.196–197). You can implement separate networks in IR order or use a CASE SCL implementation with equivalent behavior, then recheck one-hot, StateCode, and RunEnable on the target. Actual I/O address mapping, timer time base, and HMI mapping for the CPU: **no source in the repository confirms the specific project**.
 
 ## CODESYS / IEC 61131-3
 
-IEC 61131-3 mô tả `SR` và `RS` với hai mức ưu tiên chốt và TON tiêu chuẩn (`63b123cc9026`, tr.38, 40). Lập trình theo sáu bit latch và `Stopped` suy ra, hoặc bằng enum/CASE khi viết tay, cần giữ cùng hợp đồng chuyển trạng thái. File `program.plcopen.xml` chỉ là sản phẩm xuất để import vào hệ IEC. Phiên bản CODESYS, thiết lập retain và I/O mapping thực tế: **chưa có nguồn trong kho** để xác nhận, phải build và kiểm nghiệm riêng.
+IEC 61131-3 describes `SR` and `RS` with two latch priority options and standard TON (`63b123cc9026`, pp.38, 40). Implementing six latched bits with derived `Stopped`, or using enum/CASE when writing manually, must preserve the same state-transition contract. The `program.plcopen.xml` file is an export artifact for import into an IEC system. Actual CODESYS version, retain settings, and I/O mapping: **no source in the repository confirms these details**, so build and verify them separately.
 
 ## Veichi VC
 
-Tài liệu Veichi VC mô tả bit M và step relay S, cùng trường hợp lập trình với STL (`8d9225e42bea`, tr.51, 85). Có thể chọn bảy bit trạng thái hoặc xây dựng lại bằng step S, nhưng phải so sánh trình tự và timeout với IR. Lệnh, số hiệu timer, chính sách latch và mapping cụ thể của model VC đích: **chưa có nguồn trong kho**.
+Veichi VC documentation describes M bits and S step relays, including STL programming (`8d9225e42bea`, pp.51, 85). You can use seven state bits or rebuild with step S, but must compare sequence and timeout behavior with the IR. Instructions, timer numbers, latch policy, and mapping for the target VC model: **no source in the repository is available**.
 
-## Về PackML
+## PackML
 
-Các tên `Stopped`, `Idle`, `Starting`, `Execute`, `Stopping`, `Aborted`, `Held` được dùng để diễn giải một máy trạng thái rút gọn. **PackML chỉ là tham khảo khái niệm; chưa có nguồn trong kho** cho chuẩn PackML. Không gắn nhãn đạt chuẩn PackML. Mẫu không thay thế quy trình an toàn máy hay E-Stop phần cứng.
+The names `Stopped`, `Idle`, `Starting`, `Execute`, `Stopping`, `Aborted`, `Held` are used to describe a simplified state machine. **PackML is a conceptual reference only; no source in the repository is available** for the PackML standard. Do not label the template as PackML-compliant. The template does not replace machine safety procedures or hardware E-Stop.

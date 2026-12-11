@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "box_pallet_counter",
-  "title": "Đếm 6 sản phẩm/thùng và 4 thùng/pallet",
+  "title": "Count 6 products per box and 4 boxes per pallet",
   "variables": [
     {
       "name": "PartSensor",
@@ -78,7 +78,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Tạo xung cạnh lên từ ảnh input.",
+      "comment": "Generate a rising-edge pulse from the input image.",
       "action": {
         "kind": "coil",
         "target": "PartPulse",
@@ -102,7 +102,7 @@
     },
     {
       "id": "r2",
-      "comment": "Nhớ input mọi scan, kể cả khi reset hoặc đầy pallet.",
+      "comment": "Store the input on every scan, including during reset or when the pallet is full.",
       "action": {
         "kind": "coil",
         "target": "PartPrev",
@@ -116,7 +116,7 @@
     },
     {
       "id": "r3",
-      "comment": "BoxFull của scan trước tự reset C0; khóa đếm khi pallet đầy.",
+      "comment": "BoxFull from the previous scan resets C0 automatically. Inhibit counting when the pallet is full.",
       "action": {
         "kind": "ctu",
         "instance": "BoxCount",
@@ -165,7 +165,7 @@
     },
     {
       "id": "r4",
-      "comment": "Xung đổi thùng tại scan sản phẩm thứ 6.",
+      "comment": "Generate the box-change pulse on the scan of the 6th product.",
       "action": {
         "kind": "coil",
         "target": "BoxFull",
@@ -179,7 +179,7 @@
     },
     {
       "id": "r5",
-      "comment": "Đếm cạnh BoxFull cùng scan; reset cả pallet khi ResetPB.",
+      "comment": "Count the BoxFull edge in the same scan. Reset the entire pallet when ResetPB is pressed.",
       "action": {
         "kind": "ctu",
         "instance": "PalletCount",
@@ -208,7 +208,7 @@
     },
     {
       "id": "r6",
-      "comment": "Giữ báo đầy đến ResetPB.",
+      "comment": "Keep the full indication active until ResetPB.",
       "action": {
         "kind": "coil",
         "target": "PalletFull",
@@ -226,7 +226,7 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 105,
       "page_end": 108,
-      "note": "Counter 16-bit C0–C99, đếm cạnh, bão hoà, tốc độ scan; ví dụ K10."
+      "note": "16-bit C0–C99 counter, edge counting, saturation, scan rate. Example K10."
     },
     {
       "doc_id": "42ccf0ec3a21",
@@ -238,13 +238,13 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "RST counter, ví dụ C0 K10."
+      "note": "RST counter, for example C0 K10."
     },
     {
       "doc_id": "31932c6bc71b",
       "page_start": 1378,
       "page_end": 1378,
-      "note": "FX5 R_TRIG phát xung một scan."
+      "note": "FX5 R_TRIG generates a one-scan pulse."
     },
     {
       "doc_id": "31932c6bc71b",
@@ -256,15 +256,15 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 210,
       "page_end": 211,
-      "note": "S7-1200 CTU, giới hạn tốc độ scan, instance và lưu trạng thái."
+      "note": "S7-1200 CTU, scan-rate limits, instance, and state retention."
     }
   ],
   "assumptions": [
-    "BoxFull là xung một scan, cần cơ cấu nhận xung/handshake riêng. PalletFull giữ đến ResetPB.",
-    "C0 tự reset scan ngay sau BoxFull. Vì sensor vừa lên cạnh ở scan đầy, scan kế tiếp không thể có cạnh lên mới; cạnh sớm nhất là scan kế sau nữa nên không mất cạnh quan sát được.",
-    "Khi pallet đầy bỏ qua sản phẩm; ResetPB ưu tiên và không đếm sensor giữ TRUE qua lúc nhả reset.",
-    "Cold start không lưu; preset cố định; profile không đọc CV, không dùng cạnh độc lập hay số học.",
-    "Cảm biến phải ổn định ON/OFF đủ lâu để PLC lấy mẫu; xung ngắn hơn scan có thể mất, nhiễu có thể đếm thừa.",
-    "Địa chỉ minh họa; X/Y bát phân. Kiểm tra vùng không lưu và cấu hình I/O thật."
+    "BoxFull is a one-scan pulse and requires a separate receiving mechanism/handshake. PalletFull remains active until ResetPB.",
+    "C0 resets on the scan immediately after BoxFull. Since the sensor has just had a rising edge on the full scan, the next scan cannot have another rising edge. The earliest next edge is the following scan, so no observable edge is lost.",
+    "Ignore products when the pallet is full. ResetPB has priority. A sensor held TRUE through reset release is not counted.",
+    "Non-retentive at cold start. Presets are fixed. The profile does not read CV, use independent edge instructions, or perform arithmetic.",
+    "The sensor must remain stably ON/OFF long enough for the PLC to sample it. Pulses shorter than the scan may be missed, and noise may cause overcounting.",
+    "Illustrative addresses. X/Y are octal. Check the non-retentive area and actual I/O configuration."
   ]
 }

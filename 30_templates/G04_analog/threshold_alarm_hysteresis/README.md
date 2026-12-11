@@ -1,12 +1,12 @@
-# Cảnh báo ngưỡng cao/thấp có trễ và hysteresis
+# High/low threshold alarm with delay and hysteresis
 
-`threshold_alarm_hysteresis` - GĐ 6.4 - S37 luồng C - `analog_v1` - `software_checked`
+`threshold_alarm_hysteresis` - phase 6.4 - S37 flow C - `analog_v1` - `software_checked`
 
-## Dùng cho
-Cảnh báo PV vượt ngưỡng cao hoặc xuống thấp, có trễ xác nhận 2 giây, hysteresis và đèn Ack. Logic ứng dụng do nhóm biên soạn cho học tập và sa bàn.
+## Use cases
+Alarm when PV exceeds the high threshold or falls below the low threshold, with a 2-second confirmation delay, hysteresis, and Ack lamp. The application logic was developed by the team for learning and training rigs.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | Ack | BOOL | input | X001 |
@@ -30,33 +30,33 @@ Cảnh báo PV vượt ngưỡng cao hoặc xuống thấp, có trễ xác nhậ
 | BlinkFall | BOOL | internal | M4 |
 | BlinkReset | BOOL | internal | M5 |
 
-PV là giá trị REAL đã quy đổi từ module **FX3U-4AD** cấu hình dòng 4-20 mA, giả định chế độ analog và dải raw phù hợp phải chọn theo manual của đúng module. Ví dụ này raw 0..4000 ứng với 4..20 mA của FX3U-4AD chế độ 4, **không mặc định** dải đó cho mọi module/chế độ. Giá trị PV được scale bên ngoài mẫu. Kiểm tra đứt dây/vượt dải ở module và tạo tín hiệu lỗi tại tầng đo lường.
+PV is the REAL value scaled from a **FX3U-4AD** module configured for 4-20 mA current. The analog mode and suitable raw range are assumed to be selected according to the manual for the specific module. In this example, raw 0..4000 corresponds to 4..20 mA on the FX3U-4AD in mode 4. This range is **not assumed** for every module/mode. The PV value is scaled outside this template. Check for wire breaks/out-of-range conditions in the module and generate the fault signal at the measurement layer.
 
-## Công thức và rung
-`HighRelease = High - Hyst`; `LowRelease = Low + Hyst`. AlarmHigh bật sau PV > High liên tục 2 s và nhả khi PV < HighRelease. AlarmLow đối xứng với PV < Low và nhả PV > LowRelease. AlarmUnacked tự giữ từ lần Alarm xuất hiện tới Ack; AlarmLamp chớp chu kỳ xấp xỉ 1,2 s khi chưa Ack, sáng liên tục sau Ack. Timer chớp tự reset mỗi chu kỳ.
+## Formula and rung
+`HighRelease = High - Hyst`; `LowRelease = Low + Hyst`. AlarmHigh turns on after PV > High continuously for 2 s and releases when PV < HighRelease. AlarmLow behaves symmetrically with PV < Low and releases when PV > LowRelease. AlarmUnacked latches from the first alarm occurrence until Ack. AlarmLamp flashes at an approximately 1,2 s cycle while unacknowledged and stays on continuously after Ack. The flashing timer resets automatically each cycle.
 
-## An toàn, giả định và giới hạn
-Yêu cầu `Hyst > 0`, `Low + Hyst < High - Hyst`. Enable FALSE giữ hai alarm, ngắt trễ xác nhận và tắt đèn. Ack chỉ xác nhận, không xoá AlarmHigh/Low. Đèn chưa Ack được kích lần đầu khi nhóm alarm chuyển từ không có sang có, không phát hiện từng alarm riêng nếu nhóm đã có alarm khác.
-Các đầu ra chỉ là lệnh logic. Dùng bảo vệ độc lập, liên động cứng và đánh giá rủi ro khi đưa lên thiết bị thực. Mẫu không xác nhận an toàn chức năng. Không có giá trị NaN/Inf trong hợp đồng REAL.
+## Safety, assumptions and limitations
+Require `Hyst > 0`, `Low + Hyst < High - Hyst`. When Enable is FALSE, retain both alarms, stop the confirmation delay, and turn off the lamp. Ack acknowledges only and does not clear AlarmHigh/Low. The unacknowledged lamp is triggered on the first transition of the alarm group from no alarm to an alarm. It does not detect each alarm separately if another alarm is already active.
+Outputs are logic commands only. Use independent protection, hardwired interlocks, and a risk assessment when deploying on actual equipment. This template does not certify functional safety. NaN/Inf values are not allowed by the REAL contract.
 
-## Ánh xạ sang hãng thật
-- FX3U: ECMP/DECMP cho REAL, DEADD/DESUB và T0..T191 cơ sở 100 ms; kiểm tra opcode theo CPU và firmware trước dùng.
-- FX5: dùng so sánh/REAL math và TON tương đương trong GX Works3, map lại D/M/I/O và cấu hình module analog thực tế.
-- S7-1200: dùng NORM_X/SCALE_X cho phép quy đổi analog trước logic, TON IEC và compare REAL; có thể đặt trong FB, sử dụng tham số module theo TIA Portal.
-- CODESYS: dùng REAL, toán tử so sánh, TON Standard và lệnh SET/RESET theo thứ tự rung trong ST xuất ra.
+## Vendor-specific mapping
+- FX3U: use ECMP/DECMP for REAL, DEADD/DESUB and T0..T191 with a 100 ms time base. Verify opcodes against the CPU and firmware before use.
+- FX5: use equivalent compare/REAL math and TON instructions in GX Works3, and remap D/M/I/O and the actual analog module configuration.
+- S7-1200: use NORM_X/SCALE_X for analog scaling before the logic, IEC TON and REAL comparison. This can be implemented in an FB using module parameters from TIA Portal.
+- CODESYS: use REAL, comparison operators, Standard TON, and SET/RESET instructions in the order of the generated ST rungs.
 
-## File và sinh lại
-`program.ladder.json` là nguồn chuẩn; `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` đều sinh bằng exporter. `testcases.json` mô tả scan kiểm thử.
+## Files and regeneration
+`program.ladder.json` is the source of truth; `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are all generated by the exporter. `testcases.json` describes the test scans.
 
 `python tools/ladder_ir.py export 30_templates/G04_analog/threshold_alarm_hysteresis/program.ladder.json --out 30_templates/G04_analog/threshold_alarm_hysteresis`
 
-## Kiểm thử
-Thử biên ngưỡng, trễ liên tục/ngắt quãng, EN FALSE, Ack, đèn và dải PV âm/vượt dải. Scan mô phỏng 100 ms, TON khởi đếm từ lần đầu IN TRUE, sai số quan sát trong khoảng một scan. Phép REAL kiểm với tolerance 0.0001. Chưa thử import/compile hãng hoặc PLC thật.
+## Testing
+Test threshold boundaries, continuous/interrupted delays, EN FALSE, Ack, lamp, and negative/out-of-range PV. The simulated scan is 100 ms. TON starts timing on the first scan with IN TRUE, with an observed error of up to one scan. REAL operations are tested with tolerance 0.0001. Not tested by vendor import/compile or on a real PLC.
 
-## Nguồn (trang PDF 1-based đã đọc)
-- `42ccf0ec3a21` tr.100-102: timer FX3U, cơ sở 100 ms và preset.
-- `42ccf0ec3a21` tr.489: so sánh floating-point ECMP.
-- `42ccf0ec3a21` tr.507-510: thao tác số REAL FX3U.
-- `0c230f03bb59` tr.98: FX3U-4AD, chế độ 4 dòng 4-20 mA, raw 0..4000.
-- `2858fe1bb0a9` tr.268-269: NORM_X/SCALE_X và ví dụ scaling analog.
-- Hysteresis, Ack, trip và cách ưu tiên rung là thiết kế nội bộ.
+## Sources (PDF pages read, 1-based)
+- `42ccf0ec3a21` pp.100-102: FX3U timer, 100 ms time base, and preset.
+- `42ccf0ec3a21` p.489: ECMP floating-point comparison.
+- `42ccf0ec3a21` pp.507-510: FX3U REAL operations.
+- `0c230f03bb59` p.98: FX3U-4AD, mode 4, 4-20 mA current, raw 0..4000.
+- `2858fe1bb0a9` pp.268-269: NORM_X/SCALE_X and analog scaling example.
+- Hysteresis, Ack, trip, and rung priority are internal design choices.

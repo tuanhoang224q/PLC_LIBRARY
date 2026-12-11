@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "sequential_stop",
-  "title": "Dừng tuần tự ba động cơ băng tải để xả hàng",
+  "title": "Sequential stopping of three conveyor motors for material discharge",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -156,7 +156,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Tạo xung cạnh lên từ bit nhớ scan trước.",
+      "comment": "Generate a rising-edge pulse from the memory bit of the previous scan.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -180,7 +180,7 @@
     },
     {
       "id": "r2",
-      "comment": "Cập nhật bit nhớ sau khi tạo xung.",
+      "comment": "Update the memory bit after generating the pulse.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -194,7 +194,7 @@
     },
     {
       "id": "r3",
-      "comment": "Bất kỳ bảo vệ nào mất thì ngắt toàn bộ.",
+      "comment": "If any protection signal is lost, stop all motors.",
       "action": {
         "kind": "coil",
         "target": "Healthy",
@@ -228,7 +228,7 @@
     },
     {
       "id": "r4",
-      "comment": "Giữ yêu cầu xả khi Motor3 còn chạy; đọc lệnh Motor3 scan trước.",
+      "comment": "Hold the discharge request while Motor3 is still running. Read the Motor3 command from the previous scan.",
       "action": {
         "kind": "coil",
         "target": "Drain",
@@ -267,7 +267,7 @@
     },
     {
       "id": "r5",
-      "comment": "Dừng thường ưu tiên; chỉ nhận Start khi dây chuyền đã dừng.",
+      "comment": "Normal stop takes priority. Accept Start only when the line is fully stopped.",
       "action": {
         "kind": "coil",
         "target": "Run",
@@ -321,7 +321,7 @@
     },
     {
       "id": "r6",
-      "comment": "Đợi 5 s kể từ yêu cầu dừng thường.",
+      "comment": "Wait 5 s after a normal stop request.",
       "action": {
         "kind": "ton",
         "instance": "Stop2Timer",
@@ -335,7 +335,7 @@
     },
     {
       "id": "r7",
-      "comment": "Đợi thêm 5 s.",
+      "comment": "Wait an additional 5 s.",
       "action": {
         "kind": "ton",
         "instance": "Stop3Timer",
@@ -359,7 +359,7 @@
     },
     {
       "id": "r8",
-      "comment": "Giữ Motor3 đang chạy đến hết xả; không khởi động trong pha xả.",
+      "comment": "Keep Motor3 running until discharge is complete. Inhibit starting during the discharge phase.",
       "action": {
         "kind": "coil",
         "target": "Motor3",
@@ -408,7 +408,7 @@
     },
     {
       "id": "r9",
-      "comment": "Chờ 5 s khởi động Motor2.",
+      "comment": "Wait 5 s before starting Motor2.",
       "action": {
         "kind": "ton",
         "instance": "Start2Timer",
@@ -432,7 +432,7 @@
     },
     {
       "id": "r10",
-      "comment": "Giữ Motor2 đang chạy tối đa 5 s khi xả.",
+      "comment": "Keep Motor2 running for up to 5 s during discharge.",
       "action": {
         "kind": "coil",
         "target": "Motor2",
@@ -496,7 +496,7 @@
     },
     {
       "id": "r11",
-      "comment": "Chờ thêm 5 s khởi động Motor1.",
+      "comment": "Wait an additional 5 s before starting Motor1.",
       "action": {
         "kind": "ton",
         "instance": "Start1Timer",
@@ -520,7 +520,7 @@
     },
     {
       "id": "r12",
-      "comment": "Dừng cấp hàng ngay khi mất Run.",
+      "comment": "Stop feeding immediately when Run is lost.",
       "action": {
         "kind": "coil",
         "target": "Motor1",
@@ -553,37 +553,37 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 97,
       "page_end": 97,
-      "note": "State relay S và STL/SFC cho điều khiển theo bước."
+      "note": "State relays S and STL/SFC for step sequence control."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer thường FX3U, cơ sở 100 ms, tiếp điểm Q và reset."
+      "note": "FX3U standard timer, 100 ms time base, Q contact, and reset."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 102,
       "page_end": 102,
-      "note": "Preset K/D, thời điểm cập nhật tiếp điểm và độ chính xác timer."
+      "note": "K/D presets, timer contact update timing, and timer accuracy."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 185,
       "page_end": 193,
-      "note": "LD/LDI, OUT, AND/ANI, OR/ORI và ví dụ."
+      "note": "LD/LDI, OUT, AND/ANI, OR/ORI, and examples."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 782,
       "page_end": 782,
-      "note": "Ví dụ SFC khởi động 4 động cơ theo timer và dừng theo thứ tự ngược."
+      "note": "SFC example of starting 4 motors using timers and stopping them in reverse order."
     },
     {
       "doc_id": "31932c6bc71b",
       "page_start": 1393,
       "page_end": 1393,
-      "note": "FX5 TON/TON_10, giao diện IN/PT/Q/ET."
+      "note": "FX5 TON/TON_10, IN/PT/Q/ET interface."
     },
     {
       "doc_id": "2858fe1bb0a9",
@@ -593,12 +593,12 @@
     }
   ],
   "assumptions": [
-    "Motor1 là đầu cấp hàng, Motor3 là cuối dòng; các output chỉ là lệnh chạy, không phải phản hồi contactor.",
-    "StopOK và Overload1OK/2OK/3OK TRUE khi khoẻ. Nút StartPB dùng cạnh lên bằng bit nhớ scan trước; khi giữ Start qua lỗi hoặc dừng, phải nhả rồi nhấn lại.",
-    "Cold start không lưu; StartPB đang TRUE ở cold start được xem là cạnh lên. Nếu máy cần chống khởi động khi cấp điện, phải bổ sung mạch cho phép khởi động và xác nhận reset theo đánh giá rủi ro.",
-    "TON preset cố định 5000 ms. Mô hình hiện hành lấy lần TRUE đầu tiên là t=0; Q TRUE ở quan sát thứ 51 (50 khoảng scan 100 ms). Hai mốc cách nhau đúng 5 s trong mô hình; sai số trên FX3U phụ thuộc tick 100 ms và scan (tr.102).",
-    "E-Stop và chức năng an toàn phải dùng mạch cứng/relay an toàn độc lập; địa chỉ FX3U chỉ là ví dụ. Dùng phản hồi chạy thực tế, giám sát kẹt hàng và liên động cứng nếu đánh giá rủi ro yêu cầu.",
-    "StopReqPB TRUE là dừng thường (NO); StopOK FALSE hoặc bất kỳ quá tải nào dừng nhanh toàn bộ. Dừng nhanh có ưu tiên tuyệt đối.",
-    "Nếu yêu cầu dừng trong khi mới khởi động một phần, chỉ giữ những động cơ đang chạy; Motor3 vẫn xả tối đa 10 s. Start trong pha xả bị bỏ qua, cần cạnh mới sau khi dừng hoàn toàn."
+    "Motor1 is the infeed motor and Motor3 is the downstream motor. Outputs are run commands, not contactor feedback.",
+    "StopOK and Overload1OK/2OK/3OK are TRUE when healthy. StartPB uses a rising edge generated with a previous-scan memory bit. If Start is held through a fault or stop, it must be released and pressed again.",
+    "Not retained at cold start. StartPB already TRUE at cold start is treated as a rising edge. If the machine must prevent startup when power is applied, add a start-enable circuit and reset confirmation based on the risk assessment.",
+    "TON preset fixed at 5000 ms. The current model treats the first TRUE scan as t=0. Q becomes TRUE at observation 51 (50 intervals of 100 ms). The two events are exactly 5 s apart in the model. FX3U timing error depends on the 100 ms tick and scan cycle (p.102).",
+    "E-Stop and safety functions must use independent hardwired circuits/safety relays. FX3U addresses are examples only. Use actual run feedback, jam monitoring, and hardwired interlocks if required by the risk assessment.",
+    "StopReqPB TRUE indicates a normal stop (NO). StopOK FALSE or any overload triggers a fast stop of all motors. Fast stop has absolute priority.",
+    "If a stop is requested while only some motors have started, keep only the motors that are already running. Motor3 continues discharging for up to 10 s. Start requests during the discharge phase are ignored. A new edge is required after a complete stop."
   ]
 }

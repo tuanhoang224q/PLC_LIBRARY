@@ -1,14 +1,14 @@
-# rtu_master_poll_cycle - GĐ 6.5 - S38 luồng A - analog_v1 - software_checked
+# rtu_master_poll_cycle - phase 6.5 - S38 flow A - analog_v1 - software_checked
 
-**RTU master: poll vòng tròn ba request**
+**RTU master: three-request round-robin polling**
 
-## Dùng cho
+## Use cases
 
-Ba yêu cầu tuần tự trên một đường RS-485, ví dụ poll slave 1 FC03, slave 2 FC04, ghi setpoint slave 3 FC06. `ReqIndex` chỉ slot logic 1..3, driver ánh xạ slot sang địa chỉ/FC đã cấu hình. Mẫu học tập/sa bàn, không nối thiết bị thật.
+Three sequential requests on one RS-485 line, e.g. poll slave 1 FC03, slave 2 FC04, and write a setpoint to slave 3 FC06. `ReqIndex` is the logical slot 1..3, and the driver maps the slot to the configured address/FC. Training-rig example, do not connect real devices.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Role | FX3U minh họa |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | `Enable` | BOOL | input | `X000` |
 | `DrvBusy` | BOOL | input | `X001` |
@@ -33,36 +33,36 @@ Ba yêu cầu tuần tự trên một đường RS-485, ví dụ poll slave 1 FC
 | `GapReady` | BOOL | internal | `M5` |
 | `GapTimer` | TON | instance | `T0` |
 
-Các thanh ghi dữ liệu `INT` là word 16-bit, một D/biến. Biến input là ảnh kết quả từ driver, không map cứng vào module analog. `DrvErrCode` là mã lỗi quy ước ứng dụng, không ép kiểu trực tiếp từ STATUS WORD của hãng.
+`INT` data registers are 16-bit words, one D/variable. Input variables are the result image from the driver, not hard-mapped to analog modules. `DrvErrCode` is an application-defined error code, not a direct cast from the vendor STATUS WORD.
 
-## Hợp đồng driver
+## Driver contract
 
-Driver đơn lẻ, **một request tại một thời điểm**. `DrvReq` **giữ mức TRUE** trong lúc Active và trở về FALSE ngay scan nhận kết thúc hoặc khi Enable FALSE. Driver nhận một request mới theo cạnh lên của Req, khóa `ReqIndex` và dữ liệu lúc nhận, giữ `DrvBusy` khi xử lý. `DrvDone` hoặc `DrvError` là **xung đúng một scan**, loại trừ nhau, chỉ xuất hiện sau khi đã nhận request. Không giữ xung kết thúc khi đã hạ Req. Driver phải hỗ trợ abort hoặc giải phóng giao dịch trên Enable FALSE và chỉ nhận request sau khi Busy đã FALSE. Khoảng nghỉ sau completion bằng TON 200 ms. Các input được cập nhật đầu scan, mọi output cuối scan. Nếu driver trả Done đồng thời Error thì logic ưu tiên Error, nhưng đó là vi phạm hợp đồng cần xử lý tại adapter.
+Single driver, **one request at a time**. `DrvReq` **remains TRUE** while Active and returns to FALSE in the scan that receives completion or when Enable is FALSE. The driver accepts a new request on the rising edge of Req, locks `ReqIndex` and the data when it is received, and keeps `DrvBusy` TRUE while processing. `DrvDone` or `DrvError` is a **one-scan pulse**, mutually exclusive, and appears only after the request has been accepted. Do not hold the completion pulse after lowering Req. The driver must support abort or release the transaction when Enable is FALSE and accept a request only after Busy is FALSE. The post-completion gap is 200 ms TON. Inputs are updated at the start of the scan and all outputs at the end. If the driver returns Done and Error simultaneously, the logic prioritizes Error, but this violates the contract and must be handled in the adapter.
 
 ## Logic theo rung
 
-`Good`/`Bad` được chụp khi Active, Done ưu tiên lỗi khi cả hai cùng TRUE. Mỗi slot có `DataValid_n` đặt khi Good và xóa khi Bad. `NextIndex` tính trước khi cập nhật `ReqIndex`, tránh nhảy liên tiếp trong một scan. Complete hạ Active, đưa Gap vào TON 200 ms, hết Gap mới phát slot kế. Disable hủy Req, trả về index 1, xóa valid và gap. `WriteWord` chụp từ Setpoint khi slot 3 đang chọn.
+`Good`/`Bad` are captured while Active, and Done prioritizes error when both are TRUE. Each slot's `DataValid_n` is set on Good and cleared on Bad. `NextIndex` is calculated before updating `ReqIndex` to prevent multiple advances in one scan. Complete lowers Active and starts Gap in the 200 ms TON. The next slot is issued only after Gap expires. Disable cancels Req, resets the index to 1, and clears valid and gap. `WriteWord` is captured from Setpoint when slot 3 is selected.
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-Không có chức năng truyền thông trong Ladder-IR; CRC, parity, t3.5, response timeout của cổng, phát lại tầng dưới và chống trùng lặp lệnh ghi thuộc driver. TON 200 ms là nhịp ứng dụng, lớn hơn t3.5 trong ví dụ, nhưng không chứng minh thời gian RTU thực tế. Driver cần đảm bảo thời gian im lặng t3.5 theo tốc độ baud và turnaround nếu broadcast (`85a91e278b26` tr.10,13). Không dùng broadcast ở đây. Đầu ra là mô hình logic. Test với scan 100 ms, cold-start nonretentive. Cần chọn timeout đủ dài theo driver và slave ngoài sa bàn.
+Ladder-IR contains no communication functionality. CRC, parity, t3.5, port response timeout, lower-layer retransmission, and write-command duplicate suppression belong to the driver. The 200 ms TON is an application interval, longer than t3.5 in the example, but does not prove actual RTU timing. The driver must ensure t3.5 silence according to baud rate and turnaround for broadcast (`85a91e278b26` pp.10,13). No broadcast is used here. Outputs are a logic model. Test with a 100 ms scan and non-retentive cold start. Select a timeout long enough for the driver and slave outside the training rig.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-`vendor_comm.md` chứa bảng chân nguồn và đoạn minh họa FX3U ADPRW (`2276624772d5` tr.726-729), FX5 ADPRW (`31932c6bc71b` tr.1113-1115), S7-1200 MB_COMM_LOAD + MB_MASTER (`2858fe1bb0a9` tr.1070-1074). CODESYS **chưa có nguồn trong kho**, cần kiểm thư viện Modbus trên target.
+`vendor_comm.md` contains a vendor pin/source table and illustrative snippets for FX3U ADPRW (`2276624772d5` pp.726–729), FX5 ADPRW (`31932c6bc71b` pp.1113–1115), and S7-1200 MB_COMM_LOAD + MB_MASTER (`2858fe1bb0a9` pp.1070–1074). **No CODESYS source is available in the repository**, so check the Modbus library on the target.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn, `testcases.json` là kiểm thử. Các file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` sinh tự động, không sửa tay.
+`program.ladder.json` is the source of truth, and `testcases.json` contains the tests. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are generated automatically and must not be edited manually.
 
 ```powershell
 python tools/ladder_ir.py export 30_templates/G05_comm/rtu_master_poll_cycle/program.ladder.json --out 30_templates/G05_comm/rtu_master_poll_cycle
 ```
 
-## Kiểm thử
+## Testing
 
-3 chuỗi: quay vòng 3 slot, driver lỗi và thành công, disable/busy, biên INT âm. `testcases.json` có invariants kiểm tính an toàn Req/Enable, dải chỉ số và validity, bộ đếm. Đánh giá `software_checked`, chưa build trong IDE PLC hay trên phần cứng.
+3 sequences: cycle through 3 slots, driver error and success, disable/busy, and negative INT boundary. `testcases.json` contains invariants that check Req/Enable safety, index range and validity, and counters. Assessment `software_checked`, not built in a PLC IDE or on hardware.
 
-## Nguồn đã đọc (trang PDF 1-based)
+## Sources reviewed (PDF pages, 1-based)
 
-`85a91e278b26` tr.7-8,10,13; `f80d0d7132fd` tr.47-48; `2276624772d5` tr.726-729; `31932c6bc71b` tr.1113-1115; `59d55abddfe3` tr.540; `2858fe1bb0a9` tr.1070-1076. Chính sách poll, retry, Ack là thiết kế nội bộ.
+`85a91e278b26` pp.7–8,10,13; `f80d0d7132fd` pp.47–48; `2276624772d5` pp.726–729; `31932c6bc71b` pp.1113–1115; `59d55abddfe3` p.540; `2858fe1bb0a9` pp.1070–1076. Polling, retry, and Ack policies are internal design choices.

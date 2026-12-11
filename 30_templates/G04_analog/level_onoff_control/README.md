@@ -1,14 +1,14 @@
-# Điều khiển bơm cấp theo mức hai ngưỡng
+# Two-threshold level-based pump control
 
-`level_onoff_control` - GĐ 6.4 - S37 luồng D - `analog_v1` - `software_checked`.
+`level_onoff_control` - phase 6.4 - S37 flow D - `analog_v1` - `software_checked`.
 
-## Dùng cho
+## Use cases
 
-Mẫu học tập, sa bàn và khởi đầu thiết kế. Logic điều khiển là thiết kế nội bộ, phải thẩm định riêng cho quy trình thực tế.
+Learning and demonstration-rig template and a starting point for design. The control logic is an internal design and must be separately validated for the actual process.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Raw | INT | input | D0 |
 | Level | REAL | input | D2 |
@@ -27,15 +27,15 @@ Mẫu học tập, sa bàn và khởi đầu thiết kế. Logic điều khiển
 | Pump | BOOL | output | Y000 |
 | HighAlarm | BOOL | output | Y001 |
 
-Giả định module **FX3U-4AD, mode 4, dòng 4-20 mA, RAW 0..4000** theo tài liệu `0c230f03bb59` trang PDF 98. Giá trị REAL đã chuẩn hóa ngoài mẫu, theo dải cảm biến thực tế. Không mặc định dải RAW cho mọi module, không coi D đầu vào là ảnh I/O phần cứng tự động. Cần cấu hình module, đọc buffer/module, phát hiện đứt dây và scale trong tầng I/O riêng. REAL dùng hai thanh ghi D liên tiếp bắt đầu từ địa chỉ chẵn.
+Assumes **FX3U-4AD, mode 4, 4-20 mA current, RAW 0..4000** according to `0c230f03bb59`, PDF page 98. The REAL value is normalized outside this template according to the actual sensor range. Do not assume the RAW range applies to every module, and do not treat a D input as an automatic hardware I/O image. The module must be configured, its buffer/module data read, wire breaks detected, and scaling performed in a separate I/O layer. REAL uses two consecutive D registers starting at an even address.
 
-## Công thức và rung
+## Formula and rung
 
-- `AutoDemand := Permit AND ((Level < StartLevel) OR (AutoDemand AND Level <= StopLevel))`, với `Permit = Enable AND DryRunOK AND OverloadOK AND SensorOK AND RangeOK AND RawOK`.
+- `AutoDemand := Permit AND ((Level < StartLevel) OR (AutoDemand AND Level <= StopLevel))`, where `Permit = Enable AND DryRunOK AND OverloadOK AND SensorOK AND RangeOK AND RawOK`.
 - `Pump := Permit AND ((Auto AND AutoDemand) OR (NOT Auto AND ManualRequest))`.
-- `HighAlarm := (Level > HighLevel) OR (Level > 100)`. `RawOK` kiểm RAW INT trong 0..4000; `RangeOK` kiểm 0 <= Level <= 100 và 0 <= StartLevel < StopLevel <= 100, HighLevel trong 0..100. Phép so sánh dùng REAL, không EQ/NE.
+- `HighAlarm := (Level > HighLevel) OR (Level > 100)`. `RawOK` checks RAW INT within 0..4000; `RangeOK` checks 0 <= Level <= 100 and 0 <= StartLevel < StopLevel <= 100, with HighLevel in 0..100. Comparisons use REAL, not EQ/NE.
 
-| Rung | Hành động |
+| Rung | Action |
 |---|---|
 | r1 | Validate engineering-unit inputs |
 | r2 | Validate mode-4 raw value |
@@ -43,38 +43,38 @@ Giả định module **FX3U-4AD, mode 4, dòng 4-20 mA, RAW 0..4000** theo tài 
 | r4 | Pump output gated in both modes |
 | r5 | High-level alarm, including out-of-range high |
 
-## An toàn, giả định và giới hạn
+## Safety, assumptions and limitations
 
-- `Pump => Enable AND DryRunOK AND OverloadOK AND SensorOK AND RangeOK AND RawOK`. Chế độ Manual vẫn phải qua các điều kiện cho phép.
-- Khi mất điều kiện cho phép, `AutoDemand` xóa; hồi phục giữa hai ngưỡng cần hạ mức dưới StartLevel để chạy lại.
-- `SensorOK` do chẩn đoán bên ngoài cung cấp, vì đứt dây 4-20 mA có thể không nhận ra nếu chỉ xem REAL sau scale. `HighAlarm` không tự giữ, có thể cần cảnh báo riêng khi sensor lỗi.
-- Cần bảo vệ chạy khô, tràn bồn và E-Stop phần cứng độc lập. Không dùng mẫu đơn lẻ để bảo vệ người và thiết bị.
+- `Pump => Enable AND DryRunOK AND OverloadOK AND SensorOK AND RangeOK AND RawOK`. Manual mode must also satisfy the permissive conditions.
+- When a permissive condition is lost, `AutoDemand` is cleared; after recovery between the two thresholds, the level must drop below StartLevel before restarting.
+- `SensorOK` is provided by external diagnostics because a 4-20 mA wire break may not be detected by checking only the REAL value after scaling. `HighAlarm` is not latched. A separate alarm may be required when the sensor is faulty.
+- Independent dry-run, tank-overflow, and hardware E-Stop protection is required. Do not use this template alone to protect personnel or equipment.
 
-- Mỗi scan 100 ms theo mô hình, xử lý rung từ trên xuống; biến BOOL và trạng thái không retentive khi cold start. Không sử dụng timer/PID; không có chia cho biến thiên có thể bằng 0.
-- Lệnh output là lệnh logic để mô phỏng, chưa chứng minh điều kiện điện, lỗi tiếp điểm, trạng thái contactor hoặc chống tự khởi động trên thiết bị thực.
+- Each scan is 100 ms in the model, with rungs processed from top to bottom. BOOL variables and states are non-retentive on cold start. No timer/PID is used. No division by a variable that could be 0 is performed.
+- Output commands are logic commands for simulation. They do not verify electrical conditions, contact faults, contactor status, or prevention of automatic restart on actual equipment.
 
-## Ánh xạ sang hãng thật
+## Vendor-specific mapping
 
-- FX3U/FX5: dùng bit trạng thái duy trì theo scan và compare REAL cho vùng hysteresis. Liên động output đặt sau logic tự giữ.
+- FX3U/FX5: use scan-retentive state bits and REAL comparisons for the hysteresis band. Place output interlocks after the latch logic.
 
-- FX3U: dùng FNC110 DECMP cho REAL compare, DEMOV cho REAL move, DEADD/DESUB/DEDIV cho phép toán. Xác thực module và số buffer trong GX Works.
-- FX5: dùng floating-point compare/math cùng cấu hình module analog tương ứng trong GX Works3, xác nhận giá trị thang đo theo module lắp.
-- S7-1200: có thể xử lý raw bằng NORM_X rồi SCALE_X, triển khai hysteresis và interlock bằng LAD/FBD; cần đánh giá mã lỗi analog trong cấu hình kênh.
-- CODESYS: dùng REAL, toán học và bit nhớ scan với điều kiện bảo vệ; xác nhận ánh xạ I/O và runtime target.
+- FX3U: use FNC110 DECMP for REAL comparison, DEMOV for REAL move, and DEADD/DESUB/DEDIV for arithmetic operations. Verify the module and buffer numbers in GX Works.
+- FX5: use floating-point comparison/math with the corresponding analog module configuration in GX Works3. Confirm the scaling values for the installed module.
+- S7-1200: raw values can be processed with NORM_X followed by SCALE_X. Implement hysteresis and interlocks in LAD/FBD. Evaluate analog error codes in the channel configuration.
+- CODESYS: use REAL, arithmetic, and scan-memory bits with protective conditions. Verify I/O mapping and the target runtime.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn. Chạy `python tools/ladder_ir.py export 30_templates/G04_analog/level_onoff_control/program.ladder.json --out 30_templates/G04_analog/level_onoff_control` để sinh `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`. `testcases.json` chứa các kịch bản và bất biến.
+`program.ladder.json` is the source of truth. Run `python tools/ladder_ir.py export 30_templates/G04_analog/level_onoff_control/program.ladder.json --out 30_templates/G04_analog/level_onoff_control` to generate `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md`. `testcases.json` contains the scenarios and invariants.
 
-## Kiểm thử
+## Testing
 
-4 kịch bản nhiều scan và trường hợp biên. Lệnh: `python tools/evaluate_templates.py --group G04_analog --only level_onoff_control --no-report`. Kiểm chứng schema, mô hình ST/IL, XSD và kiểm thử đột biến có ghi trong `tracking/s37_review_sample.json`. Mức `software_checked`, chưa build/import IDE hãng hoặc thử PLC thật.
+4 multi-scan scenarios and boundary cases. Command: `python tools/evaluate_templates.py --group G04_analog --only level_onoff_control --no-report`. Schema, ST/IL model, XSD, and mutation testing with recorded results are documented in `tracking/s37_review_sample.json`. Status is `software_checked`. It has not been built/imported in a vendor IDE or tested on a physical PLC.
 
-## Nguồn (trang PDF 1-based đã đọc)
+## Sources (PDF pages read, 1-based)
 
 - `0c230f03bb59` trang 98: FX3U-4AD mode 4, 4-20 mA, 0..4000.
-- `42ccf0ec3a21` trang 489: so sánh REAL bằng ECMP/DECMP.
-- `42ccf0ec3a21` trang 507-510: cộng, trừ, nhân, chia REAL.
+- `42ccf0ec3a21` p.489: REAL comparison using ECMP/DECMP.
+- `42ccf0ec3a21` pp.507-510: REAL addition, subtraction, multiplication, and division.
 - `2858fe1bb0a9` trang 268-269: NORM_X/SCALE_X.
 
-Ngưỡng, tính tự giữ và logic an toàn của ví dụ là thiết kế nội bộ, không phải công thức do manual xác nhận.
+The thresholds, latch calculation, and safety logic in this example are internal design choices and are not formulas validated by the manual.

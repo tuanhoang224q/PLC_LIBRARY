@@ -1,7 +1,7 @@
 {
   "template": "pneumatic_pick_place_station",
   "scan_ms": 100,
-  "note": "Cold start mỗi ca; input giữ giá trị nếu không đổi.",
+  "note": "Cold start each case; inputs retain values unless changed.",
   "invariants": [
     "(Idle OR WaitPart OR PickDown OR CloseGrip OR Lift OR Traverse OR PlaceDown OR OpenGrip OR Raise OR ReturnX OR PushReject OR RetractReject OR Complete OR WaitClear) AND (NOT ((Idle OR WaitPart OR PickDown OR CloseGrip OR Lift OR Traverse OR PlaceDown) AND (OpenGrip OR Raise OR ReturnX OR PushReject OR RetractReject OR Complete OR WaitClear))) AND (NOT ((Idle OR WaitPart OR PickDown) AND (CloseGrip OR Lift OR Traverse OR PlaceDown))) AND (NOT ((Idle) AND (WaitPart OR PickDown))) AND (NOT ((WaitPart) AND (PickDown))) AND (NOT ((CloseGrip OR Lift) AND (Traverse OR PlaceDown))) AND (NOT ((CloseGrip) AND (Lift))) AND (NOT ((Traverse) AND (PlaceDown))) AND (NOT ((OpenGrip OR Raise OR ReturnX) AND (PushReject OR RetractReject OR Complete OR WaitClear))) AND (NOT ((OpenGrip) AND (Raise OR ReturnX))) AND (NOT ((Raise) AND (ReturnX))) AND (NOT ((PushReject OR RetractReject) AND (Complete OR WaitClear))) AND (NOT ((PushReject) AND (RetractReject))) AND (NOT ((Complete) AND (WaitClear)))",
     "NOT ((XExtend OR XRetract OR ZValveDown OR ZValveUp OR GripValveClose OR GripValveOpen OR RejectExtend) AND NOT MasterEnable)",
@@ -38,7 +38,7 @@
   ],
   "cases": [
     {
-      "name": "Chu kỳ đơn phôi tốt",
+      "name": "Single cycle with good part",
       "steps": [
         {
           "in": {
@@ -219,7 +219,7 @@
       ]
     },
     {
-      "name": "Chu kỳ đơn phôi loại",
+      "name": "Single cycle with reject part",
       "steps": [
         {
           "in": {
@@ -428,7 +428,7 @@
       ]
     },
     {
-      "name": "Auto chờ phôi rời rồi chạy phôi mới",
+      "name": "Auto waits for part removal then processes new part",
       "steps": [
         {
           "in": {
@@ -741,7 +741,7 @@
       ]
     },
     {
-      "name": "Dừng khi chờ phôi",
+      "name": "Stop while waiting for part",
       "steps": [
         {
           "in": {
@@ -823,7 +823,7 @@
       ]
     },
     {
-      "name": "Dừng giữa chu kỳ",
+      "name": "Stop mid-cycle",
       "steps": [
         {
           "in": {
@@ -1022,7 +1022,7 @@
       ]
     },
     {
-      "name": "Đổi Auto sang đơn cuối chu kỳ",
+      "name": "Change Auto to single at end of cycle",
       "steps": [
         {
           "in": {
@@ -1221,7 +1221,7 @@
       ]
     },
     {
-      "name": "Đơn sang Auto vẫn dừng cuối chu kỳ",
+      "name": "Single to Auto still stops at end of cycle",
       "steps": [
         {
           "in": {
@@ -1410,7 +1410,7 @@
       ]
     },
     {
-      "name": "E-Stop giữa chuyển động, Home rồi Reset",
+      "name": "E-Stop during motion, Home then Reset",
       "steps": [
         {
           "in": {
@@ -1542,7 +1542,7 @@
       ]
     },
     {
-      "name": "Timeout 8 giây và reset",
+      "name": "8-second timeout and reset",
       "steps": [
         {
           "in": {
@@ -1644,7 +1644,7 @@
       ]
     },
     {
-      "name": "Cold start giữ Start, Home thiếu, Stop đang nhấn",
+      "name": "Cold start with Start held, Home missing, Stop pressed",
       "steps": [
         {
           "in": {
@@ -1730,7 +1730,7 @@
       ]
     },
     {
-      "name": "Mâu thuẫn cảm biến, reset khi lỗi vẫn tồn tại",
+      "name": "Conflicting sensors, reset while fault persists",
       "steps": [
         {
           "in": {
@@ -1837,7 +1837,7 @@
       ]
     },
     {
-      "name": "Khay đầy phôi tốt, phôi loại được phép",
+      "name": "Good-part tray full, reject part permitted",
       "steps": [
         {
           "in": {
@@ -1957,7 +1957,7 @@
       ]
     },
     {
-      "name": "Mất khí, không reset khi Start giữ",
+      "name": "Air supply lost, no reset with Start held",
       "steps": [
         {
           "in": {
@@ -2066,7 +2066,7 @@
       ]
     },
     {
-      "name": "Chốt loại không đổi khi cảm biến đổi",
+      "name": "Latched reject status unchanged when sensor changes",
       "steps": [
         {
           "in": {
@@ -2146,7 +2146,7 @@
       ]
     },
     {
-      "name": "Dừng khi chờ phôi rời",
+      "name": "Stop while waiting for part removal",
       "steps": [
         {
           "in": {
@@ -2334,7 +2334,7 @@
       ]
     },
     {
-      "name": "Cặp cảm biến mâu thuẫn XHome/XExtended",
+      "name": "Conflicting sensor pair XHome/XExtended",
       "steps": [
         {
           "in": {
@@ -2364,7 +2364,7 @@
       ]
     },
     {
-      "name": "Cặp cảm biến mâu thuẫn ZUp/ZDown",
+      "name": "Conflicting sensor pair ZUp/ZDown",
       "steps": [
         {
           "in": {
@@ -2394,7 +2394,7 @@
       ]
     },
     {
-      "name": "Cặp cảm biến mâu thuẫn GripOpen/GripClosed",
+      "name": "Conflicting sensor pair GripOpen/GripClosed",
       "steps": [
         {
           "in": {
@@ -2424,7 +2424,7 @@
       ]
     },
     {
-      "name": "Cặp cảm biến mâu thuẫn RejectHome/RejectExtended",
+      "name": "Conflicting sensor pair RejectHome/RejectExtended",
       "steps": [
         {
           "in": {
@@ -2454,7 +2454,7 @@
       ]
     },
     {
-      "name": "Chặn Start khi thiếu XHome",
+      "name": "Inhibit Start when XHome is missing",
       "steps": [
         {
           "in": {
@@ -2492,7 +2492,7 @@
       ]
     },
     {
-      "name": "Chặn Start khi thiếu ZUp",
+      "name": "Inhibit Start when ZUp is missing",
       "steps": [
         {
           "in": {
@@ -2530,7 +2530,7 @@
       ]
     },
     {
-      "name": "Chặn Start khi thiếu GripOpen",
+      "name": "Inhibit Start when GripOpen is missing",
       "steps": [
         {
           "in": {
@@ -2568,7 +2568,7 @@
       ]
     },
     {
-      "name": "Chặn Start khi thiếu RejectHome",
+      "name": "Inhibit Start when RejectHome is missing",
       "steps": [
         {
           "in": {
@@ -2606,7 +2606,7 @@
       ]
     },
     {
-      "name": "Mất Home lúc chờ phôi",
+      "name": "Home lost while waiting for part",
       "steps": [
         {
           "in": {
@@ -2672,7 +2672,7 @@
       ]
     },
     {
-      "name": "Mất Home lúc chờ phôi rời",
+      "name": "Home lost while waiting for part removal",
       "steps": [
         {
           "in": {
@@ -2862,7 +2862,7 @@
       ]
     },
     {
-      "name": "Mất Home ở Complete",
+      "name": "Home lost at Complete",
       "steps": [
         {
           "in": {
@@ -3045,7 +3045,7 @@
       ]
     },
     {
-      "name": "Reset cạnh mới với Stop nhả",
+      "name": "New Reset edge with Stop released",
       "steps": [
         {
           "in": {
@@ -3143,7 +3143,7 @@
       ]
     },
     {
-      "name": "Start bị chặn khi Alarm đang giữ",
+      "name": "Start inhibited while Alarm latched",
       "steps": [
         {
           "in": {
@@ -3219,7 +3219,7 @@
       ]
     },
     {
-      "name": "Khay đầy giữa chu kỳ tốt",
+      "name": "Tray full during good-part cycle",
       "steps": [
         {
           "in": {
@@ -3297,7 +3297,7 @@
       ]
     },
     {
-      "name": "Khay đầy không có phôi",
+      "name": "Tray full with no part",
       "steps": [
         {
           "in": {
@@ -3366,7 +3366,7 @@
       ]
     },
     {
-      "name": "Khay đầy không chặn phôi loại đang chạy",
+      "name": "Tray full does not inhibit reject part in progress",
       "steps": [
         {
           "in": {
@@ -3569,7 +3569,7 @@
       ]
     },
     {
-      "name": "Khay đầy không xóa lỗi cũ",
+      "name": "Tray full does not clear existing fault",
       "steps": [
         {
           "in": {
@@ -3656,7 +3656,7 @@
       ]
     },
     {
-      "name": "Chốt phôi tốt khi PartType đổi",
+      "name": "Good-part status latched when PartType changes",
       "steps": [
         {
           "in": {
@@ -3840,7 +3840,7 @@
       ]
     },
     {
-      "name": "Auto chuyển phôi tốt sang loại",
+      "name": "Auto changes from good part to reject",
       "steps": [
         {
           "in": {
@@ -4173,7 +4173,7 @@
       ]
     },
     {
-      "name": "Dừng khi Auto chờ phôi bằng đổi chế độ",
+      "name": "Stop while Auto waits for part by changing mode",
       "steps": [
         {
           "in": {
@@ -4237,7 +4237,7 @@
       ]
     },
     {
-      "name": "Khởi động lại sau Stop",
+      "name": "Restart after Stop",
       "steps": [
         {
           "in": {
@@ -4315,7 +4315,7 @@
       ]
     },
     {
-      "name": "Cold start và giữ Reset",
+      "name": "Cold start with Reset held",
       "steps": [
         {
           "in": {
@@ -4365,7 +4365,7 @@
       ]
     },
     {
-      "name": "Reset không hợp lệ khi đang chạy hoặc còn lỗi",
+      "name": "Reset invalid while running or fault persists",
       "steps": [
         {
           "in": {
@@ -4444,7 +4444,7 @@
       ]
     },
     {
-      "name": "Start trong chu kỳ không tái khởi động",
+      "name": "Start during cycle does not restart",
       "steps": [
         {
           "in": {
@@ -4516,7 +4516,7 @@
       ]
     },
     {
-      "name": "Stop ưu tiên khi phôi vừa rời",
+      "name": "Stop takes priority when part just leaves",
       "steps": [
         {
           "in": {
@@ -4705,7 +4705,7 @@
       ]
     },
     {
-      "name": "Xóa chốt loại khi Idle",
+      "name": "Clear latched reject status at Idle",
       "steps": [
         {
           "in": {
@@ -4886,7 +4886,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại Idle chưa chấp nhận phôi",
+      "name": "Tray full at Idle before part acceptance",
       "steps": [
         {
           "in": {
@@ -4929,7 +4929,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động PickDown",
+      "name": "Monitor target and each PickDown interlock",
       "steps": [
         {
           "in": {
@@ -5060,7 +5060,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí PickDown",
+      "name": "Cold start with sensor at PickDown position",
       "steps": [
         {
           "in": {
@@ -5103,7 +5103,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại PickDown",
+      "name": "Tray full at PickDown",
       "steps": [
         {
           "in": {
@@ -5181,7 +5181,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động CloseGrip",
+      "name": "Monitor target and each CloseGrip interlock",
       "steps": [
         {
           "in": {
@@ -5323,7 +5323,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí CloseGrip",
+      "name": "Cold start with sensor at CloseGrip position",
       "steps": [
         {
           "in": {
@@ -5366,7 +5366,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại CloseGrip",
+      "name": "Tray full at CloseGrip",
       "steps": [
         {
           "in": {
@@ -5455,7 +5455,7 @@
       ]
     },
     {
-      "name": "E-Stop trùng scan hết dwell CloseGrip",
+      "name": "E-Stop in same scan as CloseGrip dwell expiry",
       "steps": [
         {
           "in": {
@@ -5554,7 +5554,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động Lift",
+      "name": "Monitor target and each Lift interlock",
       "steps": [
         {
           "in": {
@@ -5714,7 +5714,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí Lift",
+      "name": "Cold start with sensor at Lift position",
       "steps": [
         {
           "in": {
@@ -5757,7 +5757,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại Lift",
+      "name": "Tray full at Lift",
       "steps": [
         {
           "in": {
@@ -5864,7 +5864,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động Traverse",
+      "name": "Monitor target and each Traverse interlock",
       "steps": [
         {
           "in": {
@@ -6035,7 +6035,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí Traverse",
+      "name": "Cold start with sensor at Traverse position",
       "steps": [
         {
           "in": {
@@ -6078,7 +6078,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại Traverse",
+      "name": "Tray full at Traverse",
       "steps": [
         {
           "in": {
@@ -6196,7 +6196,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động PlaceDown",
+      "name": "Monitor target and each PlaceDown interlock",
       "steps": [
         {
           "in": {
@@ -6378,7 +6378,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí PlaceDown",
+      "name": "Cold start with sensor at PlaceDown position",
       "steps": [
         {
           "in": {
@@ -6421,7 +6421,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại PlaceDown",
+      "name": "Tray full at PlaceDown",
       "steps": [
         {
           "in": {
@@ -6550,7 +6550,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động OpenGrip",
+      "name": "Monitor target and each OpenGrip interlock",
       "steps": [
         {
           "in": {
@@ -6743,7 +6743,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí OpenGrip",
+      "name": "Cold start with sensor at OpenGrip position",
       "steps": [
         {
           "in": {
@@ -6786,7 +6786,7 @@
       ]
     },
     {
-      "name": "Khay đầy tại OpenGrip",
+      "name": "Tray full at OpenGrip",
       "steps": [
         {
           "in": {
@@ -6926,7 +6926,7 @@
       ]
     },
     {
-      "name": "E-Stop trùng scan hết dwell OpenGrip",
+      "name": "E-Stop in same scan as OpenGrip dwell expiry",
       "steps": [
         {
           "in": {
@@ -7076,7 +7076,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động Raise",
+      "name": "Monitor target and each Raise interlock",
       "steps": [
         {
           "in": {
@@ -7287,7 +7287,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí Raise",
+      "name": "Cold start with sensor at Raise position",
       "steps": [
         {
           "in": {
@@ -7330,7 +7330,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động ReturnX",
+      "name": "Monitor target and each ReturnX interlock",
       "steps": [
         {
           "in": {
@@ -7552,7 +7552,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí ReturnX",
+      "name": "Cold start with sensor at ReturnX position",
       "steps": [
         {
           "in": {
@@ -7595,7 +7595,7 @@
       ]
     },
     {
-      "name": "Liên động nhánh phôi tốt",
+      "name": "Good-part branch interlock",
       "steps": [
         {
           "in": {
@@ -7817,7 +7817,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động PushReject",
+      "name": "Monitor target and each PushReject interlock",
       "steps": [
         {
           "in": {
@@ -8050,7 +8050,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí PushReject",
+      "name": "Cold start with sensor at PushReject position",
       "steps": [
         {
           "in": {
@@ -8093,7 +8093,7 @@
       ]
     },
     {
-      "name": "Giám sát đích và từng liên động RetractReject",
+      "name": "Monitor target and each RetractReject interlock",
       "steps": [
         {
           "in": {
@@ -8337,7 +8337,7 @@
       ]
     },
     {
-      "name": "Cold start với cảm biến ở vị trí RetractReject",
+      "name": "Cold start with sensor at RetractReject position",
       "steps": [
         {
           "in": {
@@ -8380,7 +8380,7 @@
       ]
     },
     {
-      "name": "E-Stop trùng scan hết dwell RetractReject",
+      "name": "E-Stop in same scan as RetractReject dwell expiry",
       "steps": [
         {
           "in": {

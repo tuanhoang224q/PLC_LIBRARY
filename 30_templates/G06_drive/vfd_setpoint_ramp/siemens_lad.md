@@ -1,173 +1,173 @@
-# Siemens LAD mapping — Dốc đặt tần số PLC cho VFD
+# Siemens LAD mapping — PLC Frequency Setpoint Ramp for VFD
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (Enable AND StopOK AND CommOK AND NOT DrvFault) → coil normal Healthy.
+Condition (Enable AND StopOK AND CommOK AND NOT DrvFault) → coil normal Healthy.
 
 ## r2
 
-Điều kiện (Healthy AND NOT StartReq AND NOT StopReq) → coil set Arm.
+Condition (Healthy AND NOT StartReq AND NOT StopReq) → coil set Arm.
 
 ## r3
 
-Điều kiện (Healthy AND Arm AND StartReq AND NOT StopReq) → coil set Active.
+Condition (Healthy AND Arm AND StartReq AND NOT StopReq) → coil set Active.
 
 ## r4
 
-Điều kiện (NOT Healthy OR StartReq OR StopReq) → coil reset Arm.
+Condition (NOT Healthy OR StartReq OR StopReq) → coil reset Arm.
 
 ## r5
 
-Điều kiện (Active AND StopReq) → coil set Stopping.
+Condition (Active AND StopReq) → coil set Stopping.
 
 ## r6
 
-Điều kiện NOT Active → coil reset Stopping.
+Condition NOT Active → coil reset Stopping.
 
 ## r7
 
-Điều kiện NOT Healthy → coil reset Active.
+Condition NOT Healthy → coil reset Active.
 
 ## r8
 
-Điều kiện (Active AND Stopping AND (RampOut <= REAL#0.01)) → coil reset Active.
+Condition (Active AND Stopping AND (RampOut <= REAL#0.01)) → coil reset Active.
 
 ## r9
 
-Điều kiện (Healthy AND Active) → coil normal DrvRun.
+Condition (Healthy AND Active) → coil normal DrvRun.
 
 ## r10
 
-Điều kiện (Healthy AND NOT Healthy) → coil normal DrvRev.
+Condition (Healthy AND NOT Healthy) → coil normal DrvRev.
 
 ## r11
 
-Điều kiện (ResetReq AND NOT DrvRun AND NOT StartReq) → coil normal FaultReset.
+Condition (ResetReq AND NOT DrvRun AND NOT StartReq) → coil normal FaultReset.
 
 ## r12
 
-TON instance SampleTimer: IN=(Healthy AND Active AND NOT TimerDone); PT=T#100ms. Đọc Q ở network sau.
+TON instance SampleTimer: IN=(Healthy AND Active AND NOT TimerDone); PT=T#100ms. Read Q in a subsequent network.
 
 ## r13
 
-Điều kiện SampleTimer.Q → coil normal TimerDone.
+Condition SampleTimer.Q → coil normal TimerDone.
 
 ## r14
 
-Điều kiện SampleTimer.Q → coil normal SamplePulse.
+Condition SampleTimer.Q → coil normal SamplePulse.
 
 ## r15
 
-EN = Healthy; MaxSafe := FreqMax. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; MaxSafe := FreqMax. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r16
 
-EN = (Healthy AND (MaxSafe < REAL#0.0)); MaxSafe := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (MaxSafe < REAL#0.0)); MaxSafe := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r17
 
-EN = (Healthy AND (MaxSafe > REAL#300.0)); MaxSafe := REAL#300.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (MaxSafe > REAL#300.0)); MaxSafe := REAL#300.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r18
 
-EN = Healthy; AccelSafe := AccelRate. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; AccelSafe := AccelRate. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r19
 
-EN = (Healthy AND (AccelSafe < REAL#0.0)); AccelSafe := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (AccelSafe < REAL#0.0)); AccelSafe := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r20
 
-EN = (Healthy AND (AccelSafe > REAL#100.0)); AccelSafe := REAL#100.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (AccelSafe > REAL#100.0)); AccelSafe := REAL#100.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r21
 
-EN = Healthy; DecelSafe := DecelRate. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; DecelSafe := DecelRate. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r22
 
-EN = (Healthy AND (DecelSafe < REAL#0.1)); DecelSafe := REAL#0.1. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (DecelSafe < REAL#0.1)); DecelSafe := REAL#0.1. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r23
 
-EN = (Healthy AND (DecelSafe > REAL#100.0)); DecelSafe := REAL#100.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (DecelSafe > REAL#100.0)); DecelSafe := REAL#100.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r24
 
-EN = Healthy; UpStep := (AccelSafe * REAL#0.3). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; UpStep := (AccelSafe * REAL#0.3). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r25
 
-EN = Healthy; DownStep := (DecelSafe * REAL#0.3). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; DownStep := (DecelSafe * REAL#0.3). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r26
 
-EN = Healthy; Target := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; Target := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r27
 
-EN = (Healthy AND Active AND NOT Stopping AND NOT StopReq); Target := SetpointHz. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND Active AND NOT Stopping AND NOT StopReq); Target := SetpointHz. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r28
 
-EN = (Healthy AND (Target < REAL#0.0)); Target := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (Target < REAL#0.0)); Target := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r29
 
-EN = (Healthy AND (Target > MaxSafe)); Target := MaxSafe. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (Target > MaxSafe)); Target := MaxSafe. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r30
 
-EN = (Healthy AND SamplePulse); Delta := (Target - RampOut). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND SamplePulse); Delta := (Target - RampOut). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r31
 
-EN = (Healthy AND SamplePulse AND (Delta > UpStep)); RampOut := (RampOut + UpStep). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND SamplePulse AND (Delta > UpStep)); RampOut := (RampOut + UpStep). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r32
 
-EN = Healthy; DownLimit := (REAL#0.0 - DownStep). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; DownLimit := (REAL#0.0 - DownStep). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r33
 
-EN = (Healthy AND SamplePulse AND (Delta < DownLimit)); RampOut := (RampOut - DownStep). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND SamplePulse AND (Delta < DownLimit)); RampOut := (RampOut - DownStep). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r34
 
-EN = (Healthy AND SamplePulse AND (Delta <= UpStep) AND (Delta >= DownLimit)); RampOut := Target. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND SamplePulse AND (Delta <= UpStep) AND (Delta >= DownLimit)); RampOut := Target. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r35
 
-EN = (Healthy AND (RampOut < REAL#0.0)); RampOut := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (RampOut < REAL#0.0)); RampOut := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r36
 
-EN = (Healthy AND (RampOut > MaxSafe)); RampOut := MaxSafe. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (Healthy AND (RampOut > MaxSafe)); RampOut := MaxSafe. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r37
 
-EN = NOT Healthy; RampOut := REAL#0.0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT Healthy; RampOut := REAL#0.0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r38
 
-EN = Healthy; Scaled := (RampOut * REAL#100.0). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; Scaled := (RampOut * REAL#100.0). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r39
 
-EN = Healthy; FreqRef := DINT_TO_INT(TRUNC(Scaled)). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = Healthy; FreqRef := DINT_TO_INT(TRUNC(Scaled)). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r40
 
-EN = NOT Healthy; FreqRef := INT#0. Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = NOT Healthy; FreqRef := INT#0. Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

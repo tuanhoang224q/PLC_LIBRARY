@@ -1,13 +1,13 @@
-# Rửa xe kiểu cổng
+# Gantry-type car wash
 
-`car_wash` · GĐ 6.3 · S35 luồng C · `core_scan_v1` · `software_checked`
+`car_wash` · phase 6.3 · S35 stream C · `core_scan_v1` · `software_checked`
 
-## Dùng cho
-Mẫu học tập/sa bàn và điểm khởi đầu cho kỹ sư. Logic ứng dụng là thiết kế nội bộ, không phải chương trình máy do hãng công bố.
+## Use cases
+Training/test bench template and starting point for engineers. The application logic is an internal design, not a machine program published by the manufacturer.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | StartPB | BOOL | input | X000 |
 | StopOK | BOOL | input | X001 |
@@ -52,11 +52,11 @@ Mẫu học tập/sa bàn và điểm khởi đầu cho kỹ sư. Logic ứng d�
 | Go6 | BOOL | internal | M19 |
 | GoStart | BOOL | internal | M20 |
 
-StopOK/OverloadOK = TRUE khi khoẻ. StartPB/ResetPB là nút NO; DoorClosed/CarInPlace và cảm biến hành trình/mức là tín hiệu xác nhận TRUE khi đạt.
+StopOK/OverloadOK = TRUE when healthy. StartPB/ResetPB are NO pushbuttons; DoorClosed/CarInPlace and travel limit/level sensors are confirmation signals that are TRUE when the required condition is met.
 
-## Hoạt động và sơ đồ bước
+## Operation and step diagram
 
-| Bước | Điều kiện chuyển (khi không Abort) | Bước sau |
+| Step | Transition condition (when no Abort) | Next step |
 |---|---|---|
 | Idle | `(StartPulse AND LimitHome AND NOT LimitEnd)` | SoapFwd |
 | SoapFwd | `LimitEnd` | Pause1 |
@@ -66,144 +66,144 @@ StopOK/OverloadOK = TRUE khi khoẻ. StartPB/ResetPB là nút NO; DoorClosed/Car
 | DryFwd | `LimitEnd` | Pause3 |
 | Pause3 | `Pause3Timer.Q` | ReturnRev |
 | ReturnRev | `LimitHome` | Complete |
-| Mọi bước | Stop/bảo vệ/Reset/Alarm | Idle, tắt tải |
-| Mọi bit bước OFF | Khởi tạo đầu scan | Idle |
+| Any step | Stop/protection/Reset/Alarm | Idle, loads off |
+| All step bits OFF | Initialization at scan start | Idle |
 
-Alarm được giữ khi lỗi; Reset chỉ xoá khi khoẻ và Start đã nhả. Reset không chạy máy. Cần nhấn Start mới sau Reset. Complete là bit bước; Done là đèn đầu ra.
+Alarm is latched on a fault; Reset clears it only when healthy and Start has been released. Reset does not start the machine. A new Start press is required after Reset. Complete is the step bit; Done is the output lamp.
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện/đầu vào | Mô tả |
+| Rung | Action | Condition/input | Description |
 |---|---|---|---|
-| r1 | SET Idle | `(NOT Idle AND NOT SoapFwd AND NOT Pause1 AND NOT RinseRev AND NOT Pause2 AND NOT DryFwd AND NOT Pause3 AND NOT ReturnRev AND NOT Complete)` | Khởi tạo Idle khi mọi bước đều OFF (cold start). |
-| r2 | NORMAL StartPulse | `(StartPB AND NOT StartPrev)` | Tạo cạnh Start bằng bit scan trước. |
-| r3 | NORMAL StartPrev | `StartPB` | Nhớ Start kể cả khi Stop hoặc lỗi; giữ nút không tái khởi động. |
-| r4 | NORMAL Active | `(SoapFwd OR Pause1 OR RinseRev OR Pause2 OR DryFwd OR Pause3 OR ReturnRev)` | Ảnh chu trình đang chạy trước chuyển bước. |
-| r5 | TON SoapFwdTimer 20000 | `(SoapFwd AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON SoapFwdTimer: 20000 ms; luôn gọi để reset khi điều kiện mất. |
-| r6 | TON Pause1Timer 1000 | `(Pause1 AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON Pause1Timer: 1000 ms; luôn gọi để reset khi điều kiện mất. |
-| r7 | TON RinseRevTimer 20000 | `(RinseRev AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON RinseRevTimer: 20000 ms; luôn gọi để reset khi điều kiện mất. |
-| r8 | TON Pause2Timer 1000 | `(Pause2 AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON Pause2Timer: 1000 ms; luôn gọi để reset khi điều kiện mất. |
-| r9 | TON DryFwdTimer 20000 | `(DryFwd AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON DryFwdTimer: 20000 ms; luôn gọi để reset khi điều kiện mất. |
-| r10 | TON Pause3Timer 1000 | `(Pause3 AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON Pause3Timer: 1000 ms; luôn gọi để reset khi điều kiện mất. |
-| r11 | TON ReturnRevTimer 20000 | `(ReturnRev AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON ReturnRevTimer: 20000 ms; luôn gọi để reset khi điều kiện mất. |
-| r12 | NORMAL Alarm | `(((Active AND (NOT CarInPlace OR NOT OverloadOK)) OR (LimitHome AND LimitEnd) OR (SoapFwd AND SoapFwdTimer.Q AND NOT LimitEnd) OR (RinseRev AND RinseRevTimer.Q AND NOT LimitHome) OR (DryFwd AND DryFwdTimer.Q AND NOT LimitEnd) OR (ReturnRev AND ReturnRevTimer.Q AND NOT LimitHome)) OR (Alarm AND (NOT ResetPB OR StartPB OR NOT StopOK OR NOT OverloadOK OR NOT CarInPlace)))` | Lỗi ưu tiên Reset. Alarm tự giữ; chỉ xoá khi khoẻ, Reset và Start đã nhả. |
-| r13 | NORMAL Abort | `(NOT StopOK OR NOT OverloadOK OR NOT CarInPlace OR ResetPB OR Alarm)` | Dừng/bảo vệ/Reset huỷ chu trình, ưu tiên mọi chuyển bước. |
-| r14 | NORMAL GoStart | `(Idle AND (StartPulse AND LimitHome AND NOT LimitEnd) AND NOT Abort)` | Chốt chuyển Idle → SoapFwd; chưa ghi bước. |
-| r15 | NORMAL Go0 | `(SoapFwd AND LimitEnd AND NOT Abort)` | Chốt chuyển SoapFwd → Pause1; chưa ghi bước. |
-| r16 | NORMAL Go1 | `(Pause1 AND Pause1Timer.Q AND NOT Abort)` | Chốt chuyển Pause1 → RinseRev; chưa ghi bước. |
-| r17 | NORMAL Go2 | `(RinseRev AND LimitHome AND NOT Abort)` | Chốt chuyển RinseRev → Pause2; chưa ghi bước. |
-| r18 | NORMAL Go3 | `(Pause2 AND Pause2Timer.Q AND NOT Abort)` | Chốt chuyển Pause2 → DryFwd; chưa ghi bước. |
-| r19 | NORMAL Go4 | `(DryFwd AND LimitEnd AND NOT Abort)` | Chốt chuyển DryFwd → Pause3; chưa ghi bước. |
-| r20 | NORMAL Go5 | `(Pause3 AND Pause3Timer.Q AND NOT Abort)` | Chốt chuyển Pause3 → ReturnRev; chưa ghi bước. |
-| r21 | NORMAL Go6 | `(ReturnRev AND LimitHome AND NOT Abort)` | Chốt chuyển ReturnRev → Complete; chưa ghi bước. |
-| r22 | SET SoapFwd | `GoStart` | SET bước sau SoapFwd khi GoStart. |
-| r23 | RESET Idle | `GoStart` | RST bước trước Idle bằng cùng xung đã chốt. |
-| r24 | SET Pause1 | `Go0` | SET bước sau Pause1 khi Go0. |
-| r25 | RESET SoapFwd | `Go0` | RST bước trước SoapFwd bằng cùng xung đã chốt. |
-| r26 | SET RinseRev | `Go1` | SET bước sau RinseRev khi Go1. |
-| r27 | RESET Pause1 | `Go1` | RST bước trước Pause1 bằng cùng xung đã chốt. |
-| r28 | SET Pause2 | `Go2` | SET bước sau Pause2 khi Go2. |
-| r29 | RESET RinseRev | `Go2` | RST bước trước RinseRev bằng cùng xung đã chốt. |
-| r30 | SET DryFwd | `Go3` | SET bước sau DryFwd khi Go3. |
-| r31 | RESET Pause2 | `Go3` | RST bước trước Pause2 bằng cùng xung đã chốt. |
-| r32 | SET Pause3 | `Go4` | SET bước sau Pause3 khi Go4. |
-| r33 | RESET DryFwd | `Go4` | RST bước trước DryFwd bằng cùng xung đã chốt. |
-| r34 | SET ReturnRev | `Go5` | SET bước sau ReturnRev khi Go5. |
-| r35 | RESET Pause3 | `Go5` | RST bước trước Pause3 bằng cùng xung đã chốt. |
-| r36 | SET Complete | `Go6` | SET bước sau Complete khi Go6. |
-| r37 | RESET ReturnRev | `Go6` | RST bước trước ReturnRev bằng cùng xung đã chốt. |
-| r38 | SET Idle | `Abort` | Abort thắng chuyển bước: Idle về ON. |
-| r39 | RESET SoapFwd | `Abort` | Abort thắng chuyển bước: SoapFwd về OFF. |
-| r40 | RESET Pause1 | `Abort` | Abort thắng chuyển bước: Pause1 về OFF. |
-| r41 | RESET RinseRev | `Abort` | Abort thắng chuyển bước: RinseRev về OFF. |
-| r42 | RESET Pause2 | `Abort` | Abort thắng chuyển bước: Pause2 về OFF. |
-| r43 | RESET DryFwd | `Abort` | Abort thắng chuyển bước: DryFwd về OFF. |
-| r44 | RESET Pause3 | `Abort` | Abort thắng chuyển bước: Pause3 về OFF. |
-| r45 | RESET ReturnRev | `Abort` | Abort thắng chuyển bước: ReturnRev về OFF. |
-| r46 | RESET Complete | `Abort` | Abort thắng chuyển bước: Complete về OFF. |
-| r47 | NORMAL GantryFwd | `((SoapFwd OR DryFwd) AND NOT Abort AND NOT LimitEnd AND NOT GantryRev)` | Giải mã đầu ra GantryFwd sau chuyển bước, có cho phép và khoá chéo khi cần. |
-| r48 | NORMAL GantryRev | `((RinseRev OR ReturnRev) AND NOT Abort AND NOT LimitHome AND NOT GantryFwd)` | Giải mã đầu ra GantryRev sau chuyển bước, có cho phép và khoá chéo khi cần. |
-| r49 | NORMAL SoapPump | `(SoapFwd AND GantryFwd AND NOT RinseWater)` | Giải mã đầu ra SoapPump sau chuyển bước, có cho phép và khoá chéo khi cần. |
-| r50 | NORMAL RinseWater | `(RinseRev AND GantryRev AND NOT SoapPump)` | Giải mã đầu ra RinseWater sau chuyển bước, có cho phép và khoá chéo khi cần. |
-| r51 | NORMAL DryFan | `(DryFwd AND GantryFwd)` | Giải mã đầu ra DryFan sau chuyển bước, có cho phép và khoá chéo khi cần. |
-| r52 | NORMAL Done | `(Complete AND NOT Abort)` | Giải mã đầu ra Done sau chuyển bước, có cho phép và khoá chéo khi cần. |
+| r1 | SET Idle | `(NOT Idle AND NOT SoapFwd AND NOT Pause1 AND NOT RinseRev AND NOT Pause2 AND NOT DryFwd AND NOT Pause3 AND NOT ReturnRev AND NOT Complete)` | Initialize Idle when all steps are OFF (cold start). |
+| r2 | NORMAL StartPulse | `(StartPB AND NOT StartPrev)` | Generate the Start edge using the previous scan bit. |
+| r3 | NORMAL StartPrev | `StartPB` | Store Start even during Stop or a fault; holding the pushbutton does not restart the machine. |
+| r4 | NORMAL Active | `(SoapFwd OR Pause1 OR RinseRev OR Pause2 OR DryFwd OR Pause3 OR ReturnRev)` | Snapshot of the running cycle before step transitions. |
+| r5 | TON SoapFwdTimer 20000 | `(SoapFwd AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON SoapFwdTimer: 20000 ms; always called to reset when the enabling condition is lost. |
+| r6 | TON Pause1Timer 1000 | `(Pause1 AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON Pause1Timer: 1000 ms; always called to reset when the enabling condition is lost. |
+| r7 | TON RinseRevTimer 20000 | `(RinseRev AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON RinseRevTimer: 20000 ms; always called to reset when the enabling condition is lost. |
+| r8 | TON Pause2Timer 1000 | `(Pause2 AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON Pause2Timer: 1000 ms; always called to reset when the enabling condition is lost. |
+| r9 | TON DryFwdTimer 20000 | `(DryFwd AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON DryFwdTimer: 20000 ms; always call to reset when the condition is lost. |
+| r10 | TON Pause3Timer 1000 | `(Pause3 AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON Pause3Timer: 1000 ms; always call to reset when the condition is lost. |
+| r11 | TON ReturnRevTimer 20000 | `(ReturnRev AND StopOK AND OverloadOK AND CarInPlace AND NOT ResetPB AND NOT Alarm)` | TON ReturnRevTimer: 20000 ms; always call to reset when the condition is lost. |
+| r12 | NORMAL Alarm | `(((Active AND (NOT CarInPlace OR NOT OverloadOK)) OR (LimitHome AND LimitEnd) OR (SoapFwd AND SoapFwdTimer.Q AND NOT LimitEnd) OR (RinseRev AND RinseRevTimer.Q AND NOT LimitHome) OR (DryFwd AND DryFwdTimer.Q AND NOT LimitEnd) OR (ReturnRev AND ReturnRevTimer.Q AND NOT LimitHome)) OR (Alarm AND (NOT ResetPB OR StartPB OR NOT StopOK OR NOT OverloadOK OR NOT CarInPlace)))` | Fault takes priority over Reset. Alarm latches; clears only when healthy, Reset is applied, and Start has been released. |
+| r13 | NORMAL Abort | `(NOT StopOK OR NOT OverloadOK OR NOT CarInPlace OR ResetPB OR Alarm)` | Stop/protection/Reset aborts the cycle and takes priority over all step transitions. |
+| r14 | NORMAL GoStart | `(Idle AND (StartPulse AND LimitHome AND NOT LimitEnd) AND NOT Abort)` | Latch the Idle → SoapFwd transition; do not write the step yet. |
+| r15 | NORMAL Go0 | `(SoapFwd AND LimitEnd AND NOT Abort)` | Latch the SoapFwd → Pause1 transition; do not write the step yet. |
+| r16 | NORMAL Go1 | `(Pause1 AND Pause1Timer.Q AND NOT Abort)` | Latch the Pause1 → RinseRev transition; do not write the step yet. |
+| r17 | NORMAL Go2 | `(RinseRev AND LimitHome AND NOT Abort)` | Latch the RinseRev → Pause2 transition; do not write the step yet. |
+| r18 | NORMAL Go3 | `(Pause2 AND Pause2Timer.Q AND NOT Abort)` | Latch the Pause2 → DryFwd transition; do not write the step yet. |
+| r19 | NORMAL Go4 | `(DryFwd AND LimitEnd AND NOT Abort)` | Latch the DryFwd → Pause3 transition; do not write the step yet. |
+| r20 | NORMAL Go5 | `(Pause3 AND Pause3Timer.Q AND NOT Abort)` | Latch the Pause3 → ReturnRev transition; do not write the step yet. |
+| r21 | NORMAL Go6 | `(ReturnRev AND LimitHome AND NOT Abort)` | Latch the ReturnRev → Complete transition; do not write the step yet. |
+| r22 | SET SoapFwd | `GoStart` | SET the next step SoapFwd when GoStart is TRUE. |
+| r23 | RESET Idle | `GoStart` | RST the previous step Idle using the same latched pulse. |
+| r24 | SET Pause1 | `Go0` | SET the next step Pause1 when Go0 is TRUE. |
+| r25 | RESET SoapFwd | `Go0` | RST the previous step SoapFwd using the same latched pulse. |
+| r26 | SET RinseRev | `Go1` | SET the next step RinseRev when Go1 is TRUE. |
+| r27 | RESET Pause1 | `Go1` | RST the previous step Pause1 using the same latched pulse. |
+| r28 | SET Pause2 | `Go2` | SET the next step Pause2 when Go2 is TRUE. |
+| r29 | RESET RinseRev | `Go2` | RST the previous step RinseRev using the same latched pulse. |
+| r30 | SET DryFwd | `Go3` | SET the next step DryFwd when Go3 is TRUE. |
+| r31 | RESET Pause2 | `Go3` | RST the previous step Pause2 using the same latched pulse. |
+| r32 | SET Pause3 | `Go4` | SET the next step Pause3 when Go4 is TRUE. |
+| r33 | RESET DryFwd | `Go4` | RST the previous step DryFwd using the same latched pulse. |
+| r34 | SET ReturnRev | `Go5` | SET the next step ReturnRev when Go5 is TRUE. |
+| r35 | RESET Pause3 | `Go5` | RST the previous step Pause3 using the same latched pulse. |
+| r36 | SET Complete | `Go6` | SET the next step Complete when Go6 is TRUE. |
+| r37 | RESET ReturnRev | `Go6` | RST the previous step ReturnRev using the same latched pulse. |
+| r38 | SET Idle | `Abort` | Abort overrides step transitions: Idle returns to ON. |
+| r39 | RESET SoapFwd | `Abort` | Abort overrides step transitions: SoapFwd returns to OFF. |
+| r40 | RESET Pause1 | `Abort` | Abort overrides step transitions: Pause1 returns to OFF. |
+| r41 | RESET RinseRev | `Abort` | Abort overrides step transitions: RinseRev returns to OFF. |
+| r42 | RESET Pause2 | `Abort` | Abort overrides step transitions: Pause2 returns to OFF. |
+| r43 | RESET DryFwd | `Abort` | Abort overrides step transitions: DryFwd returns to OFF. |
+| r44 | RESET Pause3 | `Abort` | Abort overrides step transitions: Pause3 returns to OFF. |
+| r45 | RESET ReturnRev | `Abort` | Abort overrides step transitions: ReturnRev returns to OFF. |
+| r46 | RESET Complete | `Abort` | Abort overrides step transitions: Complete returns to OFF. |
+| r47 | NORMAL GantryFwd | `((SoapFwd OR DryFwd) AND NOT Abort AND NOT LimitEnd AND NOT GantryRev)` | Decode the GantryFwd output after step transitions, with permissives and cross-interlocks as needed. |
+| r48 | NORMAL GantryRev | `((RinseRev OR ReturnRev) AND NOT Abort AND NOT LimitHome AND NOT GantryFwd)` | Decode the GantryRev output after step transitions, with permissives and cross-interlocks as needed. |
+| r49 | NORMAL SoapPump | `(SoapFwd AND GantryFwd AND NOT RinseWater)` | Decode the SoapPump output after step transitions, with permissives and cross-interlocks as needed. |
+| r50 | NORMAL RinseWater | `(RinseRev AND GantryRev AND NOT SoapPump)` | Decode the RinseWater output after step transitions, with permissives and cross-interlocks as needed. |
+| r51 | NORMAL DryFan | `(DryFwd AND GantryFwd)` | Decode the DryFan output after step transitions, with permissives and cross-interlocks as needed. |
+| r52 | NORMAL Done | `(Complete AND NOT Abort)` | Decode the Done output after step transitions, with permissives and cross-interlocks as needed. |
 
-## An toàn, giả định và giới hạn
-- Thiết kế logic ứng dụng nội bộ cho học tập/sa bàn và điểm khởi đầu kỹ thuật; software_checked, chưa IDE/PLC thật.
-- StopOK/OverloadOK TRUE khi khoẻ; Stop ưu tiên Start. Reset huỷ chu trình. Alarm cần Reset khi khoẻ và Start đã nhả, sau đó cạnh Start mới.
-- Cold start không lưu, mọi BOOL FALSE; rung đầu tạo Idle. Start đang TRUE lúc cấp nguồn được xem là cạnh lên. Không phục hồi bước sau mất điện.
-- One-hot kiểm ở cuối scan; cặp SET bước sau/RST bước trước có khoảng trung gian hai bit ON trong nội bộ scan. Không task/ngắt khác đọc vùng bước.
-- Mỗi chuyển tiếp chốt trước SET/RST, tối đa một chuyển tiếp/scan. Timer đọc bước đầu scan, đầu ra đọc bước cuối scan: mỗi pha timer kéo dài preset + 1 scan (100 ms) tính từ lúc vào bước.
-- Timer preset cố định; mô hình 100 ms, lần TRUE đầu tiên ET=0. Không dùng ET/CV, số học, so sánh, cạnh chuyên dụng hoặc STL trong IR.
-- Địa chỉ FX3U chỉ minh hoạ, X/Y bát phân. Cấu hình M/T/C không lưu; ánh xạ I/O và kiểm chứng trên CPU đích trước sử dụng.
-- E-Stop là mạch an toàn cứng độc lập. Liên động điện/cơ cứng cho contactor đảo chiều và van loại trừ nhau; phần mềm không phát hiện contactor hàn dính.
-- Start chỉ được nhận ở Home, CarInPlace TRUE và End FALSE; cổng ngoài Home cần quy trình đưa về bằng tay riêng, mẫu không tự homing.
-- Mỗi hành trình timeout 20 s; chạm đích đúng scan timeout thắng timeout. Hai hành trình cùng TRUE báo Alarm; cảm biến đích kẹt TRUE đơn lẻ chưa được chẩn đoán đầy đủ.
-- Bổ sung ba bước nghỉ 1 s giữa đảo chiều (thực tế mô hình 1,1 s). Bơm/xả nước/quạt chỉ ON khi có lệnh chuyển động tương ứng.
-- CarInPlace mất trong cả bước nghỉ cũng giữ Alarm, tắt toàn bộ tải và về Idle. Khôi phục xe không tự chạy; Reset rồi cạnh Start mới tại Home.
-- Done giữ đến Reset, Stop hoặc xe rời vị trí. Không có bàn chải, phát hiện người, chống va chạm, phản hồi contactor hay xác nhận tốc độ dừng.
+## Safety, assumptions and limitations
+- Internal application logic design for learning/training rigs and as an engineering starting point; software_checked, not yet tested in an actual IDE/PLC.
+- StopOK/OverloadOK TRUE when healthy; Stop takes priority over Start. Reset aborts the cycle. Alarm requires Reset when healthy and Start has been released, followed by a new Start edge.
+- Cold start is non-retentive, all BOOL FALSE; the first rung establishes Idle. Start already TRUE at power-up is treated as a rising edge. No step recovery after power loss.
+- One-hot is checked at the end of the scan; the SET next step/RST previous step pair has an intermediate interval with two bits ON within the scan. No other task/interrupt reads the step area.
+- Each transition is latched before SET/RST, with at most one transition/scan. Timer reads the step at the start of the scan, outputs read the step at the end of the scan: each timer phase lasts preset + 1 scan (100 ms) from step entry.
+- Timer preset is fixed; 100 ms model, ET=0 on the first TRUE evaluation. No ET/CV, arithmetic, comparisons, dedicated edge instructions or STL in IR.
+- FX3U addresses are illustrative only, X/Y are octal. Configure M/T/C as non-retentive; map I/O and verify on the target CPU before use.
+- E-Stop is an independent hardwired safety circuit. Hardwired electrical/mechanical interlocks for reversing contactors and mutually exclusive valves; software does not detect welded contactors.
+- Start is accepted only at Home, with CarInPlace TRUE and End FALSE; a gantry away from Home requires a separate manual return procedure, the template does not perform automatic homing.
+- Each travel movement has a timeout of 20 s; reaching the destination on the timeout scan takes priority over the timeout. Both limit switches TRUE trigger Alarm; an individual destination sensor stuck TRUE is not fully diagnosed.
+- Add three 1 s pause steps between direction reversals (actual model duration 1,1 s). Pump/water discharge/fan are ON only when the corresponding movement is commanded.
+- Loss of CarInPlace even during a pause step latches Alarm, turns off all loads and returns to Idle. Restoring vehicle presence does not restart the cycle automatically; Reset followed by a new Start edge at Home is required.
+- Done remains ON until Reset, Stop or the vehicle leaves its position. No brushes, personnel detection, collision prevention, contactor feedback or confirmation of zero speed.
 
-## Ánh xạ sang SFC/STL thật
-- FX3U: Idle → S0 (khởi tạo khi RUN theo thiết kế dự án), các bước khác → S20 trở đi; hành động dưới STL Sn, chuyển bằng SET bước sau, kết thúc khối bằng RET. STL có ngữ nghĩa chuyển state riêng; không sao chép máy móc cặp SET/RST bit M. Nguồn 42ccf0ec3a21 tr.762–765.
-- FX5: dựng step/action/transition trong SFC của GX Works3; giữ liên động đầu ra và giám sát lỗi ngoài phần chuyển bước. Nguồn 51d7829ad405 tr.7.
-- S7-1500: GRAPH biểu diễn từng step và transition, có thể tổ chức giám sát theo bước. S7-1200 không có GRAPH theo fed04eaddbee tr.11; dùng LAD/FB phù hợp.
-- CODESYS: dựng POU SFC với initial step Idle, action cho tải và transition theo bảng; dùng TON/CTU có instance riêng. Đây là hướng dẫn chuyển thiết kế, chưa kiểm chứng editor/runtime CODESYS; 63b123cc9026 tr.4 chỉ xác nhận mô hình IEC cho phép SFC trong program/FB.
-- Nên dùng SFC gốc khi chuỗi dài, có nhánh/hội tụ, cần quan sát bước, chẩn đoán và bảo trì trực quan. Phải kiểm lại thứ tự action/transition, reset timer, bộ đếm và hành vi dừng trên runtime đích; không coi bản LD xuất ra là bản SFC.
+## Mapping to actual SFC/STL
+- FX3U: Idle → S0 (initialized at RUN according to the project design), other steps → S20 onwards; actions under STL Sn, transition with SET of the next step, end the block with RET. STL has its own state transition semantics; do not mechanically copy the M bit SET/RST pair. Source 42ccf0ec3a21 pp.762–765.
+- FX5: build step/action/transition in GX Works3 SFC; keep output interlocks and fault monitoring outside the step transition logic. Source 51d7829ad405 p.7.
+- S7-1500: GRAPH represents each step and transition, and monitoring can be organized by step. S7-1200 has no GRAPH according to fed04eaddbee p.11; use suitable LAD/FB.
+- CODESYS: build an SFC POU with initial step Idle, actions for loads and transitions according to the table; use TON/CTU with separate instances. This is design porting guidance, with the CODESYS editor/runtime not yet verified; 63b123cc9026 p.4 only confirms that the IEC model allows SFC in a program/FB.
+- Use native SFC for long sequences with branching/convergence that require step visualization, diagnostics and visual maintenance. Recheck action/transition order, timer reset, counters and stop behavior on the target runtime; do not treat exported LD as SFC.
 
 ## File
-- `program.ladder.json`: nguồn chuẩn; chỉ sửa nguồn rồi export.
-- `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`: sinh tự động bằng ladder_ir.py.
-- `testcases.json`: kịch bản và bất biến cuối mọi scan; input giữ giá trị giữa các step, cold start mỗi case.
+- `program.ladder.json`: canonical source; edit only the source, then export.
+- `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md`: generated automatically by ladder_ir.py.
+- `testcases.json`: scenarios and end-of-scan invariants for every scan; input values are retained between steps, with a cold start for each case.
 
 Export: `python tools/ladder_ir.py export 30_templates/G03_sequence/car_wash/program.ladder.json --out 30_templates/G03_sequence/car_wash`
 
-## Kiểm thử
-34 case, 2710 scan mỗi mô hình ST/IL; 65 bất biến.
+## Testing
+34 cases, 2710 scans per ST/IL model; 65 invariants.
 
-- Đủ bốn hành trình, ba khoảng nghỉ và Done giữ tới Reset
-- Stop tại SoapFwd; giữ Start không chạy lại
-- CarInPlace mất tại SoapFwd; phục hồi phải Reset/Start
-- OverloadOK mất tại SoapFwd; phục hồi phải Reset/Start
-- Stop tại Pause1; giữ Start không chạy lại
-- CarInPlace mất tại Pause1; phục hồi phải Reset/Start
-- OverloadOK mất tại Pause1; phục hồi phải Reset/Start
-- Stop tại RinseRev; giữ Start không chạy lại
-- CarInPlace mất tại RinseRev; phục hồi phải Reset/Start
-- OverloadOK mất tại RinseRev; phục hồi phải Reset/Start
-- Stop tại Pause2; giữ Start không chạy lại
-- CarInPlace mất tại Pause2; phục hồi phải Reset/Start
-- OverloadOK mất tại Pause2; phục hồi phải Reset/Start
-- Stop tại DryFwd; giữ Start không chạy lại
-- CarInPlace mất tại DryFwd; phục hồi phải Reset/Start
-- OverloadOK mất tại DryFwd; phục hồi phải Reset/Start
-- Stop tại Pause3; giữ Start không chạy lại
-- CarInPlace mất tại Pause3; phục hồi phải Reset/Start
-- OverloadOK mất tại Pause3; phục hồi phải Reset/Start
-- Stop tại ReturnRev; giữ Start không chạy lại
-- CarInPlace mất tại ReturnRev; phục hồi phải Reset/Start
-- OverloadOK mất tại ReturnRev; phục hồi phải Reset/Start
-- Kẹt SoapFwd; biên timeout 20 s
-- Đích SoapFwd tới đúng biên timeout
-- Kẹt RinseRev; biên timeout 20 s
-- Đích RinseRev tới đúng biên timeout
-- Kẹt DryFwd; biên timeout 20 s
-- Đích DryFwd tới đúng biên timeout
-- Kẹt ReturnRev; biên timeout 20 s
-- Đích ReturnRev tới đúng biên timeout
-- Không Start ngoài Home hoặc không có xe
-- Hai limit cùng TRUE; lỗi thắng Reset
-- Start cùng Stop hoặc Reset không chạy
-- Done xoá khi xe rời vị trí, không báo lỗi mới
+- Complete four travel strokes, three pauses and hold Done until Reset
+- Stop at SoapFwd; holding Start does not restart
+- CarInPlace lost at SoapFwd; recovery requires Reset/Start
+- OverloadOK lost at SoapFwd; recovery requires Reset/Start
+- Stop at Pause1; holding Start does not restart
+- CarInPlace lost at Pause1; recovery requires Reset/Start
+- OverloadOK lost at Pause1; recovery requires Reset/Start
+- Stop at RinseRev; holding Start does not restart
+- CarInPlace lost at RinseRev; recovery requires Reset/Start
+- OverloadOK lost at RinseRev; recovery requires Reset/Start
+- Stop at Pause2; holding Start does not restart
+- CarInPlace lost at Pause2; recovery requires Reset/Start
+- OverloadOK lost at Pause2; recovery requires Reset/Start
+- Stop at DryFwd; holding Start does not restart
+- CarInPlace lost at DryFwd; recovery requires Reset/Start
+- OverloadOK lost at DryFwd; recovery requires Reset/Start
+- Stop at Pause3; holding Start does not restart
+- CarInPlace lost at Pause3; recovery requires Reset/Start
+- OverloadOK lost at Pause3; recovery requires Reset/Start
+- Stop at ReturnRev; holding Start does not restart
+- CarInPlace lost at ReturnRev; recovery requires Reset/Start
+- OverloadOK lost at ReturnRev; recovery requires Reset/Start
+- SoapFwd jammed; timeout boundary at 20 s
+- SoapFwd target reached exactly at the timeout boundary
+- RinseRev jammed; timeout boundary at 20 s
+- RinseRev target reached exactly at the timeout boundary
+- DryFwd jammed; timeout boundary at 20 s
+- DryFwd target reached exactly at the timeout boundary
+- ReturnRev jammed; timeout boundary at 20 s
+- ReturnRev target reached exactly at the timeout boundary
+- No Start outside Home or without a vehicle
+- Both limits TRUE simultaneously; fault takes priority over Reset
+- Simultaneous Start and Stop or Reset prevents operation
+- Done clears when the vehicle leaves its position, with no new fault reported
 
-Chạy: `python tools/evaluate_templates.py --group G03_sequence --only car_wash --no-report`.
-XSD PLCopen được chạy riêng. Chưa import/compile GX Works, CODESYS, TIA Portal hoặc chạy PLC thật.
+Run: `python tools/evaluate_templates.py --group G03_sequence --only car_wash --no-report`.
+PLCopen XSD validation was run separately. Import/compile in GX Works, CODESYS, TIA Portal or operation on a real PLC has not been performed.
 
-## Nguồn
-Các trang sau đã đọc từ `10_processed/text`, số trang PDF 1-based:
-- `42ccf0ec3a21` tr.97–98: State relay S, bước đầu và chuyển bước.
-- `42ccf0ec3a21` tr.100–100: Timer thường và cơ sở thời gian FX3U.
-- `42ccf0ec3a21` tr.216–217: SET/RST, counter C0 đếm cạnh và bão hoà preset.
-- `42ccf0ec3a21` tr.762–765: Gán state/transition, khởi tạo S0, STL và RET.
-- `51d7829ad405` tr.7–7: FX5 hỗ trợ ngôn ngữ SFC.
-- `fed04eaddbee` tr.11–11: GRAPH trên S7-1500; không có trên S7-1200.
-- `63b123cc9026` tr.4–4: IEC: chương trình và FB có thể chứa phần tử SFC; không phải tài liệu API CODESYS.
+## Sources
+The following pages were read from `10_processed/text`, with 1-based PDF page numbers:
+- `42ccf0ec3a21` pp.97–98: State relay S, initial step and step transition.
+- `42ccf0ec3a21` pp.100–100: Standard timers and FX3U time bases.
+- `42ccf0ec3a21` pp.216–217: SET/RST, counter C0 edge counting and saturation at preset.
+- `42ccf0ec3a21` pp.762–765: State/transition assignment, S0 initialization, STL and RET.
+- `51d7829ad405` pp.7–7: FX5 supports the SFC language.
+- `fed04eaddbee` pp.11–11: GRAPH on S7-1500; unavailable on S7-1200.
+- `63b123cc9026` pp.4–4: IEC: programs and FBs may contain SFC elements; this is not CODESYS API documentation.

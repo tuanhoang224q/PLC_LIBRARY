@@ -1,95 +1,95 @@
-# Siemens LAD mapping — Băng tải một vùng Auto/Manual và giám sát kẹt
+# Siemens LAD mapping — Single-zone Auto/Manual conveyor and jam monitoring
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r01
 
-Điều kiện (StopOK AND EStopOK) → coil normal MasterEnable.
+Condition (StopOK AND EStopOK) → coil normal MasterEnable.
 
 ## r02
 
-Điều kiện ((ModeAuto AND NOT PrevModeAuto) OR (NOT ModeAuto AND PrevModeAuto)) → coil normal ModeChanged.
+Condition ((ModeAuto AND NOT PrevModeAuto) OR (NOT ModeAuto AND PrevModeAuto)) → coil normal ModeChanged.
 
 ## r03
 
-Điều kiện (StartPB AND StartReleased) → coil normal StartPulse.
+Condition (StartPB AND StartReleased) → coil normal StartPulse.
 
 ## r04
 
-Điều kiện (ResetPB AND ResetReleased) → coil normal ResetPulse.
+Condition (ResetPB AND ResetReleased) → coil normal ResetPulse.
 
 ## r05
 
-Điều kiện (ResetPulse AND MasterEnable AND JamOK AND (NOT TimeoutFault OR ExitSensor)) → coil normal ResetAllowed.
+Condition (ResetPulse AND MasterEnable AND JamOK AND (NOT TimeoutFault OR ExitSensor)) → coil normal ResetAllowed.
 
 ## r06
 
-TON instance JamTimer: IN=NOT JamOK; PT=T#3000ms. Đọc Q ở network sau.
+TON instance JamTimer: IN=NOT JamOK; PT=T#3000ms. Read Q in a subsequent network.
 
 ## r07
 
-Điều kiện (MasterEnable AND NOT ModeChanged AND NOT ResetPB AND NOT Fault AND (RunLatch OR StartPulse)) → coil normal RunRequest.
+Condition (MasterEnable AND NOT ModeChanged AND NOT ResetPB AND NOT Fault AND (RunLatch OR StartPulse)) → coil normal RunRequest.
 
 ## r08
 
-Điều kiện (RunRequest AND ModeAuto AND NOT ExitSensor AND (AutoRunCmd OR (EntrySensor AND NOT EntryConsumed))) → coil normal AutoDemand.
+Condition (RunRequest AND ModeAuto AND NOT ExitSensor AND (AutoRunCmd OR (EntrySensor AND NOT EntryConsumed))) → coil normal AutoDemand.
 
 ## r09
 
-TON instance AutoTimeout: IN=AutoDemand; PT=T#15000ms. Đọc Q ở network sau.
+TON instance AutoTimeout: IN=AutoDemand; PT=T#15000ms. Read Q in a subsequent network.
 
 ## r10
 
-Điều kiện (AutoTimeout.Q OR (TimeoutFault AND NOT ResetAllowed)) → coil normal TimeoutFault.
+Condition (AutoTimeout.Q OR (TimeoutFault AND NOT ResetAllowed)) → coil normal TimeoutFault.
 
 ## r11
 
-Điều kiện (JamTimer.Q OR TimeoutFault OR (Fault AND NOT ResetAllowed)) → coil normal Fault.
+Condition (JamTimer.Q OR TimeoutFault OR (Fault AND NOT ResetAllowed)) → coil normal Fault.
 
 ## r12
 
-Điều kiện (RunRequest AND NOT Fault) → coil normal RunLatch.
+Condition (RunRequest AND NOT Fault) → coil normal RunLatch.
 
 ## r13
 
-Điều kiện (AutoDemand AND RunLatch) → coil normal AutoRunCmd.
+Condition (AutoDemand AND RunLatch) → coil normal AutoRunCmd.
 
 ## r14
 
-Điều kiện (EntrySensor AND RunLatch AND (EntryConsumed OR AutoRunCmd)) → coil normal EntryConsumed.
+Condition (EntrySensor AND RunLatch AND (EntryConsumed OR AutoRunCmd)) → coil normal EntryConsumed.
 
 ## r15
 
-Điều kiện (RunLatch AND (AutoRunCmd OR (NOT ModeAuto AND StartPB))) → coil normal MotorCmd.
+Condition (RunLatch AND (AutoRunCmd OR (NOT ModeAuto AND StartPB))) → coil normal MotorCmd.
 
 ## r16
 
-Điều kiện MotorCmd → coil normal RunLamp.
+Condition MotorCmd → coil normal RunLamp.
 
 ## r17
 
-Điều kiện (Fault OR NOT EStopOK) → coil normal AlarmLamp.
+Condition (Fault OR NOT EStopOK) → coil normal AlarmLamp.
 
 ## r18
 
-Điều kiện ModeAuto → coil normal AutoLamp.
+Condition ModeAuto → coil normal AutoLamp.
 
 ## r19
 
-Điều kiện ModeAuto → coil normal PrevModeAuto.
+Condition ModeAuto → coil normal PrevModeAuto.
 
 ## r20
 
-Điều kiện NOT StartPB → coil normal StartReleased.
+Condition NOT StartPB → coil normal StartReleased.
 
 ## r21
 
-Điều kiện NOT ResetPB → coil normal ResetReleased.
+Condition NOT ResetPB → coil normal ResetReleased.

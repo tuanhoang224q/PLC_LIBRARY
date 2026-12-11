@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "jam_watchdog",
-  "title": "Giám sát kẹt băng tải bằng watchdog 8 s",
+  "title": "Conveyor jam monitoring with an 8 s watchdog",
   "profile": "core_scan_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -127,7 +127,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Cạnh lên Start.",
+      "comment": "Start rising edge.",
       "action": {
         "kind": "coil",
         "target": "StartPulse",
@@ -151,7 +151,7 @@
     },
     {
       "id": "r2",
-      "comment": "Lưu Start.",
+      "comment": "Store Start state.",
       "action": {
         "kind": "coil",
         "target": "StartPrev",
@@ -165,7 +165,7 @@
     },
     {
       "id": "r3",
-      "comment": "Cạnh lên Ack.",
+      "comment": "Ack rising edge.",
       "action": {
         "kind": "coil",
         "target": "AckPulse",
@@ -189,7 +189,7 @@
     },
     {
       "id": "r4",
-      "comment": "Lưu Ack.",
+      "comment": "Store Ack state.",
       "action": {
         "kind": "coil",
         "target": "AckPrev",
@@ -203,7 +203,7 @@
     },
     {
       "id": "r5",
-      "comment": "Phát hiện thay đổi hai chiều.",
+      "comment": "Detect changes in both directions.",
       "action": {
         "kind": "coil",
         "target": "SensorChanged",
@@ -247,7 +247,7 @@
     },
     {
       "id": "r6",
-      "comment": "Lưu cảm biến sau phát hiện cạnh.",
+      "comment": "Store sensor state after edge detection.",
       "action": {
         "kind": "coil",
         "target": "SensorPrev",
@@ -261,7 +261,7 @@
     },
     {
       "id": "r7",
-      "comment": "Xoá lỗi khi đã dừng, Start nhả và StopOK khoẻ.",
+      "comment": "Clear the fault when the conveyor is stopped, Start is released, and StopOK is healthy.",
       "action": {
         "kind": "coil",
         "target": "JamAlarm",
@@ -295,7 +295,7 @@
     },
     {
       "id": "r8",
-      "comment": "Tự giữ lệnh, chặn Start đồng thời Ack.",
+      "comment": "Latch the command. Inhibit Start while Ack is active.",
       "action": {
         "kind": "coil",
         "target": "RunRequest",
@@ -344,7 +344,7 @@
     },
     {
       "id": "r9",
-      "comment": "Không có cạnh liên tục trong 8 s.",
+      "comment": "No edge detected for 8 s.",
       "action": {
         "kind": "ton",
         "instance": "Watchdog",
@@ -368,7 +368,7 @@
     },
     {
       "id": "r10",
-      "comment": "Giữ báo lỗi, SET sau RST.",
+      "comment": "Hold the fault indication. SET after RST.",
       "action": {
         "kind": "coil",
         "target": "JamAlarm",
@@ -382,7 +382,7 @@
     },
     {
       "id": "r11",
-      "comment": "Dừng cùng scan phát hiện lỗi.",
+      "comment": "Stop in the same scan that detects the fault.",
       "action": {
         "kind": "coil",
         "target": "ConveyorRun",
@@ -410,13 +410,13 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 100,
       "page_end": 100,
-      "note": "Timer thường FX3U 100 ms, reset khi mất điều kiện."
+      "note": "FX3U standard 100 ms timer, reset when the enabling condition is lost."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 102,
       "page_end": 102,
-      "note": "Preset K và độ chính xác timer."
+      "note": "K preset and timer accuracy."
     },
     {
       "doc_id": "42ccf0ec3a21",
@@ -428,19 +428,19 @@
       "doc_id": "42ccf0ec3a21",
       "page_start": 202,
       "page_end": 203,
-      "note": "ORB và ANB."
+      "note": "ORB and ANB."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 216,
       "page_end": 217,
-      "note": "SET/RST giữ bit và thứ tự rung."
+      "note": "SET/RST retain a bit state and depend on rung order."
     },
     {
       "doc_id": "42ccf0ec3a21",
       "page_start": 201,
       "page_end": 201,
-      "note": "LDP/LDF phát hiện cạnh."
+      "note": "LDP/LDF detect edges."
     },
     {
       "doc_id": "31932c6bc71b",
@@ -452,26 +452,26 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 200,
       "page_end": 200,
-      "note": "Siemens bộ nhớ cạnh và R_TRIG/F_TRIG."
+      "note": "Siemens edge memory and R_TRIG/F_TRIG."
     },
     {
       "doc_id": "31932c6bc71b",
       "page_start": 1393,
       "page_end": 1394,
-      "note": "FX5 TON và TON_10."
+      "note": "FX5 TON and TON_10."
     },
     {
       "doc_id": "2858fe1bb0a9",
       "page_start": 201,
       "page_end": 204,
-      "note": "Siemens IEC TON và TP."
+      "note": "Siemens IEC TON and TP."
     }
   ],
   "assumptions": [
-    "Thiết kế nội bộ; giám sát lệnh chạy, không có phản hồi tốc độ hoặc contactor.",
-    "StopOK TRUE khi khoẻ. Ack chặn Start mới nhưng không ngắt băng tải đang chạy khoẻ; chỉ cạnh lên Ack khi đã dừng, StopOK khoẻ và Start nhả mới xoá lỗi. Phải nhả rồi nhấn Start lại. Start đã TRUE lúc cold start được xem là cạnh lên.",
-    "SensorPrev cập nhật cả khi dừng; cảm biến TRUE lúc cold start được xem là thay đổi. Chỉ phát hiện cạnh lấy mẫu được.",
-    "Preset cố định 8000 ms; với scan 100 ms, scan TRUE đầu tiên là t=0, Q TRUE tại quan sát thứ 81 (t=8 s). Alarm không lưu qua mất điện.",
-    "E-Stop và bảo vệ quá tải dùng mạch cứng độc lập."
+    "Internal design. Monitors the run command, with no speed or contactor feedback.",
+    "StopOK is TRUE when healthy. Ack blocks new Start commands but does not stop a healthy running conveyor. Clear the fault only on the rising edge of Ack when stopped, StopOK is healthy, and Start is released. Start must be released and pressed again. Start already TRUE at cold start is treated as a rising edge.",
+    "SensorPrev is updated even while stopped. A sensor that is TRUE at cold start is treated as a change. Only sampled edges can be detected.",
+    "Fixed preset of 8000 ms. With a 100 ms scan, the first TRUE scan is t=0 and Q becomes TRUE at observation 81 (t=8 s). The alarm is not retained through a power loss.",
+    "E-Stop and overload protection use independent hardwired circuits."
   ]
 }

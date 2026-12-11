@@ -1,31 +1,31 @@
-# GĐ 6.2 – Mẫu timer/counter ứng dụng (G02_timer_counter)
+# phase 6.2 – Application timer/counter templates (G02_timer_counter)
 
-Mỗi mẫu là một chương trình Ladder-IR (`program.ladder.json`, profile `core_scan_v1`). Từ file này sinh ra ST (CODESYS), mnemonic FX3U, PLCopen XML và mô tả LAD cho Siemens. Mỗi mẫu có test case scan. Quy ước chung giống [G01_basic](../G01_basic/README.md).
+Each template is a Ladder-IR program (`program.ladder.json`, profile `core_scan_v1`). ST (CODESYS), FX3U mnemonics, PLCopen XML and LAD descriptions for Siemens are generated from this file. Each template has scan test cases. General conventions are the same as [G01_basic](../G01_basic/README.md).
 
-| Mẫu | Chức năng | Timer/counter | Bất biến chính |
+| Template | Function | Timer/counter | Main invariant |
 |---|---|---|---|
-| [traffic_light](traffic_light/README.md) | Đèn giao thông một hướng | 3 TON: 10 s / 3 s / 10 s | Run ON đúng một đèn; Run OFF tất cả tắt |
-| [traffic_crossroad](traffic_crossroad/README.md) | Ngã tư hai hướng, toàn đỏ chuyển pha | 6 TON: 10/3/1/10/3/1 s | Không đồng thời xanh/vàng hai hướng; mỗi hướng đúng một đèn |
-| [product_counter](product_counter/README.md) | Đếm sản phẩm theo lô, dừng băng tải khi đủ | C0 CTU K10 | ConveyorRun chỉ khi StopOK và chưa đủ lô, reset ưu tiên |
-| [box_pallet_counter](box_pallet_counter/README.md) | Đếm sản phẩm/thùng và thùng/pallet | C0 CTU K6, C1 CTU K4 | BoxFull một scan; PalletFull giữ đến reset và khóa đếm |
-| [off_delay_fan](off_delay_fan/README.md) | Quạt làm mát trễ tắt 30 giây theo Heater | OffTimer 30000 ms | `NOT (Fan AND NOT FanOverloadOK)` |
-| [one_shot_toggle](one_shot_toggle/README.md) | Một nút nhấn đảo trạng thái đèn (one-shot toggle) | — | `NOT (Pulse AND NOT PushPB)` |
-| [sequential_start](sequential_start/README.md) | Khởi động M3 → M2 → M1; quá tải ngắt dây chuyền phía trước | 2 TON × 5000 ms | Motor1 → Motor2 → Motor3 |
-| [sequential_stop](sequential_stop/README.md) | Dừng thường M1 → M2 → M3; bảo vệ ngắt cả ba | 4 TON × 5000 ms (2 chạy, 2 dừng) | Motor1 → Motor2 → Motor3; mọi lỗi ngắt toàn bộ |
-| [jam_watchdog](jam_watchdog/README.md) | Giám sát cảm biến không đổi trạng thái, giữ lỗi và dừng băng tải | TON 8 s | ConveyorRun ⇒ StopOK và không JamAlarm |
-| [interval_lubrication](interval_lubrication/README.md) | Chờ 60 s, bơm 5 s; thử tay khi dừng | 2 TON 60 s / 5 s | LubePump ⇒ PressureOK |
+| [traffic_light](traffic_light/README.md) | Single-direction traffic light | 3 TON: 10 s / 3 s / 10 s | Run ON: exactly one light on; Run OFF: all lights off |
+| [traffic_crossroad](traffic_crossroad/README.md) | Two-direction intersection with all-red phase transitions | 6 TON: 10/3/1/10/3/1 s | No simultaneous green/yellow in both directions; exactly one light per direction |
+| [product_counter](product_counter/README.md) | Count products in batches and stop the conveyor when the batch is complete | C0 CTU K10 | ConveyorRun only when StopOK and the batch is incomplete; reset takes priority |
+| [box_pallet_counter](box_pallet_counter/README.md) | Count products/box and boxes/pallet | C0 CTU K6, C1 CTU K4 | BoxFull lasts one scan; PalletFull remains set until reset and inhibits counting |
+| [off_delay_fan](off_delay_fan/README.md) | Cooling fan with a 30-second off-delay controlled by Heater | OffTimer 30000 ms | `NOT (Fan AND NOT FanOverloadOK)` |
+| [one_shot_toggle](one_shot_toggle/README.md) | Single pushbutton toggles the light state (one-shot toggle) | — | `NOT (Pulse AND NOT PushPB)` |
+| [sequential_start](sequential_start/README.md) | Start M3 → M2 → M1; overload stops the upstream line | 2 TON × 5000 ms | Motor1 → Motor2 → Motor3 |
+| [sequential_stop](sequential_stop/README.md) | Normal stop M1 → M2 → M3; protection stops all three | 4 TON × 5000 ms (2 start, 2 stop) | Motor1 → Motor2 → Motor3; any fault stops all motors |
+| [jam_watchdog](jam_watchdog/README.md) | Monitor unchanged sensor state, latch the fault and stop the conveyor | TON 8 s | ConveyorRun ⇒ StopOK and no JamAlarm |
+| [interval_lubrication](interval_lubrication/README.md) | Wait 60 s, pump for 5 s; manual test while stopped | 2 TON 60 s / 5 s | LubePump ⇒ PressureOK |
 
-## Lưu ý riêng của nhóm
-- Profile không có tiếp điểm cạnh. Cạnh lên được dựng bằng bit nhớ scan trước: `Pulse := In AND NOT InPrev`, rồi ở rung sau `InPrev := In`. Trên CPU thật có thể dùng PLS/LDP (FX3U), R_TRIG (IEC/FX5, Siemens).
-- Không có TOF. Trễ tắt được dựng bằng TON. Trên CODESYS/FX5/S7-1200 nên dùng TOF chuẩn (xem README off_delay_fan).
-- Preset timer/counter cố định trong chương trình (profile chưa có so sánh/số học, chưa đọc ET/CV). Muốn chỉnh preset từ HMI thì phải mở rộng Ladder-IR.
-- Mô hình kiểm thử lấy scan đầu tiên có input TRUE làm t=0: TON preset P ms cho Q=TRUE ở scan thứ P/100 + 1 (scan 100 ms). Mỗi lần chuyển pha qua bit nội bộ có thể dài thêm 1 scan.
-- Đèn giao thông chỉ dùng cho học tập, mô phỏng và sa bàn. Điều khiển giao thông thật phải dùng bộ điều khiển tín hiệu chuyên dụng đạt quy chuẩn, có giám sát xung đột độc lập. Chế độ nhấp nháy vàng ban đêm chưa làm.
-- Logic ứng dụng là thiết kế nội bộ, trừ khởi động/dừng tuần tự có ví dụ trong manual FX3 (42ccf0ec3a21 tr.782). Nguồn trích trong từng mẫu xác nhận lệnh và hành vi timer/counter.
+## Group-specific notes
+- Profile has no edge contacts. The rising edge is implemented using a previous-scan memory bit: `Pulse := In AND NOT InPrev`, then in the next rung `InPrev := In`. On a real CPU, PLS/LDP (FX3U), R_TRIG (IEC/FX5, Siemens) can be used.
+- TOF is unavailable. Off-delay is implemented using TON. On CODESYS/FX5/S7-1200, use the standard TOF (see README off_delay_fan).
+- Preset timer/counter values are fixed in the program (profile does not yet support comparisons/arithmetic or reading ET/CV). To adjust presets from the HMI, Ladder-IR must be extended.
+- The test model uses the first scan with input TRUE as t=0: TON preset P ms gives Q=TRUE on scan P/100 + 1 (100 ms scan). Each phase transition via an internal bit may take 1 additional scan.
+- Traffic lights are for training, simulation and demonstration models only. Actual traffic control requires dedicated standards-compliant signal controllers with independent conflict monitoring. Nighttime flashing yellow mode has not been implemented.
+- Application logic is designed internally, except for sequential start/stop, which has an example in the FX3 manual (42ccf0ec3a21 p.782). Sources cited in each template confirm timer/counter instructions and behavior.
 
-## Kiểm tra
+## Verification
 ```
 python tools/evaluate_templates.py --group G02_timer_counter
 powershell -File tools/evaluate_ladder_xml.ps1 -Folder 30_templates\G02_timer_counter -Expected 10 -ReportPath tracking\template_xml_validation_g02.json
 ```
-Mức kiểm chứng `software_checked`: schema, ngữ nghĩa Ladder-IR, export ổn định, XSD PLCopen, test case trên mô hình ST và IL (scan 100 ms lý tưởng), kiểm thử đột biến 27/27 bị test bắt. Chưa nhập/biên dịch trong IDE hãng và chưa chạy trên PLC thật. Review từng luồng: `tracking/s34_review_sample.json`.
+Verification level `software_checked`: schema, Ladder-IR semantics, stable export, PLCopen XSD, test cases on ST and IL models (ideal 100 ms scan), mutation testing with 27/27 mutants caught by tests. Not yet imported/compiled in the vendor IDE or run on a real PLC. Review of each flow: `tracking/s34_review_sample.json`.

@@ -1,12 +1,12 @@
-# Trung bình trượt bốn mẫu REAL
+# Four-sample REAL moving average
 
-`moving_average_4` - GĐ 6.4 - S37 luồng B - `analog_v1` - `software_checked`
+`moving_average_4` - phase 6.4 - S37 flow B - `analog_v1` - `software_checked`
 
-## Dùng cho
-Trung bình trượt 4 mẫu REAL không cần array; triển khai trên PLC nhỏ với các thanh ghi nhớ và bộ đếm 4 xung.
+## Use cases
+4-sample moving average for REAL values without an array, implemented on a small PLC using memory registers and a 4-pulse counter.
 
-## Biến và ánh xạ FX3U
-| Biến | Kiểu | Vai trò | FX3U ví dụ |
+## Variables and FX3U mapping
+| Variable | Type | Role | FX3U example |
 |---|---|---|---|
 | Enable | BOOL | input | X000 |
 | Reset | BOOL | input | X001 |
@@ -26,56 +26,56 @@ Trung bình trượt 4 mẫu REAL không cần array; triển khai trên PLC nh�
 | SampleTimer | TON | instance | T0 |
 | SampleCount | CTU | instance | C0 |
 
-**Module và dải RAW giả định.** FX3U-4AD input mode 4, dòng 4-20 mA tương ứng digital raw 0..4000 theo manual trang PDF 98. Input mode 3 cùng dòng 4-20 mA lại có raw 0..16000; phải xác nhận mode, wiring và đứt dây trên thiết bị. Mẫu này nhận X là REAL đã chuyển đổi từ raw sang đơn vị kỹ thuật ở lớp I/O. D0 trong bản đồ chỉ là thanh ghi ví dụ cho REAL đã xử lý; D0 không tự cập nhật từ buffer memory module. SignalValid là cờ từ tầng tiền xử lý raw/đứt dây, FALSE chặn xung, giữ mẫu và giữ kết quả.
+**Assumed module and RAW range.** FX3U-4AD input mode 4, 4-20 mA corresponds to digital raw 0..4000 according to the PDF manual, p. 98. Input mode 3 with the same 4-20 mA signal instead has raw 0..16000. Confirm the mode, wiring, and wire-break condition on the device. This template accepts X as a REAL value converted from raw to engineering units in the I/O layer. D0 in the map is only an example register for the processed REAL value. D0 is not automatically updated from the module buffer memory. SignalValid is a flag from the raw/wire-break preprocessing layer. FALSE blocks the pulse, retains the sample, and retains the result.
 
-## Công thức và rung
-Trên mỗi SamplePulse, **đúng thứ tự rung** `S3:=S2; S2:=S1; S1:=S0; S0:=X`, sau đó `Avg := ((S0+S1)+(S2+S3))/4.0`. Nếu đảo chiều dịch, giá trị lịch sử sẽ bị ghi đè. CTU C0 đạt 4 xung thì Ready TRUE. Trước Ready, các ô chưa có mẫu vẫn là 0 (zero padding); không chia cho số mẫu hiện có.
+## Formula and rung
+On each SamplePulse, use the **exact rung order** `S3:=S2; S2:=S1; S1:=S0; S0:=X`, then `Avg := ((S0+S1)+(S2+S3))/4.0`. Reversing the shift direction overwrites historical values. When CTU C0 reaches 4 pulses, Ready becomes TRUE. Before Ready, cells without samples remain 0 (zero padding). Do not divide by the number of samples currently available.
 
-| Rung | Hành động |
+| Rung | Action |
 |---|---|
-| r1 | TON 100 ms, tự reset một scan sau khi Q lên. |
-| r2 | Lưu Q của TON cho scan tiếp theo. |
-| r3 | Xung lấy mẫu một scan. |
-| r4 | CTU đếm cạnh xung, đạt 4 mới Ready. |
-| r5 | Dịch S3 := S2 theo thứ tự rung. |
-| r6 | Dịch S2 := S1 theo thứ tự rung. |
-| r7 | Dịch S1 := S0 theo thứ tự rung. |
-| r8 | Dịch S0 := X theo thứ tự rung. |
-| r9 | Reset S0 về 0. |
-| r10 | Reset S1 về 0. |
-| r11 | Reset S2 về 0. |
-| r12 | Reset S3 về 0. |
-| r13 | Cộng hai mẫu mới. |
-| r14 | Cộng hai mẫu cũ. |
-| r15 | Tổng cửa sổ bốn mẫu. |
-| r16 | Chia hằng 4.0 khác 0. |
-| r17 | Reset Avg về 0. |
-| r18 | Ready sau bốn cạnh lên, reset bởi CTU. |
+| r1 | TON 100 ms, resets itself one scan after Q turns on. |
+| r2 | Stores the TON Q value for the next scan. |
+| r3 | One-scan sampling pulse. |
+| r4 | CTU counts pulse edges. Ready becomes TRUE after 4 pulses. |
+| r5 | Shift S3 := S2 in rung order. |
+| r6 | Shift S2 := S1 in rung order. |
+| r7 | Shift S1 := S0 in rung order. |
+| r8 | Shift S0 := X in rung order. |
+| r9 | Reset S0 to 0. |
+| r10 | Reset S1 to 0. |
+| r11 | Reset S2 to 0. |
+| r12 | Reset S3 to 0. |
+| r13 | Add the two newest samples. |
+| r14 | Add the two oldest samples. |
+| r15 | Total of the four-sample window. |
+| r16 | Divide by the constant 4.0, which differs from 0. |
+| r17 | Reset Avg to 0. |
+| r18 | Ready after four rising edges, reset by the CTU. |
 
-## An toàn, giả định và giới hạn
-Reset xóa S0..S3, Avg và CTU; Enable FALSE hoặc SignalValid FALSE giữ các mẫu. Mẫu DIV dùng mẫu số hằng 4.0 > 0 nên không có đường chia 0. Hàm là bộ lọc FIR đều, sẽ gây trễ và không chẩn đoán giá trị analog bất thường.
-Điểm lấy mẫu dùng TON T0 preset 100 ms gọi mỗi scan, bit TimerDone ở scan trước làm ngắt IN một scan khi Q lên. Ở mô hình scan 100 ms lý tưởng, xung ở scan 2, 5, 8, ... nên **Ts hiệu dụng = 300 ms**. Tần số quét thực tế, jitter và timer phần cứng cần đo và thiết kế lại khi dùng thật.
-Logic ứng dụng là thiết kế nội bộ cho giáo dục. Giá trị X sai, mất tín hiệu, quá dải hoặc đứt dây phải được chẩn đoán ở phần tiền xử lý và đặt SignalValid FALSE; không dùng kết quả mẫu làm chức năng an toàn.
+## Safety, assumptions and limitations
+Reset clears S0..S3, Avg, and the CTU. When Enable is FALSE or SignalValid is FALSE, the samples are retained. The DIV operation uses a constant divisor of 4.0 > 0, so division by 0 cannot occur. This is a uniform FIR filter. It introduces delay and does not diagnose abnormal analog values.
+The sampling trigger uses TON T0 with a 100 ms preset, called every scan. The TimerDone bit from the previous scan disables IN for one scan when Q turns on. In an ideal 100 ms scan model, pulses occur on scans 2, 5, 8, ... so **effective Ts = 300 ms**. Actual scan time, jitter, and hardware timer behavior must be measured and redesigned for real use.
+The application logic is an in-house design for educational use. Invalid X values, signal loss, overrange, or wire break must be diagnosed in preprocessing and SignalValid set to FALSE. Do not use the sample result as a safety function.
 
-## Ánh xạ sang hãng thật
-- FX3U dùng 4 cặp D REAL và DEMOV/DEADD/DEDIV, TON T0, CTU C0. FX5 dùng MOV/ADD/DIV REAL và timer/counter trong GX Works3.
-- S7-1200 đọc raw qua NORM_X/SCALE_X theo module, dùng các tag REAL, TON/CTU.
-- CODESYS dùng TON và CTU Standard, phép REAL, giữ nguyên thứ tự dịch và scan.
+## Vendor-specific mapping
+- FX3U uses 4 pairs of D registers for REAL values and DEMOV/DEADD/DEDIV, TON T0, and CTU C0. FX5 uses MOV/ADD/DIV REAL and timers/counters in GX Works3.
+- S7-1200 reads raw values through NORM_X/SCALE_X according to the module, using REAL tags and TON/CTU.
+- CODESYS uses Standard TON and CTU, REAL arithmetic, and preserves the shift order and scan sequence.
 
-## File và sinh lại
-`program.ladder.json` là nguồn chuẩn; `testcases.json` mô tả case/invariants. Bốn file `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` được exporter tạo tự động.
+## Files and regeneration
+`program.ladder.json` is the source of truth. `testcases.json` describes cases/invariants. The four files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are generated automatically by the exporter.
 `python tools/ladder_ir.py export 30_templates/G04_analog/moving_average_4/program.ladder.json --out 30_templates/G04_analog/moving_average_4`
 
-## Kiểm thử
-Test đủ 4 xung, Ready, giá trị trượt thứ 5, số âm, giữ khi Enable FALSE hoặc SignalValid FALSE mô phỏng raw ngoài dải/đứt dây, Reset và đếm lại; REAL dùng tolerance tuyệt đối.
+## Testing
+Test all 4 pulses, Ready, the 5th moving-average value, negative values, retention when Enable is FALSE or SignalValid is FALSE (simulating out-of-range raw values or a wire break), Reset, and recounting. Use absolute tolerance for REAL values.
 `python tools/ladder_ir.py validate 30_templates/G04_analog/moving_average_4/program.ladder.json`
 `python tools/evaluate_templates.py --group G04_analog --only moving_average_4 --no-report`
-XSD TC6 2.01 chạy bằng `tools/evaluate_ladder_xml.ps1`. Chỉ software_checked trên mô hình ST/IL, chưa IDE hoặc PLC thật.
+XSD TC6 2.01 is run with `tools/evaluate_ladder_xml.ps1`. The ST/IL model is marked software_checked only. It has not yet been checked in an IDE or on a real PLC.
 
-## Nguồn (doc_id + trang PDF 1-based đã đọc)
-- `42ccf0ec3a21`, tr.100-101: TON FX3, tick và reset.
-- `42ccf0ec3a21`, tr.507-510: toán REAL EADD/ESUB/EMUL/EDIV.
-- `0c230f03bb59`, tr.98: FX3U-4AD input mode 4, 4-20 mA tương ứng raw 0..4000.
-- `22256a8f4e25`, tr.1296–1298 (mục 18.4 Damping adjustments): damping của transmitter là lọc thông thấp bậc một; bản số dùng thuật toán có hằng thời gian chỉnh được; damping quá lớn làm tín hiệu trễ. Không phải công thức PLC. (S37: Claude thay trang 439, vốn là mạch lọc LR điện, bằng mục này.)
+## Sources (doc_id + 1-based PDF pages read)
+- `42ccf0ec3a21`, pp.100-101: FX3 TON, tick, and reset.
+- `42ccf0ec3a21`, pp.507-510: REAL arithmetic EADD/ESUB/EMUL/EDIV.
+- `0c230f03bb59`, p.98: FX3U-4AD input mode 4, 4-20 mA corresponds to raw 0..4000.
+- `22256a8f4e25`, pp.1296–1298 (section 18.4 Damping adjustments): transmitter damping is a first-order low-pass filter. The digital version uses an algorithm with an adjustable time constant. Excessive damping delays the signal. This is not a PLC formula. (S37: Claude replaced page 439, which was an LR electrical filter circuit, with this section.)
 
-Phương trình rời rạc, cửa sổ 4 mẫu, timing và xử lý Reset do nhóm tự thiết kế.
+The discrete equation, 4-sample window, timing, and Reset handling were designed by the team.

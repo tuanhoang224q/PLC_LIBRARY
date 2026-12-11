@@ -1,108 +1,108 @@
-# Trạm gắp đặt và phân loại khí nén
+# Pneumatic pick-and-place and sorting station
 
-`pneumatic_pick_place_station` · GĐ 6.9 · `analog_v1` (IR 1.1)
+`pneumatic_pick_place_station` · phase 6.9 · `analog_v1` (IR 1.1)
 
-## Dùng cho
+## Use cases
 
-Mẫu học tập/sa bàn gắp phôi từ vị trí lấy sang khay, phân loại phôi tốt và loại bằng cơ cấu đẩy. Dựa trên mẫu G03 `pneumatic_sequence` (bước one-hot) và G08 `pump_duty_standby` (khóa lỗi, giám sát, cạnh Reset). Thiết kế lại từ mô tả chức năng và I/O của `Project_04_Pneumatic_Pick_and_Place` (MIT). Nguồn chỉnh sửa là `program.ladder.json`; bốn định dạng xuất sinh tự động.
+Training/test-bench template for picking a workpiece from the pickup position to a tray, sorting good and rejected workpieces using a pusher mechanism. Based on G03 `pneumatic_sequence` (one-hot steps) and G08 `pump_duty_standby` (fault lockout, monitoring, Reset edge). Redesigned from the functional description and I/O of `Project_04_Pneumatic_Pick_and_Place` (MIT). The source for modifications is `program.ladder.json`; four export formats are generated automatically.
 
-## Biến và ánh xạ
+## Variables and mapping
 
-| Biến BOOL | FX3U | S7-1200 | Ý nghĩa |
+| BOOL variable | FX3U | S7-1200 | Meaning |
 | --- | --- | --- | --- |
-| EStopOK | X000 | I0.0 | TRUE khi mạch dừng khẩn khỏe |
-| StopOK | X001 | I0.1 | TRUE khi nút dừng thường nhả |
-| StartPB | X002 | I0.2 | Nút bắt đầu |
-| ResetPB | X003 | I0.3 | Nút xác nhận lỗi |
-| AutoMode | X004 | I0.4 | TRUE Auto, FALSE chu kỳ đơn |
-| PartPresent | X005 | I0.5 | Có phôi |
-| PartType | X006 | I0.6 | TRUE phôi tốt |
-| XHome | X007 | I0.7 | X về gốc |
-| XExtended | X010 | I1.0 | X tới vị trí đặt |
-| ZUp | X011 | I1.1 | Z lên |
-| ZDown | X012 | I1.2 | Z xuống |
-| GripOpen | X013 | I1.3 | Kẹp mở |
-| GripClosed | X014 | I1.4 | Kẹp đóng |
-| RejectHome | X015 | I1.5 | Đẩy loại về gốc |
-| RejectExtended | X016 | I1.6 | Đẩy loại ra |
-| TrayFull | X017 | I1.7 | Khay đầy |
-| PressureOK | X020 | I2.0 | Áp khí khỏe (bổ sung) |
-| XExtend | Y000 | Q0.0 | Lệnh X ra |
-| XRetract | Y001 | Q0.1 | Lệnh X về |
-| ZValveDown | Y002 | Q0.2 | Lệnh Z xuống |
-| ZValveUp | Y003 | Q0.3 | Lệnh Z lên |
-| GripValveClose | Y004 | Q0.4 | Lệnh đóng kẹp |
-| GripValveOpen | Y005 | Q0.5 | Lệnh mở kẹp |
-| RejectExtend | Y006 | Q0.6 | Lệnh đẩy loại |
-| RunLamp | Y007 | Q0.7 | Đèn chu trình hoạt động |
-| StopLamp | Y010 | Q1.0 | Đèn Idle |
-| Alarm | Y011 | Q1.1 | Lỗi tự giữ |
-| AutoLamp | Y012 | Q1.2 | Đèn chọn Auto |
-| Beep | Y013 | Q1.3 | Xung báo hoàn thành một scan |
+| EStopOK | X000 | I0.0 | TRUE when the emergency-stop circuit is healthy |
+| StopOK | X001 | I0.1 | TRUE when the normal Stop button is released |
+| StartPB | X002 | I0.2 | Start button |
+| ResetPB | X003 | I0.3 | Fault reset button |
+| AutoMode | X004 | I0.4 | TRUE for Auto, FALSE for single cycle |
+| PartPresent | X005 | I0.5 | Workpiece present |
+| PartType | X006 | I0.6 | TRUE for a good workpiece |
+| XHome | X007 | I0.7 | X at home position |
+| XExtended | X010 | I1.0 | X at the placement position |
+| ZUp | X011 | I1.1 | Z up |
+| ZDown | X012 | I1.2 | Z down |
+| GripOpen | X013 | I1.3 | Gripper open |
+| GripClosed | X014 | I1.4 | Gripper closed |
+| RejectHome | X015 | I1.5 | Reject pusher at home |
+| RejectExtended | X016 | I1.6 | Reject pusher extended |
+| TrayFull | X017 | I1.7 | Tray full |
+| PressureOK | X020 | I2.0 | Air pressure healthy (added) |
+| XExtend | Y000 | Q0.0 | X extend command |
+| XRetract | Y001 | Q0.1 | X retract command |
+| ZValveDown | Y002 | Q0.2 | Z down command |
+| ZValveUp | Y003 | Q0.3 | Z up command |
+| GripValveClose | Y004 | Q0.4 | Gripper close command |
+| GripValveOpen | Y005 | Q0.5 | Gripper open command |
+| RejectExtend | Y006 | Q0.6 | Reject pusher extend command |
+| RunLamp | Y007 | Q0.7 | Cycle running lamp |
+| StopLamp | Y010 | Q1.0 | Idle lamp |
+| Alarm | Y011 | Q1.1 | Latched fault |
+| AutoLamp | Y012 | Q1.2 | Auto mode indicator |
+| Beep | Y013 | Q1.3 | One-scan completion pulse |
 
-Ánh xạ nội bộ S7 giữ địa chỉ tương đương bản gốc khi có, bổ sung vùng M10 trở lên cho thiết kế mới. X/Y FX dùng cơ số tám.
+The internal S7 mapping retains equivalent addresses from the original where available, and adds areas from M10 onward for the new design. FX X/Y addresses use octal numbering.
 
-| Biến | FX3U | S7-1200 đề xuất |
+| Variable | FX3U | Proposed S7-1200 |
 | --- | --- | --- |
 | MasterEnable, CycleActive, StopReq | M25, M29, M26 | M0.0, M0.1, M0.2 |
 | Timeout, SensorFault, TrayFault | M21, M20, M22 | M0.4, M0.5, M0.6 |
 | RunAuto, PartGood, Home | M27, M28, M19 | M10.0, M1.1, M1.3 |
-| Idle tới WaitClear (14 bước theo bảng dưới) | M0 tới M13 | M20.0 tới M21.5 |
-| Initialized, StartPrev, ResetPrev, StartPulse, ResetPulse | M14 tới M18 | M22.0 tới M22.4 |
+| Idle to WaitClear (14 steps in the table below) | M0 to M13 | M20.0 to M21.5 |
+| Initialized, StartPrev, ResetPrev, StartPulse, ResetPulse | M14 to M18 | M22.0 to M22.4 |
 | RawFault, ResetAllowed | M23, M24 | M22.5, M22.6 |
-| GoStart tới GoRearm (18 bit theo thứ tự IR) | M30 tới M47 | M23.0 tới M25.1 |
-| T_PickDown tới T_RetractReject | T0 tới T9 | 10 instance TON IEC riêng |
-| T_CloseDwell, T_OpenDwell, T_RejectDwell | T10, T11, T12 | 3 instance TON IEC riêng |
-| TotalCount, GoodCount, RejectCount (DINT) | D0, D2, D4 (mỗi biến 2 word) | DB bộ đếm, 3 tag DINT |
+| GoStart to GoRearm (18 bits in IR order) | M30 to M47 | M23.0 to M25.1 |
+| T_PickDown to T_RetractReject | T0 to T9 | 10 separate IEC TON instances |
+| T_CloseDwell, T_OpenDwell, T_RejectDwell | T10, T11, T12 | 3 separate IEC TON instances |
+| TotalCount, GoodCount, RejectCount (DINT) | D0, D2, D4 (2 words per variable) | Counter DB, 3 DINT tags |
 
-## Hoạt động
+## Operation
 
-Cold start đưa trạng thái về Idle, bộ đếm về 0. Cạnh Start được chấp nhận sau scan khởi tạo với Home, StopOK và MasterEnable khỏe. Home = XHome AND ZUp AND GripOpen AND RejectHome. Người vận hành phục hồi cơ khí an toàn rồi xác nhận Home; mẫu không tự chạy về gốc.
+Cold start sets the state to Idle and counters to 0. The Start edge is accepted after the initialization scan when Home, StopOK, and MasterEnable are healthy. Home = XHome AND ZUp AND GripOpen AND RejectHome. The operator must restore the mechanism to a safe condition and then confirm Home. The template does not automatically home the mechanism.
 
-Chọn chu kỳ đơn hoặc Auto lúc Start. Auto đợi phôi, chạy từng phôi và đợi PartPresent tắt trước khi nhận phôi mới. Stop thường hoặc đổi Auto sang chu kỳ đơn chốt yêu cầu dừng cuối chu kỳ; khi chờ phôi hoặc chờ phôi rời thì về Idle ngay. Đổi từ đơn sang Auto không kéo dài chu kỳ đã bắt đầu. Cần cạnh Start mới để chạy tiếp.
+Select single-cycle or Auto mode at Start. In Auto mode, wait for a workpiece, process each workpiece, and wait for PartPresent to turn OFF before accepting the next workpiece. A normal Stop or a change from Auto to single-cycle latches a stop request at the end of the cycle. While waiting for a workpiece or waiting for a workpiece to leave, return to Idle immediately. Switching from single-cycle to Auto does not extend a cycle that has already started. A new Start edge is required to resume operation.
 
-PartType được chốt vào PartGood khi nhận phôi. Phôi tốt hoàn thành sau khi X về gốc; phôi loại chạy thêm cơ cấu đẩy. Complete kéo dài một scan và tăng TotalCount cùng bộ đếm loại tương ứng. Ba bộ đếm DINT bão hòa 32767, không lưu qua cold start.
+PartType is latched into PartGood when a workpiece is accepted. A good workpiece completes after X returns home. A rejected workpiece also runs the reject mechanism. Complete remains ON for one scan and increments TotalCount and the corresponding category counter. The three DINT counters saturate at 32767 and are not retained across cold start.
 
-## Trình tự/trạng thái
+## Sequence/states
 
-| Bước | Lệnh chính | Điều kiện tiếp |
+| Step | Main command | Next condition |
 | --- | --- | --- |
-| Idle | Tất cả van OFF | Start hợp lệ |
-| WaitPart | Chờ phôi | Có phôi, Home, chưa yêu cầu dừng |
-| PickDown | Z xuống ở X gốc, kẹp mở | ZDown |
-| CloseGrip | Đóng kẹp | GripClosed ổn định 300 ms |
-| Lift | Z lên, kẹp đóng | ZUp |
-| Traverse | X ra khi Z lên và kẹp đóng | XExtended |
-| PlaceDown | Z xuống tại vị trí đặt | ZDown |
-| OpenGrip | Mở kẹp | GripOpen ổn định 300 ms |
-| Raise | Z lên, kẹp mở | ZUp |
-| ReturnX | X về gốc khi Z lên | XHome; rẽ theo PartGood |
-| PushReject | Đẩy loại ra | RejectExtended |
-| RetractReject | Van đẩy OFF, lò xo hồi | RejectHome ổn định 1 s |
-| Complete | Xung Beep, đếm | Idle hoặc WaitClear |
-| WaitClear | Chờ phôi rời | PartPresent FALSE, Home, chưa yêu cầu dừng |
+| Idle | All valves OFF | Valid Start |
+| WaitPart | Wait for a workpiece | Workpiece present, Home, no stop request |
+| PickDown | Z down at X home, gripper open | ZDown |
+| CloseGrip | Close gripper | GripClosed stable for 300 ms |
+| Lift | Z up, gripper closed | ZUp |
+| Traverse | X extends when Z is up and gripper is closed | XExtended |
+| PlaceDown | Z down at the placement position | ZDown |
+| OpenGrip | Open gripper | GripOpen stable for 300 ms |
+| Raise | Z up, gripper open | ZUp |
+| ReturnX | X returns home when Z is up | XHome; branch according to PartGood |
+| PushReject | Push out the rejected part | RejectExtended |
+| RetractReject | Pusher valve OFF, spring return | RejectHome stable for 1 s |
+| Complete | Pulse Beep, count | Idle or WaitClear |
+| WaitClear | Wait for part removal | PartPresent FALSE, Home, no stop request |
 
-Mỗi chuyển động cần cảm biến đích và điều kiện vị trí phụ ghi trong IR. Mười TON riêng giám sát bước 8 s (T0 tới T9), kể cả thời gian ổn định. Timer được gọi trước khi chốt điều kiện chuyển; mỗi scan tối đa một lần chuyển trạng thái từ các bit Go tính trước SET/RST.
+Each motion requires the target sensor and the auxiliary position conditions specified in the IR. Ten separate TON timers monitor steps for 8 s (T0 to T9), including settling time. Timers are called before transition conditions are latched; each scan allows at most one state transition using Go bits computed before SET/RST.
 
-## An toàn
+## Safety
 
-EStopOK FALSE, PressureOK FALSE, cặp cảm biến đối nghịch cùng TRUE, timeout hoặc khay đầy với phôi tốt chốt Alarm, hủy chu trình về Idle và cắt cả bảy lệnh van trong scan phát hiện. Mất Home khi WaitPart, WaitClear hoặc Complete cũng báo lỗi. Reset cần cạnh mới, Idle, Home, StopOK, Start nhả, hết lỗi hiện hành và khay trống. Hết lỗi không tự chạy.
+EStopOK FALSE, PressureOK FALSE, both opposing sensors TRUE, timeout, or a full tray with a good part latch Alarm, abort the cycle to Idle, and cut all seven valve commands in the detection scan. Loss of Home during WaitPart, WaitClear, or Complete also triggers a fault. Reset requires a new edge, Idle, Home, StopOK, Start released, all active faults cleared, and an empty tray. Clearing faults does not restart operation automatically.
 
-Ba cặp cuộn đối nghịch có tiếp điểm khóa chéo riêng và điều kiện bước loại trừ. Mạch cứng dừng khẩn, liên động cuộn van, chống rơi và cách ly năng lượng phải độc lập PLC. Mẫu không phải chức năng an toàn được chứng nhận.
+Three opposing coil pairs have separate cross-interlock contacts and mutually exclusive step conditions. Hardwired emergency stop, valve coil interlocking, fall prevention, and energy isolation must be independent of the PLC. The template is not a certified safety function.
 
-## Khác bản gốc
+## Differences from the original
 
-- Chuyển sang one-hot với Idle và chốt trước điều kiện chuyển; lỗi ưu tiên hơn chuyển bước.
-- Bổ sung PressureOK và kiểm tra cảm biến đối nghịch; Reset cần Home, hết lỗi và cạnh mới.
-- Bản nguồn mô tả Auto/Manual nhưng trình tự Auto là phần được đặc tả; mẫu dùng chu kỳ đơn/Auto, không cung cấp jog.
-- Bản nguồn dùng van 5/2 hai cuộn; mẫu giả định van 5/3 trung vị khóa cho X/Z/kẹp và van đơn hồi lò xo cho đẩy loại.
-- Dùng bộ đếm DINT để kiểm chứng giá trị từng sản phẩm qua hai mô hình phần mềm.
+- Switch to one-hot with Idle and latch transition conditions in advance; faults take priority over step transitions.
+- Add PressureOK and opposing sensor checks; Reset requires Home, cleared faults, and a new edge.
+- The source describes Auto/Manual, but only the Auto sequence is specified; the template uses single-cycle/Auto operation and provides no jog.
+- The source uses double-coil 5/2 valves; the template assumes closed-center 5/3 valves for X/Z/gripper and a single-coil spring-return valve for the reject pusher.
+- Use DINT counters to verify per-product values across two software models.
 
-## Giả định
+## Assumptions
 
-Van hai cuộn 5/3 về trung vị khi OFF. Trung vị khóa không bảo đảm giữ tải khi rò khí hoặc mất áp. Z cần chống rơi độc lập và kẹp cần cơ cấu giữ vật độc lập với khí nén, được đánh giá theo tải thực tế. Van đơn đẩy loại hồi lò xo khi mất lệnh nếu cơ khí không kẹt. Người vận hành phục hồi an toàn trước khi Reset. Phản hồi và PartType phải phù hợp vị trí phôi; 100 ms là scan mô phỏng lý tưởng.
+Double-coil 5/3 valves return to center when OFF. A closed center does not guarantee load holding in the event of air leakage or pressure loss. Z requires independent fall prevention, and the gripper requires a part-retention mechanism independent of compressed air, assessed against the actual load. The single-coil reject valve returns by spring force when the command is lost, provided the mechanism is not jammed. The operator must restore safe conditions before Reset. Feedback and PartType must match the part position; 100 ms is the ideal simulated scan time.
 
-## Kiểm thử
+## Testing
 
 ```powershell
 python tools/ladder_ir.py validate 30_templates/G09_projects/pneumatic_pick_place_station/program.ladder.json
@@ -113,20 +113,20 @@ python tools/plc_lint.py 30_templates/G09_projects/pneumatic_pick_place_station/
 python tools/mutate_templates.py --group G09_projects --only pneumatic_pick_place_station --all --targets ".*"
 ```
 
-Kết quả S43 (Claude đo lại): validate VALID; evaluate đạt (81 ca); plc_validate ok; lint 0 error, 0 warning; XSD PASS; đột biến **154/172**. Cả 18 đột biến lọt đều tương đương:
+S43 results (retested by Claude): validate VALID; evaluate passed (81 cases); plc_validate ok; lint 0 error, 0 warning; XSD PASS; mutation **154/172**. All 18 surviving mutants are equivalent:
 
-- r046 bỏ GripClosed, r050 bỏ GripOpen, r055 bỏ RejectHome: T_CloseDwell/T_OpenDwell/T_RejectDwell (r018–r020) đã có chính cảm biến đó trong đầu vào và chạy trước, nên Q tắt ngay trong cùng scan.
-- r044 và r059 bỏ Home: WaitPart/WaitClear mà mất Home thì r007 bật SensorFault, kéo theo Alarm và MasterEnable FALSE. r028 xoá bước trước khi tới rung chuyển bước.
-- r105–r111 bỏ MasterEnable hoặc khoá chéo van đối nghịch: Alarm đã xoá mọi bước. Các bước one-hot loại trừ nhau. Khoá chéo và MasterEnable được giữ ngay tại coil van theo quy ước tải loại trừ nhau.
+- r046 removes GripClosed, r050 removes GripOpen, r055 removes RejectHome: T_CloseDwell/T_OpenDwell/T_RejectDwell (r018–r020) already include the corresponding sensor in their inputs and execute earlier, so Q turns OFF within the same scan.
+- r044 and r059 remove Home: loss of Home during WaitPart/WaitClear causes r007 to set SensorFault, triggering Alarm and MasterEnable FALSE. r028 clears the step before the transition rung is reached.
+- r105–r111 remove MasterEnable or opposing valve cross-interlocks: Alarm has already cleared all steps. The one-hot steps are mutually exclusive. Cross-interlocks and MasterEnable are retained at the valve coil itself in accordance with the mutually exclusive load convention.
 
-## Nguồn
+## Sources
 
-- `6c11a7ce365e`, trang PDF 1, 3, 5, 7: dự án nguồn, I/O, trình tự và đèn báo (MIT).
-- `42ccf0ec3a21`, trang 90-109, 185-204, 216-217, 251-253, 273-276, 656-657: thiết bị, timer, tiếp điểm, SET/RST, chuyển số, cộng và so sánh FX3U.
-- `31932c6bc71b`, trang 55-56, 230-231: lệnh đầu ra và DADD FX5.
-- `2858fe1bb0a9`, trang 82, 201-206, 214, 219-220: vùng nhớ, TON, so sánh và ADD S7-1200.
-- `63b123cc9026`, trang 26, 40-41: ADD và TON IEC.
+- `6c11a7ce365e`, PDF pages 1, 3, 5, 7: source project, I/O, sequence, and indicator lights (MIT).
+- `42ccf0ec3a21`, pp. 90-109, 185-204, 216-217, 251-253, 273-276, 656-657: FX3U devices, timers, contacts, SET/RST, numeric data transfer, addition, and comparison.
+- `31932c6bc71b`, pp. 55-56, 230-231: FX5 output instructions and DADD.
+- `2858fe1bb0a9`, pp. 82, 201-206, 214, 219-220: S7-1200 memory areas, TON, comparison, and ADD.
+- `63b123cc9026`, pp. 26, 40-41: IEC ADD and TON.
 
-## Giới hạn
+## Limitations
 
-Không kiểm tra lực kẹp, rò khí, tải rơi, cảm biến kẹt ở mức hợp lệ, thời gian vật lý hoặc hành trình cơ khí bằng mô phỏng. Chưa import/build IDE và chưa chạy PLC thật. Xem `vendor_project.md` để chuyển đổi theo hãng.
+Simulation does not verify gripping force, air leakage, falling loads, sensors stuck at valid levels, physical timing, or mechanical travel. IDE import/build and actual PLC operation have not been performed. See `vendor_project.md` for vendor-specific conversion.

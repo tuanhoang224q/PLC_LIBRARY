@@ -1,27 +1,27 @@
-# Ánh xạ dự án khởi động motor đảo chiều
+# Reversing motor starter project mapping
 
-Giữ thứ tự mạng của Ladder-IR. Sáu timer được gọi mỗi scan, kể cả khi IN FALSE. Các địa chỉ trong README là đề xuất; xác nhận với cấu hình phần cứng thực tế.
+Preserve the Ladder-IR network order. Six timers are called every scan, even when IN is FALSE. The addresses in README are proposed; verify against the actual hardware configuration.
 
 ## S7-1200
 
-- Ánh xạ I0.0-I1.1, Q0.0-Q0.5, M0.0-M2.4 và M10.0-M10.2 theo README; kiểm tra trùng vùng system/clock memory. Chọn bit M và DB instance không lưu, khởi tạo FALSE khi cold start (`2858fe1bb0a9`, PDF 81-91).
-- Dùng sáu IEC TON instance riêng: PT T#5s, T#1s cho bốn watchdog và T#3s cho còi; đọc Q sau lời gọi trong OB chu kỳ (`2858fe1bb0a9`, PDF 201-206). Tái tạo mạng theo siemens_lad.md.
-- HMI chỉ ghi ba bit M10.0-M10.2 dạng xung. Đọc Ready, CoastActive, Fault, RemoteSelect và trạng thái lệnh/phản hồi để hiển thị.
+- Map I0.0-I1.1, Q0.0-Q0.5, M0.0-M2.4 and M10.0-M10.2 according to README; check for overlap with system/clock memory. Select non-retentive M bits and DB instance, initialized to FALSE at cold start (`2858fe1bb0a9`, PDF 81-91).
+- Use six separate IEC TON instances: PT T#5s, T#1s for four watchdogs and T#3s for the horn; read Q after the call in the cyclic OB (`2858fe1bb0a9`, PDF 201-206). Recreate the networks according to siemens_lad.md.
+- The HMI writes only three M10.0-M10.2 bits as pulses. Read Ready, CoastActive, Fault, RemoteSelect and command/feedback states for display.
 
 ## Mitsubishi FX3U
 
-- X/Y cơ số tám; M0-M20 không lưu theo cấu hình. T0-T5 cơ sở 100 ms, dùng K50, K10 cho bốn watchdog và K30 (`42ccf0ec3a21`, PDF 90-103). Tiếp điểm, OUT và kết nối nhánh theo PDF 185-204.
-- X012-X014 trong bản IL xuất là proxy sa bàn. Với HMI thật, dùng M21-M23 còn trống cho ba xung và thay các tiếp điểm tương ứng trong bản triển khai riêng. HMI đọc M15, M14, M10, X007 và trạng thái lệnh/phản hồi. Giữ vùng không lưu, không sửa tay bản xuất thư viện.
+- X/Y use octal addressing; M0-M20 are non-retentive as configured. T0-T5 have a 100 ms time base; use K50, K10 for four watchdogs and K30 (`42ccf0ec3a21`, PDF 90-103). Contacts, OUT and branch connections follow PDF 185-204.
+- X012-X014 in the exported IL are training rig proxies. For an actual HMI, use the available M21-M23 bits for the three pulses and replace the corresponding contacts in the separate implementation. The HMI reads M15, M14, M10, X007 and command/feedback states. Keep the area non-retentive and do not manually edit the library export.
 
 ## Mitsubishi FX5U
 
-- Dùng GX Works3, ánh xạ tag/I/O theo CPU thực tế. Tiếp điểm và OUT theo `31932c6bc71b`, PDF 55-56; timer theo PDF 138-139, chọn cơ sở thời gian đạt 5000/1000/3000 ms. Xác nhận timer, vùng nhớ và tham số không lưu trên đích trước khi biên dịch. Không giả định tất cả địa chỉ FX3U áp dụng trực tiếp.
+- Use GX Works3 and map tags/I/O according to the actual CPU. Contacts and OUT follow `31932c6bc71b`, PDF 55-56; timers follow PDF 138-139, with a time base selected to achieve 5000/1000/3000 ms. Verify timers, memory areas and non-retentive parameters on the target before compilation. Do not assume all FX3U addresses apply directly.
 
 ## CODESYS / IEC 61131-3
 
-- Dùng program.st hoặc program.plcopen.xml làm đầu vào triển khai, gắn I/O trong cấu hình thiết bị. Sáu IEC TON instance độc lập, PT T#5s, T#1s, T#3s tương ứng; gọi mỗi scan và đọc Q sau lời gọi (`63b123cc9026`, PDF 40-41).
-- Không cấu hình RETAIN cho biến của mẫu; giữ bộ nhớ cạnh qua các scan và đặt lại khi cold start. HMI ghi các biến lệnh dạng xung; chỉ đọc các biến trạng thái.
+- Use program.st or program.plcopen.xml as the implementation input and assign I/O in the device configuration. Six independent IEC TON instances with PT T#5s, T#1s, T#3s respectively; call every scan and read Q after the call (`63b123cc9026`, PDF 40-41).
+- Do not configure RETAIN for template variables; preserve edge memory across scans and reset it on cold start. The HMI writes command variables as pulses and only reads status variables.
 
-## Nghiệm thu sa bàn
+## Training rig acceptance testing
 
-Kiểm tra mạch cứng dừng khẩn, quá tải, CB, khóa chéo điện/cơ khí, tiếp điểm phản hồi, quyền điều khiển và thời gian dừng thực tế trước vận hành. Các tệp xuất chỉ được kiểm thử phần mềm bằng công cụ thư viện; chưa import/compile IDE hoặc chạy PLC thật. Tất cả số trang là số trang PDF trong kho.
+Check hardwired emergency stop, overload, CB, electrical/mechanical interlocks, feedback contacts, control authority and actual stopping time before operation. The exported files have only been software-tested using library tools; they have not been imported/compiled in an IDE or run on an actual PLC. All page numbers refer to PDF pages in the repository.

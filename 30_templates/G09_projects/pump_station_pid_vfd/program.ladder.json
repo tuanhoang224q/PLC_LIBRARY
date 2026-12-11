@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "profile": "analog_v1",
   "id": "pump_station_pid_vfd",
-  "title": "Trạm bơm áp suất PI và biến tần",
+  "title": "Pressure Pump Station with PI and VFD",
   "scan": {
     "execution": "top_to_bottom_immediate",
     "startup": "cold_nonretentive"
@@ -389,7 +389,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Raw nằm ngoài dải danh định.",
+      "comment": "Raw is outside the nominal range.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -421,7 +421,7 @@
     },
     {
       "id": "r2",
-      "comment": "Đổi raw hợp lệ sang REAL.",
+      "comment": "Convert valid raw to REAL.",
       "action": {
         "kind": "convert",
         "operator": "INT_TO_REAL",
@@ -436,7 +436,7 @@
     },
     {
       "id": "r3",
-      "comment": "Chuẩn hóa với EN chặn mẫu số bằng 0.",
+      "comment": "Normalize with EN preventing a denominator of 0.",
       "action": {
         "kind": "math",
         "operator": "DIV",
@@ -466,7 +466,7 @@
     },
     {
       "id": "r4",
-      "comment": "Áp suất 0..16 bar; giữ giá trị cuối khi raw lỗi.",
+      "comment": "Pressure 0..16 bar; retain the last value on a raw fault.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -485,7 +485,7 @@
     },
     {
       "id": "r5",
-      "comment": "Điều kiện khỏe, cả Auto và Manual.",
+      "comment": "Healthy conditions for both Auto and Manual.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -539,7 +539,7 @@
     },
     {
       "id": "r6",
-      "comment": "Giám sát mất phản hồi chạy, dùng lệnh scan trước.",
+      "comment": "Monitor loss of run feedback, using the previous scan command.",
       "action": {
         "kind": "ton",
         "instance": "FeedbackTimer",
@@ -573,7 +573,7 @@
     },
     {
       "id": "r7",
-      "comment": "Áp thấp liên tục khi bơm chạy; trễ 10 s.",
+      "comment": "Continuous low pressure while the pump runs; 10 s delay.",
       "action": {
         "kind": "ton",
         "instance": "LowTimer",
@@ -621,7 +621,7 @@
     },
     {
       "id": "r8",
-      "comment": "Reset cạnh lên khi đã dừng, Start nhả và khỏe.",
+      "comment": "Reset rising edge when stopped, Start released and conditions healthy.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -660,7 +660,7 @@
     },
     {
       "id": "r9",
-      "comment": "Áp cao hoặc công tắc high-high mở.",
+      "comment": "High pressure or high-high switch open.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -698,7 +698,7 @@
     },
     {
       "id": "r10",
-      "comment": "Xác nhận áp cao đã hạ dưới ngưỡng hồi.",
+      "comment": "Confirm high pressure has dropped below the reset threshold.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -726,7 +726,7 @@
     },
     {
       "id": "r11",
-      "comment": "Trip áp cao tự giữ, nguyên nhân lỗi ưu tiên.",
+      "comment": "Latched high-pressure Trip, fault cause takes priority.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -760,7 +760,7 @@
     },
     {
       "id": "r12",
-      "comment": "Trip áp thấp tự giữ; cho reset lúc dừng, sump khỏe.",
+      "comment": "Latched low-pressure Trip; allow reset when stopped and sump healthy.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -794,7 +794,7 @@
     },
     {
       "id": "r13",
-      "comment": "Lỗi drive, sensor, truyền thông, quá tải, cạn nguồn hoặc feedback.",
+      "comment": "Drive, sensor, communication, overload, source depletion or feedback fault.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -838,7 +838,7 @@
     },
     {
       "id": "r14",
-      "comment": "Chốt lỗi tổng, nguyên nhân lỗi ưu tiên reset.",
+      "comment": "Latch common fault, fault cause takes priority over reset.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -872,7 +872,7 @@
     },
     {
       "id": "r15",
-      "comment": "Báo lỗi tổng tự giữ.",
+      "comment": "Latched common fault indication.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -901,7 +901,7 @@
     },
     {
       "id": "r16",
-      "comment": "MCR logic: mất điều kiện khỏe hoặc có trip thì ngắt.",
+      "comment": "MCR logic: disable on loss of healthy conditions or on trip.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -925,7 +925,7 @@
     },
     {
       "id": "r17",
-      "comment": "Lệnh chạy tự giữ; dừng và reset ưu tiên.",
+      "comment": "Latched run command; stop and reset take priority.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -974,7 +974,7 @@
     },
     {
       "id": "r18",
-      "comment": "Chỉ arm sau scan Start nhả và khỏe.",
+      "comment": "Only arm after a scan with Start released and conditions healthy.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -1003,7 +1003,7 @@
     },
     {
       "id": "r19",
-      "comment": "Nhớ Reset cho scan kế.",
+      "comment": "Store Reset for the next scan.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -1017,7 +1017,7 @@
     },
     {
       "id": "r20",
-      "comment": "TON tự reset lấy mẫu PI.",
+      "comment": "Self-resetting TON for PI sampling.",
       "action": {
         "kind": "ton",
         "instance": "TickTimer",
@@ -1046,7 +1046,7 @@
     },
     {
       "id": "r21",
-      "comment": "Xung lấy mẫu một scan.",
+      "comment": "One-scan sampling pulse.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -1060,7 +1060,7 @@
     },
     {
       "id": "r22",
-      "comment": "Sai số áp suất đặt 6 bar.",
+      "comment": "Pressure error at the 6 bar setpoint.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -1079,7 +1079,7 @@
     },
     {
       "id": "r23",
-      "comment": "P = 8 Hz/bar nhân sai số.",
+      "comment": "P = 8 Hz/bar multiplied by the error.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -1098,7 +1098,7 @@
     },
     {
       "id": "r24",
-      "comment": "Xóa tích phân khi dừng.",
+      "comment": "Clear the integral when stopped.",
       "action": {
         "kind": "move",
         "src": {
@@ -1115,7 +1115,7 @@
     },
     {
       "id": "r25",
-      "comment": "Xóa đích khi dừng.",
+      "comment": "Clear the target when stopped.",
       "action": {
         "kind": "move",
         "src": {
@@ -1131,7 +1131,7 @@
       }
     },
     {
-      "comment": "Kẹp trực tiếp lệnh tay nguyên để giữ chính xác 0,01 Hz.",
+      "comment": "Clamp the integer manual command directly to retain 0,01 Hz precision.",
       "action": {
         "kind": "limit",
         "condition": {
@@ -1164,7 +1164,7 @@
     },
     {
       "id": "r27",
-      "comment": "Tần số đặt tay theo 0,01 Hz.",
+      "comment": "Manual frequency setpoint in 0,01 Hz units.",
       "action": {
         "kind": "convert",
         "operator": "INT_TO_REAL",
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "r28",
-      "comment": "Đổi lệnh tay sang Hz.",
+      "comment": "Convert manual command to Hz.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -1218,7 +1218,7 @@
     },
     {
       "id": "r29",
-      "comment": "Tổng PI trước bước tích phân.",
+      "comment": "PI sum before the integration step.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -1234,7 +1234,7 @@
     },
     {
       "id": "r30",
-      "comment": "Tích phân có điều kiện để tránh windup.",
+      "comment": "Conditional integration to prevent windup.",
       "action": {
         "kind": "coil",
         "mode": "normal",
@@ -1304,7 +1304,7 @@
     },
     {
       "id": "r31",
-      "comment": "KiTs = 1 Hz/bar mỗi mẫu.",
+      "comment": "KiTs = 1 Hz/bar per sample.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -1323,7 +1323,7 @@
     },
     {
       "id": "r32",
-      "comment": "Cập nhật tích phân khi chưa bão hòa theo chiều sai số.",
+      "comment": "Update the integral when not saturated in the direction of the error.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -1339,7 +1339,7 @@
     },
     {
       "id": "r33",
-      "comment": "Đích PI tại nhịp mẫu.",
+      "comment": "PI target at the sampling pulse.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -1355,7 +1355,7 @@
     },
     {
       "id": "r34",
-      "comment": "Kẹp tần số tối thiểu 10 Hz.",
+      "comment": "Clamp the minimum frequency to 10 Hz.",
       "action": {
         "kind": "move",
         "src": {
@@ -1386,7 +1386,7 @@
     },
     {
       "id": "r35",
-      "comment": "Kẹp tần số tối đa 50 Hz.",
+      "comment": "Clamp the maximum frequency to 50 Hz.",
       "action": {
         "kind": "move",
         "src": {
@@ -1417,7 +1417,7 @@
     },
     {
       "id": "r36",
-      "comment": "Tracking lệnh tay đã kẹp trước khi chuyển Auto.",
+      "comment": "Tracking the clamped manual command before switching to Auto.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -1443,7 +1443,7 @@
     },
     {
       "id": "r37",
-      "comment": "Đổi Hz sang đơn vị 0,01 Hz.",
+      "comment": "Convert Hz to 0,01 Hz units.",
       "action": {
         "kind": "math",
         "operator": "MUL",
@@ -1472,7 +1472,7 @@
     },
     {
       "id": "r38",
-      "comment": "Cắt phần lẻ; đích luôn trong 1000..5000.",
+      "comment": "Truncate the fractional part; target always within 1000..5000.",
       "action": {
         "kind": "convert",
         "operator": "REAL_TO_INT",
@@ -1497,7 +1497,7 @@
     },
     {
       "id": "r39",
-      "comment": "Tính sai lệch đích với lệnh scan trước.",
+      "comment": "Calculate the difference between the target and the previous scan command.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -1513,7 +1513,7 @@
     },
     {
       "id": "r40",
-      "comment": "Tăng không quá 2 Hz/scan.",
+      "comment": "Increase by no more than 2 Hz/scan.",
       "action": {
         "kind": "math",
         "operator": "ADD",
@@ -1546,7 +1546,7 @@
     },
     {
       "id": "r41",
-      "comment": "Giảm không quá 2 Hz/scan.",
+      "comment": "Decrease by no more than 2 Hz/scan.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -1579,7 +1579,7 @@
     },
     {
       "id": "r42",
-      "comment": "Trong bước dốc thì bám đúng đích.",
+      "comment": "Track the exact target when within the ramp step.",
       "action": {
         "kind": "move",
         "src": "TargetRef",
@@ -1616,7 +1616,7 @@
     },
     {
       "id": "r43",
-      "comment": "Khởi động tại tần số tối thiểu 10 Hz.",
+      "comment": "Start at the minimum frequency of 10 Hz.",
       "action": {
         "kind": "move",
         "src": {
@@ -1647,7 +1647,7 @@
     },
     {
       "id": "r44",
-      "comment": "Mất MCR hoặc dừng: xóa tần số ngay.",
+      "comment": "Loss of MCR or stop: clear frequency immediately.",
       "action": {
         "kind": "move",
         "src": {
@@ -1786,10 +1786,10 @@
     }
   ],
   "assumptions": [
-    "Sa bàn một bơm VFD; dải 4-20 mA đã chuẩn hóa 0..27648, 0..16 bar.",
-    "Scan lý tưởng 100 ms; PI lấy mẫu bằng TON tự reset, Kp=8, KiTs=1; SP=6 bar.",
-    "Lệnh 10..50 Hz khi chạy, bước 2 Hz/scan sau bước khởi động tối thiểu; dừng xóa lệnh ngay.",
-    "StopOK và EStopOK, OverloadOK, SumpOK, HighSwitchOK, CommOK TRUE khi khỏe; DrvFault TRUE khi lỗi.",
-    "MCR logic chỉ cho sa bàn; mạch an toàn phần cứng độc lập; không lưu trạng thái."
+    "Single-pump VFD test bench; 4-20 mA range normalized to 0..27648, 0..16 bar.",
+    "Ideal scan of 100 ms; PI sampled by a self-resetting TON, Kp=8, KiTs=1; SP=6 bar.",
+    "Command of 10..50 Hz while running, step of 2 Hz/scan after the minimum-frequency startup step; clear the command immediately on stop.",
+    "StopOK and EStopOK, OverloadOK, SumpOK, HighSwitchOK, CommOK are TRUE when healthy; DrvFault is TRUE on fault.",
+    "MCR logic for the test bench only; independent hardware safety circuit; non-retentive state."
   ]
 }

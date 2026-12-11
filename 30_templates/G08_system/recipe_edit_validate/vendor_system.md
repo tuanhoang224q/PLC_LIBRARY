@@ -1,30 +1,30 @@
-# Ghi chú tích hợp hãng – recipe_edit_validate
+# Vendor integration notes – recipe_edit_validate
 
-Tầng tích hợp HMI phải duy trì bộ dữ liệu sửa và tín hiệu xác nhận hai chiều. Khi `ReadDone` lên một scan, HMI có thể chép `Buffer_Temp`, `Buffer_MixTime`, `Buffer_Speed` vào ba tag `Edit_*` tương ứng. Sau khi người vận hành chỉnh sửa, HMI chỉ phát cạnh `SaveReq` khi dữ liệu đã ổn định. Điều kiện quyền `EditEnable` phải được xác thực tại HMI và trong chính sách truy cập của hệ thống.
+The HMI integration layer must maintain the edit data set and bidirectional acknowledgment signals. When `ReadDone` rises for one scan, the HMI can copy `Buffer_Temp`, `Buffer_MixTime`, `Buffer_Speed` to the three corresponding `Edit_*` tags. After operator editing, the HMI issues a `SaveReq` edge only when data is stable. The `EditEnable` authorization condition must be validated at the HMI and in the system access policy.
 
 ## Mitsubishi FX3U
 
-Ánh xạ minh họa dùng D0–D16 cho giao diện và D512–D529 cho các bộ recipe. Bảng vùng nhớ trong `doc_id=42ccf0ec3a21`, tr. 91, 133–135 nêu D0–D199 thông thường, D200–D511 latch cấu hình được và D512–D7999 latch cố định có yêu cầu pin để giữ giá trị. Các tham số latch và pin cần được kiểm theo CPU thực tế (`42ccf0ec3a21`, tr. 46–47, 135). Phần `initial` của mẫu IR là khởi tạo lạnh, vì vậy chương trình chạy thật phải bổ sung cờ khởi tạo lần đầu và tránh ghi đè vùng D đã giữ recipe sau restart.
+The example mapping uses D0–D16 for the interface and D512–D529 for recipe sets. The memory area tables in `doc_id=42ccf0ec3a21`, pp. 91, 133–135 specify D0–D199 as general, D200–D511 as configurable latch and D512–D7999 as fixed latch requiring a battery for retention. Latch parameters and the battery must be checked for the actual CPU (`42ccf0ec3a21`, pp. 46–47, 135). The `initial` section of the IR template is cold initialization, so the actual program must add a first-time initialization flag and avoid overwriting D areas containing retained recipes after restart.
 
-Chỉ số `V/Z` dùng để điều chỉnh địa chỉ thiết bị qua giá trị index (`42ccf0ec3a21`, tr. 151). Lệnh `BMOV` chép khối word, với kiểu nguồn, đích và số lượng được tài liệu hóa tại `42ccf0ec3a21`, tr. 258–260. Thanh ghi file `R` và chế độ sử dụng file register được mô tả tại `42ccf0ec3a21`, tr. 91, 138–140. Có thể tổ chức mỗi record thành sáu word, dùng offset `(RecipeNo - 1) * 6` trong index sau khi kiểm tra 1–3, rồi dùng `BMOV` để đọc/ghi record. Khi ghi phải kiểm đủ quyền, trạng thái máy và cả ba giới hạn trước lệnh chuyển khối. Logic IR xuất hiện dưới dạng các nhánh `EQ` và `MOVE`, nên việc chuyển sang index/`BMOV` cần kiểm tra kích thước word và offset trên GX Works trước khi dùng.
+The `V/Z` index modifies device addresses using an index value (`42ccf0ec3a21`, p. 151). The `BMOV` instruction copies a word block, with source, destination and count types documented in `42ccf0ec3a21`, pp. 258–260. File register `R` and file register usage modes are described in `42ccf0ec3a21`, pp. 91, 138–140. Each record can be organized as six words, using offset `(RecipeNo - 1) * 6` in the index after checking 1–3, then using `BMOV` to read/write the record. Before writing, check authorization, machine state and all three limits before executing the block transfer. The IR logic uses `EQ` and `MOVE` branches, so conversion to index/`BMOV` requires checking word sizes and offsets in GX Works before use.
 
-Ba dữ liệu `Edit_*` gồm một `DINT` hai word. Không được ghi một phần record khi giá trị khác bị lỗi. Nếu dự án dùng file register `R` cho kho công thức, cần thiết kế riêng cơ chế chép từ R sang D và ngược lại theo cấu hình CPU (`42ccf0ec3a21`, tr. 138–140, 258–260).
+The three `Edit_*` data items include a two-word `DINT`. Do not write a partial record when another value is invalid. If the project uses file register `R` for recipe storage, design a separate mechanism for copying from R to D and back according to CPU configuration (`42ccf0ec3a21`, pp. 138–140, 258–260).
 
 ## Mitsubishi FX5
 
-Lệnh chuyển khối `BMOV(P)` với toán hạng nguồn `s`, đích `d`, số lượng `n` được mô tả tại `doc_id=31932c6bc71b`, tr. 413. Tài liệu cũng mô tả quản lý index register `Z` và `ZPUSH/ZPOP` tại `31932c6bc71b`, tr. 742–744. Có thể bố trí mảng record kiểu nhãn trong chương trình FX5 rồi tạo lớp chuyển dữ liệu khi lệnh đọc/lưu đã vượt kiểm tra. Cần xác minh cách biểu diễn `DINT` và cấu hình vùng dữ liệu được giữ trên CPU đích. **Chưa có nguồn trong kho** cho cấu hình latch của model FX5 được sử dụng ở sa bàn này, nên không áp dụng máy móc dải latch của FX3U.
+The `BMOV(P)` block transfer instruction with source operand `s`, destination `d`, count `n` is described in `doc_id=31932c6bc71b`, p. 413. The manual also describes index register `Z` management and `ZPUSH/ZPOP` in `31932c6bc71b`, pp. 742–744. A label-based record array can be arranged in the FX5 program with a data transfer layer activated after read/save requests pass validation. Verify `DINT` representation and retained data area configuration on the target CPU. **No source in the library** covers the latch configuration of the FX5 model used in this training rig, so do not blindly apply FX3U latch ranges.
 
 ## Siemens S7-1200
 
-Định nghĩa `Recipe` là một PLC data type gồm `Temp : INT`, `MixTime : DINT`, `Speed : INT`, dùng mảng recipe trong DB và active recipe DB cho dữ liệu được chọn. Hướng dẫn recipe và chuyển record được ghi trong `doc_id=2858fe1bb0a9`, tr. 444–452. Để sửa, HMI nhận giá trị đọc vào bộ đệm, giữ quyền truy cập, ghi trả record khi `SaveDone` hợp lệ rồi đồng bộ với cơ chế lưu được chọn.
+Define `Recipe` as a PLC data type containing `Temp : INT`, `MixTime : DINT`, `Speed : INT`, using a recipe array in a DB and an active recipe DB for selected data. Recipe and record transfer guidance is given in `doc_id=2858fe1bb0a9`, pp. 444–452. For editing, the HMI receives read values into a buffer, maintains access authorization, writes the record back when `SaveDone` is valid, then synchronizes with the selected storage mechanism.
 
-`READ_DBL` đọc dữ liệu DB từ load memory sang work memory và `WRIT_DBL` ghi dữ liệu DB, với tín hiệu trạng thái để giám sát hoàn tất, theo `2858fe1bb0a9`, tr. 482–483. `RecipeExport` có cơ chế xuất recipe ra CSV (`2858fe1bb0a9`, tr. 448). Tầng adapter phải chờ trạng thái thành công/thất bại của các thao tác có thời gian kéo dài trước khi xác nhận giao dịch với HMI. Xung `SaveDone` của mẫu IR chỉ báo lệnh `MOVE` nội bộ trong một scan.
+`READ_DBL` reads DB data from load memory to work memory and `WRIT_DBL` writes DB data, with status signals for completion monitoring, according to `2858fe1bb0a9`, pp. 482–483. `RecipeExport` provides a mechanism to export recipes to CSV (`2858fe1bb0a9`, p. 448). The adapter layer must wait for success/failure status of extended operations before acknowledging the transaction to the HMI. The `SaveDone` pulse in the IR template indicates only the internal `MOVE` instruction in one scan.
 
-DB và tag có thể đặt thuộc tính Retain theo loại khối và cấu hình, vùng nhớ retentive có giới hạn (`2858fe1bb0a9`, tr. 62, 82). `WRIT_DBL` dùng để lưu recipe ít thay đổi và cần chú ý giới hạn số lần ghi bộ nhớ flash (`2858fe1bb0a9`, tr. 484). Với recipe cần giữ qua mất điện, phải xác định rõ vị trí lưu, sự kiện xác nhận đã ghi bền vững và khôi phục sau restart.
+DBs and tags can be assigned the Retain attribute depending on block type and configuration, retentive memory is limited (`2858fe1bb0a9`, pp. 62, 82). `WRIT_DBL` is used to save infrequently changed recipes and flash memory write limits must be considered (`2858fe1bb0a9`, p. 484). For recipes that must survive power loss, clearly define the storage location, durable-write confirmation event and restoration after restart.
 
 ## CODESYS / IEC 61131-3
 
-IEC mô tả `STRUCT` và `ARRAY` trong khai báo kiểu (`doc_id=63b123cc9026`, tr. 11–12), đồng thời khai báo `RETAIN` tại tr. 15. Trên runtime CODESYS hỗ trợ các kiểu này, có thể lưu trực tiếp mảng `ARRAY[1..3] OF TRecipe`, kiểm tra giới hạn với bản ghi tạm rồi sao chép cả record khi hợp lệ. Ví dụ tầng tích hợp ngoài IR:
+IEC describes `STRUCT` and `ARRAY` in type declarations (`doc_id=63b123cc9026`, pp. 11–12), and `RETAIN` declarations on p. 15. On a CODESYS runtime supporting these types, the `ARRAY[1..3] OF TRecipe` array can be stored directly, limits checked against a temporary record and the whole record copied when valid. Example integration layer outside the IR:
 
 ```iecst
 TYPE TRecipe :
@@ -40,8 +40,8 @@ VAR_GLOBAL RETAIN
 END_VAR
 ```
 
-Hiệu lực của thuộc tính `RETAIN`, thao tác khởi tạo và lưu xuyên nguồn phụ thuộc runtime/target đã chọn. IR nguồn vẫn theo `cold_nonretentive` và biểu diễn ba record bằng biến rời để bảo đảm xuất được sang các nền tảng.
+The effect of the `RETAIN` attribute, initialization and power-loss retention depend on the selected runtime/target. The source IR remains `cold_nonretentive` and represents the three records using discrete variables to ensure export to different platforms.
 
 ## Veichi VC
 
-Tài liệu VC có hướng dẫn `BMOV` truyền dữ liệu theo khối (`doc_id=8d9225e42bea`, tr. 105). Nếu áp dụng trên VC, bộ chuyển dữ liệu phải kiểm hợp lệ chỉ số và toàn bộ tham số trước khi chép record vào vùng giữ. **Chưa có nguồn trong kho** xác nhận chính xác vùng latch/retentive và chính sách pin/flash cho model VC đang dùng, cần kiểm chứng từ tài liệu của thiết bị đó.
+The VC manual provides guidance for `BMOV` block data transfer (`doc_id=8d9225e42bea`, p. 105). When implemented on VC, the data transfer layer must validate the index and all parameters before copying the record into the retained area. **No source in the library** confirms the exact latch/retentive area and battery/flash policy of the VC model in use, verify this against that device's documentation.

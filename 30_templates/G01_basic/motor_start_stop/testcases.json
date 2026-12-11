@@ -1,14 +1,14 @@
 {
   "template": "motor_start_stop",
   "scan_ms": 100,
-  "note": "Mỗi step giữ input (chỉ ghi phần thay đổi, mặc định FALSE), chạy `scans` scan (mặc định 1). expect kiểm tra sau scan cuối, expect_each kiểm tra mọi scan. invariants kiểm tra mọi scan của mọi case. Cold start mỗi case.",
+  "note": "Each step holds inputs (only changes are written, default FALSE), runs `scans` scans (default 1). expect checks after the last scan, expect_each checks every scan. invariants checks every scan of every case. Cold start each case.",
   "invariants": [
     "NOT (KM AND NOT StopOK)",
     "NOT (KM AND NOT OverloadOK)"
   ],
   "cases": [
     {
-      "name": "khởi động và tự giữ",
+      "name": "start and seal-in",
       "steps": [
         {
           "in": {
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "name": "dừng ưu tiên khi nhấn đồng thời",
+      "name": "stop takes priority when pressed simultaneously",
       "steps": [
         {
           "in": {
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "name": "quá tải ngắt và không tự chạy lại",
+      "name": "overload trips and prevents automatic restart",
       "steps": [
         {
           "in": {

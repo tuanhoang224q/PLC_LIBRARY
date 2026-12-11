@@ -1,67 +1,67 @@
-# Checklist trước khi trả code
+# Checklist before returning code
 
-Mức kiểm chứng của bộ quy tắc: tối đa **software_checked**. Xem [README](README.md) để biết mức ưu tiên và phạm vi.
+Verification level of the rule set: at most **software_checked**. See [README](README.md) for priority and scope.
 
-## C-01 — Xác nhận yêu cầu
+## C-01 — Confirm requirements
 
-- **Mức:** MUST
-- **Quy tắc:** Hỏi đủ CPU, IDE, I/O, điện áp, logic NC/NO, trình tự, chu kỳ, đơn vị, trạng thái lỗi và an toàn; áp dụng S-16 trước khi chốt code.
-- **Lý do:** Thiếu dữ liệu làm sai ánh xạ và phản ứng lỗi.
-- **Nguồn:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md)
-- **Kiểm:** manual — Checklist yêu cầu và giả định đã xác nhận
+- **Level:** MUST
+- **Rule:** Ask for all details on CPU, IDE, I/O, voltage, NC/NO logic, sequence, cycle, units, fault states and safety; apply S-16 before finalizing code.
+- **Reason:** Missing data leads to incorrect mapping and fault responses.
+- **Source:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md)
+- **Check:** manual — Checklist of confirmed requirements and assumptions
 
-## C-02 — Tra nguồn đúng profile
+## C-02 — Consult sources matching the profile
 
-- **Mức:** MUST
-- **Quy tắc:** Tra manual và mẫu gần nhất; ghi doc_id + trang PDF 1-based cho tri thức lấy từ nguồn; ghi thiết kế thêm, không có nguồn khi chưa xác minh.
-- **Lý do:** Ngăn dùng nhầm lệnh hoặc trang.
-- **Nguồn:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
-- **Kiểm:** manual — Đối chiếu trang trích
+- **Level:** MUST
+- **Rule:** Consult the manual and closest template; record doc_id + 1-based PDF page for knowledge obtained from sources; mark additional design as unsourced when unverified.
+- **Reason:** Prevent use of the wrong instruction or page.
+- **Source:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md)
+- **Check:** manual — Cross-check the cited page
 
-## C-03 — Đầu ra ST và Ladder
+## C-03 — ST and Ladder Outputs
 
-- **Mức:** MUST
-- **Quy tắc:** Cung cấp ST và Ladder cùng ngữ nghĩa, bảng I/O và chú thích target; nếu ngoài phạm vi IR thì nêu rõ phần chưa hỗ trợ, không xuất logic gần đúng.
-- **Lý do:** Đảm bảo đối chiếu hai biểu diễn.
-- **Nguồn:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json)
-- **Kiểm:** manual — Đối chiếu ST, IR và bản Ladder
+- **Level:** MUST
+- **Rule:** Provide ST and Ladder with equivalent semantics, an I/O table and target notes; if outside the IR scope, clearly identify unsupported parts and do not generate approximate logic.
+- **Reason:** Ensure the two representations can be cross-checked.
+- **Source:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json)
+- **Check:** manual — Cross-check ST, IR and Ladder
 
-## C-04 — Validate trước bàn giao
+## C-04 — Validate before delivery
 
-- **Mức:** MUST
-- **Quy tắc:** Dùng validate_code cho IR với lint và testcase, hoặc ladder_ir.py validate và plc_lint.py; chạy mô phỏng ST/IL qua evaluate_templates khi phù hợp. Sửa lỗi và rà warning/info.
-- **Lý do:** Schema không chứng minh logic vận hành.
-- **Nguồn:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json)
-- **Kiểm:** manual — Kết quả thực của các lệnh kiểm tra
+- **Level:** MUST
+- **Rule:** Use validate_code for IR with lint and testcase, or ladder_ir.py validate and plc_lint.py; run ST/IL simulation via evaluate_templates when appropriate. Fix errors and review warning/info.
+- **Reason:** Schema does not prove operational logic.
+- **Source:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json)
+- **Check:** manual — Actual results of validation commands
 
-## C-05 — Test tình huống lỗi
+## C-05 — Test fault scenarios
 
-- **Mức:** MUST
-- **Quy tắc:** Thêm testcase scan đầu, Stop, lỗi sensor/drive, timeout, reset, Start giữ, interlock và biên analog theo phạm vi. Chứng minh invariant tải quan trọng.
-- **Lý do:** Happy path không đủ để kiểm chứng bảo vệ.
-- **Nguồn:** repo_convention — [G03_sequence/step_sequence](../30_templates/G03_sequence/step_sequence/README.md)
-- **Kiểm:** testcase — Ca lỗi và thuộc tính theo từng máy
+- **Level:** MUST
+- **Rule:** Add testcase coverage for first scan, Stop, sensor/drive faults, timeout, reset, held Start, interlock and analog boundaries as applicable. Prove invariants for critical loads.
+- **Reason:** Happy path is insufficient to verify protection.
+- **Source:** repo_convention — [G03_sequence/step_sequence](../30_templates/G03_sequence/step_sequence/README.md)
+- **Check:** testcase — Fault cases and machine-specific properties
 
-## C-06 — Công bố giả định và cold start
+## C-06 — Declare assumptions and cold start
 
-- **Mức:** MUST
-- **Quy tắc:** Ghi địa chỉ đề xuất, cực tính, đơn vị, retentive, time base, giá trị safe, quy trình khởi động và phần phải xác nhận trên target.
-- **Lý do:** Giảm rủi ro triển khai sai.
-- **Nguồn:** repo_convention — [G08_system/runtime_hour_meter](../30_templates/G08_system/runtime_hour_meter/README.md)
-- **Kiểm:** manual — README hoặc phần bàn giao
+- **Level:** MUST
+- **Rule:** Document proposed addresses, polarity, units, retentive settings, time base, safe values, startup procedure and items requiring confirmation on the target.
+- **Reason:** Reduce the risk of incorrect deployment.
+- **Source:** repo_convention — [G08_system/runtime_hour_meter](../30_templates/G08_system/runtime_hour_meter/README.md)
+- **Check:** manual — README or handover section
 
-## C-07 — Mức kiểm chứng trung thực
+## C-07 — Accurate verification status
 
-- **Mức:** MUST
-- **Quy tắc:** Chỉ ghi software_checked nếu đã chạy kiểm phần mềm thành công; ghi rõ chưa import/build IDE, chưa chạy PLC thật; nếu chưa chạy thì nêu chưa kiểm.
-- **Lý do:** Không đánh đồng mô hình với thiết bị thực.
-- **Nguồn:** repo_convention — [G10_textbook_projects/ratio_blending_control](../30_templates/G10_textbook_projects/ratio_blending_control/README.md)
-- **Kiểm:** manual — Log thực thi và phạm vi kiểm
+- **Level:** MUST
+- **Rule:** Record software_checked only if software checks have run successfully; clearly state that IDE import/build and real PLC testing have not been performed; if checks have not been run, report them as unchecked.
+- **Reason:** Do not equate the model with actual equipment.
+- **Source:** repo_convention — [G10_textbook_projects/ratio_blending_control](../30_templates/G10_textbook_projects/ratio_blending_control/README.md)
+- **Check:** manual — Execution log and verification scope
 
-## C-08 — Nguồn và điểm cần duyệt
+## C-08 — Sources and items requiring review
 
-- **Mức:** MUST
-- **Quy tắc:** Trích nguồn từng quyết định kỹ thuật, liệt kê phần thiết kế thêm, warning chưa xử lý và điều kiện người dùng cần xác nhận.
-- **Lý do:** Giúp người duyệt kiểm tra nguồn và giới hạn.
-- **Nguồn:** repo_convention — [G10_textbook_projects/cascade_temp_flow_control](../30_templates/G10_textbook_projects/cascade_temp_flow_control/README.md)
-- **Kiểm:** manual — Bảng nguồn và kết quả kiểm
+- **Level:** MUST
+- **Rule:** Cite the source of each technical decision, list additional design elements, unresolved warning items and conditions requiring user confirmation.
+- **Reason:** Help reviewers check sources and limitations.
+- **Source:** repo_convention — [G10_textbook_projects/cascade_temp_flow_control](../30_templates/G10_textbook_projects/cascade_temp_flow_control/README.md)
+- **Check:** manual — Source table and check results

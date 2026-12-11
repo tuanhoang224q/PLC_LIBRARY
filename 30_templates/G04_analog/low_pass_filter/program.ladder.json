@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "low_pass_filter",
-  "title": "Lọc thông thấp IIR bậc một theo xung TON",
+  "title": "First-order IIR low-pass filter using TON pulses",
   "profile": "analog_v1",
   "scan": {
     "execution": "top_to_bottom_immediate",
@@ -118,7 +118,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "TON 100 ms, tự reset một scan sau khi Q lên.",
+      "comment": "TON 100 ms, resets itself one scan after Q turns ON.",
       "action": {
         "kind": "ton",
         "instance": "SampleTimer",
@@ -152,7 +152,7 @@
     },
     {
       "id": "r2",
-      "comment": "Lưu Q của TON cho scan tiếp theo.",
+      "comment": "Store the TON Q state for the next scan.",
       "action": {
         "kind": "coil",
         "target": "TimerDone",
@@ -166,7 +166,7 @@
     },
     {
       "id": "r3",
-      "comment": "Xung lấy mẫu một scan.",
+      "comment": "One-scan sampling pulse.",
       "action": {
         "kind": "coil",
         "target": "SamplePulse",
@@ -200,7 +200,7 @@
     },
     {
       "id": "r4",
-      "comment": "Reset hoặc chưa khởi tạo.",
+      "comment": "Reset or not yet initialized.",
       "action": {
         "kind": "coil",
         "target": "InitNow",
@@ -224,7 +224,7 @@
     },
     {
       "id": "r5",
-      "comment": "Khởi tạo lại Y bằng X khi chất lượng tín hiệu tốt.",
+      "comment": "Reinitialize Y to X when signal quality is good.",
       "action": {
         "kind": "move",
         "src": "X",
@@ -248,7 +248,7 @@
     },
     {
       "id": "r6",
-      "comment": "Chép hệ số cài đặt vào Alpha nội bộ.",
+      "comment": "Copy the configured coefficient to internal Alpha.",
       "action": {
         "kind": "move",
         "src": "AlphaRequest",
@@ -262,7 +262,7 @@
     },
     {
       "id": "r7",
-      "comment": "Delta = X - Y khi xung và Alpha hợp lệ.",
+      "comment": "Delta = X - Y when the pulse and Alpha are valid.",
       "action": {
         "kind": "math",
         "operator": "SUB",
@@ -394,7 +394,7 @@
     },
     {
       "id": "r10",
-      "comment": "Đánh dấu đã khởi tạo khi tín hiệu hợp lệ.",
+      "comment": "Mark as initialized when the signal is valid.",
       "action": {
         "kind": "coil",
         "target": "Initialized",
@@ -440,10 +440,10 @@
     }
   ],
   "assumptions": [
-    "Mô hình scan 100 ms, TON preset 100 ms có một scan tự reset, Ts hiệu dụng 300 ms.",
-    "X là REAL kỹ thuật đã chuẩn hóa ngoài IR, SignalValid từ tiền xử lý raw và đứt dây.",
-    "Alpha nội bộ khởi tạo 0.5, sao chép AlphaRequest trước khi dùng; chỉ nhận 0 < Alpha <= 1.",
-    "Reset hoặc cold start nạp Y = X, ưu tiên hơn xung lọc.",
-    "Logic ứng dụng nội bộ, software_checked; chưa import IDE hoặc chạy PLC."
+    "100 ms scan model. TON preset is 100 ms with a one-scan auto-reset. Effective Ts is 300 ms.",
+    "X is an engineering REAL normalized outside the IR. SignalValid comes from raw-value and wire-break preprocessing.",
+    "Internal Alpha initializes to 0.5. Copy AlphaRequest before use. Accept only 0 < Alpha <= 1.",
+    "Reset or cold start loads Y = X and takes priority over the filter pulse.",
+    "Internal application logic, software_checked. Not imported into an IDE or run on a PLC."
   ]
 }

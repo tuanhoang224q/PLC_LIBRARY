@@ -1,70 +1,70 @@
-# Luân phiên bơm duty/standby – `pump_duty_standby`
+# Duty/standby pump alternation – `pump_duty_standby`
 
-Mẫu điều khiển hai bơm P1/P2 cho sa bàn cấp nước hoặc duy trì áp suất. `DemandRun` là yêu cầu chạy tổng hợp từ bộ điều khiển mức/áp ở bên ngoài. Trong chế độ thường, chỉ bơm duty được cấp lệnh; bơm kia dự phòng. `HighDemand` cho phép cả hai chạy, với khoảng cách **ít nhất 5 giây giữa hai cạnh lên lệnh khởi động**.
+The template controls two pumps P1/P2 for a water-supply or pressure-maintenance bench. `DemandRun` is the combined run request from an external level/pressure controller. In normal mode, only the duty pump receives a command; the other pump is on standby. `HighDemand` allows both pumps to run, with an interval of **at least 5 seconds between the two rising edges of the start commands**.
 
-Nguồn chỉnh sửa duy nhất là `program.ladder.json` (IR 1.1, `analog_v1`, `cold_nonretentive`). Các tệp `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` được sinh từ nguồn này bằng exporter của kho.
+The sole editable source is `program.ladder.json` (IR 1.1, `analog_v1`, `cold_nonretentive`). The files `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are generated from this source by the repository exporter.
 
-## I/O và ánh xạ Mitsubishi FX3U
+## I/O and Mitsubishi FX3U mapping
 
-| Tín hiệu | Loại | FX3U | Ý nghĩa |
+| Signal | Type | FX3U | Description |
 | --- | --- | --- | --- |
-| `DemandRun` | BOOL vào | `X000` | Yêu cầu chạy từ mức/áp |
-| `HighDemand` | BOOL vào | `X001` | Nhu cầu cao, cho phép chạy cả hai |
-| `StopOK` | BOOL vào | `X002` | TRUE khi mạch cho phép chạy khỏe |
-| `Fault1` | BOOL vào | `X003` | Lỗi ngoài của bơm P1, TRUE khi lỗi |
-| `Fault2` | BOOL vào | `X004` | Lỗi ngoài của bơm P2, TRUE khi lỗi |
-| `Running1` | BOOL vào | `X005` | Phản hồi thực chạy P1 từ khởi động từ/biến tần |
-| `Running2` | BOOL vào | `X006` | Phản hồi thực chạy P2 |
-| `Reset` | BOOL vào | `X007` | Cạnh lên xác nhận và xóa khóa lỗi đã hết nguyên nhân |
-| `Pref1` | BOOL vào | `X010` | Buộc chọn P1 làm duty khi chỉ tín hiệu này TRUE |
-| `Pref2` | BOOL vào | `X011` | Buộc chọn P2 làm duty khi chỉ tín hiệu này TRUE |
-| `Pump1Cmd` | BOOL ra | `Y000` | Lệnh chạy P1 |
-| `Pump2Cmd` | BOOL ra | `Y001` | Lệnh chạy P2 |
-| `Alarm1` | BOOL ra | `Y002` | Báo động tự giữ của P1 |
-| `Alarm2` | BOOL ra | `Y003` | Báo động tự giữ của P2 |
-| `AllPumpsFailed` | BOOL ra | `Y004` | Hai bơm đều bị khóa lỗi |
-| `PrefConflict` | BOOL ra | `Y005` | Cả `Pref1` và `Pref2` cùng TRUE |
+| `DemandRun` | BOOL input | `X000` | Run request from level/pressure controller |
+| `HighDemand` | BOOL input | `X001` | High demand, allows both pumps to run |
+| `StopOK` | BOOL input | `X002` | TRUE when the run-permissive circuit is healthy |
+| `Fault1` | BOOL input | `X003` | External P1 pump fault, TRUE when faulted |
+| `Fault2` | BOOL input | `X004` | External P2 pump fault, TRUE when faulted |
+| `Running1` | BOOL input | `X005` | Actual P1 running feedback from contactor/VFD |
+| `Running2` | BOOL input | `X006` | Actual P2 running feedback |
+| `Reset` | BOOL input | `X007` | Rising edge acknowledges and clears a fault lock after its cause is gone |
+| `Pref1` | BOOL input | `X010` | Force P1 as duty when only this signal is TRUE |
+| `Pref2` | BOOL input | `X011` | Force P2 as duty when only this signal is TRUE |
+| `Pump1Cmd` | BOOL output | `Y000` | P1 run command |
+| `Pump2Cmd` | BOOL output | `Y001` | P2 run command |
+| `Alarm1` | BOOL output | `Y002` | Latched P1 alarm |
+| `Alarm2` | BOOL output | `Y003` | Latched P2 alarm |
+| `AllPumpsFailed` | BOOL output | `Y004` | Both pumps are fault-locked |
+| `PrefConflict` | BOOL output | `Y005` | Both `Pref1` and `Pref2` are TRUE |
 
-Các bit nội bộ `M0`–`M19` được cấp phát đầy đủ trong `bindings.mitsubishi_fx3u`. Đặc biệt, `Lock1=M4`, `Lock2=M5`, `RequestActive=M9`, `ActiveDuty2=M10`, `NextDuty2=M11`, `Pump1NewStart=M14`, `Pump2NewStart=M15`. Timer `Feedback1Timer=T0`, `Feedback2Timer=T1`, `StaggerTimer=T2`. Địa chỉ X/Y viết theo cơ số tám, bit M theo cơ số mười. Không sử dụng vùng exporter dành riêng từ `M7000`/`D7000` trở lên.
+Internal bits `M0`–`M19` are fully allocated in `bindings.mitsubishi_fx3u`. In particular, `Lock1=M4`, `Lock2=M5`, `RequestActive=M9`, `ActiveDuty2=M10`, `NextDuty2=M11`, `Pump1NewStart=M14`, `Pump2NewStart=M15`. Timers are `Feedback1Timer=T0`, `Feedback2Timer=T1`, `StaggerTimer=T2`. X/Y addresses are written in octal, and M bits in decimal. Do not use the exporter-reserved area from `M7000`/`D7000` onward.
 
-## Diễn biến theo scan
+## Scan sequence
 
-1. Ở cold start, mọi latch và timer bằng FALSE hoặc 0. Nếu `Pref1=Pref2=FALSE`, cạnh lên `DemandRun` hợp lệ đầu tiên chọn P1. Cạnh hợp lệ kế tiếp chọn P2, sau đó P1, v.v. Hai chế độ Pref chỉ chọn bơm đầu chu kỳ và không làm tăng lượt luân phiên Auto.
-2. Một chu kỳ chỉ được chấp nhận khi `StopOK=TRUE` và không xung đột Pref. `DemandRun=FALSE`, `StopOK=FALSE` hoặc đồng thời `Pref1=Pref2=TRUE` sẽ hủy phiên. Sau khi hết điều kiện chặn, cần hạ rồi nâng `DemandRun` để xin phiên mới. Việc nhả Stop không tự khởi động.
-3. `Fault1/Fault2` hoặc hết 3 giây cấp lệnh mà chưa nhận `Running1/Running2` sẽ chốt `Lock1/Lock2` và `Alarm1/Alarm2` ngay scan phát hiện. Bơm bị khóa mất lệnh ngay. Nếu còn bơm khỏe, `ActiveDuty2` chuyển sang bơm đó trong chính scan này và giữ lựa chọn dự phòng cho hết chu kỳ. `AllPumpsFailed` lên TRUE khi cả hai bị khóa.
-4. Chỉ **cạnh lên mới** của `Reset` mới xóa khóa lỗi tương ứng, và chỉ khi `FaultN=FALSE` cùng timer giám sát đã hết báo lỗi. Giữ Reset liên tục trong lúc Fault xuất hiện rồi mất sẽ không xóa lỗi. Sau Reset, bơm được phép tham gia lại theo nhu cầu hiện tại. Trong `HighDemand`, bơm vừa được mở khóa có thể được gọi sau khi hết khóa thời gian 5 giây.
-5. Khi `HighDemand=TRUE`, bơm duty khỏe được đề nghị khởi động trước. Bơm thứ hai chỉ được khởi động khi bộ khóa khởi động chung đã đủ 5 giây kể từ cạnh lệnh trước. Giảm `HighDemand` sẽ tắt ngay bơm bổ sung. Nếu bơm duty lỗi trong cửa sổ này, quyền duty chuyển ngay nhưng **lệnh khởi động bơm standby đợi hết cửa sổ 5 giây** để tránh hai đợt dòng khởi động gần nhau.
+1. At cold start, all latches and timers are FALSE or 0. If `Pref1=Pref2=FALSE`, the first valid rising edge of `DemandRun` selects P1. The next valid edge selects P2, then P1, and so on. The Pref modes select only the pump at the start of a cycle and do not increment the Auto alternation count.
+2. A cycle is accepted only when `StopOK=TRUE` and there is no Pref conflict. `DemandRun=FALSE`, `StopOK=FALSE`, or `Pref1=Pref2=TRUE` simultaneously cancels the session. After the blocking condition clears, `DemandRun` must go low and then high to request a new session. Releasing Stop does not start the pumps automatically.
+3. `Fault1/Fault2` or expiration of 3 seconds after issuing a command without receiving `Running1/Running2` latches `Lock1/Lock2` and `Alarm1/Alarm2` in the detection scan. The affected pump immediately loses its command. If the other pump is healthy, `ActiveDuty2` switches to that pump in the same scan and keeps the standby selection for the rest of the cycle. `AllPumpsFailed` becomes TRUE when both pumps are locked out.
+4. Only a **new rising edge** of `Reset` clears the corresponding fault lock, and only when `FaultN=FALSE` and the monitoring timer has cleared the fault indication. Holding Reset continuously while a Fault appears and then clears will not clear the fault. After Reset, the pump is allowed to rejoin according to current demand. In `HighDemand`, a newly unlocked pump may be called after the 5-second lockout interval expires.
+5. When `HighDemand=TRUE`, the healthy duty pump is requested to start first. The second pump can start only after the common start lockout timer reaches 5 seconds from the previous command edge. Lowering `HighDemand` immediately turns off the additional pump. If the duty pump faults during this window, duty authority transfers immediately, but **the standby pump start command waits until the 5-second window expires** to avoid two closely spaced starting-current surges.
 
-### Thời gian và giả định mô phỏng
+### Timing and simulation assumptions
 
-| Tham số | Giá trị | Ghi chú |
+| Parameter | Value | Notes |
 | --- | --- | --- |
-| Chu kỳ mô phỏng | 100 ms | Một ảnh input mỗi scan; rung thực thi từ trên xuống |
-| `FeedbackTimeout` P1/P2 | 3.000 ms | Hai TON độc lập, bắt đầu khi lệnh ON mà Running tương ứng FALSE |
-| `StartStagger` | 5.000 ms | TON chung giữ sau **mỗi** cạnh lên lệnh P1/P2 |
-| Scan xóa TON | 1 scan sau `Q=TRUE` | Đưa `IN` về FALSE để bộ đếm chắc chắn được reset trước lần chốt kế; vì vậy thời gian thực tế có thể dài hơn 5 giây một vài scan |
-| Miền giá trị | BOOL `FALSE`/`TRUE` | Mẫu không có tín hiệu analog hoặc tham số số học từ cảm biến |
+| Simulation cycle | 100 ms | One input image per scan; rungs execute from top to bottom |
+| `FeedbackTimeout` P1/P2 | 3.000 ms | Two independent TON timers, started when the command is ON and the corresponding Running signal is FALSE |
+| `StartStagger` | 5.000 ms | Shared TON holds after **each** rising edge of the P1/P2 commands |
+| TON reset scan | 1 scan after `Q=TRUE` | Set `IN` to FALSE to ensure the counter is reset before the next latch; actual time may therefore exceed 5 seconds by a few scans |
+| Value domain | BOOL `FALSE`/`TRUE` | The template has no analog signals or numeric parameters from sensors |
 
-Phản hồi `RunningN` là tín hiệu do phần cứng/sa bàn đưa vào; mô phỏng có thể cấp trước để đại diện cho adapter phản hồi ổn định. Thời gian thực trên PLC phụ thuộc chu kỳ scan và độ trễ I/O. Ví dụ này không tự suy ra tình trạng cơ khí từ phản hồi ngoài.
+The `RunningN` feedback signal is supplied by the hardware/training rig; the simulation may supply it in advance to represent a stable feedback adapter. Actual timing on the PLC depends on the scan cycle and I/O latency. This example does not infer mechanical status from external feedback.
 
-## Bất biến an toàn
+## Safety invariants
 
-- `Lock1` loại trừ `Pump1Cmd`, `Lock2` loại trừ `Pump2Cmd`, kể cả khi `HighDemand=TRUE`.
-- `StopOK=FALSE` luôn cho `Pump1Cmd=Pump2Cmd=FALSE`; việc đổi ưu tiên và lỗi không vượt quyền dừng.
-- `HighDemand=FALSE` thì không bao giờ có hai lệnh chạy đồng thời.
-- Hai cạnh lệnh mới không xuất hiện trong cùng scan. Mọi cạnh mới đi qua `StartReady`; `StaggerHold` được chốt sau cạnh mới và timer 5 giây giữ các cạnh tiếp theo. Bit `StaggerGap` dành một scan để reset timer.
-- `Alarm1/Alarm2` bám vào khóa lỗi, và `AllPumpsFailed=Lock1 AND Lock2`.
-- Khi hai Pref cùng TRUE, cả hai lệnh chạy bị chặn.
+- `Lock1` inhibits `Pump1Cmd`, `Lock2` inhibits `Pump2Cmd`, even when `HighDemand=TRUE`.
+- `StopOK=FALSE` always results in `Pump1Cmd=Pump2Cmd=FALSE`; priority changes and faults cannot override the stop.
+- When `HighDemand=FALSE`, two run commands are never active simultaneously.
+- Two new command edges never occur in the same scan. Every new edge passes through `StartReady`; `StaggerHold` is latched after the new edge and the 5-second timer holds off subsequent edges. The `StaggerGap` bit reserves one scan to reset the timer.
+- `Alarm1/Alarm2` follow the fault lockouts, and `AllPumpsFailed=Lock1 AND Lock2`.
+- When both Pref signals are TRUE, both run commands are inhibited.
 
-## Giới hạn triển khai
+## Implementation limitations
 
-Mẫu có một task tuần hoàn, trạng thái cold start không lưu, không hỗ trợ phục hồi phiên chạy sau mất điện. Chưa hiện thực điều khiển PID mức/áp, xác nhận tiếp điểm contactor dính, đo dòng khởi động hoặc cơ cấu dự phòng khi cả hai bơm lỗi. Các chức năng E-Stop, bảo vệ quá tải, chống chạy khô và khóa liên động công suất phải bố trí bằng mạch an toàn/phần cứng độc lập và truyền lỗi phù hợp vào `FaultN`/`StopOK`. Ánh xạ tới đầu I/O vật lý phải kiểm tra lại theo CPU/module thực tế.
+The template has one cyclic task, does not retain cold-start state, and does not support resuming a run after power loss. Level/pressure PID control, welded contactor contact detection, starting current measurement, and fallback mechanisms for failure of both pumps are not implemented. E-Stop, overload protection, dry-run protection, and power interlocking must be implemented using independent safety circuits/hardware, with appropriate fault signals passed to `FaultN`/`StopOK`. Mapping to physical I/O terminals must be checked against the actual CPU/module.
 
-**Mức kiểm chứng:** `software_checked`, đã thực hiện mô phỏng và đối chiếu các định dạng xuất qua công cụ kho. Chưa import/build trên IDE Mitsubishi, Siemens hay CODESYS và chưa chạy PLC thật.
+**Verification level:** `software_checked`, simulation and cross-checking of export formats have been performed using repository tools. Import/build in Mitsubishi, Siemens, or CODESYS IDEs and testing on a physical PLC have yet to be performed.
 
-## Lệnh tạo và kiểm chứng
+## Generation and verification commands
 
-Chạy từ gốc repo bằng PowerShell, thiết lập UTF-8 và tránh phát sinh bytecode bên ngoài thư mục được phép:
+Run from the repository root using PowerShell, configure UTF-8, and avoid generating bytecode outside the permitted directory:
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -75,4 +75,4 @@ python tools/evaluate_templates.py --group G08_system --only pump_duty_standby -
 python tools/mutate_templates.py --group G08_system --only pump_duty_standby --targets '^(Pump1Cmd|Pump2Cmd|Alarm1|Alarm2|AllPumpsFailed|Desired1|Desired2|StartReady|Pump1NewStart|Pump2NewStart|PrefConflict|DemandRise|NewCycle|AutoNewCycle|NextDuty2)$'
 ```
 
-Đối chiếu hiện thực từng hãng và tài liệu có số trang tại `vendor_system.md`.
+Refer to `vendor_system.md` for vendor-specific implementations and documentation with page references.

@@ -6,7 +6,7 @@
     "startup": "cold_nonretentive"
   },
   "id": "jog_run",
-  "title": "Chạy nhấp (jog) và chạy liên tục",
+  "title": "Jog (jog) operation and continuous run",
   "variables": [
     {
       "name": "JogPB",
@@ -64,7 +64,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Chạy liên tục tự giữ; nhấn JogPB huỷ tự giữ.",
+      "comment": "Continuous run is seal-in. Pressing JogPB cancels the seal-in.",
       "action": {
         "kind": "coil",
         "target": "RunLatch",
@@ -108,7 +108,7 @@
     },
     {
       "id": "r2",
-      "comment": "Động cơ chạy khi tự giữ hoặc khi đang giữ JogPB.",
+      "comment": "The motor runs while the seal-in is active or while JogPB is held.",
       "action": {
         "kind": "coil",
         "target": "KM",
@@ -154,10 +154,10 @@
     }
   ],
   "assumptions": [
-    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
-    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
-    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
-    "Nhấn JogPB khi đang chạy liên tục sẽ huỷ tự giữ: động cơ chạy theo nút jog rồi dừng khi nhả.",
-    "Trong PLC không có hiện tượng \"đua tiếp điểm\" của mạch relay jog cổ điển vì tự giữ được tính lại mỗi scan."
+    "StopOK and OverloadOK are TRUE when the circuit is healthy (the NC Stop button is not pressed and the thermal overload relay has not tripped). A broken wire is read as FALSE, so the machine stops.",
+    "The emergency stop (E-Stop) circuit must be hardwired / implemented with an external safety relay. This sample does not replace a PLC safety function.",
+    "FX3U addresses are examples only. X/Y are octal. Check the actual I/O module before use.",
+    "Pressing JogPB during continuous run cancels the seal-in. The motor then runs while the jog button is held and stops when it is released.",
+    "The PLC does not exhibit the classic relay-jog \"contact race\" because the seal-in state is recalculated on every scan."
   ]
 }

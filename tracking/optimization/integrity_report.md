@@ -1,6 +1,6 @@
 # PLC_LIBRARY integrity report
 
-- Generated UTC: 2026-12-10T01:17:47.623652+00:00
+- Generated UTC: 2026-12-11T14:45:34.386341+00:00
 - Checks: duplicates, instruction_schema, memory_maps, source_trace, sync, templates, verification
 - Findings: 3 (errors 0, warnings 3)
 
@@ -21,6 +21,6 @@
 
 ### MEMORY_OVERLAP_REVIEW (3)
 
-- [warning] 20_structured/memory_maps/panasonic_fp0r_devices.json - Special internal relay [14400,14623] và Always ON/OFF and scan pulse [14416,14418] cùng area/model
-- [warning] 20_structured/memory_maps/panasonic_fp0r_devices.json - Special data register [90000,90439] và Self-diagnostic error code [90000,90000] cùng area/model
-- [warning] 20_structured/memory_maps/panasonic_fp0r_devices.json - Special data register [90000,90439] và Scan time [90022,90024] cùng area/model
+- [warning] 20_structured/memory_maps/panasonic_fp0r_devices.json - Special internal relay [14400,14623] and Always ON/OFF and scan pulse [14416,14418] in the same area/model
+- [warning] 20_structured/memory_maps/panasonic_fp0r_devices.json - Special data register [90000,90439] and Self-diagnostic error code [90000,90000] in the same area/model
+- [warning] 20_structured/memory_maps/panasonic_fp0r_devices.json - Special data register [90000,90439] and Scan time [90022,90024] in the same area/model

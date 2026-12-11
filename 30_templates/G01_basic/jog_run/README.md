@@ -1,66 +1,66 @@
-# Chạy nhấp (jog) và chạy liên tục
+# Jog and continuous run
 
-`jog_run` · GĐ 6.1 nhóm cơ bản · profile `core_scan_v1` · trạng thái `software_checked`
+`jog_run` ? phase 6.1 basic group ? profile `core_scan_v1` ? status `software_checked`
 
-## Dùng cho
-Chỉnh vị trí băng tải, máy cắt, máy cuốn: cần chạy nhấp khi căn chỉnh và chạy liên tục khi sản xuất.
+## Use cases
+Positioning conveyors, cutters and winders: jog is required for setup and continuous run for production.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U | Ghi chú |
+| Variable | Type | Role | FX3U | Notes |
 |---|---|---|---|---|
 | JogPB | BOOL | Input | X000 |  |
 | StartPB | BOOL | Input | X001 |  |
-| StopOK | BOOL | Input | X002 | TRUE khi nút Stop (NC) không bị nhấn |
-| OverloadOK | BOOL | Input | X003 | TRUE khi rơ-le nhiệt chưa tác động |
+| StopOK | BOOL | Input | X002 | TRUE when the Stop (NC) pushbutton is not pressed |
+| OverloadOK | BOOL | Input | X003 | TRUE when the thermal overload relay has not tripped |
 | KM | BOOL | Output | Y000 |  |
-| RunLatch | BOOL | Nội bộ | M0 |  |
+| RunLatch | BOOL | Internal | M0 |  |
 
-## Hoạt động
-- Giữ JogPB: động cơ chạy, nhả thì dừng. Jog không tự giữ.
-- Nhấn StartPB: RunLatch tự giữ và động cơ chạy liên tục.
-- Nhấn JogPB khi đang chạy liên tục sẽ huỷ tự giữ: động cơ chạy theo nút jog rồi dừng khi nhả.
-- StopOK/OverloadOK ưu tiên cả jog lẫn chạy liên tục.
+## Operation
+- Hold JogPB: the motor runs and stops on release. Jog does not latch.
+- Press StartPB: RunLatch seals in and the motor runs continuously.
+- Pressing JogPB during continuous run cancels the seal-in: the motor follows the jog pushbutton and stops on release.
+- StopOK/OverloadOK take priority over both jog and continuous run.
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Ghi chú |
+| Rung | Action | Condition / input | Notes |
 |---|---|---|---|
-| r1 | OUT RunLatch | `(StopOK AND OverloadOK AND NOT JogPB AND (StartPB OR RunLatch))` | Chạy liên tục tự giữ; nhấn JogPB huỷ tự giữ. |
-| r2 | OUT KM | `(StopOK AND OverloadOK AND (RunLatch OR JogPB))` | Động cơ chạy khi tự giữ hoặc khi đang giữ JogPB. |
+| r1 | OUT RunLatch | `(StopOK AND OverloadOK AND NOT JogPB AND (StartPB OR RunLatch))` | Continuous run seal-in; pressing JogPB cancels seal-in. |
+| r2 | OUT KM | `(StopOK AND OverloadOK AND (RunLatch OR JogPB))` | The motor runs when latched or while JogPB is held. |
 
-## Đấu nối và an toàn
-- Nếu jog để căn chỉnh máy có vùng nguy hiểm, cân nhắc thêm công tắc chọn chế độ có khoá và tốc độ jog thấp (biến tần). Phần này ngoài phạm vi mẫu.
+## Wiring and safety
+- If jogging to set up machinery with hazardous areas, consider adding a keyed mode selector and low jog speed (VFD). This is outside the template scope.
 
-## Giả định
-- StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.
-- Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.
-- Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.
-- Nhấn JogPB khi đang chạy liên tục sẽ huỷ tự giữ: động cơ chạy theo nút jog rồi dừng khi nhả.
-- Trong PLC không có hiện tượng "đua tiếp điểm" của mạch relay jog cổ điển vì tự giữ được tính lại mỗi scan.
+## Assumptions
+- StopOK and OverloadOK are TRUE when the circuit is healthy (NC Stop pushbutton not pressed, thermal overload relay not tripped). A broken wire reads FALSE, so the machine stops.
+- The emergency stop circuit (E-Stop) must be hardwired/use a safety relay outside the PLC; this template does not replace the safety function.
+- FX3U addresses are examples only; X/Y are octal. Check the actual I/O modules before use.
+- Pressing JogPB during continuous run cancels the seal-in: the motor follows the jog pushbutton and stops on release.
+- The PLC has no "contact race" of conventional relay jog circuits because seal-in is recalculated every scan.
 
 ## File
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| program.ladder.json | Nguồn chuẩn (Ladder-IR 1.0). Chỉ sửa file này rồi export lại. |
+| program.ladder.json | Canonical source (Ladder-IR 1.0). Edit only this file, then re-export. |
 | program.st | ST, profile CODESYS Standard |
-| program.fx3u.il | Mnemonic FX3U (LD/AND/OUT…) để nhập vào GX Works |
+| program.fx3u.il | FX3U mnemonics (LD/AND/OUT?) for entry in GX Works |
 | program.plcopen.xml | PLCopen XML LD (TC6 2.01) cho CODESYS |
-| siemens_lad.md | Mô tả network LAD để dựng trong TIA Portal |
-| testcases.json | Kịch bản scan và bất biến |
+| siemens_lad.md | LAD network description for implementation in TIA Portal |
+| testcases.json | Scan scenarios and invariants |
 
-Sinh lại sau khi sửa: `python tools/ladder_ir.py export 30_templates/G01_basic/jog_run/program.ladder.json --out 30_templates/G01_basic/jog_run`
+Regenerate after editing: `python tools/ladder_ir.py export 30_templates/G01_basic/jog_run/program.ladder.json --out 30_templates/G01_basic/jog_run`
 
-## Kiểm thử
+## Testing
 
-3 kịch bản; bất biến kiểm tra mọi scan: `NOT (KM AND NOT StopOK)`, `NOT (RunLatch AND JogPB)`.
-- jog chỉ chạy khi giữ nút
-- chạy liên tục và jog huỷ tự giữ
-- stop thắng jog
+3 scenarios; invariants checked every scan: `NOT (KM AND NOT StopOK)`, `NOT (RunLatch AND JogPB)`.
+- jog runs only while the pushbutton is held
+- continuous run and jog cancels seal-in
+- stop overrides jog
 
-Chạy: `python tools/evaluate_templates.py --group G01_basic` (mô hình ST và IL phải cho cùng kết quả từng scan).
-Chưa nhập/biên dịch trong GX Works, CODESYS, TIA Portal và chưa chạy trên PLC thật.
+Run: `python tools/evaluate_templates.py --group G01_basic` (ST and IL models must produce the same results every scan).
+Not yet imported/compiled in GX Works, CODESYS, TIA Portal or run on actual PLCs.
 
-## Nguồn
+## Sources
 - 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), tr.185–193

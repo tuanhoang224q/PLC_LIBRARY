@@ -1,80 +1,80 @@
-# Khởi động sao-tam giác có khoảng hở chuyển mạch
+# Star-delta starting with an open-transition gap
 
-`star_delta` · GĐ 6.1 nhóm cơ bản · profile `core_scan_v1` · trạng thái `software_checked`
+`star_delta` · phase 6.1 basic group · profile `core_scan_v1` · status `software_checked`
 
-## Dùng cho
-Giảm dòng khởi động động cơ không đồng bộ ba pha công suất vừa (động cơ đấu tam giác khi chạy).
+## Use cases
+Reduce the starting current of medium-power three-phase induction motors (motors connected in delta during operation).
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U | Ghi chú |
+| Variable | Type | Role | FX3U | Notes |
 |---|---|---|---|---|
 | StartPB | BOOL | Input | X000 |  |
-| StopOK | BOOL | Input | X001 | TRUE khi nút Stop (NC) không bị nhấn |
-| OverloadOK | BOOL | Input | X002 | TRUE khi rơ-le nhiệt chưa tác động |
+| StopOK | BOOL | Input | X001 | TRUE when the Stop (NC) button is not pressed |
+| OverloadOK | BOOL | Input | X002 | TRUE when the thermal overload relay has not tripped |
 | KM_Main | BOOL | Output | Y000 |  |
 | KM_Star | BOOL | Output | Y001 |  |
 | KM_Delta | BOOL | Output | Y002 |  |
-| Run | BOOL | Nội bộ | M0 |  |
+| Run | BOOL | Internal | M0 |  |
 | StarTimer | TON | Timer | T0 |  |
 | GapTimer | TON | Timer | T1 |  |
 
-## Hoạt động
-- StartPB tạo lệnh Run (tự giữ). KM_Main và KM_Star hút, động cơ chạy sao.
-- Sau StarTimer 5 s, KM_Star nhả. GapTimer tạo khoảng hở 200 ms rồi KM_Delta hút.
-- Khoá chéo trong chương trình: KM_Star chỉ hút khi KM_Delta nhả và ngược lại. Mỗi lần dừng rồi chạy lại đều bắt đầu từ sao.
+## Operation
+- StartPB generates the Run command (seal-in). KM_Main and KM_Star energize, and the motor runs in star.
+- After StarTimer 5 s, KM_Star de-energizes. GapTimer provides a 200 ms gap before KM_Delta energizes.
+- Program interlock: KM_Star energizes only when KM_Delta is de-energized, and vice versa. Each restart after a stop begins in star.
 
 ## Rung (Ladder-IR)
 
-| Rung | Hành động | Điều kiện / đầu vào | Ghi chú |
+| Rung | Action | Condition / input | Notes |
 |---|---|---|---|
-| r1 | OUT Run | `(StopOK AND OverloadOK AND (StartPB OR Run))` | Lệnh chạy tự giữ; StopOK/OverloadOK ưu tiên. |
-| r2 | TON StarTimer 5000 ms | `Run` | Thời gian chạy sao 5 s. |
-| r3 | TON GapTimer 200 ms | `StarTimer.Q` | Khoảng hở 200 ms sau khi nhả sao, trước khi đóng tam giác. |
-| r4 | OUT KM_Star | `(Run AND NOT StarTimer.Q AND NOT KM_Delta)` | Sao: chỉ khi chưa hết thời gian sao và tam giác đang nhả. |
-| r5 | OUT KM_Delta | `(Run AND GapTimer.Q AND NOT KM_Star)` | Tam giác: sau khoảng hở và khi sao đã nhả (KM_Star đã cập nhật ở r4). |
-| r6 | OUT KM_Main | `Run` | Contactor nguồn đóng suốt thời gian chạy. |
+| r1 | OUT Run | `(StopOK AND OverloadOK AND (StartPB OR Run))` | Sealed-in run command; StopOK/OverloadOK take priority. |
+| r2 | TON StarTimer 5000 ms | `Run` | Star running time of 5 s. |
+| r3 | TON GapTimer 200 ms | `StarTimer.Q` | 200 ms gap after star disengages, before delta engages. |
+| r4 | OUT KM_Star | `(Run AND NOT StarTimer.Q AND NOT KM_Delta)` | Star: only while the star time has not elapsed and delta is disengaged. |
+| r5 | OUT KM_Delta | `(Run AND GapTimer.Q AND NOT KM_Star)` | Delta: after the gap and when star has disengaged (KM_Star has been updated in r4). |
+| r6 | OUT KM_Main | `Run` | Main contactor remains closed throughout operation. |
 
-## Đấu nối và an toàn
-- BẮT BUỘC khoá chéo cứng giữa KM_Star và KM_Delta (tiếp điểm phụ NC chéo).
-- Đây là chuyển mạch hở (open transition): trong khoảng hở động cơ mất nguồn và có thể có xung dòng khi đóng tam giác. Chỉnh thời gian sao theo tốc độ thực tế.
-- Khoảng hở 200 ms là bội số 100 ms nhỏ nhất hợp lý của T0–T191. Muốn 50–100 ms thì phải dùng timer 10 ms, nằm ngoài profile core_scan_v1.
+## Wiring and safety
+- A hardwired interlock between KM_Star and KM_Delta is MANDATORY (cross-wired NC auxiliary contacts).
+- This is an open transition (open transition): during the gap the motor loses power and a current surge may occur when delta engages. Adjust the star time according to the actual speed.
+- The 200 ms gap is the smallest reasonable multiple of 100 ms for T0–T191. For 50–100 ms, a 10 ms timer is required, outside the core_scan_v1 profile.
 
-## Giả định
-- StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.
-- Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.
-- Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.
-- Thiết kế nội bộ: kho chưa có tài liệu mạch sao-tam giác; chỉ trích nguồn cho timer/tiếp điểm và yêu cầu khoá chéo cứng.
-- BẮT BUỘC khoá chéo cứng giữa KM_Star và KM_Delta (tiếp điểm phụ NC chéo), giống mạch đảo chiều.
-- Khoảng hở 200 ms là bội số 100 ms nhỏ nhất hợp lý của T0–T191; nếu cần 50–100 ms phải dùng timer 10 ms (ngoài profile core_scan_v1).
-- Thời gian sao 5 s là ví dụ; chỉnh theo tải. Mẫu chuyển mạch hở (open transition), không có giám sát dòng/tốc độ.
+## Assumptions
+- StopOK and OverloadOK are TRUE when the circuit is healthy (the NC Stop button is not pressed and the thermal overload relay has not tripped). A broken wire reads as FALSE, causing the machine to stop.
+- The emergency stop (E-Stop) circuit must be hardwired or use a safety relay external to the PLC; this template does not replace safety functions.
+- FX3U addresses are examples only; X/Y are octal. Check the actual I/O module before use.
+- Internal design: the library has no star-delta circuit documentation yet; sources are cited only for timers/contacts and the hardwired interlock requirement.
+- A hardwired interlock between KM_Star and KM_Delta is MANDATORY (cross-wired NC auxiliary contacts), as in the reversing circuit.
+- The 200 ms gap is the smallest reasonable multiple of 100 ms for T0–T191; if 50–100 ms is required, use a 10 ms timer (outside the core_scan_v1 profile).
+- The 5 s star time is an example; adjust to suit the load. The template uses open switching (open transition), with no current/speed monitoring.
 
 ## File
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| program.ladder.json | Nguồn chuẩn (Ladder-IR 1.0). Chỉ sửa file này rồi export lại. |
+| program.ladder.json | Canonical source (Ladder-IR 1.0). Edit this file only, then export again. |
 | program.st | ST, profile CODESYS Standard |
-| program.fx3u.il | Mnemonic FX3U (LD/AND/OUT…) để nhập vào GX Works |
+| program.fx3u.il | Mnemonic FX3U (LD/AND/OUT…) for entry into GX Works |
 | program.plcopen.xml | PLCopen XML LD (TC6 2.01) cho CODESYS |
-| siemens_lad.md | Mô tả network LAD để dựng trong TIA Portal |
-| testcases.json | Kịch bản scan và bất biến |
+| siemens_lad.md | LAD network description for implementation in TIA Portal |
+| testcases.json | Scan scenarios and invariants |
 
-Sinh lại sau khi sửa: `python tools/ladder_ir.py export 30_templates/G01_basic/star_delta/program.ladder.json --out 30_templates/G01_basic/star_delta`
+Regenerate after editing: `python tools/ladder_ir.py export 30_templates/G01_basic/star_delta/program.ladder.json --out 30_templates/G01_basic/star_delta`
 
-## Kiểm thử
+## Testing
 
-3 kịch bản; bất biến kiểm tra mọi scan: `NOT (KM_Star AND KM_Delta)`, `NOT (KM_Star AND NOT KM_Main)`, `NOT (KM_Delta AND NOT KM_Main)`.
-- trình tự sao → hở → tam giác
-- dừng giữa chừng rồi khởi động lại bắt đầu từ sao
-- quá tải trong pha sao
+3 scenarios; invariants checked every scan: `NOT (KM_Star AND KM_Delta)`, `NOT (KM_Star AND NOT KM_Main)`, `NOT (KM_Delta AND NOT KM_Main)`.
+- star → open → delta sequence
+- stop midway and restart from star
+- overload during the star phase
 
-Chạy: `python tools/evaluate_templates.py --group G01_basic` (mô hình ST và IL phải cho cùng kết quả từng scan).
-Chưa nhập/biên dịch trong GX Works, CODESYS, TIA Portal và chưa chạy trên PLC thật.
+Run: `python tools/evaluate_templates.py --group G01_basic` (the ST and IL models must produce identical results for each scan).
+Not yet entered/compiled in GX Works, CODESYS, or TIA Portal, or run on a physical PLC.
 
-> Thiết kế nội bộ: kho chưa có tài liệu mạch sao-tam giác. Nguồn trích chỉ cho timer, tiếp điểm và yêu cầu khoá chéo. Kiểm thử đột biến: bỏ tiếp điểm KM_Star ở rung tam giác không làm test fail, vì GapTimer chỉ chạy sau khi sao đã nhả. Khoá chéo vẫn được giữ làm lớp bảo vệ thứ hai.
+> Internal design: the repository does not yet contain documentation for star-delta circuits. The cited sources cover only the timer, contacts, and cross-interlock requirements. Mutation testing: removing the KM_Star contact from the delta rung does not cause the test to fail, because GapTimer runs only after the star contactor has released. The cross-interlock is retained as a second layer of protection.
 
-## Nguồn
+## Sources
 - 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), tr.185–193
 - 42ccf0ec3a21 FX3 Programming Manual (Basic & Applied), tr.96–101
 - 16bc81d5945a FX3G User's Manual Hardware, tr.187

@@ -1,27 +1,27 @@
-# Siemens LAD mapping — Bôi trơn định kỳ 60 s chờ / 5 s bơm
+# Siemens LAD mapping — Interval lubrication, 60 s wait / 5 s pump
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-TON instance IntervalTimer: IN=(MachineRun AND PressureOK AND NOT CycleDone); PT=T#60000ms. Đọc Q ở network sau.
+TON instance IntervalTimer: IN=(MachineRun AND PressureOK AND NOT CycleDone); PT=T#60000ms. Read Q in a subsequent network.
 
 ## r2
 
-TON instance PumpTimer: IN=IntervalTimer.Q; PT=T#5000ms. Đọc Q ở network sau.
+TON instance PumpTimer: IN=IntervalTimer.Q; PT=T#5000ms. Read Q in a subsequent network.
 
 ## r3
 
-Điều kiện PumpTimer.Q → coil normal CycleDone.
+Condition PumpTimer.Q → coil normal CycleDone.
 
 ## r4
 
-Điều kiện (PressureOK AND ((MachineRun AND IntervalTimer.Q) OR (NOT MachineRun AND LubeTestPB))) → coil normal LubePump.
+Condition (PressureOK AND ((MachineRun AND IntervalTimer.Q) OR (NOT MachineRun AND LubeTestPB))) → coil normal LubePump.

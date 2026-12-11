@@ -2,136 +2,136 @@
 
 
 
-Đây là mô tả network để dựng trong TIA Portal, không phải file import.
+Network instructions for manual implementation in TIA Portal, not an import file.
 
-Tạo tag BOOL theo bảng biến; chọn địa chỉ I/Q thực tế của CPU. Không dùng trực tiếp địa chỉ X/Y của Mitsubishi.
+Create BOOL tags from the variable table; select actual CPU I/Q addresses. Do not use Mitsubishi X/Y addresses directly.
 
-Mỗi TON/CTU dùng instance riêng; gọi mỗi scan. Khởi tạo không lưu.
+Use a separate instance for each TON/CTU; call every scan. Nonretentive initialization.
 
 
 
 ## r1
 
-Điều kiện (PowerReq AND NOT PrevPower AND (Enable AND StopOK AND NOT Alarm) AND NOT AxError) → coil set PowerArmed.
+Condition (PowerReq AND NOT PrevPower AND (Enable AND StopOK AND NOT Alarm) AND NOT AxError) → coil set PowerArmed.
 
 ## r2
 
-Điều kiện (NOT PowerReq OR NOT Enable OR NOT StopOK OR AxError OR Alarm) → coil reset PowerArmed.
+Condition (NOT PowerReq OR NOT Enable OR NOT StopOK OR AxError OR Alarm) → coil reset PowerArmed.
 
 ## r3
 
-TON instance PowerWatch: IN=(PowerArmed AND PowerReq AND Enable AND StopOK AND NOT AxError AND NOT Alarm AND NOT AxPowered); PT=T#3000ms. Đọc Q ở network sau.
+TON instance PowerWatch: IN=(PowerArmed AND PowerReq AND Enable AND StopOK AND NOT AxError AND NOT Alarm AND NOT AxPowered); PT=T#3000ms. Read Q in a subsequent network.
 
 ## r4
 
-Điều kiện PowerWatch.Q → coil set PowerTimeout.
+Condition PowerWatch.Q → coil set PowerTimeout.
 
 ## r5
 
-Điều kiện (AxError OR PowerWatch.Q) → coil set Alarm.
+Condition (AxError OR PowerWatch.Q) → coil set Alarm.
 
 ## r6
 
-Điều kiện (PowerArmed AND PowerReq AND (Enable AND StopOK AND NOT Alarm) AND NOT AxError) → coil normal AxEnable.
+Condition (PowerArmed AND PowerReq AND (Enable AND StopOK AND NOT Alarm) AND NOT AxError) → coil normal AxEnable.
 
 ## r7
 
-Điều kiện (ResetReq AND NOT PrevReset AND Enable AND StopOK AND AxStandstill AND NOT AxBusy AND NOT ResetActive AND NOT ResetGap AND NOT AxMoveAbsExecIn AND NOT AxMoveRelExecIn AND NOT AxVelExecIn) → coil normal ResetStart.
+Condition (ResetReq AND NOT PrevReset AND Enable AND StopOK AND AxStandstill AND NOT AxBusy AND NOT ResetActive AND NOT ResetGap AND NOT AxMoveAbsExecIn AND NOT AxMoveRelExecIn AND NOT AxVelExecIn) → coil normal ResetStart.
 
 ## r8
 
-Điều kiện ResetStart → coil set ResetActive.
+Condition ResetStart → coil set ResetActive.
 
 ## r9
 
-TON instance ResetWatch: IN=(ResetActive AND NOT AxDone AND NOT AxAborted); PT=T#2000ms. Đọc Q ở network sau.
+TON instance ResetWatch: IN=(ResetActive AND NOT AxDone AND NOT AxAborted); PT=T#2000ms. Read Q in a subsequent network.
 
 ## r10
 
-Điều kiện (ResetActive AND (AxDone OR AxAborted OR ResetWatch.Q OR NOT StopOK OR NOT Enable)) → coil normal ResetComplete.
+Condition (ResetActive AND (AxDone OR AxAborted OR ResetWatch.Q OR NOT StopOK OR NOT Enable)) → coil normal ResetComplete.
 
 ## r11
 
-Điều kiện (ResetComplete AND (AxAborted OR ResetWatch.Q OR NOT AxDone OR AxError)) → coil normal ResetFailure.
+Condition (ResetComplete AND (AxAborted OR ResetWatch.Q OR NOT AxDone OR AxError)) → coil normal ResetFailure.
 
 ## r12
 
-EN = (ResetFailure AND (ResetFailCount < INT#32767)); ResetFailCount := LINT_TO_INT((INT_TO_LINT(ResetFailCount) + INT_TO_LINT(INT#1))). Dùng CMP cho compare, MOVE, ADD/SUB/MUL/DIV, LIMIT và CONVERT theo kiểu; REAL sang nguyên dùng TRUNC. EN FALSE giữ đích.
+EN = (ResetFailure AND (ResetFailCount < INT#32767)); ResetFailCount := LINT_TO_INT((INT_TO_LINT(ResetFailCount) + INT_TO_LINT(INT#1))). Use CMP for comparisons, MOVE, ADD/SUB/MUL/DIV, LIMIT and type-specific CONVERT; use TRUNC for REAL-to-integer conversion. FALSE EN preserves the destination.
 
 ## r13
 
-Điều kiện ResetFailure → coil set Alarm.
+Condition ResetFailure → coil set Alarm.
 
 ## r14
 
-Điều kiện (Ack AND NOT AxError AND AxStandstill AND NOT ResetActive AND NOT PowerReq) → coil reset Alarm.
+Condition (Ack AND NOT AxError AND AxStandstill AND NOT ResetActive AND NOT PowerReq) → coil reset Alarm.
 
 ## r15
 
-Điều kiện (Ack AND NOT AxError AND NOT PowerReq) → coil reset PowerTimeout.
+Condition (Ack AND NOT AxError AND NOT PowerReq) → coil reset PowerTimeout.
 
 ## r16
 
-Điều kiện ResetComplete → coil reset ResetActive.
+Condition ResetComplete → coil reset ResetActive.
 
 ## r17
 
-Điều kiện (NOT StopOK OR NOT Enable) → coil reset ResetActive.
+Condition (NOT StopOK OR NOT Enable) → coil reset ResetActive.
 
 ## r18
 
-Điều kiện (ResetActive AND NOT ResetComplete AND Enable AND StopOK) → coil normal AxResetExec.
+Condition (ResetActive AND NOT ResetComplete AND Enable AND StopOK) → coil normal AxResetExec.
 
 ## r19
 
-Điều kiện ResetComplete → coil set ResetGap.
+Condition ResetComplete → coil set ResetGap.
 
 ## r20
 
-Điều kiện (NOT ResetComplete AND NOT AxResetExec) → coil reset ResetGap.
+Condition (NOT ResetComplete AND NOT AxResetExec) → coil reset ResetGap.
 
 ## r21
 
-Điều kiện (AxPowered AND NOT AxError) → coil normal Ready.
+Condition (AxPowered AND NOT AxError) → coil normal Ready.
 
 ## r22
 
-Điều kiện PowerReq → coil normal PrevPower.
+Condition PowerReq → coil normal PrevPower.
 
 ## r23
 
-Điều kiện ResetReq → coil normal PrevReset.
+Condition ResetReq → coil normal PrevReset.
 
 ## r24
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxHomeExec.
+Condition (Enable AND NOT Enable) → coil normal AxHomeExec.
 
 ## r25
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxMoveAbsExec.
+Condition (Enable AND NOT Enable) → coil normal AxMoveAbsExec.
 
 ## r26
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxMoveRelExec.
+Condition (Enable AND NOT Enable) → coil normal AxMoveRelExec.
 
 ## r27
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxVelExec.
+Condition (Enable AND NOT Enable) → coil normal AxVelExec.
 
 ## r28
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxStopExec.
+Condition (Enable AND NOT Enable) → coil normal AxStopExec.
 
 ## r29
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxHaltExec.
+Condition (Enable AND NOT Enable) → coil normal AxHaltExec.
 
 ## r30
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxJogFwd.
+Condition (Enable AND NOT Enable) → coil normal AxJogFwd.
 
 ## r31
 
-Điều kiện (Enable AND NOT Enable) → coil normal AxJogRev.
+Condition (Enable AND NOT Enable) → coil normal AxJogRev.
 
-Khai báo tag INT/DINT/REAL đúng bảng biến; map module analog theo dải raw của mẫu. NORM_X/SCALE_X là cách chuẩn S7-1200: 2858fe1bb0a9, trang PDF 92, 268–269. Đây là mô tả network, chưa build trong TIA. Phép nguyên giữ phần thấp 16/32 bit; xử lý riêng MIN/-1 để khớp hợp đồng wrap.
+Declare INT/DINT/REAL tags according to the variable table; map the analog module to the template raw range. NORM_X/SCALE_X is the standard S7-1200 approach: 2858fe1bb0a9, PDF pages 92, 268–269. Network instructions have not been built in TIA. Integer operations retain the low 16/32 bits; handle MIN/-1 separately to match the wrap contract.

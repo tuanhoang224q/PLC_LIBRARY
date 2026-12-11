@@ -174,7 +174,7 @@
   "rungs": [
     {
       "id": "r1",
-      "comment": "Bắt đầu theo cạnh lệnh khi mọi bảo vệ khỏe.",
+      "comment": "Start on the command edge when all protections are healthy.",
       "action": {
         "kind": "coil",
         "target": "StartPermit",
@@ -218,7 +218,7 @@
     },
     {
       "id": "r2",
-      "comment": "Chặn chạy ngay khi mất liên lạc, fault, stop hoặc disable.",
+      "comment": "Inhibit operation immediately on communication loss, fault, stop or disable.",
       "action": {
         "kind": "coil",
         "target": "StartPermit",
@@ -257,7 +257,7 @@
     },
     {
       "id": "r3",
-      "comment": "Chốt chiều ngược khi start từ trạng thái dừng.",
+      "comment": "Latch reverse direction when starting from the stopped state.",
       "action": {
         "kind": "coil",
         "target": "LatchedRev",
@@ -291,7 +291,7 @@
     },
     {
       "id": "r4",
-      "comment": "Chốt chiều thuận khi start từ trạng thái dừng.",
+      "comment": "Latch forward direction when starting from the stopped state.",
       "action": {
         "kind": "coil",
         "target": "LatchedRev",
@@ -325,7 +325,7 @@
     },
     {
       "id": "r5",
-      "comment": "Ghi nhận mất liên lạc trong phiên vừa chạy.",
+      "comment": "Record communication loss during the current run session.",
       "action": {
         "kind": "coil",
         "target": "LossWatch",
@@ -349,7 +349,7 @@
     },
     {
       "id": "r6",
-      "comment": "Dừng quan sát khi liên lạc hồi phục.",
+      "comment": "Stop monitoring when communication is restored.",
       "action": {
         "kind": "coil",
         "target": "LossWatch",
@@ -363,7 +363,7 @@
     },
     {
       "id": "r7",
-      "comment": "Trễ báo động 1 s khi mất link trong lúc chạy.",
+      "comment": "Delay the alarm by 1 s when the link is lost during operation.",
       "action": {
         "kind": "ton",
         "instance": "LossTimer",
@@ -397,7 +397,7 @@
     },
     {
       "id": "r8",
-      "comment": "Chốt báo mất truyền thông sau trễ.",
+      "comment": "Latch the communication-loss alarm after the delay.",
       "action": {
         "kind": "coil",
         "target": "CommLoss",
@@ -411,7 +411,7 @@
     },
     {
       "id": "r9",
-      "comment": "Đã hồi phục liên lạc, xóa cờ sự kiện nhưng vẫn cần Start mới.",
+      "comment": "Communication restored, clear the event flag but still require a new Start.",
       "action": {
         "kind": "coil",
         "target": "CommLoss",
@@ -435,7 +435,7 @@
     },
     {
       "id": "r10",
-      "comment": "Báo động gắn với mất link đang bị chốt.",
+      "comment": "The alarm associated with link loss is latched.",
       "action": {
         "kind": "coil",
         "target": "CommAlarm",
@@ -449,7 +449,7 @@
     },
     {
       "id": "r11",
-      "comment": "Lệnh chạy cấp cho adapter.",
+      "comment": "Run command sent to the adapter.",
       "action": {
         "kind": "coil",
         "target": "DrvRun",
@@ -498,7 +498,7 @@
     },
     {
       "id": "r12",
-      "comment": "Hướng chỉ hiệu lực cùng lệnh chạy.",
+      "comment": "Direction is valid only together with the run command.",
       "action": {
         "kind": "coil",
         "target": "DrvRev",
@@ -522,7 +522,7 @@
     },
     {
       "id": "r13",
-      "comment": "Mẫu không tự phát reset lỗi biến tần.",
+      "comment": "The template does not automatically reset VFD faults.",
       "action": {
         "kind": "coil",
         "target": "FaultReset",
@@ -546,7 +546,7 @@
     },
     {
       "id": "r14",
-      "comment": "Kẹp FreqRef trong 0..FreqMax (0.01 Hz).",
+      "comment": "Clamp FreqRef to 0..FreqMax (0.01 Hz).",
       "action": {
         "kind": "limit",
         "mn": {
@@ -565,7 +565,7 @@
     },
     {
       "id": "r15",
-      "comment": "Mặc định FreqRef bằng 0 nếu Disable.",
+      "comment": "Default FreqRef to 0 when Disable is active.",
       "action": {
         "kind": "move",
         "src": {
@@ -582,7 +582,7 @@
     },
     {
       "id": "r16",
-      "comment": "Ghi nhớ run cho watchdog scan kế.",
+      "comment": "Store run state for the next watchdog scan.",
       "action": {
         "kind": "coil",
         "target": "WasRunning",
@@ -596,7 +596,7 @@
     },
     {
       "id": "r17",
-      "comment": "Ghi nhớ RunCmd để yêu cầu cạnh Start mới.",
+      "comment": "Store RunCmd to require a new Start edge.",
       "action": {
         "kind": "coil",
         "target": "PrevRunCmd",
@@ -657,8 +657,8 @@
     }
   ],
   "assumptions": [
-    "Sa bàn phần mềm, scan 100 ms, cold start không lưu.",
-    "Input driver cập nhật đầu scan, output chốt cuối scan.",
-    "Dừng và trạng thái lỗi ưu tiên mọi lệnh chạy."
+    "Software test bench, 100 ms scan, no retention on cold start.",
+    "Input driver updates at the start of the scan, outputs are latched at the end of the scan.",
+    "Stop and fault states take priority over all run commands."
   ]
 }
