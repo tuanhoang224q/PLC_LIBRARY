@@ -1,60 +1,60 @@
-# Siemens S7-1200 — Lệnh cơ bản, giai đoạn 5.4, gói 1
+# Siemens S7-1200 — Basic Instructions, Phase 5.4, Package 1
 
-Bộ 56 bản ghi dựa trên *SIMATIC S7-1200 Programmable Controller System Manual V4.6*, mã tài liệu `2858fe1bb0a9`, trang PDF vật lý 193–224. Phạm vi gồm các mục 8.1–8.5.8 đến hết LIMIT. LAD được ghi là LD và SCL được ghi là ST. Các ví dụ LD mô tả rung, còn ví dụ ST dùng cú pháp SCL với các tag minh họa.
+The 56-record set is based on *SIMATIC S7-1200 Programmable Controller System Manual V4.6*, document code `2858fe1bb0a9`, physical PDF pp.193–224. The scope covers sections 8.1–8.5.8 through LIMIT. LAD is represented as LD, and SCL as ST. LD examples describe rungs, while ST examples use SCL syntax with illustrative tags.
 
-| Nhóm | Trang PDF | Số bản ghi |
+| Group | PDF pages | Record count |
 |---|---:|---:|
 | Bit logic | 193–200 | 18 |
 | Timer | 201–208 | 12 |
 | Counter | 209–214 | 3 |
-| So sánh | 214–218 | 10 |
-| Toán học | 218–224 | 13 |
-| **Tổng** | **193–224** | **56** |
+| Comparison | 214–218 | 10 |
+| Mathematics | 218–224 | 13 |
+| **Total** | **193–224** | **56** |
 
-## Các mục bỏ qua
+## Omitted Items
 
-- Tiếp điểm thường mở và thường đóng (trang 193) có ký hiệu LAD đồ họa và tên mô tả, không có mnemonic của phần tử trong lớp văn bản. `NOT` ở trang 194 là phần tử đảo power flow riêng.
-- Cuộn thường và cuộn đảo (trang 195) được bỏ qua. Trang này minh họa hai cuộn LAD bằng ký hiệu đồ họa và trình bày các hộp FBD tương ứng với ký hiệu `=` và `/=`.
-- Mục 8.4.4 về Variant và mảng (trang 216–218) nằm ngoài phạm vi. Các lệnh thuộc mục này là `EQ_Type`, `NE_Type`, `EQ_ElemType`, `NE_ElemType`, `IS_NULL`, `NOT_NULL` và `IS_ARRAY`.
+- Normally open and normally closed contacts (p.193) have graphical LAD symbols and descriptive names, but no element mnemonic in the text layer. `NOT` on p.194 is a separate power-flow inversion element.
+- Normal and inverted coils (p.195) are omitted. The page illustrates two LAD coils graphically and shows the corresponding FBD boxes with the `=` and `/=` symbols.
+- Section 8.4.4 on Variant and arrays (pp.216–218) is outside the scope. Its instructions are `EQ_Type`, `NE_Type`, `EQ_ElemType`, `NE_ElemType`, `IS_NULL`, `NOT_NULL`, and `IS_ARRAY`.
 
-## Chi tiết riêng của S7-1200
+## S7-1200-Specific Details
 
-- Mỗi IEC timer cần dữ liệu instance kiểu `IEC_Timer` trong DB. Ví dụ SCL gọi qua instance DB. Có thể bố trí cấu trúc timer trong global DB hoặc multi-instance DB để cấu hình Retain. `TIME` lưu theo mili giây dưới dạng DInt. Timer xử lý PT âm thành 0.
-- TONR giữ thời gian đã đếm khi IN tắt và tiếp tục khi IN bật lại. Trên hộp TONR, R bằng 1 đưa thời gian đã đếm và Q về 0. Các cuộn TP, TON, TOF và TONR nằm cuối mạng LAD. Cuộn RT reset ELAPSED và cuộn PT nạp PRESET.
-- PV và CV của counter hỗ trợ `SInt`, `Int`, `DInt`, `USInt`, `UInt`, `UDInt`. Với CTD, bản ghi lấy điều kiện Q từ mô tả riêng ở bảng 8-26 (CV ≤ 0), vì bảng 8-24 gộp Q với QU theo điều kiện CV ≥ PV.
-- Với phép so sánh giá trị và phạm vi, chọn kiểu dữ liệu trên phần tử lệnh LAD/FBD. Các giá trị so sánh phải cùng kiểu theo bảng tương ứng. OK và NOT_OK kiểm tra Real hoặc LReal theo điều kiện hợp lệ nêu ở trang 216.
-- Bộ bản ghi đã đối chiếu nguồn, chưa biên dịch trong TIA Portal và chưa chạy trên PLC.
+- Each IEC timer requires `IEC_Timer` instance data in a DB. The SCL example calls it through an instance DB. The timer structure can be placed in a global DB or multi-instance DB to configure Retain. `TIME` is stored in milliseconds as DInt. The timer treats a negative PT as 0.
+- TONR retains the elapsed time when IN turns OFF and resumes when IN turns ON again. On the TONR box, R = 1 resets the elapsed time and Q to 0. The TP, TON, TOF, and TONR coils are placed at the end of the LAD network. The RT coil resets ELAPSED, and the PT coil loads PRESET.
+- Counter PV and CV support `SInt`, `Int`, `DInt`, `USInt`, `UInt`, and `UDInt`. For CTD, the record uses the Q condition from the separate description in Table 8-26 (CV ≤ 0), because Table 8-24 groups Q with QU under the CV ≥ PV condition.
+- For value and range comparisons, select the data type on the LAD/FBD instruction element. Compared values must have matching types according to the corresponding table. OK and NOT_OK check Real or LReal according to the validity conditions on p.216.
+- The records have been cross-checked against the source, but have not been compiled in TIA Portal or run on a PLC.
 
-## Gói 2 (S21)
+## Package 2 (S21)
 
-Bộ 46 bản ghi dựa trên cùng tài liệu `2858fe1bb0a9`, trong phạm vi trang PDF vật lý 227–302, mục 8.6–8.10. LAD được ghi là LD, SCL là ST và FBD là FBD. Ví dụ LD mô tả rung, ví dụ ST dùng cú pháp SCL. Bộ bản ghi đã đối chiếu nguồn, chưa biên dịch trong TIA Portal và chưa chạy trên PLC.
+The 46-record set is based on the same document `2858fe1bb0a9`, covering physical PDF pp.227–302, sections 8.6–8.10. LAD is represented as LD, SCL as ST, and FBD as FBD. LD examples describe rungs, and ST examples use SCL syntax. The records have been cross-checked against the source, but have not been compiled in TIA Portal or run on a PLC.
 
-| Nhóm | Trang PDF | Số bản ghi |
+| Group | PDF pages | Record count |
 |---|---:|---:|
-| Sao chép và điền dữ liệu (`data_transfer`) | 227–229, 235–236, 250–251 | 6 |
-| Chuyển đổi (`conversion`) | 261–262, 266–269 | 7 |
-| Điều khiển chương trình (`program_control`) | 273–277, 280–287 | 11 |
-| Câu lệnh SCL (`st_statement`) | 288–294 | 9 |
-| Logic từ và chọn giá trị (`word_logic`) | 294–299 | 9 |
-| Dịch và quay bit (`shift`) | 300–301 | 4 |
-| **Tổng** | **227–302** | **46** |
+| Copy and fill data (`data_transfer`) | 227–229, 235–236, 250–251 | 6 |
+| Conversion (`conversion`) | 261–262, 266–269 | 7 |
+| Program control (`program_control`) | 273–277, 280–287 | 11 |
+| SCL statements (`st_statement`) | 288–294 | 9 |
+| Word logic and value selection (`word_logic`) | 294–299 | 9 |
+| Bit shift and rotate (`shift`) | 300–301 | 4 |
+| **Total** | **227–302** | **46** |
 
-### Chưa trích – gói tùy chọn
+### Not Extracted — Optional Package
 
-- 8.6.2–8.6.3 Deserialize và Serialize.
-- 8.6.5–8.6.8 SCATTER, GATHER và các biến thể.
-- 8.6.10 Đọc và ghi vùng nhớ, gồm PEEK và POKE.
-- 8.6.11 Lệnh Variant, 8.6.12 lệnh mảng và 8.6.13 lệnh cũ.
-- 8.7.2 Bảng hàm chuyển đổi SCL và 8.7.6 chuyển đổi Variant.
+- 8.6.2–8.6.3 Deserialize and Serialize.
+- 8.6.5–8.6.8 SCATTER, GATHER, and variants.
+- 8.6.10 Read and write memory areas, including PEEK and POKE.
+- 8.6.11 Variant instructions, 8.6.12 array instructions, and 8.6.13 legacy instructions.
+- 8.7.2 SCL conversion function table and 8.7.6 Variant conversion.
 - 8.8.5 ENDIS_PW.
 
-MOVE_BLK_VARIANT trong 8.6.1 nằm ngoài danh sách lệnh của gói này.
+MOVE_BLK_VARIANT in 8.6.1 is outside this package's instruction list.
 
-### Chi tiết riêng của S7-1200
+### S7-1200-Specific Details
 
-- MOVE_BLK xếp hàng và có thể xử lý ngắt trong khi sao chép. Phần tử cuối đã chuyển là đầy đủ và nhất quán tại đích. Sao chép tiếp tục sau khi OB ngắt kết thúc. UMOVE_BLK xếp hàng ngắt và xử lý sau khi hoàn tất sao chép.
-- SCALE_X tính `OUT = VALUE × (MAX − MIN) + MIN`, với VALUE kiểu Real hoặc LReal nên nằm trong khoảng 0.0 đến 1.0. NORM_X tính `OUT = (VALUE − MIN) / (MAX − MIN)`, cho OUT kiểu Real hoặc LReal trong khoảng 0.0 đến 1.0 khi VALUE nằm giữa MIN và MAX và MAX > MIN. Ngoài khoảng đầu vào, phép tính có thể cho kết quả ngoài khoảng mong muốn.
-- ROUND chọn số nguyên gần nhất và chọn số chẵn khi giá trị nằm đúng giữa hai số nguyên. TRUNC cắt phần thập phân theo hướng về 0.
-- JMP và JMPN nhảy tới lệnh đầu tiên sau LABEL. Nhãn duy nhất trong khối, đích và điểm nhảy cùng khối. Có thể nhảy tiến hoặc lùi và nhiều điểm nhảy có thể dùng chung nhãn. GOTO trong SCL có thể nhảy từ bên trong vòng lặp, nhưng không thể nhảy vào thân vòng lặp.
-- RE_TRIGR khởi động lại watchdog của scan hiện tại. Từ firmware 2.2, lệnh dùng được trong mọi OB và giới hạn kéo dài là 10 lần thời gian chu kỳ tối đa đã cấu hình. Khi hết hạn và có OB 80, CPU thực thi OB này. Khi không có OB 80, lần hết hạn thứ hai trong cùng scan đưa CPU về STOP.
-- GET_ERROR trả cấu trúc chi tiết lỗi và GET_ERROR_ID trả mã lỗi. Khi đặt một trong hai lệnh trong khối, lỗi được xử lý cục bộ và CPU không ghi lỗi đó vào bộ đệm chẩn đoán. Lần gọi đầu đọc lỗi đầu tiên kể từ lúc bắt đầu khối, các lần sau đọc lỗi đầu tiên kể từ lần gọi trước. Mỗi lần gọi cho phép hệ thống bắt lỗi tiếp theo.
+- MOVE_BLK is interruptible and can process an interrupt during copying. The last element transferred is complete and consistent at the destination. Copying resumes after the interrupt OB finishes. UMOVE_BLK queues interrupts and processes them after copying is complete.
+- SCALE_X calculates `OUT = VALUE × (MAX − MIN) + MIN`, where VALUE is Real or LReal and should be in the range 0.0 to 1.0. NORM_X calculates `OUT = (VALUE − MIN) / (MAX − MIN)`, producing a Real or LReal OUT in the range 0.0 to 1.0 when VALUE is between MIN and MAX and MAX > MIN. Inputs outside this range may produce results outside the intended range.
+- ROUND selects the nearest integer and selects the even integer when the value is exactly halfway between two integers. TRUNC removes the fractional part toward zero.
+- JMP and JMPN jump to the first instruction after LABEL. Labels are unique within the block, and the target and jump point must be in the same block. Jumps may be forward or backward, and multiple jump points may share a label. GOTO in SCL may jump from inside a loop, but cannot jump into a loop body.
+- RE_TRIGR restarts the watchdog for the current scan. From firmware 2.2, the instruction can be used in any OB, and the extension limit is 10 times the configured maximum cycle time. If the limit expires and OB 80 exists, the CPU executes that OB. If OB 80 is absent, a second expiration in the same scan puts the CPU in STOP.
+- GET_ERROR returns the detailed error structure, and GET_ERROR_ID returns the error code. When either instruction is placed in a block, the error is handled locally and the CPU does not write it to the diagnostic buffer. The first call reads the first error since the block started. Subsequent calls read the first error since the previous call. Each call allows the system to capture the next error.

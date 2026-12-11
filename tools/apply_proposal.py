@@ -175,7 +175,10 @@ class Proposals:
                 f"Invalid source: {doc_id}")
         require(1 <= start <= end <= int(entry["pages"]), f"Invalid source pages: {doc_id} {start}-{end}")
         text = self.library / "10_processed/text" / entry["group"] / (doc_id + ".md")
-        markers = set(map(int, re.findall(r"<!-- page: (\d+) -->", text.read_text(encoding="utf-8"))))
+        cache = self.__dict__.setdefault("_markers", {})
+        if text not in cache:
+            cache[text] = set(map(int, re.findall(r"<!-- page: (\d+) -->", text.read_text(encoding="utf-8"))))
+        markers = cache[text]
         require(all(page in markers for page in range(start, end + 1)),
                 f"Missing extracted source page: {doc_id} {start}-{end}")
 

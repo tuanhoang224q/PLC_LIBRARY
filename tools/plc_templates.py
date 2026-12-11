@@ -1,4 +1,4 @@
-"""Tra cứu mẫu PLC và đọc các định dạng đã lưu trong thư viện."""
+"""Look up PLC templates and read their stored formats."""
 from __future__ import annotations
 
 import argparse
@@ -23,46 +23,27 @@ _FILENAMES = dict(zip(FORMATS[:-1], (
     'program.plcopen.xml', 'siemens_lad.md', 'testcases.json',
 )))
 _DEFAULT_FORMATS = FORMATS[:4]
-NOTE = ('Mức software_checked: đã kiểm tra bằng mô hình ST/IL, chưa import/compile '
-        'trong IDE và chưa chạy PLC thật. Mẫu chỉ để học/khởi đầu; phải rà soát '
-        'an toàn, ánh xạ I/O và kiểm thử trên hệ thống đích.')
+NOTE = ('software_checked: verified with the ST/IL model only; not imported or compiled in an IDE '
+        'and not run on a real PLC. Templates are starting points: review safety, I/O mapping '
+        'and test on the target system.')
 
-# Các cụm tương đương dùng hai chiều, sau khi bỏ dấu.
+# Equivalent English phrases, matched both ways.
 _SYNONYMS = (
-    ('sao tam giac', 'star delta'),
-    ('dao chieu', 'forward reverse', 'fwd rev'),
-    ('den giao thong', 'traffic light'),
-    ('bien tan', 'vfd', 'drive'),
-    ('xung', 'pulse'),
-    ('cong thuc', 'recipe'),
-    ('canh bao', 'alarm'),
-    ('luan phien', 'duty standby', 'alternation', 'alternate'),
-    ('muc', 'level'),
-    ('nhiet', 'heat', 'temperature'),
-    ('dem', 'count', 'counter'),
-    ('hen gio', 'timer'),
-    ('bom', 'pump'),
-    ('khoi dong', 'start'),
-    ('truyen thong', 'communication', 'comm'),
-    ('ve goc', 'home'),
-    ('nga tu', 'crossroad'),
-    ('dieu khien', 'control', 'controller'),
-    ('bang tai', 'conveyor'),
-    ('ap suat', 'pressure'),
-    ('khi nen', 'pneumatic'),
-    ('gap dat', 'pick place'),
-    ('du an', 'project'),
-    ('ty le', 'ratio'),
-    ('cascade', 'chinh phu'),
-    ('luoi chan rac', 'trash rack', 'screen'),
-    ('sieu am', 'ultrasonic'),
-    ('dao chieu', 'reversing'),
+    ('star delta', 'wye delta'),
+    ('forward reverse', 'fwd rev', 'reversing'),
+    ('vfd', 'drive', 'inverter'),
+    ('duty standby', 'alternation', 'alternate'),
+    ('count', 'counter'),
+    ('communication', 'comm'),
+    ('pick place', 'pick and place'),
+    ('trash rack', 'screen'),
+    ('temperature', 'heat'),
 )
 
 
 def _tokens(text: str) -> tuple[str, ...]:
     text = re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', text)
-    text = unicodedata.normalize('NFKD', text.lower().replace('đ', 'd'))
+    text = unicodedata.normalize('NFKD', text.lower())
     text = ''.join(c for c in text if not unicodedata.combining(c))
     return tuple(re.findall(r'[a-z0-9]+', text))
 
@@ -74,7 +55,7 @@ def _contains(words: tuple[str, ...], phrase: tuple[str, ...]) -> bool:
 
 def _score(query: tuple[str, ...], head: tuple[str, ...],
            purpose: tuple[str, ...], body: tuple[str, ...]) -> tuple[int, int]:
-    """Đếm token truy vấn khớp; ưu tiên tiêu đề/id khi bằng điểm."""
+    """Count matching query tokens; title/id wins ties."""
     fields = ((head, 4), (purpose, 2), (body, 1))
     weights = {}
     for words, weight in reversed(fields):
@@ -118,7 +99,7 @@ def _purpose(readme: str) -> str:
                 break
             if line:
                 return line
-        elif line.casefold() == '## dùng cho':
+        elif line.casefold() in ('## use cases', '## dùng cho'):
             in_section = True
     return ''
 
@@ -129,7 +110,7 @@ def _read_text(path: Path) -> str:
 
 
 def _vendor_paths(path: Path) -> dict[str, Path]:
-    # Một số nhóm lưu ghi chú ngay trong thư mục của từng mẫu.
+    # Some groups keep vendor notes inside each template folder.
     files = {f.name: f for f in sorted(path.parent.glob('vendor_*.md'))}
     files.update({f.name: f for f in sorted(path.glob('vendor_*.md'))})
     return files
@@ -193,11 +174,23 @@ def _requested_formats(formats: list[str] | str | None) -> tuple[str, ...]:
     if isinstance(formats, str):
         formats = [formats]
     if not isinstance(formats, list):
-        raise ValueError('formats phải là chuỗi hoặc danh sách chuỗi.')
+        raise ValueError('formats must be a string or a list of strings.')
     for fmt in formats:
         if fmt != 'all' and fmt not in FORMATS:
-            raise ValueError(f'Định dạng không hỗ trợ: {fmt!r}.')
+            raise ValueError(f'Unsupported format: {fmt!r}.')
     return FORMATS if 'all' in formats else tuple(dict.fromkeys(formats))
+
+
+def normalize_template_id(template_id: str | None) -> str | None:
+    """Accept 'G01_star_delta', 'g01_star_delta' and 'G01_basic/star_delta' as 'star_delta'-style ids."""
+    if not isinstance(template_id, str):
+        return template_id
+    tid = template_id.strip().replace(chr(92), '/')
+    if '/' in tid and '..' not in tid.split('/'):
+        parent, _, name = tid.rpartition('/')
+        if re.fullmatch(r'(?i)g\d\d(?:_[a-z0-9_]+)?|00_conformance', parent.split('/')[-1]):
+            tid = name
+    return re.sub(r'^(G\d\d)_', lambda m: m.group(1).lower() + '_', tid)
 
 
 def _suggestions(template_id: str) -> list[str]:
@@ -210,13 +203,13 @@ def get_template(template_id: str | None = None, query: str | None = None,
                  group: str | None = None, profile: str | None = None,
                  formats: list[str] | str | None = None,
                  include_conformance: bool = False, limit: int = 10) -> dict:
-    """Tìm mẫu theo từ khóa hoặc trả chi tiết và nội dung tệp theo id."""
+    """Search templates by keyword, or return details and file contents for one id."""
     try:
         requested = _requested_formats(formats)
         if template_id is not None:
-            path = resolve_template(template_id)
+            path = resolve_template(normalize_template_id(template_id))
             if path is None:
-                return {'error': f'Không có mẫu "{template_id}".',
+                return {'error': f'No template "{template_id}".',
                         'suggestions': _suggestions(template_id)}
             paths = {fmt: path / name for fmt, name in _FILENAMES.items()}
             vendor = _vendor_paths(path)
@@ -246,14 +239,18 @@ def get_template(template_id: str | None = None, query: str | None = None,
             ranked.append((score, summary))
         ranked.sort(key=lambda pair: (-pair[0][0], -pair[0][1], pair[1]['group'],
                                       pair[1]['id']))
+        if words and ranked:  # keep only the best-matching token count: no weak partial matches
+            best = ranked[0][0][0]
+            ranked = [pair for pair in ranked if pair[0][0] >= best]
+            ranked = [pair for pair in ranked if pair[0][1] * 2 >= ranked[0][0][1]]  # drop body-only weak hits
         groups = dict(sorted(Counter(r['group'] for _, r in ranked).items()))
-        results = [deepcopy(r) for _, r in ranked[:max(0, limit)]]
+        results = [{k: deepcopy(v) for k, v in r.items() if k != 'sources'} for _, r in ranked[:max(0, limit)]]
         return {'count': len(results), 'results': results, 'groups': groups,
-                'hint': ('Dùng template_id để lấy chi tiết và các tệp của mẫu.'
-                         if results else 'Không có kết quả; thử từ khóa hoặc bộ lọc khác.'),
+                'hint': ('Pass template_id to get details, sources and files.'
+                         if results else 'No results; try other keywords or filters.'),
                 'note': NOTE}
     except (OSError, ValueError, TypeError) as exc:
-        return {'error': f'Không thể đọc mẫu PLC: {exc}'}
+        return {'error': f'Cannot read PLC template: {exc}'}
 
 
 def _self_test() -> int:
@@ -265,13 +262,10 @@ def _self_test() -> int:
             print(f'FAIL: {label}')
 
     queries = (
-        ('khởi động sao tam giác', {'star_delta'}),
-        ('bơm luân phiên', {'pump_duty_standby'}),
-        ('đèn giao thông', {'traffic_light', 'traffic_crossroad'}),
-        ('đảo chiều động cơ', {'forward_reverse'}),
-        ('chọn công thức', {'recipe_select_load'}),
-        ('đếm sản phẩm', {'product_counter', 'box_pallet_counter'}),
         ('star delta', {'star_delta'}),
+        ('duty standby pump', {'pump_duty_standby'}),
+        ('forward reverse', {'forward_reverse'}),
+        ('product counter', {'product_counter', 'box_pallet_counter'}),
         ('modbus', {'comm_error_diagnostics', 'comm_heartbeat',
                     'meter_dint_word_order', 'tcp_client_cyclic', 'rtu_master_poll_cycle'}),
         ('recipe', {'recipe_select_load', 'recipe_edit_validate'}),
@@ -285,7 +279,7 @@ def _self_test() -> int:
         check(bool(expected.intersection(ids)), f'{query}: {ids}')
 
     dirs = template_dirs()
-    check(len(dirs) == 76, f'Số mẫu chính: {len(dirs)}')
+    check(len(dirs) == 76, f'Main template count: {len(dirs)}')
     for tid, path in dirs.items():
         result = get_template(template_id=tid, formats='all')
         expected = {fmt: (path / filename).read_text(encoding='utf-8')
@@ -295,35 +289,38 @@ def _self_test() -> int:
                   for f in sorted(parent.glob('vendor_*.md'))}
         if vendor:
             expected['vendor_notes'] = vendor
-        check(result.get('files') == expected, f'{tid}: nội dung tệp')
-        check(result.get('available_formats') == list(expected), f'{tid}: định dạng')
+        check(result.get('files') == expected, f'{tid}: file contents')
+        check(result.get('available_formats') == list(expected), f'{tid}: formats')
         check(result.get('template', {}).get('id') == tid, f'{tid}: metadata')
         alias = _catalog()[tid]['template_id']
         check(get_template(template_id=alias, formats=[]).get('template', {}).get('id') == tid,
               f'{alias}: id CSV')
 
-    check(get_template(limit=100)['count'] == 76, 'Liệt kê mẫu chính')
+    check(get_template(limit=100)['count'] == 76, 'List main templates')
     check(get_template(include_conformance=True, limit=100)['count'] == 82, 'Conformance')
     check(get_template(group='G04', profile='analog_v1', limit=100)['count'] == 9,
-          'Lọc nhóm và profile')
-    check(get_template(query='  !!!  ', limit=100)['count'] == 76, 'Query rỗng')
+          'Group and profile filter')
+    check(get_template(query='  !!!  ', limit=100)['count'] == 76, 'Empty query')
     for tid in ('khong_co_mau_xyz', '../x', ''):
-        check('error' in get_template(template_id=tid), f'Id lỗi: {tid!r}')
+        check('error' in get_template(template_id=tid), f'Bad id: {tid!r}')
     for fmt in ('unknown', ['all', 'unknown']):
         check('error' in get_template(template_id='star_delta', formats=fmt),
-              f'Định dạng lỗi: {fmt!r}')
+              f'Bad format: {fmt!r}')
 
     if failures:
-        print(f'FAIL: {len(failures)} lỗi.')
+        print(f'FAIL: {len(failures)} failures.')
         return 1
-    print(f'PASS: {len(queries)} truy vấn, {len(dirs)} mẫu (mọi định dạng), '
-          'id CSV, bộ lọc, conformance và đầu vào lỗi.')
+    print(f'PASS: {len(queries)} queries, {len(dirs)} templates (all formats), '
+          'CSV ids, filters, conformance and bad inputs.')
     return 0
 
 
 if __name__ == '__main__':
-    sys.stdout.reconfigure(encoding='utf-8', newline='\n')
-    parser = argparse.ArgumentParser(description='Tra cứu mẫu PLC.')
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace', newline='\n')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    parser = argparse.ArgumentParser(description='Look up PLC templates.')
     parser.add_argument('--id', dest='template_id')
     parser.add_argument('--query')
     parser.add_argument('--group')

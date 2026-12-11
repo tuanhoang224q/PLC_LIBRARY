@@ -1,14 +1,15 @@
-"""Mô hình scan ST, mức software_checked.
-Nguồn: 63b123cc9026 PDF 38-41 (cạnh, counter, timer);
-746a3f0dfafc PDF 1-6 (biểu thức/câu lệnh). Quy ước số và CTU
-theo LADDER_IR_SPEC.md/ANALOG_V1_NOTES.md; tên chân CODESYS theo S08.
-Thiết kế thêm, không có nguồn: scan lý tưởng, ngân sách bước, kiểm thử.
+"""ST scan cycle model, software_checked level.
+Sources: 63b123cc9026 PDF 38-41 (edges, counters, timers);
+746a3f0dfafc PDF 1-6 (expressions/statements). Numeric and CTU conventions
+follow LADDER_IR_SPEC.md/ANALOG_V1_NOTES.md; CODESYS pin names follow S08.
+Additional design without a source: ideal scan cycle, step budget, and testing.
 """
 import argparse
 import itertools
 import json
 import math
 import operator
+import sys
 from pathlib import Path
 from st_parser import parse, STError, Semantic, FB, NUM, Token
 from evaluate_ladder import f32, wrap, quotient, boolean
@@ -23,24 +24,24 @@ OPS = {'+':operator.add,'-':operator.sub,'*':operator.mul,
 
 def coerce(value, typ, external=False):
     if typ == 'BOOL':
-        if type(value) is not bool: raise ValueError('BOOL cần TRUE/FALSE.')
+        if type(value) is not bool: raise ValueError('BOOL requires TRUE/FALSE.')
         return value
     if typ == 'REAL':
         if external: check_number(value,typ)
         return f32(value)
-    if type(value) is not int: raise ValueError(f'{typ} cần số nguyên.')
+    if type(value) is not int: raise ValueError(f'{typ} requires an integer.')
     if typ in BITS:
         if external:
             if typ in {'INT','DINT'}: check_number(value,typ)
-            elif not -2**63<=value<2**63: raise ValueError('LINT ngoài miền.')
+            elif not -2**63<=value<2**63: raise ValueError('LINT out of range.')
         return wrap(value,BITS[typ])
     if typ == 'WORD':
-        if external and not 0<=value<=65535: raise ValueError('WORD ngoài miền.')
+        if external and not 0<=value<=65535: raise ValueError('WORD out of range.')
         return value % 65536
     if typ == 'TIME':
-        if not 0<=value<=2**32-1: raise ValueError('TIME ngoài miền.')
+        if not 0<=value<=2**32-1: raise ValueError('TIME out of range.')
         return value
-    raise ValueError(f'Kiểu {typ} chưa hỗ trợ.')
+    raise ValueError(f'Unsupported type {typ}.')
 
 
 class Flow(Exception):
@@ -58,7 +59,7 @@ class STProgram:
                 key = name.upper()
                 s = self.symbols.get(key)
                 if s is None or s.typ in FB or s.constant or s.block=='VAR_OUTPUT' or (s.address or '').startswith('%Q'):
-                    raise ValueError(f'Input không hợp lệ: {name}')
+                    raise ValueError(f'Invalid input: {name}')
                 self.input_names.add(key)
         self.max_steps = max_steps
         self.values = {}
@@ -81,7 +82,7 @@ class STProgram:
 
     def tick(self,node):
         self.steps += 1
-        if self.steps>self.max_steps: self.fault(node,'Vượt giới hạn bước trong một scan.','STEP_LIMIT')
+        if self.steps>self.max_steps: self.fault(node,'Step limit exceeded in a single scan cycle.','STEP_LIMIT')
 
     def key(self,node):
         return node.token.key + ('.'+node.args[0] if node.args[0] else '')
@@ -106,29 +107,29 @@ class STProgram:
                 elif op=='MOD': z=x-quotient(x,y)*y
                 elif op=='**':
                     if n.typ=='REAL': z=x**y
-                    elif y<0: raise ValueError('Số mũ nguyên âm.')
+                    elif y<0: raise ValueError('Negative integer exponent.')
                     elif n.typ in BITS: z=pow(x,y,2**BITS[n.typ])
                     else: z=pow(x,y,65536)
-                else: raise ValueError('Toán tử không hỗ trợ.')
+                else: raise ValueError('Unsupported operator.')
                 return coerce(z,n.typ)
             args=[self.eval(a) for a in n.args]
             if op=='LIMIT':
                 lo,x,hi=args
-                if lo>hi: raise ValueError('LIMIT: cận dưới lớn hơn cận trên.')
+                if lo>hi: raise ValueError('LIMIT: lower bound exceeds upper bound.')
                 return coerce(min(hi,max(lo,x)),n.typ)
             x=args[0]
             if op=='TRUNC':
-                if not -2147483583<=x<=2147483583: raise ValueError('TRUNC ngoài miền.')
+                if not -2147483583<=x<=2147483583: raise ValueError('TRUNC out of range.')
                 return math.trunc(x)
             if '_TO_' in op:
                 if n.typ=='BOOL': return bool(x)
                 if isinstance(x,bool): x=int(x)
                 if isinstance(x,float) and n.typ!='REAL':
-                    # Repo analog dùng TRUNC; chuyển trực tiếp REAL_TO_* làm tròn.
+                    # The analog code uses TRUNC; direct REAL_TO_* conversion rounds.
                     x=round(x)
                     return coerce(x,n.typ,True)
                 return coerce(x,n.typ)
-            raise ValueError('Hàm chưa hỗ trợ.')
+            raise ValueError('Unsupported function.')
         except STError:
             raise
         except (ValueError,ArithmeticError,TypeError) as e:
@@ -202,7 +203,7 @@ class STProgram:
                 # Match the exported TRUNC conversion's conservative INT domain.
                 if dest.typ=='INT' and value.kind=='function' and value.token.key=='TRUNC':
                     x=self.eval(value.args[0])
-                    if not -32768<=x<=32767: self.fault(value,'TRUNC ngoài miền INT.')
+                    if not -32768<=x<=32767: self.fault(value,'TRUNC result is outside the INT range.')
                 self.assign(dest,self.eval(value))
             elif kind=='fb': self.call(n)
             elif kind=='if':
@@ -220,7 +221,7 @@ class STProgram:
             elif kind=='for':
                 var,start,end,step,block=n.args
                 i,limit,delta=self.eval(start),self.eval(end),self.eval(step)
-                if delta==0: self.fault(n,'BY bằng 0.','STEP_LIMIT')
+                if delta==0: self.fault(n,'BY is zero.','STEP_LIMIT')
                 self.assign(var,i)
                 try:
                     while i<=limit if delta>0 else i>=limit:
@@ -242,12 +243,12 @@ class STProgram:
             elif kind in {'return','exit'}: raise Flow(kind)
 
     def scan(self,inputs,dt_ms=100):
-        if type(dt_ms) is not int or dt_ms<=0: raise ValueError('scan_ms cần số nguyên dương.')
-        if not isinstance(inputs,dict): raise ValueError('Input cần object.')
+        if type(dt_ms) is not int or dt_ms<=0: raise ValueError('scan_ms requires a positive integer.')
+        if not isinstance(inputs,dict): raise ValueError('Input must be an object.')
         self.steps=0
         for name,value in inputs.items():
             key=name.upper()
-            if key not in self.input_names: raise ValueError(f'Biến {name} không phải input.')
+            if key not in self.input_names: raise ValueError(f'Variable {name} is not an input.')
             self.values[key]=coerce(value,self.symbols[key].typ,True)
         try: self.execute(self.program.body)
         except Flow as e:
@@ -263,7 +264,7 @@ class STProgram:
 
 def equal(actual,expected,typ,tol=1e-4):
     if isinstance(expected,dict):
-        if typ!='REAL': raise ValueError('Dung sai chỉ áp dụng REAL.')
+        if typ!='REAL': raise ValueError('Tolerance applies only to REAL.')
         tol=expected['tol'];expected=expected['value']
     if typ=='REAL':
         if not isinstance(tol,(int,float)) or not math.isfinite(tol) or tol<0: raise ValueError('Dung sai sai.')
@@ -278,13 +279,13 @@ def run_case(program,tests,case,input_names=None,reference=None):
     dt=tests.get('scan_ms',100)
     scans=0
     if not isinstance(case,dict) or not isinstance(case.get('steps'),list) or not case['steps']:
-        raise ValueError('Ca cần mảng steps không rỗng.')
+        raise ValueError('Test case requires a non-empty steps array.')
     for si,step in enumerate(case['steps']):
         for k,v in step.get('in',{}).items():
-            if k.upper() not in model.input_names: raise ValueError(f'{k} không phải input.')
+            if k.upper() not in model.input_names: raise ValueError(f'{k} is not an input.')
             inputs[names[k.upper()]]=v
         count=step.get('scans',1)
-        if type(count) is not int or count<1: raise ValueError('scans cần số nguyên dương.')
+        if type(count) is not int or count<1: raise ValueError('scans requires a positive integer.')
         for i in range(count):
             actual=model.scan(inputs,dt)
             if reference:
@@ -310,8 +311,8 @@ def run_case(program,tests,case,input_names=None,reference=None):
 
 
 def conformance_cases(name):
-    # Thiết kế thêm: chuyển trace kiểm chứng sẵn trong evaluate_ladder.run
-    # sang cùng định dạng ca kiểm thử; không thay đổi trace gốc.
+    # Additional design: convert the existing verification trace in evaluate_ladder.run
+    # to the same test case format; preserve the original trace.
     cases=[]
     if name=='start_stop':
         for start,stop,fault,previous in itertools.product([False,True],repeat=4):
@@ -335,7 +336,7 @@ def conformance_cases(name):
             steps.append({'in':{'Pulse':pulse,'Reset':reset},'expect':{'Reached':cv>=3,'Count.CV':cv}})
         cases.append({'steps':steps})
     else:
-        raise ValueError(f'Thiếu testcases.json: {name}')
+        raise ValueError(f'Missing testcases.json: {name}')
     return {'scan_ms':100,'cases':cases}
 
 
@@ -356,7 +357,7 @@ def check_templates():
             elif path.parent.parent.name=='00_conformance':
                 tests=conformance_cases(path.parent.name)
             else:
-                raise ValueError('Thiếu testcases.json')
+                raise ValueError('Missing testcases.json')
             names=[v['name'] for v in data['variables'] if v['role']=='input']
             for case in tests['cases']:
                 scans+=run_case(program,tests,case,names,STTemplateModel(text,data))
@@ -406,6 +407,9 @@ def self_test():
 
 
 if __name__=='__main__':
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--self-test',action='store_true')
     ap.add_argument('--check-templates',action='store_true')

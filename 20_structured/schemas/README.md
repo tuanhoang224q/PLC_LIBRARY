@@ -1,17 +1,17 @@
-# Schema dữ liệu PLC — phiên bản 1.0
+# PLC Data Schemas — Version 1.0
 
-JSON Schema Draft 2020-12. Mỗi schema tự chứa, không tải $ref từ mạng. Kiểm tra bằng `tools/ladder_ir.py validate <file> --schema <schema>`; cần package Python `jsonschema` (đã có trên máy).
+JSON Schema Draft 2020-12. Each schema is self-contained and does not load $ref from the network. Validate with `tools/ladder_ir.py validate <file> --schema <schema>`. The Python `jsonschema` package is required and is already installed on the machine.
 
-| Schema | Mục đích |
+| Schema | Purpose |
 |---|---|
-| ladder_ir | Chương trình rung có biểu thức nối tiếp/song song, tiếp điểm NO/NC, coil normal/set/reset, hộp TON/CTU |
-| instruction | Lệnh, toán hạng, kiểu, ngữ nghĩa theo scan/cạnh, reset, giới hạn |
-| memory_map | Vùng nhớ, radix địa chỉ, giới hạn số, độ rộng, quyền truy cập, lưu giữ |
-| error_code | Mã lỗi giữ dưới dạng chuỗi, nguyên nhân, tác động và trình tự phục hồi |
-| module | Mã module, CPU tương thích, kênh tín hiệu, giao tiếp, tham số và giới hạn điện |
+| ladder_ir | Rung programs with series/parallel expressions, NO/NC contacts, normal/set/reset coils, and TON/CTU blocks |
+| instruction | Instructions, operands, types, scan/edge semantics, reset, and limits |
+| memory_map | Memory areas, address radix, numeric limits, width, access permissions, and retention |
+| error_code | Error codes stored as strings, causes, effects, and recovery sequences |
+| module | Module code, compatible CPUs, signal channels, interfaces, parameters, and electrical limits |
 
-Các bản ghi tri thức bắt buộc có `sources` (doc_id + khoảng trang vật lý 1-based), vendor/family và verification. Không đoán giá trị chưa được tài liệu xác nhận: dùng `unknown`/null ở trường hỗ trợ và ghi hạn chế; nếu chưa đủ trường bắt buộc thì giữ ở bản nháp ngoài tập tri thức đã kiểm tra. `source_checked` không đồng nghĩa với `target_tested`.
+Knowledge records must include `sources` (doc_id + 1-based physical page range), vendor/family, and verification. Do not guess values that are not confirmed by the documentation. Use `unknown`/null in supported fields and record the limitation. If required fields are incomplete, keep the record as a draft outside the verified knowledge set. `source_checked` does not mean `target_tested`.
 
-Kiểm tra ngữ nghĩa bổ sung: trang cuối >= trang đầu và không vượt registry; doc_id phải có thật; vùng start <= end; range_min <= range_max; id không trùng trong tập. Địa chỉ X/Y FX dùng radix 8; trường start/end là số nguyên sau khi giải mã radix, không phải chuỗi số in trên thiết bị. Retention phải ghi theo đúng CPU và cấu hình.
+Additional semantic checks: the last page must be >= the first page and must not exceed the registry. doc_id must exist. Area start <= end. range_min <= range_max. IDs must be unique within the set. FX X/Y addresses use radix 8. The start/end fields are integers after radix decoding, not the digit strings printed on the device. Retention must be recorded for the exact CPU and configuration.
 
-Đây là hợp đồng dữ liệu cho GĐ 5, chưa phải bộ tri thức đã trích xuất. GĐ 4 không chuyển tài liệu INDEXED sang STRUCTURED.
+This is the data contract for Phase 5, not an extracted knowledge base. Phase 4 does not convert INDEXED documents to STRUCTURED.

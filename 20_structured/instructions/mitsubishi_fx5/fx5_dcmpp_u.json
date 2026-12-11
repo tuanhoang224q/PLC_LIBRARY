@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_dcmpp_u",
   "mnemonic": "DCMPP_U",
-  "name": "So sánh s1 với s2 theo 32 bit không dấu",
+  "name": "Compare s1 and s2 as unsigned 32-bit values",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "compare",
@@ -11,15 +11,15 @@
       "doc_id": "31932c6bc71b",
       "page_start": 202,
       "page_end": 203,
-      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+      "note": "JY997D55801-AC, PDF page numbering starts at 1."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "method": "Checked against the function, operand table, and examples in the Mitsubishi S11 manual.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Descriptive Ladder diagram. The illustrative ST notation requires the correct data types and devices to be declared."
     ]
   },
   "languages": [
@@ -34,7 +34,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện thực thi.",
+      "description": "Execution condition.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
         "ANY32_U"
       ],
       "direction": "in",
-      "description": "Giá trị thứ nhất.",
+      "description": "First value.",
       "constraints": []
     },
     {
@@ -52,7 +52,7 @@
         "ANY32_U"
       ],
       "direction": "in",
-      "description": "Giá trị thứ hai.",
+      "description": "Second value.",
       "constraints": []
     },
     {
@@ -61,9 +61,9 @@
         "ANYBIT_ARRAY"
       ],
       "direction": "out",
-      "description": "Ba bit kết quả liên tiếp bắt đầu tại d.",
+      "description": "Three consecutive result bits starting at d.",
       "constraints": [
-        "Ví dụ ST dùng nhãn mảng bit có đúng 3 phần tử (cmp_bits)."
+        "The ST example uses a bit-array label with exactly 3 elements (cmp_bits)."
       ]
     },
     {
@@ -72,14 +72,14 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả thực thi của khối.",
+      "description": "Block execution result.",
       "constraints": []
     }
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → DCMPP_U D10 D14 M20."
+      "code": "Contact X0 → DCMPP_U D10 D14 M20."
     },
     {
       "language": "ST",
@@ -87,15 +87,15 @@
     }
   ],
   "semantics": {
-    "description": "So sánh s1 với s2 theo 32 bit không dấu. d bật khi s1 > s2, d+1 khi bằng và d+2 khi s1 < s2. Thực thi một lần ở cạnh lên của điều kiện.",
+    "description": "Compare s1 and s2 as unsigned 32-bit values. d turns ON when s1 > s2, d+1 when equal, and d+2 when s1 < s2. Execute once on the rising edge of the condition.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Ba bit giữ kết quả lần thực thi trước khi điều kiện OFF. Xóa riêng nếu ứng dụng cần báo chưa có kết quả."
+    "reset_behavior": "The three bits retain the result of the previous execution when the condition is OFF. Clear them separately if the application needs to indicate that no result is available."
   },
   "constraints": [
-    "Kiểm tra bảng device của đúng lệnh và model FX5.",
-    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
-    "Dành riêng ba bit kết quả. Ví dụ Ladder dùng M20–M22.",
-    "D10 dùng D10:D11 và D14 dùng D14:D15 nếu được dùng làm đầu dữ liệu 32 bit."
+    "Check the device table for the exact instruction and FX5 model.",
+    "The X0 address and condition in each example are independent. Remap them before combining the examples.",
+    "Reserve three result bits. The Ladder example uses M20–M22.",
+    "D10 uses D10:D11 and D14 uses D14:D15 when used as 32-bit data starting addresses."
   ]
 }

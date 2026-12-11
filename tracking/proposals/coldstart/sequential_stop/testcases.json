@@ -1,0 +1,799 @@
+{
+  "template": "sequential_stop",
+  "scan_ms": 100,
+  "note": "Input giữ nguyên giữa step, mặc định FALSE. Cold start mỗi case. expect kiểm tra scan cuối, expect_each mọi scan. TON TRUE đầu tiên là t=0 theo mô hình hiện hành. Start giữ TRUE tại scan đầu phải bị chặn. Nhả rồi nhấn lại mới khởi động.",
+  "invariants": [
+    "NOT (Motor1 AND NOT Motor2)",
+    "NOT (Motor2 AND NOT Motor3)",
+    "NOT (Motor3 AND NOT StopOK)",
+    "NOT (Motor3 AND NOT Overload3OK)",
+    "NOT (Motor2 AND NOT Overload2OK)",
+    "NOT (Motor1 AND NOT Overload1OK)",
+    "NOT (Motor3 AND NOT Overload1OK)",
+    "NOT (Motor3 AND NOT Overload2OK)",
+    "NOT (Motor1 AND Drain)",
+    "NOT (Run AND Drain)"
+  ],
+  "cases": [
+    {
+      "name": "Khởi động rồi dừng thường đúng mốc 5 s và 10 s",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 49,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false,
+            "Start2Timer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 49,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": true,
+            "Start1Timer.Q": true
+          }
+        },
+        {
+          "in": {
+            "StopReqPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopReqPB": false
+          },
+          "scans": 49,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false,
+            "Stop2Timer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 49,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Stop3Timer.Q": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng nhanh ngay khi đang xả",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 101,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopReqPB": true
+          },
+          "scans": 20,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopReqPB": false,
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 105,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng thường giữa khởi động không bật thêm Motor2",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 20,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopReqPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopReqPB": false
+          },
+          "scans": 99,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 2,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start và StopReq đồng thời, giữ Start trong lúc nhả StopReq",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true,
+            "StopReqPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopReqPB": false
+          },
+          "scans": 105,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start trong pha xả bị bỏ qua kể cả khi giữ qua lúc dừng",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 101,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopReqPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true,
+            "StopReqPB": false
+          },
+          "scans": 49,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 49,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 55,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải Motor1 ngắt tất cả trong pha xả",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 101,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopReqPB": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "Overload1OK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "Overload1OK": true,
+            "StopReqPB": false
+          },
+          "scans": 105,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải Motor2 ngắt tất cả trong pha xả",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 101,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopReqPB": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "Overload2OK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "Overload2OK": true,
+            "StopReqPB": false
+          },
+          "scans": 105,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quá tải Motor3 ngắt tất cả trong pha xả",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "Initialized": true,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 101,
+          "expect": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false,
+            "StopReqPB": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "Motor3": true,
+            "Motor2": true,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "Overload3OK": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "Overload3OK": true,
+            "StopReqPB": false
+          },
+          "scans": 105,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dừng nhanh và Start đồng thời tại cold start",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 105,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cold start: Start giữ TRUE từ scan đầu, chỉ chạy sau khi nhả và nhấn lại",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "Overload1OK": true,
+            "Overload2OK": true,
+            "Overload3OK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "StartPulse": false,
+            "Initialized": true,
+            "Run": false
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "StartPulse": false,
+            "Run": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": false,
+            "Motor2": false,
+            "Motor1": false,
+            "StartPulse": false,
+            "StartPrev": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect": {
+            "Motor3": true,
+            "Motor2": false,
+            "Motor1": false,
+            "StartPulse": true,
+            "Run": true
+          }
+        }
+      ]
+    }
+  ]
+}

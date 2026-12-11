@@ -349,14 +349,14 @@ def compare_runs(current: dict, previous: dict) -> dict:
 
 
 PROGRESSIVE_DISCLOSURE = {
-    "get_instruction": "Mặc định `full=false`. Bổ sung `fields` để chọn `semantics`, `operands`, `examples`, `constraints`, `sources`; `section` hoặc `detail_id` để lấy phần sâu của một mnemonic. Luôn giữ `id`, `doc_id`, `page_start`, `page_end`.",
-    "map_address": "Mặc định trả `address`, `map_id`, `region.prefix`, `value`, `doc_id` và trang. Thêm `include_region_detail=false` và `fields` để chỉ lấy dải start/end, radix hoặc ghi chú khi cần.",
-    "get_error_code": "Trả mã, family/block, mô tả ngắn và nguồn trước. Thêm `fields` hoặc `include_bit_components` để mở rộng diễn giải ErrorBits; giữ doc_id và trang trong mọi mức.",
-    "list_sources": "Mặc định chỉ trả nhóm dữ liệu, số bản ghi, memory map và trạng thái index. Đưa phần `not_covered_yet` dài sang `include_gaps=true`, có thể lọc bằng `section` hoặc `family`.",
-    "search_manual": "Sau khi DB truy cập được, giữ `limit` nhỏ mặc định và thêm `snippet_chars`, `fields`, `offset` hoặc `cursor`. Trả doc_id/trang trước, cho phép gọi lại một kết quả để lấy snippet dài hơn.",
-    "get_template": "Tìm kiếm chỉ trả summary. Khi lấy chi tiết, yêu cầu một `formats` mỗi lần hoặc thêm `fields` cho metadata. Không mặc định trả nhiều nội dung code cùng lúc; hỗ trợ `section` cho variables, assumptions, sources và tests.",
-    "validate_code": "Trả summary `valid`, `ok`, số lỗi/lint/test trước. Thêm `include` với `errors`, `lint`, `tests`, `diagnostics` và `max_findings`; chỉ lấy chi tiết khi có lỗi hoặc được yêu cầu.",
-    "convert_ladder": "Yêu cầu `targets` tường minh và chỉ trả định dạng được chọn. Thêm `include_bindings` và `include_warnings`; cung cấp metadata/filename trước, nội dung code trong lần gọi riêng nếu caller cần.",
+    "get_instruction": "Default to `full=false`. Add `fields` to select `semantics`, `operands`, `examples`, `constraints`, `sources`; use `section` or `detail_id` for detailed mnemonic information. Always retain `id`, `doc_id`, `page_start`, `page_end`.",
+    "map_address": "Return `address`, `map_id`, `region.prefix`, `value`, `doc_id` and pages by default. Add `include_region_detail=false` and `fields` to retrieve only the start/end range, radix or notes as needed.",
+    "get_error_code": "Return the code, family/block, short description and source first. Add `fields` or `include_bit_components` to expand ErrorBits explanations; retain doc_id and pages at every level.",
+    "list_sources": "Return only data groups, record counts, memory maps and index status by default. Move the lengthy `not_covered_yet` section behind `include_gaps=true`, with optional filtering by `section` or `family`.",
+    "search_manual": "Once the database is accessible, keep the default `limit` small and add `snippet_chars`, `fields`, `offset` or `cursor`. Return doc_id/pages first and allow a follow-up call for a longer snippet from one result.",
+    "get_template": "Return summaries only for searches. For details, request one format via `formats` at a time or add `fields` for metadata. Avoid returning multiple code artifacts by default; support `section` for variables, assumptions, sources and tests.",
+    "validate_code": "Return summary fields `valid`, `ok` and error/lint/test counts first. Add `include` with `errors`, `lint`, `tests`, `diagnostics` and `max_findings`; retrieve details only on errors or request.",
+    "convert_ladder": "Require explicit `targets` and return only selected formats. Add `include_bindings` and `include_warnings`; provide metadata/filenames first and code in a separate call when needed.",
 }
 
 

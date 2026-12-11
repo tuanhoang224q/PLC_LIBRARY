@@ -1,0 +1,1952 @@
+{
+  "template": "selective_branch",
+  "scan_ms": 100,
+  "note": "Cold start mỗi case; input giữ nguyên; expect_each mỗi scan. Kỳ vọng viết theo bảng bước và mốc timer, không lấy từ kết quả mô phỏng. Giữ Start ở scan đầu phải nhả rồi nhấn lại.",
+  "invariants": [
+    "NOT (Idle AND StartStep)",
+    "NOT (Idle AND A1)",
+    "NOT (Idle AND A2)",
+    "NOT (Idle AND B1)",
+    "NOT (Idle AND Finish)",
+    "NOT (StartStep AND A1)",
+    "NOT (StartStep AND A2)",
+    "NOT (StartStep AND B1)",
+    "NOT (StartStep AND Finish)",
+    "NOT (A1 AND A2)",
+    "NOT (A1 AND B1)",
+    "NOT (A1 AND Finish)",
+    "NOT (A2 AND B1)",
+    "NOT (A2 AND Finish)",
+    "NOT (B1 AND Finish)",
+    "(Idle OR StartStep OR A1 OR A2 OR B1 OR Finish)",
+    "NOT (OutStart AND NOT StartStep)",
+    "NOT (OutA1 AND NOT A1)",
+    "NOT (OutA2 AND NOT A2)",
+    "NOT (OutB1 AND NOT B1)",
+    "NOT (OutFinish AND NOT Finish)",
+    "NOT (OutStart AND OutA1)",
+    "NOT (OutStart AND OutA2)",
+    "NOT (OutStart AND OutB1)",
+    "NOT (OutStart AND OutFinish)",
+    "NOT (OutA1 AND OutA2)",
+    "NOT (OutA1 AND OutB1)",
+    "NOT (OutA1 AND OutFinish)",
+    "NOT (OutA2 AND OutB1)",
+    "NOT (OutA2 AND OutFinish)",
+    "NOT (OutB1 AND OutFinish)",
+    "NOT (OutStart AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (OutA1 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (OutA2 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (OutB1 AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (OutFinish AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT (Running AND (NOT StopOK OR NOT OverloadOK OR Alarm OR ResetPB))",
+    "NOT Running OR NOT Idle",
+    "Running OR Idle",
+    "NOT ((A1 OR A2) AND B1)"
+  ],
+  "cases": [
+    {
+      "name": "Cold start StartPB TRUE scan đầu: không chạy khi giữ, chỉ chạy sau nhả-nhấn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false,
+            "StartPulse": false,
+            "Initialized": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false,
+            "StartPulse": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": false,
+            "StartStep": true,
+            "StartPulse": true,
+            "OutStart": true,
+            "Running": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhánh A: đổi Recipe trước/sau chọn; biên mọi timer; restart",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {
+            "RecipeA": true
+          },
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {
+            "RecipeA": false
+          },
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {
+            "RecipeA": true
+          },
+          "scans": 20,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhánh B: đổi Recipe trước/sau chọn; biên mọi timer; restart",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {
+            "RecipeA": false
+          },
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B1": true
+          }
+        },
+        {
+          "in": {
+            "RecipeA": true
+          },
+          "scans": 40,
+          "expect_each": {
+            "B1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại StartStep; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại StartStep; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại StartStep; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại A1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại A1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại A1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại A2; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại A2; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại A2; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại B1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B1": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại B1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B1": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại B1; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "B1": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StopOK tại Finish; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "OverloadOK tại Finish; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ResetPB tại Finish; giữ Start qua phục hồi rồi khởi động mới",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "StartStep": false,
+            "OutStart": false,
+            "OutA1": false,
+            "OutA2": false,
+            "OutB1": false,
+            "OutFinish": false,
+            "Running": false
+          }
+        },
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": true,
+            "StartPB": true,
+            "RecipeA": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 10,
+          "expect_each": {
+            "StartStep": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A1": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 20,
+          "expect_each": {
+            "A2": true
+          }
+        },
+        {
+          "in": {},
+          "scans": 1,
+          "expect_each": {
+            "Finish": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop thắng Start; không tự chạy khi phục hồi",
+      "steps": [
+        {
+          "in": {
+            "StopOK": false,
+            "OverloadOK": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StopOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bảo vệ lỗi; Reset giữ qua phục hồi không xoá; Start cùng Reset bị chặn",
+      "steps": [
+        {
+          "in": {
+            "StopOK": true,
+            "OverloadOK": false,
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "OverloadOK": true
+          },
+          "scans": 3,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": false
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true
+          }
+        },
+        {
+          "in": {
+            "ResetPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "Idle": true,
+            "Alarm": false
+          }
+        },
+        {
+          "in": {
+            "ResetPB": false,
+            "StartPB": true
+          },
+          "scans": 1,
+          "expect_each": {
+            "StartStep": true
+          }
+        }
+      ]
+    }
+  ]
+}

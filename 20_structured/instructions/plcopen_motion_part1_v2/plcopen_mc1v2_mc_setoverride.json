@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_SetOverride",
-  "name": "Đặt hệ số override toàn trục",
+  "name": "Set axis-wide override factors",
   "category": "motion_admin",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 64,
       "page_end": 64,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -69,7 +69,7 @@
       ],
       "description": "New override factor for the acceleration/deceleration",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -80,7 +80,7 @@
       ],
       "description": "New override factor for the jerk",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -100,7 +100,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -120,32 +120,32 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Đặt hệ số override toàn trục. Giữ hệ số cuối khi Enable hạ theo đặc tả.",
+    "description": "Set axis-wide override factors. Retain the last factors when Enable falls, as specified.",
     "execution": "continuous",
     "stateful": true,
-    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+    "reset_behavior": "When Enable is released, check the block status and validity flag before using the result."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
-    "Các hệ số override mặc định là 1.0; miền từ 0.0 đến 1.0, giá trị lớn hơn 1.0 phụ thuộc nhà cung cấp, giá trị âm không được phép. AccFactor và JerkFactor không được bằng 0.0.",
-    "VelFactor = 0.0 dừng trục mà không đưa trục về trạng thái Standstill.",
-    "Trong DiscreteMotion, giảm AccFactor và/hoặc JerkFactor có thể gây vượt vị trí (overshoot), có nguy cơ gây hư hỏng."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs.",
+    "The default override factors are 1.0; the range is 0.0 to 1.0, values greater than 1.0 are vendor-dependent, and negative values are not permitted. AccFactor and JerkFactor must not equal 0.0.",
+    "VelFactor = 0.0 stops the axis without bringing it to Standstill.",
+    "In DiscreteMotion, reducing AccFactor and/or JerkFactor may cause position overshoot, with a risk of damage."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_SetOverride; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    VelFactor := arg_velfactor,\n    AccFactor := arg_accfactor,\n    JerkFactor := arg_jerkfactor\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_enabled := fb.Enabled;\nfb_errorid := fb.ErrorID;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_SetOverride; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    VelFactor := arg_velfactor,\n    AccFactor := arg_accfactor,\n    JerkFactor := arg_jerkfactor\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_enabled := fb.Enabled;\nfb_errorid := fb.ErrorID;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_SetOverride instance fb. Chân vào: Axis := arg_axis, Enable := arg_enable, VelFactor := arg_velfactor, AccFactor := arg_accfactor, JerkFactor := arg_jerkfactor. Đọc chân Busy, Error, Enabled, ErrorID."
+      "code": "Block MC_SetOverride instance fb. Input pins: Axis := arg_axis, Enable := arg_enable, VelFactor := arg_velfactor, AccFactor := arg_accfactor, JerkFactor := arg_jerkfactor. Read pins Busy, Error, Enabled, ErrorID."
     }
   ]
 }

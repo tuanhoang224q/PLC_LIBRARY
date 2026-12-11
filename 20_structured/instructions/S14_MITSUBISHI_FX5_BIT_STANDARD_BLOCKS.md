@@ -1,21 +1,21 @@
-# Mitsubishi FX5 | Xử lý bit và khối chức năng chuẩn
+# Mitsubishi FX5 | Bit processing and standard function blocks
 
-S14 bổ sung 60 bản ghi từ manual JY997D55801-AC, mã tài liệu `31932c6bc71b`. Đây là gói thứ năm trong phạm vi FX5 của Giai đoạn 5.2.
+S14 adds 60 records from manual JY997D55801-AC, document ID `31932c6bc71b`. This is the fifth package within the FX5 scope of Phase 5.2.
 
-| Nhóm | Mục mới | Trang PDF từ 1 |
+| Group | New items | PDF pages from 1 |
 | --- | ---: | --- |
-| Logic word dạng hai toán hạng | 16 | 64–65, 286, 288, 293, 295, 300, 302, 307, 309 |
-| Xử lý bit và reset dải | 12 | 314–323 |
-| Tiếp điểm so sánh 32 bit không dấu | 18 | 58, 198–199 |
-| Hàm và khối chuẩn | 14 | 1335, 1337, 1339, 1374–1387, 1391–1396 |
+| Two-operand word logic | 16 | 64–65, 286, 288, 293, 295, 300, 302, 307, 309 |
+| Bit processing and range reset | 12 | 314–323 |
+| Unsigned 32-bit comparison contacts | 18 | 58, 198–199 |
+| Standard functions and blocks | 14 | 1335, 1337, 1339, 1374–1387, 1391–1396 |
 
-- `DXOR D10 D30` đọc cặp nguồn D10–D11 và cặp đích D30–D31 rồi ghi kết quả vào cặp đích. Cùng mnemonic có bản ghi ba toán hạng cho Ladder, ST và FBD/LD.
-- `BSETP D30 K6` trong Ladder đặt bit 6 tại D30. ST gọi `BSETP(X0, 6, D30)`. `BRST(P)` và `BKRST(P)` cũng đặt địa chỉ đích trước chỉ số hoặc số lượng trong Ladder, sau chỉ số hoặc số lượng trong ST.
-- `DTEST D10 K20 M20` sao chép bit 4 của D11 vào M20. `ORD>_U` so sánh theo miền 0 đến 4294967295.
-- Nhóm chuẩn gồm `SEL`, `MIN`, `MAX`, `LIMIT`, hai khối chốt, hai khối phát hiện cạnh, ba bộ đếm và ba timer. Timer chuẩn của hãng trong gói này dùng bước 100 ms. Khai báo instance riêng cho từng khối.
+- `DXOR D10 D30` reads the source pair D10–D11 and destination pair D30–D31, then writes the result to the destination pair. The same mnemonic has a three-operand record for Ladder, ST and FBD/LD.
+- `BSETP D30 K6` in Ladder sets bit 6 at D30. ST calls `BSETP(X0, 6, D30)`. `BRST(P)` and `BKRST(P)` also place the destination address before the index or count in Ladder, and after the index or count in ST.
+- `DTEST D10 K20 M20` copies bit 4 of D11 to M20. `ORD>_U` compares within the range 0 to 4294967295.
+- The standard group includes `SEL`, `MIN`, `MAX`, `LIMIT`, two latch blocks, two edge detection blocks, three counters and three timers. The vendor's standard timers in this package use 100 ms increments. Declare a separate instance for each block.
 
-## Kết quả và phạm vi
+## Results and scope
 
-287 mục qua kiểm tra schema, chữ ký và nguồn. Năm gói đã đối chiếu ảnh PDF của 29/287 mục, gồm 6 mẫu ở S14. Ví dụ chưa được biên dịch trong GX Works3 hoặc chạy trên PLC.
+287 items passed schema, signature and source checks. The five packages have cross-checked PDF images for 29/287 items, including 6 samples in S14. The examples have not been compiled in GX Works3 or run on a PLC.
 
-Danh mục mở rộng ghi nhận 18 tiếp điểm so sánh 16 bit không dấu và 36 biến thể so sánh khối, gồm bản có dấu theo cạnh lên và các bản không dấu. Các nhóm này còn để tra ngay trong manual tại trang PDF 58–59, 195–197 và 208–213. Giai đoạn tiếp theo là 5.3, tập trung khác biệt của Mitsubishi FX3 và FX1/FX2 so với FX5.
+The extended catalog identifies 18 unsigned 16-bit comparison contacts and 36 block comparison variants, including signed rising-edge and unsigned variants. These groups remain available for direct reference in the manual on PDF pages 58–59, 195–197 and 208–213. The next phase is 5.3, focusing on differences between Mitsubishi FX3 and FX1/FX2 and FX5.

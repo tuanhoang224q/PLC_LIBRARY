@@ -4,7 +4,7 @@
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "mnemonic": "OUT LC",
-  "name": "Bộ đếm 32 bit không dấu tăng tại cạnh lên của rung",
+  "name": "32-bit unsigned counter incremented on the rising edge of the rung",
   "category": "counter",
   "languages": [
     "LD",
@@ -16,15 +16,15 @@
       "doc_id": "31932c6bc71b",
       "page_start": 143,
       "page_end": 144,
-      "note": "Trang vật lý PDF của JY997D55801-AC."
+      "note": "Physical PDF page in JY997D55801-AC."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Kiểm tra theo bảng toán hạng, chức năng và trang PDF Mitsubishi S10.",
+    "method": "Checked against the operand table, function, and Mitsubishi S10 PDF page.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Ví dụ LD mô tả rung, không phải file import."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "LD example describes a rung, not an importable file."
     ]
   },
   "operands": [
@@ -34,7 +34,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện thực thi hoặc kết quả logic đưa vào khối.",
+      "description": "Execution condition or logical result supplied to the block.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
         "LONG_COUNTER"
       ],
       "direction": "inout",
-      "description": "Thiết bị/nhãn bộ đếm đúng loại.",
+      "description": "Correct counter device/label type.",
       "constraints": []
     },
     {
@@ -52,9 +52,9 @@
         "ANY_INT"
       ],
       "direction": "in",
-      "description": "Preset theo bảng nguồn. Preset bằng 0 được xử lý giống preset bằng 1.",
+      "description": "Preset value as specified in the source table. A preset of 0 is processed the same as a preset of 1.",
       "constraints": [
-        "Dải 0..4294967295 theo tài liệu."
+        "Range 0..4294967295 as documented."
       ]
     },
     {
@@ -63,26 +63,26 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả thực thi theo giao diện trong manual.",
+      "description": "Execution result according to the interface in the manual.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Bộ đếm 32 bit không dấu tăng tại cạnh lên của rung. Tiếp điểm NO dẫn khi đạt preset.",
+    "description": "The 32-bit unsigned counter increments on the rising edge of the rung. The NO contact conducts when the preset value is reached.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Rung OFF không xóa giá trị. Sau khi đạt preset, giá trị và tiếp điểm được giữ cho đến khi reset."
+    "reset_behavior": "Rung OFF does not clear the value. After the preset is reached, the value and contact remain held until reset."
   },
   "constraints": [
-    "Phạm vi FX5S/FX5UJ/FX5U/FX5UC theo trang nguồn. Đối chiếu CPU, cấu hình và bảng device của đúng lệnh.",
-    "Địa chỉ và biến trong ví dụ dùng riêng cho từng rung. Khai báo kiểu và kiểm tra trùng ghi thiết bị trước khi ghép.",
-    "FX5 dùng OUT_C trong ST cho cả C và LC. Đọc kiểu và quy tắc reset đúng loại.",
-    "LC dạng đếm có dấu hoặc đếm tốc độ cao theo cấu hình dùng UDCNTF."
+    "FX5S/FX5UJ/FX5U/FX5UC range according to the source page. Check the CPU, configuration, and device table for the specific instruction.",
+    "Addresses and variables in the example are specific to each rung. Declare the types and check for duplicate device writes before combining the rungs.",
+    "FX5 uses OUT_C in ST for both C and LC. Check the correct type and reset rules.",
+    "Use UDCNTF for LC configured as a signed counter or high-speed counter."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → OUT LC0 K10. Đọc tiếp điểm LC0 ở rung sau."
+      "code": "Contact X0 ? OUT LC0 K10. Read contact LC0 in the next rung."
     },
     {
       "language": "ST",

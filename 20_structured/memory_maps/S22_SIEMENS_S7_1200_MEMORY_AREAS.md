@@ -1,102 +1,102 @@
-# S22 · Vùng nhớ Siemens S7-1200
+# S22 · Siemens S7-1200 Memory Areas
 
-Nguồn Siemens là SIMATIC S7-1200 System Manual V4.6, doc_id `2858fe1bb0a9`. Số trang dưới đây là số trang PDF.
+The Siemens source is SIMATIC S7-1200 System Manual V4.6, doc_id `2858fe1bb0a9`. Page numbers below refer to PDF pages.
 
-## Vùng nhớ và phạm vi địa chỉ
+## Memory Areas and Address Ranges
 
-| Vùng | Ý nghĩa và truy cập | Dải byte hoặc dung lượng | Force | Retentive | Nguồn |
+| Area | Meaning and access | Byte range or capacity | Force | Retentive | Source |
 | --- | --- | --- | --- | --- | --- |
-| `I` | Process image input. Đọc/ghi được từ chương trình, thường dùng để đọc. | 0–1023 trên cả năm CPU | Không | Không | `2858fe1bb0a9` tr.26, 87–89 |
-| `Q` | Process image output. Đọc/ghi được từ chương trình. | 0–1023 trên cả năm CPU | Không | Không | `2858fe1bb0a9` tr.26, 87–90 |
-| `I_:P` | Immediate read, chỉ đọc input vật lý; giữ nguyên bản sao trong process image. | 0–1023 là phạm vi tra của công cụ. Điểm thực tế theo Device Configuration. | Có | Không | `2858fe1bb0a9` tr.26, 62, 87–89, 91 |
-| `Q_:P` | Immediate write, chỉ ghi output vật lý. Đồng thời cập nhật Q process image nếu điểm được cấu hình vào process image. | 0–1023 là phạm vi tra của công cụ. Điểm thực tế theo Device Configuration. | Có | Không | `2858fe1bb0a9` tr.26, 62, 87–91 |
-| `M` | Bit memory toàn cục, đọc/ghi relay điều khiển và dữ liệu trung gian. | 1211C và 1212C: 0–4095. 1214C, 1215C và 1217C: 0–8191. | Không | Tùy cấu hình | `2858fe1bb0a9` tr.26, 82, 87–90 |
-| `L` | Temp memory chỉ truy cập bằng tên symbolic, cục bộ trong OB/FC/FB. CPU cấp phát khi chạy block và có thể tái sử dụng sau khi block kết thúc. | 16 Kbytes cho startup/program cycle, 6 Kbytes cho mỗi additional interrupt event thread. Manual không nêu dải địa chỉ tuyệt đối. | Không | Không | `2858fe1bb0a9` tr.87–88, 90 |
-| `DB` | Global DB lưu dữ liệu chia sẻ. Instance DB lưu dữ liệu của FB. Quyền đọc/ghi tùy loại DB. | Manual không nêu dải số hiệu DB trong các trang đã đọc. Giới hạn 1024 tính chung OB + FB + FC + DB. | Không | Tùy cấu hình | `2858fe1bb0a9` tr.27–28, 82, 87–91 |
+| `I` | Process image input. Readable/writable from the program, typically used for reading. | 0–1023 on all five CPUs | No | No | `2858fe1bb0a9` pp.26, 87–89 |
+| `Q` | Process image output. Readable/writable from the program. | 0–1023 on all five CPUs | No | No | `2858fe1bb0a9` pp.26, 87–90 |
+| `I_:P` | Immediate read, reads physical inputs only; the process image copy remains unchanged. | 0–1023 is the tool's lookup range. Actual points depend on Device Configuration. | Yes | No | `2858fe1bb0a9` pp.26, 62, 87–89, 91 |
+| `Q_:P` | Immediate write, writes physical outputs only. It also updates the Q process image if the point is configured in the process image. | 0–1023 is the tool's lookup range. Actual points depend on Device Configuration. | Yes | No | `2858fe1bb0a9` pp.26, 62, 87–91 |
+| `M` | Global bit memory, readable/writable for control relays and intermediate data. | 1211C and 1212C: 0–4095. 1214C, 1215C, and 1217C: 0–8191. | No | Configurable | `2858fe1bb0a9` pp.26, 82, 87–90 |
+| `L` | Temporary memory accessed only by symbolic name, local to an OB/FC/FB. The CPU allocates it when the block runs and may reuse it after the block ends. | 16 Kbytes for startup/program cycle, 6 Kbytes for each additional interrupt event thread. The manual does not specify an absolute address range. | No | No | `2858fe1bb0a9` pp.87–88, 90 |
+| `DB` | A Global DB stores shared data. An Instance DB stores FB data. Read/write permissions depend on the DB type. | The manual does not specify a DB number range on the pages reviewed. The limit of 1024 applies to OB + FB + FC + DB combined. | No | Configurable | `2858fe1bb0a9` pp.27–28, 82, 87–91 |
 
-Biên cuối của `I/Q/M` được tính bằng dung lượng byte ở bảng 1-1 trừ một. Manual không nêu biên vật lý toàn cục riêng cho `I_:P/Q_:P` trong các trang 87–91. Khi tra theo `:P`, tất cả byte của operand phải nằm trong phạm vi được cấp cho cùng một thiết bị và làm tròn đến byte. `IW4:P` vượt phạm vi một SB chỉ có một byte input tại byte 4. `2858fe1bb0a9` tr.26, 88–91.
+The final boundary of `I/Q/M` is the byte capacity in Table 1-1 minus one. The manual does not specify a separate global physical boundary for `I_:P/Q_:P` on pp.87–91. For `:P` access, all operand bytes must fall within the range assigned to the same device, rounded to a byte boundary. `IW4:P` exceeds the range of an SB that has only one input byte at byte 4. `2858fe1bb0a9` pp.26, 88–91.
 
-| CPU | I / Q (byte mỗi vùng) | M (byte) | Work memory | Load memory | DB trong load và work memory, tối đa mỗi block | Nguồn |
+| CPU | I / Q (bytes per area) | M (bytes) | Work memory | Load memory | DB in load and work memory, maximum per block | Source |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| 1211C | 1024 | 4096 | 75 Kbytes | 1 Mbyte | 50 KB | `2858fe1bb0a9` tr.26–28 |
-| 1212C | 1024 | 4096 | 100 Kbytes | 2 Mbytes | 75 KB | `2858fe1bb0a9` tr.26–28 |
-| 1214C | 1024 | 8192 | 150 Kbytes | 4 Mbytes | 100 KB | `2858fe1bb0a9` tr.26–28 |
-| 1215C | 1024 | 8192 | 200 Kbytes | 4 Mbytes | 125 KB | `2858fe1bb0a9` tr.26–28 |
-| 1217C | 1024 | 8192 | 250 Kbytes | 4 Mbytes | 150 KB | `2858fe1bb0a9` tr.26–28 |
+| 1211C | 1024 | 4096 | 75 Kbytes | 1 Mbyte | 50 KB | `2858fe1bb0a9` pp.26–28 |
+| 1212C | 1024 | 4096 | 100 Kbytes | 2 Mbytes | 75 KB | `2858fe1bb0a9` pp.26–28 |
+| 1214C | 1024 | 8192 | 150 Kbytes | 4 Mbytes | 100 KB | `2858fe1bb0a9` pp.26–28 |
+| 1215C | 1024 | 8192 | 200 Kbytes | 4 Mbytes | 125 KB | `2858fe1bb0a9` pp.26–28 |
+| 1217C | 1024 | 8192 | 250 Kbytes | 4 Mbytes | 150 KB | `2858fe1bb0a9` pp.26–28 |
 
-DB chỉ lưu trong load memory có giới hạn 256 KB mỗi block. Kích thước thực tế còn phụ thuộc phần bộ nhớ trống. Load memory lưu dự án qua mất nguồn. CPU nạp các phần cần thiết vào work memory để chạy và khôi phục các giá trị được đánh dấu Retain khi có nguồn. `2858fe1bb0a9` tr.27–28, 81.
+A DB stored only in load memory is limited to 256 KB per block. The actual size also depends on available memory. Load memory retains the project through power loss. The CPU loads the required parts into work memory for execution and restores values marked Retain when power is available. `2858fe1bb0a9` pp.27–28, 81.
 
-## Cú pháp địa chỉ
+## Address Syntax
 
-| Ví dụ | Cách đọc | Nguồn |
+| Example | Interpretation | Source |
 | --- | --- | --- |
-| `I0.0`, `Q1.7`, `M10.3` | Bit trong byte chỉ định. Chỉ số bit từ 0 đến 7. | `2858fe1bb0a9` tr.88–90, 94 |
-| `IB0`, `IW64`, `MD10` | B/W/D tương ứng Byte/Word/DWord, 8/16/32 bit. Số sau mnemonic là offset byte đầu, nên `IW64` dùng byte 64–65, `MD10` dùng byte 10–13. | `2858fe1bb0a9` tr.88–90, 94–95 |
-| `DB1.DBX0.0`, `DB1.DBB0`, `DB1.DBW2`, `DB1.DBD4` | Số sau `DB` là số hiệu block; số sau DBX/DBB/DBW/DBD là offset byte. Khi dùng operand tuyệt đối trong dự án, kiểm tra Standard block access và offset khai báo. Với optimized DB, dùng tên symbolic. Các trang nguồn mô tả cú pháp tuyệt đối và cấu hình Retain nhưng không đối chiếu trực tiếp hai chế độ về absolute addressing. | `2858fe1bb0a9` tr.82, 88, 90–91 |
-| `I0.0:P`, `IW64:P`, `Q0.1:P` | Thêm hậu tố `:P` để đọc hoặc ghi ngay thiết bị vật lý. | `2858fe1bb0a9` tr.62, 87–90 |
-| `%I0.0` | Trong LAD/FBD, STEP 7 tự thêm `%` khi cần. Trong SCL, operand tuyệt đối bắt buộc có `%`. Tool tra cứu chấp nhận cả hai. | `2858fe1bb0a9` tr.88, 91 |
+| `I0.0`, `Q1.7`, `M10.3` | Bit in the specified byte. Bit index ranges from 0 to 7. | `2858fe1bb0a9` pp.88–90, 94 |
+| `IB0`, `IW64`, `MD10` | B/W/D represent Byte/Word/DWord, 8/16/32 bits. The number after the mnemonic is the starting byte offset, so `IW64` uses bytes 64–65 and `MD10` uses bytes 10–13. | `2858fe1bb0a9` pp.88–90, 94–95 |
+| `DB1.DBX0.0`, `DB1.DBB0`, `DB1.DBW2`, `DB1.DBD4` | The number after `DB` is the block number. The number after DBX/DBB/DBW/DBD is the byte offset. When using absolute operands in a project, check Standard block access and the declared offset. Use symbolic names with optimized DBs. The source pages describe absolute syntax and Retain configuration but do not directly compare the two modes for absolute addressing. | `2858fe1bb0a9` pp.82, 88, 90–91 |
+| `I0.0:P`, `IW64:P`, `Q0.1:P` | Add the `:P` suffix to read or write the physical device immediately. | `2858fe1bb0a9` pp.62, 87–90 |
+| `%I0.0` | In LAD/FBD, STEP 7 adds `%` automatically when required. In SCL, absolute operands must include `%`. The lookup tool accepts both forms. | `2858fe1bb0a9` pp.88, 91 |
 
-Manual không nêu thứ tự byte của Word/DWord trong văn bản các trang 88–95. Tool kiểm dải chứa toàn bộ operand theo biên byte đã lập và nhận diện cú pháp DB. Phạm vi số hiệu DB và offset cần được xác định từ dự án. `2858fe1bb0a9` tr.27–28, 88–95.
+The manual does not state the byte order of Word/DWord in the text on pp.88–95. The tool checks that the full operand range fits within the established byte boundaries and recognizes DB syntax. The DB number range and offset must be determined from the project. `2858fe1bb0a9` pp.27–28, 88–95.
 
-## System memory và clock memory
+## System Memory and Clock Memory
 
-Trong CPU properties, người dùng bật và chọn một byte M cho mỗi chức năng. CPU khởi tạo các byte này khi chuyển STOP → STARTUP. Tránh ghi đè vì các byte vẫn thuộc vùng M. Clock memory chạy qua STARTUP và RUN, bất đồng bộ với chu kỳ quét. `2858fe1bb0a9` tr.83–84.
+In CPU properties, the user enables and selects an M byte for each function. The CPU initializes these bytes when transitioning from STOP → STARTUP. Avoid overwriting them because they remain part of the M area. Clock memory runs through STARTUP and RUN, asynchronously with the scan cycle. `2858fe1bb0a9` pp.83–84.
 
-| Bit | System memory | Clock memory (tần số / chu kỳ) | Nguồn |
+| Bit | System memory | Clock memory (frequency / period) | Source |
 | ---: | --- | --- | --- |
-| 0 | `FirstScan` bằng 1 trong scan đầu sau startup OB. | 10 Hz / 0,1 s | `2858fe1bb0a9` tr.83–84 |
-| 1 | `DiagStatusUpdate` bằng 1 trong một scan sau diagnostic event. CPU chỉ bắt đầu cập nhật bit sau lần thực thi đầu tiên của các program cycle OB. | 5 Hz / 0,2 s | `2858fe1bb0a9` tr.83–84 |
-| 2 | `AlwaysTRUE` bằng 1. | 2,5 Hz / 0,4 s | `2858fe1bb0a9` tr.83–84 |
-| 3 | `AlwaysFALSE` bằng 0. | 2 Hz / 0,5 s | `2858fe1bb0a9` tr.83–84 |
-| 4 | Reserved, giá trị 0. | 1,25 Hz / 0,8 s | `2858fe1bb0a9` tr.84 |
-| 5 | Reserved, giá trị 0. | 1 Hz / 1,0 s | `2858fe1bb0a9` tr.84 |
-| 6 | Reserved, giá trị 0. | 0,625 Hz / 1,6 s | `2858fe1bb0a9` tr.84 |
-| 7 | Reserved, giá trị 0. | 0,5 Hz / 2,0 s | `2858fe1bb0a9` tr.84 |
+| 0 | `FirstScan` is 1 in the first scan after the startup OB. | 10 Hz / 0,1 s | `2858fe1bb0a9` pp.83–84 |
+| 1 | `DiagStatusUpdate` is 1 for one scan after a diagnostic event. The CPU starts updating the bit only after the first execution of the program-cycle OBs. | 5 Hz / 0,2 s | `2858fe1bb0a9` pp.83–84 |
+| 2 | `AlwaysTRUE` is 1. | 2,5 Hz / 0,4 s | `2858fe1bb0a9` pp.83–84 |
+| 3 | `AlwaysFALSE` is 0. | 2 Hz / 0,5 s | `2858fe1bb0a9` pp.83–84 |
+| 4 | Reserved, value 0. | 1,25 Hz / 0,8 s | `2858fe1bb0a9` p.84 |
+| 5 | Reserved, value 0. | 1 Hz / 1,0 s | `2858fe1bb0a9` p.84 |
+| 6 | Reserved, value 0. | 0,625 Hz / 1,6 s | `2858fe1bb0a9` p.84 |
+| 7 | Reserved, value 0. | 0,5 Hz / 2,0 s | `2858fe1bb0a9` p.84 |
 
-## Retentive memory và khởi động
+## Retentive Memory and Startup
 
-| Nội dung | Hành vi | Nguồn |
+| Item | Behavior | Source |
 | --- | --- | --- |
-| Ngân sách | 14 Kbytes cho cả năm model trong bảng CPU. M và DB dùng chung 14.336 byte khi project và firmware đều từ V4.5. Manual ghi 10.240 byte cho project V4.x trong trường hợp còn lại. Compile tất cả DB có tag Retain để phần dung lượng còn lại hiển thị chính xác. | `2858fe1bb0a9` tr.26, 82 |
-| M | Chọn Retain trong PLC tag table hoặc Assignment list. Khai báo số byte liên tiếp kể từ `MB0`, trong phạm vi M của model và dung lượng Retain còn khả dụng. | `2858fe1bb0a9` tr.26, 82 |
-| Global DB | Optimized block access cho phép đặt Retain từng tag. Với standard access, toàn bộ tag dùng chung trạng thái Retain. | `2858fe1bb0a9` tr.82 |
-| FB và instance DB | Optimized FB cho phép `Retain`, `Non-retain` hoặc `Set in IDB` từng tag. Chỉ chỉnh riêng trong instance DB đối với tag có `Set in IDB`. Với standard FB, chọn Retain trong instance DB áp dụng đồng loạt. | `2858fe1bb0a9` tr.82 |
-| Warm restart / cấp nguồn | CPU giữ giá trị retentive, xóa M non-retentive và khởi tạo DB non-retentive từ load memory. Trong startup OB, đọc I process image trả 0; có thể dùng immediate read để đọc input hiện tại. | `2858fe1bb0a9` tr.62–64 |
-| Memory reset | Xóa work memory và cả dữ liệu retentive lẫn non-retentive, nạp lại từ load memory, đưa outputs về cấu hình `Reaction to CPU STOP`. Diagnostics buffer và IP đã lưu vĩnh viễn được giữ. | `2858fe1bb0a9` tr.62 |
-| Download | Download chương trình giữ giá trị Retain hiện có. Manual nêu reset về factory settings trước download nếu cần xóa các giá trị Retain. | `2858fe1bb0a9` tr.82 |
+| Capacity | 14 Kbytes for all five models in the CPU table. M and DB share 14,336 bytes when both the project and firmware are V4.5 or later. The manual specifies 10,240 bytes for V4.x projects in other cases. Compile all DBs containing Retain tags to display the remaining capacity accurately. | `2858fe1bb0a9` pp.26, 82 |
+| M | Select Retain in the PLC tag table or Assignment list. Specify the number of consecutive bytes starting at `MB0`, within the model's M area and the available Retain capacity. | `2858fe1bb0a9` pp.26, 82 |
+| Global DB | Optimized block access allows Retain to be set per tag. With standard access, all tags share the same Retain state. | `2858fe1bb0a9` p.82 |
+| FB and instance DB | An optimized FB allows `Retain`, `Non-retain`, or `Set in IDB` for each tag. Individual changes in the instance DB apply only to tags marked `Set in IDB`. For a standard FB, selecting Retain in the instance DB applies to all tags. | `2858fe1bb0a9` p.82 |
+| Warm restart / power-up | The CPU retains retentive values, clears non-retentive M, and initializes non-retentive DBs from load memory. In the startup OB, reading the I process image returns 0. Immediate read can be used to read the current input. | `2858fe1bb0a9` pp.62–64 |
+| Memory reset | Clears work memory and both retentive and non-retentive data, reloads from load memory, and sets outputs according to `Reaction to CPU STOP`. The diagnostics buffer and permanently stored IP are retained. | `2858fe1bb0a9` p.62 |
+| Download | Downloading a program preserves existing Retain values. The manual specifies a reset to factory settings before download if Retain values must be cleared. | `2858fe1bb0a9` p.82 |
 
-## Địa chỉ I/O onboard, SB, SM và HSC
+## Onboard I/O, SB, SM, and HSC Addresses
 
-STEP 7 tự cấp địa chỉ I/Q khi thêm CPU hoặc module. Người dùng có thể đổi trong Device Configuration. Digital I/O được cấp theo nhóm 8 điểm (1 byte). Analog I/O được cấp theo nhóm 2 điểm, mỗi điểm 2 byte. Manual không nêu bảng địa chỉ onboard mặc định theo model trong văn bản được giao. Ký hiệu `Ia/Ib` và `Qa/Qb` ở bảng HSC/pulse output mô tả các nhóm điểm. `2858fe1bb0a9` tr.26–27, 91.
+STEP 7 assigns I/Q addresses automatically when a CPU or module is added. The user can change them in Device Configuration. Digital I/O is assigned in groups of 8 points (1 byte). Analog I/O is assigned in groups of 2 points, with 2 bytes per point. The supplied manual text does not specify a default onboard address table by model. The `Ia/Ib` and `Qa/Qb` notation in the HSC/pulse output table describes point groups. `2858fe1bb0a9` pp.26–27, 91.
 
-| CPU | Digital input / output onboard | Analog input / output onboard | Nguồn |
+| CPU | Onboard digital inputs / outputs | Onboard analog inputs / outputs | Source |
 | --- | --- | --- | --- |
-| 1211C | 6 / 4 | 2 / 0 | `2858fe1bb0a9` tr.26 |
-| 1212C | 8 / 6 | 2 / 0 | `2858fe1bb0a9` tr.26 |
-| 1214C | 14 / 10 | 2 / 0 | `2858fe1bb0a9` tr.26 |
-| 1215C | 14 / 10 | 2 / 2 | `2858fe1bb0a9` tr.26 |
-| 1217C | 14 / 10 | 2 / 2 | `2858fe1bb0a9` tr.26 |
+| 1211C | 6 / 4 | 2 / 0 | `2858fe1bb0a9` p.26 |
+| 1212C | 8 / 6 | 2 / 0 | `2858fe1bb0a9` p.26 |
+| 1214C | 14 / 10 | 2 / 0 | `2858fe1bb0a9` p.26 |
+| 1215C | 14 / 10 | 2 / 2 | `2858fe1bb0a9` p.26 |
+| 1217C | 14 / 10 | 2 / 2 | `2858fe1bb0a9` p.26 |
 
-| HSC | Địa chỉ input memory mặc định | Kiểu | Nguồn |
+| HSC | Default input memory address | Type | Source |
 | --- | --- | --- | --- |
-| HSC1 | `ID1000` | DInt | `2858fe1bb0a9` tr.528 |
-| HSC2 | `ID1004` | DInt | `2858fe1bb0a9` tr.528 |
-| HSC3 | `ID1008` | DInt | `2858fe1bb0a9` tr.528 |
-| HSC4 | `ID1012` | DInt | `2858fe1bb0a9` tr.528 |
-| HSC5 | `ID1016` | DInt | `2858fe1bb0a9` tr.528 |
-| HSC6 | `ID1020` | DInt | `2858fe1bb0a9` tr.528 |
+| HSC1 | `ID1000` | DInt | `2858fe1bb0a9` p.528 |
+| HSC2 | `ID1004` | DInt | `2858fe1bb0a9` p.528 |
+| HSC3 | `ID1008` | DInt | `2858fe1bb0a9` p.528 |
+| HSC4 | `ID1012` | DInt | `2858fe1bb0a9` p.528 |
+| HSC5 | `ID1016` | DInt | `2858fe1bb0a9` p.528 |
+| HSC6 | `ID1020` | DInt | `2858fe1bb0a9` p.528 |
 
-Mỗi HSC dùng một DWord trong I để lưu giá trị đếm hoặc tần số. Điểm bắt đầu tối đa là `I1020.0`; tránh trùng byte với thiết bị khác. `2858fe1bb0a9` tr.528.
+Each HSC uses one DWord in I to store the count or frequency value. The maximum starting point is `I1020.0`. Avoid byte overlap with other devices. `2858fe1bb0a9` p.528.
 
-## Đối chiếu Mitsubishi FX3U/FX5U
+## Mitsubishi FX3U/FX5U Comparison
 
-| Chức năng | Mitsubishi | Siemens S7-1200 | Nguồn |
+| Function | Mitsubishi | Siemens S7-1200 | Source |
 | --- | --- | --- | --- |
-| Input số | FX3U `X`, đánh số bát phân. | `I`, dùng byte.bit thập phân. | FX3U `42ccf0ec3a21` tr.90–93; Siemens `2858fe1bb0a9` tr.87–89 |
-| Output số | FX3U `Y`, đánh số bát phân. | `Q`, dùng byte.bit thập phân. | FX3U `42ccf0ec3a21` tr.90–93; Siemens `2858fe1bb0a9` tr.87–90 |
-| Relay nội | FX3U `M`; vùng đặc biệt `M8000–M8511` tra theo chức năng SM khi chuyển sang FX5U. | `M` cho relay/dữ liệu nội; system và clock memory gán theo byte. | FX3U `42ccf0ec3a21` tr.90–93, 95–105; FX5U `6ea6d6739f2f` tr.62–68; Siemens `2858fe1bb0a9` tr.83–84, 90 |
-| Thanh ghi dữ liệu | FX3U `D` là word; khi ghép 32 bit, địa chỉ nhỏ hơn chứa word thấp. Tra chức năng SD của FX5U cho vùng `D8000–D8511`. | Dùng DB hoặc `MW` cho dữ liệu word. `MW` đánh số theo byte đầu. | FX3U `42ccf0ec3a21` tr.90–93, 133–134; FX5U `6ea6d6739f2f` tr.62–68; Siemens `2858fe1bb0a9` tr.90–91, 94–95 |
-| Timer và counter | FX3U `T/C`. FX5U dùng `T/ST` và `C/LC` tùy kiểu. Đối chiếu time base, preset và loại lệnh trước khi chuyển. | Instance IEC_Timer/IEC_Counter lưu trạng thái trong DB. Manual nêu 16 byte mỗi timer; counter dùng 3/6/12 byte tương ứng kiểu đếm 8/16/32 bit. | FX3U `42ccf0ec3a21` tr.100–105, 119–121; FX5U `6ea6d6739f2f` tr.63–65, 298–299; Siemens `2858fe1bb0a9` tr.28, 87, 90–91, 95 |
-| Giữ dữ liệu | FX3U có dải latch mặc định, có thể đổi và cố định. Khi chuyển sang FX5U, đối chiếu tham số latch theo thiết bị. | Retain theo dải byte `M` từ `MB0` hoặc theo cấu hình DB/instance DB. | FX3U `42ccf0ec3a21` tr.44–46, 90–93; FX5U `6ea6d6739f2f` tr.129–131; Siemens `2858fe1bb0a9` tr.62–64, 82 |
+| Digital input | FX3U `X`, octal numbering. | `I`, decimal byte.bit addressing. | FX3U `42ccf0ec3a21` pp.90–93; Siemens `2858fe1bb0a9` pp.87–89 |
+| Digital output | FX3U `Y`, octal numbering. | `Q`, decimal byte.bit addressing. | FX3U `42ccf0ec3a21` pp.90–93; Siemens `2858fe1bb0a9` pp.87–90 |
+| Internal relay | FX3U `M`; look up special area `M8000–M8511` by SM function when migrating to FX5U. | `M` for internal relays/data; system and clock memory are assigned by byte. | FX3U `42ccf0ec3a21` pp.90–93, 95–105; FX5U `6ea6d6739f2f` pp.62–68; Siemens `2858fe1bb0a9` pp.83–84, 90 |
+| Data register | FX3U `D` is a word. In a 32-bit pair, the lower address contains the low word. Look up FX5U SD functions for area `D8000–D8511`. | Use DB or `MW` for word data. `MW` is numbered by its starting byte. | FX3U `42ccf0ec3a21` pp.90–93, 133–134; FX5U `6ea6d6739f2f` pp.62–68; Siemens `2858fe1bb0a9` pp.90–91, 94–95 |
+| Timer and counter | FX3U `T/C`. FX5U uses `T/ST` and `C/LC` depending on the type. Compare the time base, preset, and instruction type before migration. | IEC_Timer/IEC_Counter instances store state in DBs. The manual specifies 16 bytes per timer. Counters use 3/6/12 bytes for 8/16/32-bit count types, respectively. | FX3U `42ccf0ec3a21` pp.100–105, 119–121; FX5U `6ea6d6739f2f` pp.63–65, 298–299; Siemens `2858fe1bb0a9` pp.28, 87, 90–91, 95 |
+| Data retention | FX3U has default, configurable, and fixed latch ranges. When migrating to FX5U, compare the device latch parameters. | Retain is configured by the `M` byte range starting at `MB0` or by DB/instance DB settings. | FX3U `42ccf0ec3a21` pp.44–46, 90–93; FX5U `6ea6d6739f2f` pp.129–131; Siemens `2858fe1bb0a9` pp.62–64, 82 |
 
-Nguồn Mitsubishi được dẫn lại từ `mitsubishi_fx3u_devices.json` và `S15_MITSUBISHI_FX3U_FX5U_DEVICE_COMPARISON.md`. Bảng đối chiếu dùng cho chuyển đổi theo chức năng. Các hồ sơ hiện có chưa cung cấp bảng dải X/Y/M/D theo model FX5U. Bảng Siemens đã đối chiếu bản trích V4.6 và chưa thử trong TIA Portal hoặc trên PLC.
+Mitsubishi sources are referenced from `mitsubishi_fx3u_devices.json` and `S15_MITSUBISHI_FX3U_FX5U_DEVICE_COMPARISON.md`. The comparison table supports function-based migration. The available records do not provide an X/Y/M/D range table by FX5U model. The Siemens table has been cross-checked against the V4.6 extract and has not been tested in TIA Portal or on a PLC.

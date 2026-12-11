@@ -1,49 +1,49 @@
-# Panasonic FP0R — vùng nhớ (S31, Lane D)
+# Panasonic FP0R — Memory Areas (S31, Lane D)
 
-Nguồn chính: Command Manual WUME-FP0RPGR-01, `cf83f16babc5`, §31.1–31.4, trang PDF vật lý 890–893, 899–923. Đối chiếu User's Manual `ca75ee5fff0d`, trang 246–252, 266, và bản `06eadfae76d4`, trang 246. Mọi trang trong tài liệu này là số PDF 1-based.
+Primary source: Command Manual WUME-FP0RPGR-01, `cf83f16babc5`, §31.1–31.4, physical PDF pages 890–893, 899–923. Cross-checked against User's Manual `ca75ee5fff0d`, pp.246–252, 266, and version `06eadfae76d4`, p.246. All page numbers in this document are 1-based PDF pages.
 
-## Bảng vùng nhớ
+## Memory Area Table
 
-| Thiết bị | Dải địa chỉ | Đơn vị và chức năng |
+| Device | Address range | Unit and function |
 |---|---|---|
-| X / WX | X0–X109F / WX0–WX109 | Bit ngõ vào / word 16 bit, đọc |
+| X / WX | X0–X109F / WX0–WX109 | Input bit / 16-bit word, read |
 | Y / WY | Y0–Y109F / WY0–WY109 | Bit ngõ ra / word 16 bit |
-| R / WR | R0–R255F / WR0–WR255 | Relay nội / word |
+| R / WR | R0–R255F / WR0–WR255 | Internal relay / word |
 | L / WL | L0–L127F / WL0–WL127 | Relay PLC link / word |
-| T / C | T0–T1007 / C1008–C1023 | Cờ timer/counter, tổng 1024 điểm; phân chia mặc định của SR5 |
-| SV / EV | SV0–SV1023 / EV0–EV1023 | Word giá trị đặt / giá trị đếm còn lại (elapsed value); dùng số hiệu T/C tương ứng |
-| DT (C10/C14/C16) | DT0–DT12314 | 12315 word |
-| DT (C32/T32/F32) | DT0–DT32764 | 32765 word |
+| T / C | T0–T1007 / C1008–C1023 | Timer/counter flags, 1024 points total; SR5 default allocation |
+| SV / EV | SV0–SV1023 / EV0–EV1023 | Preset value / elapsed value words; use the corresponding T/C number |
+| DT (C10/C14/C16) | DT0–DT12314 | 12315 words |
+| DT (C32/T32/F32) | DT0–DT32764 | 32765 words |
 | LD | LD0–LD255 | 256 word PLC link |
-| R đặc biệt / WR đặc biệt | R9000–R913F / WR900–WR913 | 224 bit, 14 word; chức năng và quyền tùy địa chỉ |
-| DT đặc biệt | DT90000–DT90439 | 440 word; đọc/ghi theo bảng từng thanh ghi |
-| I | I0–ID | 14 index register, hậu tố hex, 16 bit |
-| FL | Chưa có dải xác nhận | Không lập region; bảng §31.1 và §13.3 không liệt kê FL |
+| Special R / special WR | R9000–R913F / WR900–WR913 | 224 bits, 14 words; function and access depend on the address |
+| Special DT | DT90000–DT90439 | 440 words; read/write access is specified in each register table |
+| I | I0–ID | 14 index registers, hexadecimal suffix, 16 bits |
+| FL | No confirmed range | No region is defined. Tables §31.1 and §13.3 do not list FL |
 
-Nguồn cho bảng: `cf83f16babc5` trang 890–891, 899–923; `ca75ee5fff0d` trang 252. FL: User's Manual trang 328 và `06eadfae76d4` trang 320 có các lệnh đổi bank file register nhưng không xác nhận vùng FL của FP0R.
+Table sources: `cf83f16babc5` pp.890–891, 899–923; `ca75ee5fff0d` p.252. FL: User's Manual p.328 and `06eadfae76d4` p.320 describe file-register bank-switching instructions but do not confirm an FL area for FP0R.
 
-## Cú pháp địa chỉ và dung lượng
+## Address Syntax and Capacity
 
-- X/Y/R/L dùng phần word thập phân, chữ số cuối là bit hexadecimal 0–F. Ví dụ R10F = word 10, bit 15 (chỉ số tuyến tính 175); WR10 chứa 16 bit R100–R10F. X109F = word 109, bit 15, điểm 1759. Nguồn `cf83f16babc5` trang 103, 890; `ca75ee5fff0d` trang 252.
-- WX/WY/WR/WL, DT/LD, SV/EV và T/C có hậu tố thập phân. I0–ID có hậu tố hex. Word có 16 bit. Nguồn `cf83f16babc5` trang 890; `ca75ee5fff0d` trang 252.
-- Dung lượng operation memory không đồng nghĩa số chân vật lý. CPU C10 có X0–X5, Y0–Y3; C14 X0–X7, Y0–Y5; C16 X0–X7, Y0–Y7; C32/T32/F32 X0–XF, Y0–YF. Mở rộng có phân bổ riêng. Nguồn `ca75ee5fff0d` trang 250–251.
-- PLC link 0/1 có phạm vi và vùng truyền/nhận do system register 40–55 quy định; kiểm tra quyền ghi theo cấu hình. Nguồn `cf83f16babc5` trang 893.
-- T/C là bit trạng thái. SV và EV là word riêng. Ví dụ LD mô tả theo manual: X0 ON thực hiện F0 MV đặt SV5 = K30; X1 ON kích hoạt timer, giá trị từ SV5 chuyển sang EV5, EV5 đếm giảm đến 0 thì T5 ON. Nếu SV thay đổi trong khi đếm, giá trị mới được dùng ở lần kích hoạt tiếp theo. Nguồn `cf83f16babc5` trang 75–76. Không có ví dụ ST tại đoạn này.
+- X/Y/R/L use a decimal word portion, with the final digit representing hexadecimal bit 0–F. For example, R10F = word 10, bit 15 (linear index 175); WR10 contains the 16 bits R100–R10F. X109F = word 109, bit 15, point 1759. Sources `cf83f16babc5` pp.103, 890; `ca75ee5fff0d` p.252.
+- WX/WY/WR/WL, DT/LD, SV/EV, and T/C use decimal suffixes. I0–ID use hexadecimal suffixes. A word is 16 bits. Sources `cf83f16babc5` p.890; `ca75ee5fff0d` p.252.
+- Operation-memory capacity is not the same as the number of physical terminals. CPU C10 has X0–X5, Y0–Y3; C14 has X0–X7, Y0–Y5; C16 has X0–X7, Y0–Y7; C32/T32/F32 have X0–XF, Y0–YF. Expansion units have separate allocations. Source `ca75ee5fff0d` pp.250–251.
+- PLC link 0/1 ranges and send/receive areas are defined by system registers 40–55. Check write permissions against the configuration. Source `cf83f16babc5` p.893.
+- T/C are status bits. SV and EV are separate words. The LD example in the manual works as follows: when X0 is ON, F0 MV sets SV5 = K30. When X1 is ON, the timer is activated, the value in SV5 is transferred to EV5, and EV5 counts down to 0, turning T5 ON. If SV changes while counting, the new value is used at the next activation. Source `cf83f16babc5` pp.75–76. There is no ST example in this section.
 
-## Hold / non-hold
+## Hold / Non-Hold
 
-Hold giữ trạng thái khi tắt điện hoặc chuyển RUN → PROG; non-hold reset. C10/C14/C16/C32 có phân chia cố định; T32/F32 có phân chia bằng system register. Nguồn `cf83f16babc5` trang 891–892; `ca75ee5fff0d` trang 247, 252.
+Hold retains the state when power is turned off or the PLC switches from RUN → PROG. Non-hold areas are reset. C10/C14/C16/C32 have fixed allocations, while T32/F32 allocations are configured through system registers. Sources `cf83f16babc5` pp.891–892; `ca75ee5fff0d` pp.247, 252.
 
-| Model | Phần hold/backup và giới hạn |
+| Model | Hold/backup areas and limits |
 |---|---|
-| C10/C14/C16 | C1008–C1023 (contact và EV), R2480–R255F (WR248–WR255), DT12000–DT12314; bảng auto backup khi mất điện |
-| C32 | C1008–C1023 (contact và EV), R2480–R255F, DT32450–DT32764; bảng auto backup khi mất điện |
-| T32 | Bảng auto backup nêu cùng dải C32; RAM có pin và hold tùy SR |
-| F32 | RAM backup cho các vùng T/C, R, L, LD, DT; hold tùy SR; bảng auto flash backup đánh dấu “-” |
+| C10/C14/C16 | C1008–C1023 (contact and EV), R2480–R255F (WR248–WR255), DT12000–DT12314; automatic backup table for power loss |
+| C32 | C1008–C1023 (contact and EV), R2480–R255F, DT32450–DT32764; automatic backup table for power loss |
+| T32 | The automatic backup table lists the same ranges as C32. RAM is battery-backed, with hold behavior depending on SR |
+| F32 | Backup RAM for T/C, R, L, LD, and DT areas. Hold behavior depends on SR. The automatic flash backup table shows “-” |
 
-Nguồn `ca75ee5fff0d` trang 247. Với các model cố định, JSON lấy phần backup tự động được liệt kê làm biên hold; SV thường non-hold theo Command Manual trang 75–76, nhưng bảng backup không xác nhận phân chia riêng cho mọi SV nên JSON dùng unknown cho SV của các model cố định. Cơ chế F12/P13 backup được nêu ở trang 247, cần phân biệt với auto backup.
+Source `ca75ee5fff0d` p.247. For fixed-allocation models, JSON uses the listed automatic-backup area as the hold boundary. SV is generally non-hold according to Command Manual pp.75–76, but the backup table does not confirm a separate allocation for every SV, so JSON uses unknown for SV on fixed-allocation models. The F12/P13 backup mechanism is described on p.247 and must be distinguished from automatic backup.
 
-| SR (T32/F32, trừ SR5 dùng chung) | Mặc định | Phạm vi |
+| SR (T32/F32, except shared SR5) | Default | Range |
 |---|---:|---|
 | 5 — Counter starting address | 1008 | 0–1024 |
 | 6 — Hold T/C | 1008 | 0–1024 |
@@ -53,45 +53,45 @@ Nguồn `ca75ee5fff0d` trang 247. Với các model cố định, JSON lấy ph�
 | 12/13 — Hold LD link 0/1 | 0 / 128 | 0–128 / 128–256 |
 | 14 — Step ladder | Non-hold | Hold/Non-hold |
 
-Nguồn `cf83f16babc5` trang 892; `ca75ee5fff0d` trang 266. Parser sử dụng phân chia T/C mặc định, không đọc cấu hình từ PLC.
+Sources `cf83f16babc5` p.892 and `ca75ee5fff0d` p.266. The parser uses the default T/C allocation and does not read the configuration from the PLC.
 
-## Thanh ghi đặc biệt và hằng số
+## Special Registers and Constants
 
-R9010 luôn ON, R9011 luôn OFF, R9012 đảo mỗi scan; DT90000 chứa mã lỗi tự chẩn đoán (read), DT90022–DT90024 là thời gian scan hiện tại/min/max, đơn vị 0.1 ms (read). Các dải đặc biệt có cả địa chỉ dành riêng và địa chỉ phụ thuộc lệnh. JSON sử dụng access=reserved cho dải chung chưa phân loại, ưu tiên các vùng con read có nguồn rõ. Tra bảng đầy đủ trước khi sử dụng từng bit/word. Nguồn `cf83f16babc5` trang 899–923.
+R9010 is always ON, R9011 is always OFF, and R9012 toggles every scan. DT90000 contains the self-diagnostic error code (read). DT90022–DT90024 contain the current/minimum/maximum scan time in 0.1 ms units (read). Special areas include both reserved addresses and instruction-dependent addresses. JSON uses access=reserved for the unclassified common range and gives precedence to read subregions with explicit sources. Consult the complete table before using each bit/word. Source `cf83f16babc5` pp.899–923.
 
-| Hằng | Miền in trong manual |
+| Constant | Range printed in the manual |
 |---|---|
-| K 16 bit | K-32768 đến K32767 |
-| K 32 bit | K-2147483648 đến K2147483647 |
-| H 16 bit | H0 đến HFFFF |
-| H 32 bit | H0 đến HFFFFFFFF |
-| f/F | Nguồn in âm F-1.175494 × 10^-38 đến F-3.402823 × 10^38; dương có mâu thuẫn số mũ giữa các manual (xem dưới) |
+| K 16 bit | K-32768 to K32767 |
+| K 32 bit | K-2147483648 to K2147483647 |
+| H 16 bit | H0 to HFFFF |
+| H 32 bit | H0 to HFFFFFFFF |
+| f/F | The source prints the negative range as F-1.175494 × 10^-38 to F-3.402823 × 10^38. The positive exponent differs between manuals (see below). |
 
-Nguồn `cf83f16babc5` trang 890, `ca75ee5fff0d` trang 252, `06eadfae76d4` trang 246. K/H/f là literal; schema memory_map 1.0 không biểu diễn cận âm hoặc thực và không coi hằng là vùng địa chỉ, nên lưu bảng tại đây.
+Sources `cf83f16babc5` p.890, `ca75ee5fff0d` p.252, and `06eadfae76d4` p.246. K/H/f are literals. Schema memory_map 1.0 does not represent signed or real bounds and does not treat constants as address areas, so the table is retained here.
 
-## Chênh lệch nguồn cần rà PDF
+## Source Discrepancies Requiring PDF Review
 
-1. T32 hết pin: Command Manual trang 891 và User's Manual `ca75ee5fff0d` trang 247 ghi xóa 0 lúc bật điện tiếp theo nếu hold area trở nên indeterminate; User's Manual trang 252 và bản `06eadfae76d4` trang 246 ghi “may be indefinite (Not cleared to 0)”. Không đảm bảo trạng thái sau hết pin.
-2. `ca75ee5fff0d` trang 246 in 440 word DT90000–DT90443; trang 252 và Command Manual trang 890 in DT90000–DT90439, bảng §31.4 kết thúc tại DT90439 trang 923. JSON dùng biên §31.1.
-3. Command Manual trang 890 in cận dương F3.402823 × 10^-38, hai User's Manual trang 252/246 in 10^38. Giữ nguyên khác biệt; không tự sửa giá trị.
-4. Command Manual trang 907 có heading WR910 rồi liệt kê R911x–R913x; kiểm tra layout PDF. Dải R9000–R913F xác nhận bằng bảng 224 điểm trang 890 và địa chỉ cuối trang 907.
-5. Bản trích bảng DT đặc biệt có các ô R/W gộp hoặc trống, ví dụ trang 908 DT90014–DT90016 phần mô tả cho phép đọc/ghi qua lệnh cụ thể nhưng cột W trống. Chưa lập quyền chung cho các mục này.
+1. T32 battery depletion: Command Manual p.891 and User's Manual `ca75ee5fff0d` p.247 state that the value is cleared to 0 at the next power-up if the hold area becomes indeterminate. User's Manual p.252 and version `06eadfae76d4` p.246 state “may be indefinite (Not cleared to 0)”. The state after battery depletion is not guaranteed.
+2. `ca75ee5fff0d` p.246 prints 440 words DT90000–DT90443. p.252 and Command Manual p.890 print DT90000–DT90439, and table §31.4 ends at DT90439 on p.923. JSON uses the §31.1 boundary.
+3. Command Manual p.890 prints the positive limit as F3.402823 × 10^-38, while the two User's Manuals on pp.252/246 print 10^38. Preserve the discrepancy. Do not correct the value.
+4. Command Manual p.907 has the heading WR910 followed by entries R911x–R913x. Check the PDF layout. The R9000–R913F range is confirmed by the 224-point table on p.890 and the final address on p.907.
+5. The extracted special-DT table contains merged or blank R/W cells. For example, on p.908, the description for DT90014–DT90016 permits read/write through specific instructions, but the W column is blank. No general permissions have been assigned to these entries.
 
-## Đối chiếu theo chức năng
+## Functional Comparison
 
 | Vai trò | Panasonic FP0R | Mitsubishi FX3U | Omron CP1H/CP1L | Siemens S7-1200 | Veichi VC1/VC1S |
 |---|---|---|---|---|---|
-| Input/output bit | X/Y, decimal word + hex bit | X/Y bát phân | CIO word.bit | I/Q byte.bit | X/Y bát phân |
-| Relay nội | R/WR | M | W/H/CIO theo phân bổ | M | M |
-| Dữ liệu 16 bit | DT | D | D | MW/DBW với địa chỉ tuyệt đối thích hợp | D |
-| Timer/counter | T/C flag; SV/EV word chung số hiệu | T/C theo element | T/C PV và completion flag | IEC timer/counter instance | T/C element |
-| Hold | R/DT/EV cố định hoặc SR tùy model | M/D theo vùng latch | H/DM và thiết lập hold | M/DB theo cấu hình | M/D theo Saving Range |
-| Hệ thống | R9000+, DT90000+ | M/D đặc biệt | A, P_ flags | System/clock memory cấu hình | SM/SD |
-| Index | I0–ID | V/Z | IR/DR | Địa chỉ gián tiếp tùy ngôn ngữ/block | Z |
-| PLC link | L/WL/LD | Tùy mạng | CIO/data area tùy mạng | Tùy cấu hình kết nối | Tùy mạng |
+| Input/output bit | X/Y, decimal word + hex bit | X/Y octal | CIO word.bit | I/Q byte.bit | X/Y octal |
+| Internal relay | R/WR | M | W/H/CIO by allocation | M | M |
+| 16-bit data | DT | D | D | MW/DBW with suitable absolute addressing | D |
+| Timer/counter | T/C flags; SV/EV words share the same number | T/C by element | T/C PV and completion flag | IEC timer/counter instance | T/C element |
+| Hold | R/DT/EV fixed or SR-dependent by model | M/D by latch area | H/DM and hold settings | M/DB by configuration | M/D by Saving Range |
+| System | R9000+, DT90000+ | Special M/D | A, P_ flags | Configured system/clock memory | SM/SD |
+| Index | I0–ID | V/Z | IR/DR | Indirect addressing depends on language/block | Z |
+| PLC link | L/WL/LD | Network-dependent | CIO/data area, network-dependent | Connection-configuration-dependent | Network-dependent |
 
-Chỉ so sánh vai trò chức năng, không suy ra chuyển địa chỉ 1:1. Nguồn Panasonic nêu trên. Các map hiện có: FX3U `42ccf0ec3a21` trang 44–46, 90–105, 133–134, 151; Omron CP1 `54e35e85ab3a` trang 25, 40–43, 93–95, 120–125, 146–151, 304–306; S7-1200 `2858fe1bb0a9` trang 25–28, 81–95; Veichi VC `8d9225e42bea` trang 28–31, 47–58.
+Compare functional roles only. Do not infer 1:1 address migration. The Panasonic sources are listed above. Existing maps include FX3U `42ccf0ec3a21` pp.44–46, 90–105, 133–134, 151; Omron CP1 `54e35e85ab3a` pp.25, 40–43, 93–95, 120–125, 146–151, 304–306; S7-1200 `2858fe1bb0a9` pp.25–28, 81–95; and Veichi VC `8d9225e42bea` pp.28–31, 47–58.
 
-## Biểu diễn trong JSON / MCP
+## JSON / MCP Representation
 
-Schema 1.0 giữ addressing=suffix. X/Y/R/L dùng start/end là chỉ số bit tuyến tính, radix=10 mô tả số nguyên lưu trữ; parser riêng tính word ×16 + bit. I dùng radix=16, còn word và T/C dùng radix=10. Model được ghi trong tên region. Family FP0R trả các vùng áp dụng theo model, family C10/C14/C16/C32/T32/F32 lọc đúng nhóm. Các dải hệ thống có vùng con read ưu tiên hơn region chung reserved. Các tên cùng prefix khác hãng do family phân biệt. Kết quả source_checked, chưa chạy trên PLC.
+Schema 1.0 retains addressing=suffix. X/Y/R/L use start/end as linear bit indices, while radix=10 describes the stored integer. A separate parser calculates word ×16 + bit. I uses radix=16, while words and T/C use radix=10. The model is recorded in the region name. The FP0R family returns the regions applicable to each model, while the C10/C14/C16/C32/T32/F32 family filters to the correct group. Read subregions in system ranges take precedence over the common reserved region. Names with the same prefix across vendors are distinguished by family. The result is `source_checked` and has not been run on a PLC.

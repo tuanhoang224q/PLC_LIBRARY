@@ -1,30 +1,30 @@
-# Mitsubishi FX5 | So sánh và số học có dấu
+# Mitsubishi FX5 | Signed comparison and arithmetic
 
-Giai đoạn 5.2 gói 3 bổ sung 60 bản ghi. Mỗi JSON có ký hiệu, toán hạng, ví dụ và trang PDF nguồn theo JY997D55801-AC, mã tài liệu `31932c6bc71b`.
+Phase 5.2 package 3 adds 60 records. Each JSON contains symbols, operands, examples and source PDF pages from JY997D55801-AC, document ID `31932c6bc71b`.
 
-| Nhóm | Mục mới | Trang PDF (từ 1) | Cách dùng |
+| Group | New items | PDF pages (from 1) | Usage |
 | --- | ---: | --- | --- |
-| Tiếp điểm so sánh có dấu | 36 | 58, 195–199 | `LD` ở đầu rung, `AND` mắc nối tiếp và `OR` mắc song song. Các tiền tố `LDD`, `ANDD`, `ORD` dùng cho dữ liệu 32 bit. |
-| So sánh khối có dấu | 12 | 59, 208–213 | `BKCMP` dùng dữ liệu 16 bit. `DBKCMP` dùng dữ liệu 32 bit. Mỗi cặp phần tử ghi một bit kết quả. |
-| Cộng, trừ, nhân, chia có dấu | 12 | 218–219, 224–225, 230–231, 236–237, 240–241, 244–245, 248–249, 252–253 | Cộng/trừ theo mức. Nhân/chia có cả biến thể theo mức và theo cạnh lên `P`. |
+| Signed comparison contacts | 36 | 58, 195–199 | `LD` at the start of the rung, `AND` in series and `OR` in parallel. The prefixes `LDD`, `ANDD`, `ORD` are used for 32-bit data. |
+| Signed block comparisons | 12 | 59, 208–213 | `BKCMP` uses 16-bit data. `DBKCMP` uses 32-bit data. Each pair of elements writes one result bit. |
+| Signed addition, subtraction, multiplication, division | 12 | 218–219, 224–225, 230–231, 236–237, 240–241, 244–245, 248–249, 252–253 | Level-triggered addition/subtraction. Multiplication/division have both level-triggered and rising-edge `P` variants. |
 
-Ví dụ so sánh bốn cặp số 32 bit. Dành D10–D17 và D30–D37 cho nguồn, M20–M23 cho kết quả.
+Example comparing four pairs of 32-bit numbers. Reserve D10–D17 and D30–D37 for the sources, M20–M23 for the results.
 
 ```text
 Ladder: X0 → DBKCMP<> D10 D30 M20 K4
 ST:     eno_result := DBKCMP_NE(X0, D10, D30, 4, M20);
 ```
 
-Trong Ladder, đích đứng trước số phần tử. Trong ST, số phần tử đứng trước đích và EN đứng đầu. Các lệnh so sánh gốc ở ST yêu cầu GX Works3 từ 1.035M theo manual. Ví dụ ST trong nhóm tiếp điểm dùng biểu thức tương đương với rung.
+In Ladder, the destination precedes the element count. In ST, the element count precedes the destination and EN comes first. Native comparison instructions in ST require GX Works3 1.035M or later according to the manual. ST examples in the contact group use expressions equivalent to the rung.
 
-| Lệnh | Vùng đích khi bắt đầu từ D30 |
+| Instruction | Destination area starting at D30 |
 | --- | --- |
 | `ADD`, `SUB` | D30 |
 | `DADD`, `DSUB`, `MUL(P)` | D30–D31 |
-| `DMUL(P)` | D30–D31 chứa 32 bit thấp, D32–D33 chứa 32 bit cao |
-| `DIV(P)` | D30 chứa thương, D31 chứa số dư |
-| `DDIV(P)` | D30–D31 chứa thương, D32–D33 chứa số dư |
+| `DMUL(P)` | D30–D31 contain the low 32 bits, D32–D33 contain the high 32 bits |
+| `DIV(P)` | D30 contains the quotient, D31 contains the remainder |
+| `DDIV(P)` | D30–D31 contain the quotient, D32–D33 contain the remainder |
 
-Bốn lệnh cơ bản `ADD`, `SUB`, `MUL`, `DIV` dùng trong Ladder. Các hàm chuẩn cùng tên có chữ ký riêng trong ST. Ví dụ chia dùng số chia khác 0 và thương nằm trong miền biểu diễn của đích.
+The four basic instructions `ADD`, `SUB`, `MUL`, `DIV` are used in Ladder. Standard functions with the same names have separate signatures in ST. Division examples use a divisor other than 0 and a quotient within the destination's representable range.
 
-Kiểm tra schema và nguồn cho toàn bộ 167 mục FX5. Mẫu 6/60 mục mới được đối chiếu ảnh PDF trong `tracking/s12_review_sample.json`. Ví dụ chưa được biên dịch trong GX Works3 hoặc chạy trên PLC.
+Schema and source checks for all 167 FX5 items. A sample of 6/60 new items was cross-checked against PDF images in `tracking/s12_review_sample.json`. The examples have not been compiled in GX Works3 or run on a PLC.

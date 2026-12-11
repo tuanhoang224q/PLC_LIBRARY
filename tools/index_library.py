@@ -17,7 +17,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
-from plclib import ROOT, load_csv, REGISTRY_FIELDS, save_csv, now_utc, console_utf8
+from plclib import ROOT, load_csv, REGISTRY_FIELDS, save_csv, now_utc
 
 VERSION = '1.0'
 ACTIVE = {'CLASSIFIED', 'INDEXED', 'STRUCTURED', 'VERIFIED'}
@@ -208,7 +208,9 @@ def build(root, session='S05', rebuild=False):
         shutil.rmtree(stage)
 
 if __name__ == '__main__':
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--root', type=Path, default=ROOT)
     ap.add_argument('--session', default='S05')

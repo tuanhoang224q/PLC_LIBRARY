@@ -1,4 +1,4 @@
-"""Kiểm tra schema, biên vùng nhớ và các trang nguồn trong bản trích."""
+"""Validate the schema, memory region bounds and source pages in extracted text."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import re
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -46,27 +47,27 @@ def validate_map(path: Path, memory_map: dict, schema: Draft202012Validator, reg
         first, last = source['page_start'], source['page_end']
         entry = registry.get(doc_id)
         if not entry or entry['status'] in {'DUP', 'SKIP', 'OLD_REV'}:
-            status = entry['status'] if entry else 'không có trong registry'
-            errors.append(f'{doc_id}: nguồn không hợp lệ ({status}).')
+            status = entry['status'] if entry else 'not found in registry'
+            errors.append(f'{doc_id}: invalid source ({status}).')
             continue
         doc_path = TEXT_DIR / entry['group'] / doc_id
         try:
             total = read_json(doc_path.with_suffix('.json'))['pages']
             if not isinstance(total, int) or isinstance(total, bool) or total < 1:
-                raise ValueError('Số trang trong metadata phải là số nguyên dương.')
+                raise ValueError('Page count in metadata must be a positive integer.')
             if not first <= last <= total:
-                errors.append(f'{doc_id}: trang {first}–{last} vượt biên hoặc đảo thứ tự (tài liệu có {total} trang).')
+                errors.append(f'{doc_id}: pages {first}–{last} are out of bounds or reversed (document has {total} pages).')
                 continue
             if check_source_bounds:
                 pages = extracted_pages(doc_path.with_suffix('.md'))
                 missing = [page for page in range(first, last + 1) if page not in pages]
                 if missing:
-                    warnings.append(f'{doc_id}: thiếu mốc trang trong bản trích: {missing}.')
+                    warnings.append(f'{doc_id}: missing page markers in extracted text: {missing}.')
                 source_text.extend(pages.get(page, '') for page in range(first, last + 1))
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(f'{doc_id}: {error}')
 
-    # Chỉ khớp số trọn vẹn, kể cả khi số đứng cạnh ký hiệu vùng như I1023.7.
+    # Match whole numbers, including those adjacent to region identifiers such as I1023.7.
     source_numbers = set(re.findall(r'[0-9]+', '\n'.join(source_text)))
     if omron_word:
         # W451 writes element numbers with leading zeros, e.g. T0000 and TK00.
@@ -78,14 +79,17 @@ def validate_map(path: Path, memory_map: dict, schema: Draft202012Validator, reg
             for bound in ('start', 'end'):
                 value = region[bound]
                 if str(value) not in source_numbers:
-                    warnings.append(f"{region['name']}: không thấy {bound}={value} dạng thập phân trong các trang nguồn.")
+                    warnings.append(f"{region['name']}: decimal {bound}={value} not found in source pages.")
     return report
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--map', dest='map_id', help='ID hoặc tên file bỏ đuôi .json')
-    parser.add_argument('--out', type=Path, help='Ghi báo cáo JSON')
+    parser.add_argument('--map', dest='map_id', help='ID or filename without the .json extension')
+    parser.add_argument('--out', type=Path, help='Write JSON report')
     args = parser.parse_args()
     schema = Draft202012Validator(read_json(ROOT / '20_structured/schemas/memory_map.schema.json'))
     with (ROOT / 'tracking/registry.csv').open(encoding='utf-8-sig', newline='') as stream:
@@ -103,17 +107,17 @@ def main() -> int:
         if not args.map_id or args.map_id in (map_id, path.stem):
             reports.append(validate_map(path, memory_map, schema, registry))
 
-    errors = [] if reports else [f'Không tìm thấy bản đồ vùng nhớ cho {args.map_id!r}.']
+    errors = [] if reports else [f'No memory map found for {args.map_id!r}.']
     failed = sum(bool(report['errors']) for report in reports)
     for report in reports:
         report['status'] = 'FAIL' if report['errors'] else 'PASS'
-        print(f"{report['status']} {report['id']} ({len(report['warnings'])} cảnh báo)")
+        print(f"{report['status']} {report['id']} ({len(report['warnings'])} warnings)")
         for message in report['errors']:
-            print(f'  Lỗi: {message}')
+            print(f'  Error: {message}')
         for message in report['warnings']:
-            print(f'  Cảnh báo: {message}')
+            print(f'  Warning: {message}')
     for message in errors:
-        print(f'Lỗi: {message}')
+        print(f'Error: {message}')
     print(f'{len(reports) - failed}/{len(reports)} map PASS.')
     if args.out:
         output = {'status': 'FAIL' if failed or errors else 'PASS', 'errors': errors, 'maps': reports}

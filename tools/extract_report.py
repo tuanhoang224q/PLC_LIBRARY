@@ -18,7 +18,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from plclib import ROOT, TRACKING, console_utf8, load_registry  # noqa: E402
+from plclib import ROOT, TRACKING, load_registry  # noqa: E402
 
 TEXT = ROOT / "10_processed" / "text"
 REPORT = TRACKING / "extract_report.csv"
@@ -27,7 +27,9 @@ FIELDS = ["doc_id", "group", "pages", "chars_per_page", "empty_pct", "fallback_p
 
 
 def main() -> int:
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     reg = {r["doc_id"]: r for r in load_registry()}
     rows = []
     for f in sorted(TEXT.glob("*/*.json")):

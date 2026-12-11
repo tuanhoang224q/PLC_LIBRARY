@@ -285,6 +285,9 @@ def _self_test() -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true", help="Run local unit checks and exit")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="Benchmark JSON dataset")

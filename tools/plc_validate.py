@@ -1,4 +1,4 @@
-"""Kiểm tra Ladder-IR, lint và chạy test trên hai mô hình phần mềm."""
+"""Validate Ladder-IR, lint and run tests on two software models."""
 from __future__ import annotations
 
 import argparse
@@ -23,59 +23,59 @@ except ImportError:
 
 
 MAX_SCANS = 20000
-SCOPE = ('Schema và ngữ nghĩa Ladder-IR; lint nếu khả dụng; kiểm thử mô hình '
-         'ST-subset và FX3U IL-subset với chu kỳ scan_ms lý tưởng (mặc định 100 ms).')
+SCOPE = ('Ladder-IR schema and semantics; lint if available; model testing of '
+         'ST and FX3U IL subsets with an ideal scan_ms cycle (default 100 ms).')
 NOT_TESTED = [
     'Import/compile IDE (GX Works, CODESYS, TIA Portal)',
-    'PLC thật, thời gian scan thực tế, I/O và an toàn máy',
+    'Actual PLC, real scan timing, I/O and machine safety',
 ]
-NOTE = ('Chỉ kiểm tra ở mức phần mềm trong phạm vi mô hình. '
-        'Cần rà soát an toàn, biên dịch trong IDE và thử trên PLC thật trước khi sử dụng.')
+NOTE = ('Software checks within the model scope only. '
+        'Review safety, compile in the IDE and test on the actual PLC before use.')
 SEMANTIC_MESSAGES = {
-    'Reversed source pages': 'Trang nguồn bị đảo: page_end phải >= page_start.',
-    'Reversed memory region': 'Vùng nhớ bị đảo: start phải <= end.',
-    'Reversed channel range': 'Dải kênh bị đảo: range_min phải <= range_max.',
-    'Duplicate symbols': 'Trùng tên biến. Mỗi biến phải có tên duy nhất.',
-    'Duplicate rung ids': 'Trùng ID rung. Mỗi rung phải có ID duy nhất.',
-    'Missing or extra FX3U binding': 'Thiếu hoặc thừa ánh xạ FX3U. Mỗi biến cần đúng một địa chỉ.',
-    'Aliased device addresses': 'Trùng địa chỉ thiết bị (kể cả alias như X0 và X000 hoặc word chồng lấn).',
-    'M7000+ reserved by analog exporter': 'M7000 trở lên dành riêng cho bộ xuất analog.',
-    'BOOL initial must be FALSE': 'Giá trị khởi tạo BOOL phải là FALSE.',
-    'BOOL role': 'Role BOOL phải là input, output hoặc internal.',
-    'BOOL address role mismatch': 'Địa chỉ BOOL sai role: input dùng X, output dùng Y, internal dùng M.',
-    'Numeric role/address mismatch': 'Biến số cần analog_v1, role input/output/internal và địa chỉ D.',
-    'D7000+ reserved by analog exporter': 'Vùng D7000 trở lên dành riêng cho bộ xuất analog.',
-    'Overlapping D pair': 'Cặp thanh ghi D bị chồng lấn. DINT/REAL chiếm hai word liên tiếp.',
-    'FB initial must be FALSE or omitted': 'Giá trị khởi tạo FB phải là FALSE hoặc bỏ qua.',
-    'FB role mismatch': 'FB phải có role instance.',
-    'FB address mismatch': 'FB sai địa chỉ: TON dùng T, CTU dùng C.',
-    'Unsupported timer/counter range for FX3U profile': 'Timer/counter ngoài phạm vi hỗ trợ T0..T191 hoặc C0..C99.',
-    'Expression too deep for supported IL stack subset': 'Biểu thức lồng quá sâu (tối đa 6 cấp tính từ 0).',
-    'FB Q read before its call': 'Chỉ đọc instance.Q sau rung gọi TON/CTU.',
-    'Contact must reference BOOL or instance.Q': 'Tiếp điểm phải tham chiếu BOOL hoặc instance.Q.',
-    'compare requires analog_v1': 'So sánh số yêu cầu profile analog_v1.',
-    'Comparison type mismatch': 'Hai toán hạng so sánh phải cùng kiểu.',
-    'REAL equality is unstable; use a tolerance band': 'REAL không hỗ trợ EQ/NE chính xác; hãy dùng dải dung sai.',
-    'Invalid coil target': 'Đích coil phải là biến BOOL đã khai báo và có thể ghi.',
-    'Duplicate normal/mixed coil writer': 'Trùng coil normal hoặc trộn normal với set/reset trên cùng biến.',
-    'Numeric action requires analog_v1': 'Action số yêu cầu profile analog_v1.',
-    'Invalid numeric destination': 'Đích action số phải là biến số đã khai báo và có thể ghi.',
-    'Conversion type mismatch': 'Lệnh chuyển kiểu không khớp kiểu nguồn và đích.',
-    'Numeric type mismatch; explicit conversion required': 'Kiểu số không khớp; cần chuyển kiểu tường minh.',
-    'FX3U LIMIT is integer only; use compare + move for REAL': 'FX3U LIMIT chỉ dùng số nguyên; dùng compare + move cho REAL.',
-    'FB instance/type mismatch': 'Instance FB chưa khai báo hoặc sai kiểu TON/CTU.',
-    'FB must be called once per scan': 'Mỗi FB chỉ được gọi một lần trong mỗi scan.',
-    'FX3U T0..T191 requires exact 100 ms ticks and K1..K32767': 'Timer T0..T191 cần preset là bội số 100 ms, từ 100 đến 3276700 ms.',
-    'Uncalled FB': 'Có FB đã khai báo nhưng chưa được gọi.',
-    'REAL outside float32 range': 'REAL vượt miền float32.',
-    'FX3U REAL subnormal/underflow outside supported range': 'REAL quá nhỏ hoặc dưới miền normal được hỗ trợ.',
+    'Reversed source pages': 'Reversed source pages: page_end must be >= page_start.',
+    'Reversed memory region': 'Reversed memory region: start must be <= end.',
+    'Reversed channel range': 'Reversed channel range: range_min must be <= range_max.',
+    'Duplicate symbols': 'Duplicate variable names. Each variable must have a unique name.',
+    'Duplicate rung ids': 'Duplicate rung IDs. Each rung must have a unique ID.',
+    'Missing or extra FX3U binding': 'Missing or extra FX3U binding. Each variable requires exactly one address.',
+    'Aliased device addresses': 'Duplicate device addresses (including aliases such as X0 and X000 or overlapping words).',
+    'M7000+ reserved by analog exporter': 'M7000 and above are reserved for the analog exporter.',
+    'BOOL initial must be FALSE': 'BOOL initial value must be FALSE.',
+    'BOOL role': 'BOOL role must be input, output or internal.',
+    'BOOL address role mismatch': 'BOOL address role mismatch: input uses X, output uses Y, internal uses M.',
+    'Numeric role/address mismatch': 'Numeric variables require analog_v1, an input/output/internal role and a D address.',
+    'D7000+ reserved by analog exporter': 'D7000 and above are reserved for the analog exporter.',
+    'Overlapping D pair': 'Overlapping D register pair. DINT/REAL occupy two consecutive words.',
+    'FB initial must be FALSE or omitted': 'FB initial value must be FALSE or omitted.',
+    'FB role mismatch': 'FB must have the instance role.',
+    'FB address mismatch': 'FB address mismatch: TON uses T, CTU uses C.',
+    'Unsupported timer/counter range for FX3U profile': 'Timer/counter outside supported range T0..T191 or C0..C99.',
+    'Expression too deep for supported IL stack subset': 'Expression nesting too deep (maximum depth 6, starting at 0).',
+    'FB Q read before its call': 'Read instance.Q only after the rung calling TON/CTU.',
+    'Contact must reference BOOL or instance.Q': 'Contact must reference BOOL or instance.Q.',
+    'compare requires analog_v1': 'Numeric comparison requires the analog_v1 profile.',
+    'Comparison type mismatch': 'Comparison operands must have the same type.',
+    'REAL equality is unstable; use a tolerance band': 'Exact REAL EQ/NE is unsupported; use a tolerance band.',
+    'Invalid coil target': 'Coil target must be a declared writable BOOL variable.',
+    'Duplicate normal/mixed coil writer': 'Duplicate normal coil or mixed normal and set/reset coils on the same variable.',
+    'Numeric action requires analog_v1': 'Numeric action requires the analog_v1 profile.',
+    'Invalid numeric destination': 'Numeric action destination must be a declared writable numeric variable.',
+    'Conversion type mismatch': 'Conversion does not match source and destination types.',
+    'Numeric type mismatch; explicit conversion required': 'Numeric type mismatch; explicit conversion required.',
+    'FX3U LIMIT is integer only; use compare + move for REAL': 'FX3U LIMIT is integer only; use compare + move for REAL.',
+    'FB instance/type mismatch': 'Undeclared FB instance or incorrect TON/CTU type.',
+    'FB must be called once per scan': 'Each FB must be called only once per scan.',
+    'FX3U T0..T191 requires exact 100 ms ticks and K1..K32767': 'Timers T0..T191 require a preset in 100 ms increments, from 100 to 3276700 ms.',
+    'Uncalled FB': 'A declared FB has not been called.',
+    'REAL outside float32 range': 'REAL outside float32 range.',
+    'FX3U REAL subnormal/underflow outside supported range': 'REAL underflow or below the supported normal range.',
 }
 SEMANTIC_PREFIXES = {
-    'Unknown symbol ': 'Tham chiếu biến chưa khai báo: ',
-    'Unknown/non-numeric operand ': 'Toán hạng chưa khai báo hoặc không phải biến số: ',
-    'Expected finite ': 'Cần giá trị số hữu hạn kiểu ',
-    'Integer literal/initial/input outside ': 'Hằng số, giá trị khởi tạo hoặc input vượt miền kiểu ',
-    'Too many REAL compares in rung ': 'Quá nhiều so sánh REAL trong rung (tối đa 226): ',
+    'Unknown symbol ': 'Reference to undeclared variable: ',
+    'Unknown/non-numeric operand ': 'Undeclared or non-numeric operand: ',
+    'Expected finite ': 'Expected finite numeric value of type ',
+    'Integer literal/initial/input outside ': 'Literal, initial value or input outside range of type ',
+    'Too many REAL compares in rung ': 'Too many REAL comparisons in rung (maximum 226): ',
 }
 
 
@@ -86,7 +86,7 @@ def _semantic_message(exc):
     for prefix, translation in SEMANTIC_PREFIXES.items():
         if msg.startswith(prefix):
             return translation + msg[len(prefix):]
-    return 'Lỗi ngữ nghĩa: ' + msg
+    return 'Semantic error: ' + msg
 
 
 def _path(parts):
@@ -97,7 +97,7 @@ def _path(parts):
 
 
 def _schema_leaves(error):
-    """Ưu tiên nhánh oneOf có kind/op khớp để báo đúng trường lỗi."""
+    """Prefer the oneOf branch with matching kind/op to report the correct error field."""
     if error.validator == 'oneOf' and isinstance(error.instance, dict):
         for index, branch in enumerate(error.validator_value):
             props = branch.get('properties', {})
@@ -125,23 +125,23 @@ def _schema_errors(data):
                 match = re.match(r"^'([^']+)' is a required property$", error.message)
                 if match:
                     parts.append(match[1])
-                message = 'Thiếu trường bắt buộc.'
+                message = 'Missing required field.'
             elif error.validator == 'type':
-                message = f'Sai kiểu dữ liệu; cần {value}.'
+                message = f'Invalid data type; expected {value}.'
             elif error.validator == 'pattern':
-                message = f'Không khớp mẫu {value}.'
+                message = f'Does not match pattern {value}.'
             elif error.validator == 'enum':
-                message = f'Giá trị phải thuộc {value}.'
+                message = f'Value must be one of {value}.'
             elif error.validator == 'const':
-                message = f'Giá trị phải là {value!r}.'
+                message = f'Value must be {value!r}.'
             elif error.validator == 'oneOf':
-                message = 'Cấu trúc không khớp kiểu được hỗ trợ; kiểm tra kind/op và các trường.'
+                message = 'Structure does not match a supported type; check kind/op and fields.'
             elif error.validator == 'additionalProperties':
-                message = 'Có trường không được phép: ' + error.message[:180]
+                message = 'Disallowed field: ' + error.message[:180]
             elif error.validator in ('minimum', 'maximum', 'minItems', 'maxItems', 'minLength', 'maxLength'):
-                message = f'Không đạt giới hạn {error.validator} = {value}.'
+                message = f'Constraint not met: {error.validator} = {value}.'
             else:
-                message = 'Không hợp lệ: ' + error.message[:180]
+                message = 'Invalid: ' + error.message[:180]
             key = (_path(parts), message)
             if key not in seen:
                 seen.add(key)
@@ -164,24 +164,24 @@ def _error(result, stage, path, message):
 
 
 def _input_stage(exc):
-    return 'json' if isinstance(exc, json.JSONDecodeError) or 'không phải JSON hợp lệ' in str(exc) else 'input'
+    return 'json' if isinstance(exc, json.JSONDecodeError) or 'is not valid JSON' in str(exc) else 'input'
 
 
 def _scan_budget(tests):
     total = 0
     for ci, case in enumerate(tests['cases']):
         if not isinstance(case, dict) or not isinstance(case.get('steps'), list):
-            continue  # run_case sẽ báo lỗi riêng cho ca này.
+            continue  # run_case reports a separate error for this case.
         for si, step in enumerate(case['steps']):
             if not isinstance(step, dict):
                 continue
             scans = step.get('scans', 1)
             path = f'testcases.cases[{ci}].steps[{si}].scans'
             if type(scans) is not int or scans < 1:
-                return path, 'scans phải là số nguyên dương.'
+                return path, 'scans must be a positive integer.'
             total += scans
             if total > MAX_SCANS:
-                return path, f'Tổng scans vượt giới hạn {MAX_SCANS}.'
+                return path, f'Total scans exceed the limit of {MAX_SCANS}.'
     return None
 
 
@@ -189,20 +189,20 @@ def _run_tests(data, tests, result):
     summary = result['tests']
     summary['ran'] = True
     for index, case in enumerate(tests['cases']):
-        name = str(case.get('name', f'Ca {index + 1}')) if isinstance(case, dict) else f'Ca {index + 1}'
-        entry = {'name': name, 'status': 'pass', 'scans': 0, 'message': 'Đạt.'}
+        name = str(case.get('name', f'Case {index + 1}')) if isinstance(case, dict) else f'Case {index + 1}'
+        entry = {'name': name, 'status': 'pass', 'scans': 0, 'message': 'Passed.'}
         try:
             if not isinstance(case, dict) or not isinstance(case.get('steps'), list) or not case['steps']:
-                raise ValueError('Ca kiểm thử cần mảng steps không rỗng.')
+                raise ValueError('Test case requires a nonempty steps array.')
             entry['scans'] = run_case(data, tests, case, lambda *_: None, name)
         except AssertionError as exc:
-            entry.update(status='fail', message=f'Không đạt kỳ vọng: {exc}')
+            entry.update(status='fail', message=f'Expectation failed: {exc}')
         except ValueError as exc:
-            entry.update(status='error', message=f'Lỗi giá trị: {exc}')
+            entry.update(status='error', message=f'Value error: {exc}')
         except KeyError as exc:
-            entry.update(status='error', message=f'Thiếu trường hoặc biến: {exc}')
+            entry.update(status='error', message=f'Missing field or variable: {exc}')
         except Exception as exc:
-            entry.update(status='error', message=f'Lỗi thực thi {type(exc).__name__}: {exc}')
+            entry.update(status='error', message=f'Execution error {type(exc).__name__}: {exc}')
         summary['cases'].append(entry)
         summary['passed' if entry['status'] == 'pass' else 'failed'] += 1
 
@@ -213,19 +213,19 @@ def _validate_st(st_code, testcases=None, interface=None):
 
     result = _result()
     result['origin'] = 'st'
-    result['scope'] = ('Parser và ngữ nghĩa ST tập con CODESYS Standard; '
-                       'mô hình scan lý tưởng, software_checked.')
+    result['scope'] = ('Parser and semantics for the CODESYS Standard ST subset; '
+                       'ideal scan model, software_checked.')
     result['st'] = {'supported': True, 'diagnostics': []}
     try:
         if not isinstance(st_code, str) or len(st_code.encode('utf-8')) > plc_io.MAX_INPUT_BYTES:
-            raise ValueError('ST cần chuỗi UTF-8 trong giới hạn kích thước.')
+            raise ValueError('ST requires a UTF-8 string within the size limit.')
         program = parse(st_code)
         if isinstance(interface, str):
             interface = json.loads(interface)
-        if isinstance(interface, list):  # danh sách {name,type,role} như interface của đề eval
+        if isinstance(interface, list):  # List of {name,type,role}, as in the evaluation interface
             interface = {'variables': interface}
         if interface is not None and not isinstance(interface, dict):
-            raise ValueError('interface cần object JSON.')
+            raise ValueError('interface requires a JSON object.')
         interface = dict(interface or {})
         if isinstance(interface.get('variables'), list):
             for v in interface.pop('variables'):
@@ -241,31 +241,31 @@ def _validate_st(st_code, testcases=None, interface=None):
         for role in ('inputs', 'outputs'):
             raw = interface.get(role, [])
             if not isinstance(raw, (dict, list)):
-                raise ValueError(f'{role} cần danh sách tên hoặc object tên/kiểu.')
+                raise ValueError(f'{role} requires a list of names or a name/type object.')
             for name in raw:
                 if not isinstance(name, str) or name.upper() not in program.symbols:
-                    raise ValueError(f'{role}: biến không tồn tại: {name}. interface dạng {{"inputs": ["A"], "outputs": {{"Y": "BOOL"}}}} hoặc danh sách [{{name,type,role}}]')
+                    raise ValueError(f'{role}: Unknown variable: {name}. interface format {{"inputs": ["A"], "outputs": {{"Y": "BOOL"}}}} or a list [{{name,type,role}}]')
                 symbol = program.symbols[name.upper()]
                 if isinstance(raw, dict) and raw[name] not in (None, symbol.typ):
-                    raise ValueError(f'{name}: kiểu interface khác khai báo ST.')
+                    raise ValueError(f'{name}: interface type differs from ST declaration.')
                 if symbol.typ in FB or symbol.constant:
-                    raise ValueError(f'{name}: interface không hợp lệ.')
+                    raise ValueError(f'{name}: Invalid interface.')
                 if role == 'inputs':
                     input_names.add(name.upper())
                 elif symbol.block == 'VAR_INPUT' or (symbol.address or '').startswith('%I'):
-                    raise ValueError(f'{name}: input không thể là output.')
+                    raise ValueError(f'{name}: Input cannot be an output.')
         if tests is not None:
             budget = _scan_budget(tests)
             if budget:
                 return _error(result, 'input', *budget)
-            # Exporter dùng VAR cho I/O ký hiệu. Testcases có thể cung cấp tên input.
+            # The exporter uses VAR for symbolic I/O. Test cases may supply input names.
             if 'inputs' not in interface:
                 for case in tests['cases']:
                     if isinstance(case, dict) and isinstance(case.get('steps'), list):
                         for step in case['steps']:
                             if isinstance(step, dict) and isinstance(step.get('in'), dict):
                                 input_names.update(name.upper() for name in step['in'])
-        # Kiểm cả các input được xác định từ interface ngoài chương trình.
+        # Also check inputs identified by the external program interface.
         STProgram(program, input_names)
         for name in input_names:
             program.symbols[name].block = 'VAR_INPUT'
@@ -287,8 +287,8 @@ def _validate_st(st_code, testcases=None, interface=None):
         summary = result['tests']
         summary['ran'] = True
         for i, case in enumerate(tests['cases']):
-            name = str(case.get('name', f'Ca {i+1}')) if isinstance(case, dict) else f'Ca {i+1}'
-            entry = {'name': name, 'status': 'pass', 'scans': 0, 'message': 'Đạt.'}
+            name = str(case.get('name', f'Case {i+1}')) if isinstance(case, dict) else f'Case {i+1}'
+            entry = {'name': name, 'status': 'pass', 'scans': 0, 'message': 'Passed.'}
             try:
                 entry['scans'] = run_st_case(program, tests, case, input_names)
             except STError as exc:
@@ -309,10 +309,10 @@ def validate_code(ladder_ir: dict | str | None = None, template_id: str | None =
     result = _result()
     if st_code is not None:
         if ladder_ir is not None or template_id is not None:
-            return _error(result, 'input', 'st_code', 'Chỉ chọn một nguồn ST hoặc Ladder-IR.')
+            return _error(result, 'input', 'st_code', 'Select only one source, ST or Ladder-IR.')
         return _validate_st(st_code, testcases, interface)
     if plc_lint is None and run_lint:
-        result['note'] += ' Chưa import được plc_lint; đã bỏ qua lint.'
+        result['note'] += ' Could not import plc_lint; lint skipped.'
     try:
         data, defaults, origin = plc_io.load_ir(ladder_ir, template_id)
         result['origin'] = origin
@@ -327,7 +327,7 @@ def validate_code(ladder_ir: dict | str | None = None, template_id: str | None =
         if budget_error:
             return _error(result, 'input', *budget_error)
         if 'template' in tests and tests['template'] != data.get('id'):
-            result['note'] += ' Cảnh báo: testcases.template khác ID Ladder-IR.'
+            result['note'] += ' Warning: testcases.template differs from the Ladder-IR ID.'
     result['errors'] = list(islice(_schema_errors(data), 20))
     if result['errors']:
         return result
@@ -354,7 +354,7 @@ def _self_test():
         checks.append({'name': name, 'status': 'pass' if condition else 'fail'})
 
     templates = plc_io.template_dirs()
-    check('Có đủ 76 mẫu', len(templates) == 76)
+    check('All 76 templates present', len(templates) == 76)
     cases = scans = 0
     for tid in templates:
         result = validate_code(template_id=tid)
@@ -369,41 +369,41 @@ def _self_test():
         check(name, not result['valid'] and not result['ok'] and
               any(error['stage'] == expected for error in result['errors']))
 
-    stage('JSON hỏng', validate_code(ladder_ir='{'), 'json')
+    stage('Malformed JSON', validate_code(ladder_ir='{'), 'json')
     broken = copy.deepcopy(data)
     del broken['rungs']
     del broken['title']
     result = validate_code(ladder_ir=broken)
-    stage('Thiếu rungs và title', result, 'schema')
-    check('Nhiều lỗi schema', {'rungs', 'title'} <= {e['path'] for e in result['errors']})
+    stage('Missing rungs and title', result, 'schema')
+    check('Multiple schema errors', {'rungs', 'title'} <= {e['path'] for e in result['errors']})
     broken = copy.deepcopy(data)
     del broken['bindings']['mitsubishi_fx3u']['StartPB']
-    stage('Thiếu binding', validate_code(ladder_ir=broken), 'semantic')
+    stage('Missing binding', validate_code(ladder_ir=broken), 'semantic')
     broken = copy.deepcopy(data)
     broken['bindings']['mitsubishi_fx3u']['StartPB'] = 'Y777'
-    stage('BOOL input gán Y', validate_code(ladder_ir=broken), 'semantic')
+    stage('BOOL input mapped to Y', validate_code(ladder_ir=broken), 'semantic')
     wrong = copy.deepcopy(tests)
     expect = wrong['cases'][0]['steps'][0]['expect']
     key = next(iter(expect))
     expect[key] = not expect[key]
     result = validate_code(template_id='motor_start_stop', testcases=wrong)
-    check('Kỳ vọng sai', result['valid'] and not result['ok'] and
+    check('Incorrect expectation', result['valid'] and not result['ok'] and
           result['tests']['cases'][0]['status'] == 'fail' and result['tests']['passed'] > 0)
-    stage('Hai nguồn IR', validate_code(ladder_ir=data, template_id='motor_start_stop'), 'input')
+    stage('Two IR sources', validate_code(ladder_ir=data, template_id='motor_start_stop'), 'input')
     wrong = copy.deepcopy(tests)
     wrong['cases'][0]['steps'][0]['scans'] = MAX_SCANS + 1
-    stage('Vượt giới hạn scan', validate_code(ladder_ir=data, testcases=wrong), 'input')
+    stage('Scan limit exceeded', validate_code(ladder_ir=data, testcases=wrong), 'input')
     wrong = copy.deepcopy(tests)
     wrong['cases'][0]['steps'][0]['expect']['UnknownSymbol'] = True
     result = validate_code(ladder_ir=data, testcases=wrong)
-    check('Lỗi riêng từng ca', result['valid'] and result['tests']['cases'][0]['status'] == 'error'
+    check('Per-case errors', result['valid'] and result['tests']['cases'][0]['status'] == 'error'
           and result['tests']['passed'] > 0)
     st = 'VAR_INPUT x:BOOL; END_VAR VAR_OUTPUT y:BOOL; END_VAR y:=x;'
     result = validate_code(st_code=st, testcases={'cases':[{'steps':[{'in':{'x':True},'expect':{'y':True}}]}]})
-    check('ST viết tay có test', result['ok'] and result['tests']['passed'] == 1)
-    stage('ST biến chưa khai báo', validate_code(st_code='x := TRUE;'), 'semantic')
-    stage('ST lỗi cú pháp', validate_code(st_code='IF THEN END_IF;'), 'syntax')
-    stage('Hai nguồn ST và IR', validate_code(ladder_ir=data, st_code=st), 'input')
+    check('Handwritten ST with tests', result['ok'] and result['tests']['passed'] == 1)
+    stage('ST undeclared variable', validate_code(st_code='x := TRUE;'), 'semantic')
+    stage('ST syntax error', validate_code(st_code='IF THEN END_IF;'), 'syntax')
+    stage('Both ST and IR sources', validate_code(ladder_ir=data, st_code=st), 'input')
     ok = all(c['status'] == 'pass' for c in checks)
     return {'status': 'PASS' if ok else 'FAIL', 'templates': len(templates),
             'cases_passed': cases, 'scans': scans, 'templates_seconds': round(elapsed, 3),
@@ -411,16 +411,18 @@ def _self_test():
 
 
 def _main():
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', nargs='?', type=Path)
     parser.add_argument('--template')
     parser.add_argument('--testcases', type=Path)
-    parser.add_argument('--interface', type=Path, help='JSON interface ST hoặc testcases.json')
+    parser.add_argument('--interface', type=Path, help='ST interface JSON or testcases.json')
     parser.add_argument('--no-lint', action='store_true')
     parser.add_argument('--self-test', action='store_true')
     args = parser.parse_args()
-    if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(encoding='utf-8')
     if args.self_test:
         result = _self_test()
         ok = result['status'] == 'PASS'
@@ -435,7 +437,7 @@ def _main():
             else:
                 result = validate_code(data, args.template, tests, not args.no_lint)
         except (OSError, UnicodeError) as exc:
-            result = _error(_result(), 'input', '$', f'Không đọc được file UTF-8: {exc}')
+            result = _error(_result(), 'input', '$', f'Cannot read UTF-8 file: {exc}')
         ok = result['ok']
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if ok else 1

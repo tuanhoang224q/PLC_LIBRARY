@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "ATI",
-  "name": "Chuyển ASCII sang hexadecimal 16 bit",
+  "name": "Convert ASCII to 16-bit hexadecimal",
   "category": "value_conversion",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 137,
       "page_end": 138,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.5.18, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.5.18, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "ASCII nguồn",
+      "description": "Source ASCII",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.137–138).",
-        "Indexing: có dấu √ (tr.137–138).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.137"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.137–138).",
+        "Indexing: marked √ (p.137–138).",
+        "soft element list may be incomplete due to merged table cells, p.137"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Đích kết quả",
+      "description": "Result destination",
       "constraints": [
-        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.137–138).",
-        "Indexing: có dấu √ (tr.137–138).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.137"
+        "Applicable soft elements identified: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (p.137–138).",
+        "Indexing: marked √ (p.137–138).",
+        "soft element list may be incomplete due to merged table cells, p.137"
       ]
     },
     {
@@ -58,23 +58,23 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số mã ASCII",
+      "description": "Number of ASCII codes",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.137–138).",
-        "Indexing: có dấu √ (tr.137–138).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.137"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.137–138).",
+        "Indexing: marked √ (p.137–138).",
+        "soft element list may be incomplete due to merged table cells, p.137"
       ]
     }
   ],
   "semantics": {
-    "description": "Chuyển S2 mã từ S1 sang hex, lưu từng 4 bit tại D. SM85 OFF dùng hai mã/word, ON dùng low byte một mã/word. S1 trong 0x30–39 hoặc 0x41–46; S2 1–256; sai miền báo operand error, giữ D. Kn=4. S1 constant: S2 mặc định 2 nếu SM85 OFF và S2≥2, 1 nếu ON và S2≥1; không báo lỗi khi dùng mặc định. Bảng cờ Zero SM80, Carry SM81, Borrow SM82 (tr.69,344), không nêu điều kiện. (tr.137–138). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.137–138).",
+    "description": "Convert S2 codes from S1 to hex, storing each 4-bit value in D. SM85 OFF uses two codes/word, ON uses the low byte for one code/word. S1 in 0x30–39 or 0x41–46; S2 1–256; out of range triggers an operand error, retaining D. Kn=4. S1 constant: S2 defaults to 2 if SM85 OFF and S2≥2, 1 if ON and S2≥1; no error when using the default. Flag table lists Zero SM80, Carry SM81, Borrow SM82 (p.69,344), without specifying conditions. (p.137–138). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.137–138).",
     "execution": "level",
     "stateful": false,
-    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.137–138)."
+    "reset_behavior": "See Function description and Note; the manual does not specify a separate reset beyond the described behavior (p.137–138)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.137–138).",
-    "Manual ghi D lưu ASCII dù mô tả kết quả hex; ví dụ ghi ITA dù IL ATI. (tr.137–138)."
+    "The manual states that D stores ASCII despite describing a hex result; the example states ITA although the IL uses ATI. (p.137–138)."
   ],
   "examples": [
     {
@@ -83,7 +83,7 @@
     },
     {
       "language": "LD",
-      "code": "NO M0 → ATI D10 D30 4; D10–D13=0x3938,0x3736,0x3534,0x3332; D30=0x8967 nếu SM85 OFF, 0x8642 nếu ON. (tr.137–138)."
+      "code": "NO M0 → ATI D10 D30 4; D10–D13=0x3938,0x3736,0x3534,0x3332; D30=0x8967 if SM85 OFF, 0x8642 if ON. (p.137–138)."
     }
   ]
 }

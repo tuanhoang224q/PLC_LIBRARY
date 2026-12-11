@@ -4,7 +4,7 @@
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "mnemonic": "RST",
-  "name": "Khi điều kiện ON, xóa bit hoặc đặt word, giá trị timer/counter hoặc thiết bị hỗ trợ về 0",
+  "name": "When the condition is ON, clear the bit or set the word, timer/counter value, or supported device to 0",
   "category": "coil",
   "languages": [
     "LD",
@@ -16,21 +16,21 @@
       "doc_id": "31932c6bc71b",
       "page_start": 149,
       "page_end": 150,
-      "note": "Trang vật lý PDF của JY997D55801-AC."
+      "note": "Physical PDF page in JY997D55801-AC."
     },
     {
       "doc_id": "51d7829ad405",
       "page_start": 44,
       "page_end": 45,
-      "note": "Ký hiệu và thứ tự thực thi Ladder trong JY997D55701-M."
+      "note": "Ladder notation and execution order in JY997D55701-M."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Kiểm tra theo bảng toán hạng, chức năng và trang PDF Mitsubishi S10.",
+    "method": "Checked against the operand table, function, and Mitsubishi S10 PDF page.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Ví dụ LD mô tả rung, không phải file import."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "LD example describes a rung, not an importable file."
     ]
   },
   "operands": [
@@ -40,7 +40,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện thực thi hoặc kết quả logic đưa vào khối.",
+      "description": "Execution condition or logical result supplied to the block.",
       "constraints": []
     },
     {
@@ -49,7 +49,7 @@
         "ANY_ELEMENTARY"
       ],
       "direction": "inout",
-      "description": "Thiết bị đích.",
+      "description": "Destination device.",
       "constraints": []
     },
     {
@@ -58,26 +58,26 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả thực thi theo giao diện trong manual.",
+      "description": "Execution result according to the interface in the manual.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Khi điều kiện ON, xóa bit hoặc đặt word, giá trị timer/counter hoặc thiết bị hỗ trợ về 0.",
+    "description": "When the condition is ON, clear the bit or set the word, timer/counter value, or supported device to 0.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Rung OFF không ghi. Thứ tự thực thi quyết định kết quả nếu có nhiều lệnh ghi cùng đích."
+    "reset_behavior": "No write occurs when the rung is OFF. Execution order determines the result if multiple instructions write to the same destination."
   },
   "constraints": [
-    "Phạm vi FX5S/FX5UJ/FX5U/FX5UC theo trang nguồn. Đối chiếu CPU, cấu hình và bảng device của đúng lệnh.",
-    "Địa chỉ và biến trong ví dụ dùng riêng cho từng rung. Khai báo kiểu và kiểm tra trùng ghi thiết bị trước khi ghép.",
-    "Ví dụ dùng bit M. Khi dùng word hoặc timer/counter, tra bảng device và tránh giả định giống bit.",
-    "Khi RST timer/counter được thực thi bởi chương trình có jump, chương trình con (subroutine) hoặc chương trình ngắt (interrupt), timer/counter bị giữ ở trạng thái reset và có thể không hoạt động bình thường."
+    "FX5S/FX5UJ/FX5U/FX5UC range according to the source page. Check the CPU, configuration, and device table for the specific instruction.",
+    "Addresses and variables in the example are specific to each rung. Declare the types and check for duplicate device writes before combining the rungs.",
+    "The example uses an M bit. When using a word or timer/counter, refer to the device table and do not assume behavior is the same as for a bit.",
+    "When RST for a timer/counter is executed by a program containing a jump, subroutine, or interrupt, the timer/counter remains in the reset state and may not operate normally."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X1 → RST M10."
+      "code": "Contact X1 ? RST M10."
     },
     {
       "language": "ST",

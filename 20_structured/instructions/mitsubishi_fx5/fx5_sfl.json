@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_sfl",
   "mnemonic": "SFL",
-  "name": "Dịch một word 16 bit sang trái n bit",
+  "name": "Shift a 16-bit word left by n bits",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "shift",
@@ -11,15 +11,15 @@
       "doc_id": "31932c6bc71b",
       "page_start": 169,
       "page_end": 170,
-      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+      "note": "JY997D55801-AC, PDF page numbering starts at 1."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "method": "Checked against the function, operand table, and examples in the Mitsubishi S11 manual.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Descriptive Ladder diagram. The illustrative ST notation requires the correct data types and devices to be declared."
     ]
   },
   "languages": [
@@ -34,7 +34,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện thực thi.",
+      "description": "Execution condition.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
         "ANY16"
       ],
       "direction": "inout",
-      "description": "Thiết bị đầu vùng dịch.",
+      "description": "First device in the shift area.",
       "constraints": []
     },
     {
@@ -52,9 +52,9 @@
         "ANY16"
       ],
       "direction": "in",
-      "description": "Số bước dịch.",
+      "description": "Number of shift steps.",
       "constraints": [
-        "Bảng thiết lập ghi 0..15."
+        "The setup table specifies 0..15."
       ]
     },
     {
@@ -63,14 +63,14 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả thực thi của khối.",
+      "description": "Block execution result.",
       "constraints": []
     }
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → SFL D10 K3."
+      "code": "Contact X0 ? SFL D10 K3."
     },
     {
       "language": "ST",
@@ -78,15 +78,15 @@
     }
   ],
   "semantics": {
-    "description": "Dịch một word 16 bit sang trái n bit. Thực thi ở mỗi chu kỳ có điều kiện ON.",
+    "description": "Shift a 16-bit word left by n bits. Executed on each cycle when the condition is ON.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Giữ dữ liệu đích khi lệnh không được thực thi."
+    "reset_behavior": "Retains destination data when the instruction is not executed."
   },
   "constraints": [
-    "Kiểm tra bảng device của đúng lệnh và model FX5.",
-    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
-    "Giữ n trong 0..15 ở ví dụ phổ thông. Manual mô tả dùng phần dư n chia 16 với n lớn hơn.",
-    "Điền 0 vào phần trống. Đọc quy tắc carry của đúng lệnh nếu bit bị dịch ra được dùng tiếp."
+    "Check the device table for the exact instruction and FX5 model.",
+    "The X0 address and condition in each example are independent. Remap them before combining the examples.",
+    "Keep n within 0..15 in typical examples. The manual describes using the remainder of n divided by 16 when n is larger.",
+    "Fill the empty positions with 0. Read the carry rule for the specific instruction if the shifted-out bit is used next."
   ]
 }

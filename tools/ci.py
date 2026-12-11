@@ -49,6 +49,9 @@ def quick_steps() -> list[tuple[str, list[str]]]:
         ("self-test verification_levels", [PYTHON, "tools/verification_levels.py", "--self-test"]),
         ("self-test plc_templates", [PYTHON, "tools/plc_templates.py", "--self-test"]),
         ("self-test evaluate_code_eval", [PYTHON, "tools/evaluate_code_eval.py", "--self-test"]),
+        ("self-test check_language", [PYTHON, "tools/check_language.py", "--self-test"]),
+        # Report mode only (GOAL_MAP 3B L0); L7 switches finished folders to --strict.
+        ("language report", [PYTHON, "tools/check_language.py"]),
     ]
     for group in group_names(ROOT / "20_structured/instructions"):
         steps.append((
@@ -229,6 +232,9 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--quick", action="store_true", help="Kiểm tra hồi quy nhanh, mục tiêu dưới 2 phút")

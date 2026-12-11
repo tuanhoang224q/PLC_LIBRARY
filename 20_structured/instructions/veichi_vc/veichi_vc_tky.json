@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "TKY",
-  "name": "Nhập số từ keypad",
+  "name": "Numeric keypad input",
   "category": "peripheral",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 159,
       "page_end": 160,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.8.10, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.8.10, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "10 bit input từ S",
+      "description": "10-bit input from S",
       "constraints": [
-        "Applicable soft element đọc được: X, Y, M, S, SM, LM (tr.159–160).",
-        "Indexing: ô trống, chưa xác nhận (tr.159–160).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.159"
+        "Applicable soft elements identified: X, Y, M, S, SM, LM (pp.159–160).",
+        "Indexing: blank cell, unconfirmed (pp.159–160).",
+        "the soft element list may be incomplete due to merged table cells, p.159"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Giá trị nhập",
+      "description": "Input value",
       "constraints": [
-        "Applicable soft element đọc được: KnY, KnM, KnLM, D, SD, C, T, V, Z, R (tr.159–160).",
-        "Indexing: có dấu √ (tr.159–160).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.159"
+        "Applicable soft elements identified: KnY, KnM, KnLM, D, SD, C, T, V, Z, R (pp.159–160).",
+        "Indexing: marked √ (pp.159–160).",
+        "the soft element list may be incomplete due to merged table cells, p.159"
       ]
     },
     {
@@ -58,23 +58,23 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "11 bit trạng thái",
+      "description": "11 status bits",
       "constraints": [
-        "Applicable soft element đọc được: Y, M, S, SM, LM (tr.159–160).",
-        "Indexing: ô trống, chưa xác nhận (tr.159–160).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.159"
+        "Applicable soft elements identified: Y, M, S, SM, LM (pp.159–160).",
+        "Indexing: blank cell, unconfirmed (pp.159–160).",
+        "the soft element list may be incomplete due to merged table cells, p.159"
       ]
     }
   ],
   "semantics": {
-    "description": "S..S+9 nhận phím số, D1 lưu số; D2..D2+9 giữ bit phím cuối tới phím kế tiếp, D2+10 ON khi đang nhấn. Nhấn đồng thời chỉ phím đầu hợp lệ; energy flow OFF giữ D1, xóa D2..D2+10; vượt 9999 tràn MSB trước. Chỉ một TKY trong program, manual cho dùng nhiều lần qua indexing. (tr.159–160). Step length: 7. Applicable model: VC2 VC3 VC5 (tr.159–160).",
+    "description": "S..S+9 receive numeric key inputs, D1 stores the number; D2..D2+9 retain the last key bit until the next keypress, D2+10 ON while a key is pressed. For simultaneous keypresses, only the first key is valid; energy flow OFF retains D1 and clears D2..D2+10; above 9999, the MSB overflows first. Only one TKY per program, the manual permits multiple uses through indexing. (pp.159–160). Step length: 7. Applicable model: VC2 VC3 VC5 (pp.159–160).",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.159–160)."
+    "reset_behavior": "See Function description and Note; the manual specifies no separate reset beyond the described behavior (pp.159–160)."
   },
   "constraints": [
     "Applicable model: VC2 VC3 VC5 (tr.159–160).",
-    "Manual ghi thứ tự 1,2,3,4 cho 2130; ví dụ thực tế X2,X1,X3,X0. (tr.159–160)."
+    "The manual specifies the sequence 1,2,3,4 for 2130; the actual example uses X2,X1,X3,X0. (pp.159–160)."
   ],
   "examples": [
     {
@@ -83,7 +83,7 @@
     },
     {
       "language": "LD",
-      "code": "NO M0 → TKY X0 D7999 M1000; nhấn X2,X1,X3,X0 tạo 2130, M1010 ON khi nhấn. (tr.159–160)."
+      "code": "NO M0 → TKY X0 D7999 M1000; press X2,X1,X3,X0 to enter 2130, M1010 ON while pressed. (pp.159–160)."
     }
   ]
 }

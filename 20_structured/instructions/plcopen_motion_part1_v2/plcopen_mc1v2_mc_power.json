@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_Power",
-  "name": "Điều khiển tầng công suất trục theo Enable",
+  "name": "Control the axis power stage according to Enable",
   "category": "motion_admin",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 29,
       "page_end": 29,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -60,7 +60,7 @@
       ],
       "description": "As long as ‘Enable’ is true, this permits motion in positive direction",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -71,7 +71,7 @@
       ],
       "description": "As long as ‘Enable’ is true, this permits motion in negative direction",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -91,7 +91,7 @@
       ],
       "description": "If true, a valid set of outputs is available at the FB",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -111,31 +111,31 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Điều khiển tầng công suất trục theo Enable. Status phản ánh trạng thái tầng công suất. Enable kích hoạt tầng công suất của drive, không kích hoạt bản thân FB. Khi mất công suất (kể cả đang vận hành), trục chuyển sang ErrorStop.",
+    "description": "Control the axis power stage according to Enable. Status reflects the power stage state. Enable activates the drive power stage, not the FB itself. When power is lost (including during operation), the axis transitions to ErrorStop.",
     "execution": "continuous",
     "stateful": true,
-    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+    "reset_behavior": "When Enable is released, check the block status and validity flag before using the result."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
-    "EnablePositive/EnableNegative là chân E. Không ánh xạ nguyên tên chân sang SoftMotion.",
-    "Chỉ nên dùng một FB MC_Power cho mỗi trục."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs.",
+    "EnablePositive/EnableNegative are E pins. Do not map the pin names directly to SoftMotion.",
+    "Only one MC_Power FB should be used per axis."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_Power; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    EnablePositive := arg_enablepositive,\n    EnableNegative := arg_enablenegative\n);\nfb_valid := fb.Valid;\nfb_error := fb.Error;\nfb_status := fb.Status;\nfb_errorid := fb.ErrorID;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_Power; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    EnablePositive := arg_enablepositive,\n    EnableNegative := arg_enablenegative\n);\nfb_valid := fb.Valid;\nfb_error := fb.Error;\nfb_status := fb.Status;\nfb_errorid := fb.ErrorID;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_Power instance fb. Chân vào: Axis := arg_axis, Enable := arg_enable, EnablePositive := arg_enablepositive, EnableNegative := arg_enablenegative. Đọc chân Valid, Error, Status, ErrorID."
+      "code": "Block MC_Power instance fb. Input pins: Axis := arg_axis, Enable := arg_enable, EnablePositive := arg_enablepositive, EnableNegative := arg_enablenegative. Read pins Valid, Error, Status, ErrorID."
     }
   ]
 }

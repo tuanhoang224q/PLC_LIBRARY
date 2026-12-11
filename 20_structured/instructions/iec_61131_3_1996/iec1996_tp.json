@@ -8,11 +8,11 @@
       "doc_id": "63b123cc9026",
       "page_start": 40,
       "page_end": 40,
-      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+      "note": "PDF page number, starting at 1."
     }
   ],
   "mnemonic": "TP",
-  "name": "Timer phát xung",
+  "name": "Pulse timer",
   "category": "timer",
   "languages": [
     "ST",
@@ -21,10 +21,10 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "method": "Checked against the table or description on the source page, then checked schema and citations S08.",
     "limitations": [
-      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
-      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+      "Not compiled on the IDE or run on the PLC.",
+      "Illustrative examples require appropriate variable declarations and runtime signature checks."
     ]
   },
   "operands": [
@@ -34,7 +34,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Tín hiệu điều khiển timer.",
+      "description": "Timer control signal.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
       "data_types": [
         "TIME"
       ],
-      "description": "Thời gian đặt.",
+      "description": "Preset time.",
       "constraints": []
     },
     {
@@ -52,7 +52,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Đầu ra timer.",
+      "description": "Timer output.",
       "constraints": []
     },
     {
@@ -61,19 +61,19 @@
       "data_types": [
         "TIME"
       ],
-      "description": "Thời gian đã đếm.",
+      "description": "Elapsed time.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Cạnh lên IN khởi động xung Q dài PT. IN xuống sớm không rút ngắn xung đang chạy và cạnh lên trong lúc Q đang bật không kéo dài xung.",
+    "description": "A rising edge on IN starts a Q pulse lasting PT. An early falling edge on IN does not shorten the active pulse, and a rising edge while Q is ON does not extend the pulse.",
     "stateful": true,
     "execution": "rising_edge",
-    "reset_behavior": "Hết PT kết thúc xung. IN giữ TRUE không tự tạo xung tiếp theo."
+    "reset_behavior": "When PT expires, the pulse ends. Holding IN TRUE does not generate another pulse automatically."
   },
   "constraints": [
-    "Gọi cùng instance theo chu kỳ. Ví dụ giữ PT dương và cố định trong suốt khoảng đếm.",
-    "Cạnh đầu vào phải được task quan sát. Thời điểm chuyển Q quan sát được phụ thuộc chu kỳ task."
+    "Call the same instance cyclically. For example, keep PT positive and constant throughout the timing interval.",
+    "The task must observe the input edge. The observable Q transition time depends on the task cycle."
   ],
   "examples": [
     {
@@ -82,7 +82,7 @@
     },
     {
       "language": "LD",
-      "code": "Hộp TP, instance fb, nối IN := signal, PT := T#500ms. Chân Q → result."
+      "code": "TP box, fb instance, connect IN := signal, PT := T#500ms. Pin Q → result."
     }
   ]
 }

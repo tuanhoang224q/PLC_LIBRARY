@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "RCV",
-  "name": "Nhận dữ liệu free-port",
+  "name": "Free-port data reception",
   "category": "communication",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 199,
       "page_end": 200,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.12.3, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.12.3, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Kênh truyền thông.",
+      "description": "Communication channel.",
       "constraints": [
-        "Applicable soft element đọc được: Constant (tr.199).",
-        "Indexing: ô trống, không có dấu √ (tr.199).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.199"
+        "Readable applicable soft elements: Constant (p.199).",
+        "Indexing: blank cell, no √ mark (p.199).",
+        "the soft element list may be incomplete due to merged table cells, p.199"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu vùng nhận.",
+      "description": "Receive area start address.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.199).",
-        "Indexing: ô trống, không có dấu √ (tr.199).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.199"
+        "Readable applicable soft elements: D, V, R (p.199).",
+        "Indexing: blank cell, no √ mark (p.199).",
+        "the soft element list may be incomplete due to merged table cells, p.199"
       ]
     },
     {
@@ -58,23 +58,23 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số byte nhận tối đa.",
+      "description": "Maximum number of bytes received.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, Z, R (tr.199).",
-        "Indexing: ô trống, không có dấu √ (tr.199).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.199"
+        "Readable applicable soft elements: Constant, KnX, KnY, KnM, KnS, KnLM, D, SD, C, T, V, Z, R (p.199).",
+        "Indexing: blank cell, no √ mark (p.199).",
+        "the soft element list may be incomplete due to merged table cells, p.199"
       ]
     }
   ],
   "semantics": {
-    "description": "Energy flow ON và điều kiện truyền thông thỏa mãn thì nhận liên tục; dùng cạnh lên hoặc SM1 để nhận một lần. Cuối frame không vượt D7999/V63; shutdown dừng nhận. SM111/121 enable set khi dùng, clear khi xong, reset khi hủy; SM113/123 completion set khi xong; SM114/124 idle. SD111/121 start character, SD112/122 end character, SD113/123 inter-character timeout, SD114/124 frame timeout (cấu hình system block). SD115/125 completion code: bit 0 user end, 1 specified end word, 2 max characters, 3 inter-character timeout, 4 frame timeout, 5 parity error, 6–15 reserved. SD116/126 ký tự hiện nhận; SD117/127 tổng số ký tự hiện nhận (tr.200). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.199). Influenced flag bit để trống (tr.199); không xác định tác động SM80/SM81/SM82.",
+    "description": "When energy flow is ON and communication conditions are met, reception is continuous; use a rising edge or SM1 for single reception. The end of the frame must not exceed D7999/V63; shutdown stops reception. SM111/121 enable is set when used, cleared on completion, reset on cancellation; SM113/123 completion is set on completion; SM114/124 idle. SD111/121 start character, SD112/122 end character, SD113/123 inter-character timeout, SD114/124 frame timeout (system block configuration). SD115/125 completion code: bit 0 user end, 1 specified end word, 2 max characters, 3 inter-character timeout, 4 frame timeout, 5 parity error, 6–15 reserved. SD116/126 character currently received; SD117/127 total characters currently received (p.200). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.199). Influenced flag bit is blank (p.199); effects on SM80/SM81/SM82 are unspecified.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Shutdown dừng nhận; SM111/121 clear sau nhận, reset khi hủy (tr.200)."
+    "reset_behavior": "Shutdown stops reception; SM111/121 clears after reception, resets on cancellation (p.200)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.199).",
-    "Operand description: VC1S kênh 1, 2; Note: S1 0, 1, 2 (tr.200); chưa xác định kênh 0 áp dụng VC1S hay không."
+    "Operand description: VC1S channels 1, 2; Note: S1 0, 1, 2 (p.200); whether channel 0 applies to VC1S is unconfirmed."
   ],
   "examples": [
     {
@@ -83,7 +83,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 gọi RCV 1 D20 5 một lần; SM123 điều khiển INC D100. (tr.199–200)."
+      "code": "SM1 calls RCV 1 D20 5 once; SM123 controls INC D100. (p.199–200)."
     }
   ]
 }

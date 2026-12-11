@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "PID",
-  "name": "Điều khiển PID",
+  "name": "PID control",
   "category": "control_calculation",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 187,
       "page_end": 190,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.11.1, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.11.1, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -34,9 +34,9 @@
       ],
       "description": "SV target",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.187–190).",
-        "Indexing: có dấu √ (tr.187–190).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.187"
+        "Applicable soft element identified: D, R (pp.187–190).",
+        "Indexing: marked √ (pp.187–190).",
+        "soft element list may be incomplete due to merged table cells, p.187"
       ]
     },
     {
@@ -47,9 +47,9 @@
       ],
       "description": "PV measurement",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.187–190).",
-        "Indexing: có dấu √ (tr.187–190).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.187"
+        "Applicable soft element identified: D, R (pp.187–190).",
+        "Indexing: marked √ (pp.187–190).",
+        "soft element list may be incomplete due to merged table cells, p.187"
       ]
     },
     {
@@ -58,11 +58,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "20 word tham số và dữ liệu nội bộ",
+      "description": "20 words of parameters and internal data",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.187–190).",
-        "Indexing: có dấu √ (tr.187–190).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.187"
+        "Applicable soft element identified: D, R (pp.187–190).",
+        "Indexing: marked √ (pp.187–190).",
+        "soft element list may be incomplete due to merged table cells, p.187"
       ]
     },
     {
@@ -73,21 +73,21 @@
       ],
       "description": "MV output",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.187–190).",
-        "Indexing: có dấu √ (tr.187–190).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.187"
+        "Applicable soft element identified: D, R (pp.187–190).",
+        "Indexing: marked √ (pp.187–190).",
+        "soft element list may be incomplete due to merged table cells, p.187"
       ]
     }
   ],
   "semantics": {
-    "description": "Khi energy flow hợp lệ và đến sampling time, tính PID. S3+0 Ts 1–32767ms, lớn hơn thời gian tính; +1 bit0 0 positive feedback/1 adverse feedback, bit1 input variation alarm, bit2 output variation alarm, bit5 output upper/lower limit, bit3–4/6–15 reserved. +2 filter α 0–99% (0 không filter); +3 Kp 1–32767%; +4 TI 0–32767×100ms (0 không integral); +5 KD 0–100% (0 không differential gain); +6 TD 0–32767×10ms (0 không differential); +7..14 internal data; +15/+16 alarm input positive/negative 0–32767 khi bit1 ON; +17/+18 alarm output positive/negative 0–32767 khi bit2 ON bit5 OFF, hoặc upper/lower limit −32768..32767 khi bit2 OFF bit5 ON; +19 bit0–3 overflow input positive, input negative, output positive, output negative. S3..+6 bắt buộc, +15..+19 tùy chọn. Nhiều vòng PID không chồng lấn S1/S2/S3/D, dùng main/subprogram/timed interrupt; xóa internal data và khởi tạo trước chạy. D ngoài Saving Range hoặc xóa lần đầu. Sai miền tham số, upper<lower, ngưỡng alarm âm: operand error, không tính. Bit2 và bit5 cùng ON tương đương OFF, không alarm giới hạn/variation. Ts sai số −(scan+1ms)..+scan, khuyến nghị timed interrupt; Ts≤scan nếu overflow vẫn tính không alarm. Không ghi đè transit data khi chạy. (tr.187–190). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.187–190).",
+    "description": "When energy flow is valid and the sampling time is reached, calculate PID. S3+0 Ts 1–32767ms, greater than the calculation time; +1 bit0 0 positive feedback/1 adverse feedback, bit1 input variation alarm, bit2 output variation alarm, bit5 output upper/lower limit, bit3–4/6–15 reserved. +2 filter α 0–99% (0 no filter); +3 Kp 1–32767%; +4 TI 0–32767×100ms (0 no integral); +5 KD 0–100% (0 no differential gain); +6 TD 0–32767×10ms (0 no differential); +7..14 internal data; +15/+16 alarm input positive/negative 0–32767 when bit1 ON; +17/+18 alarm output positive/negative 0–32767 when bit2 ON bit5 OFF, or upper/lower limit −32768..32767 when bit2 OFF bit5 ON; +19 bit0–3 overflow input positive, input negative, output positive, output negative. S3..+6 mandatory, +15..+19 optional. Multiple PID loops must have non-overlapping S1/S2/S3/D, use main/subprogram/timed interrupt; clear internal data and initialize before running. D must be outside Saving Range or cleared initially. Out-of-range parameters, upper<lower, negative alarm thresholds: operand error, no calculation. Bit2 and bit5 both ON are equivalent to OFF, no limit/variation alarm. Ts error −(scan+1ms)..+scan, timed interrupt recommended; if Ts≤scan, calculation continues on overflow without alarm. Do not overwrite transit data during operation. (pp.187–190). Step length: 9. Applicable model: VC1S VC1 VC2 VC3 VC5 (pp.187–190).",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.187–190)."
+    "reset_behavior": "See Function description and Note; the manual specifies no separate reset beyond the described behavior (pp.187–190)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.187–190).",
-    "Manual in 'on limit on the loop number' không rõ giới hạn vòng. Tr.188 mô tả alarm gọi upper/lower limit valid dù bit5 OFF. Công thức PID trong text bị vỡ bố cục; chưa xác nhận đầy đủ. PDF phục hồi cận dưới −32768 cho S3+18. (tr.187–190)."
+    "The manual prints 'on limit on the loop number', leaving the loop limit unclear. P.188 describes the alarm as upper/lower limit valid even with bit5 OFF. The PID formula layout is corrupted in the text; full verification is pending. The PDF restores the lower limit −32768 for S3+18. (pp.187–190)."
   ],
   "examples": [
     {
@@ -96,7 +96,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 khởi tạo SV và tham số D510..D528, FMOV xóa D517..D524; NO M0 → PID D500 D501 D510 D502; PV từ A/D tại D501, MV D502 có thể đưa D/A. (tr.187–190)."
+      "code": "SM1 initializes SV and parameters D510..D528, FMOV clears D517..D524; NO M0 → PID D500 D501 D510 D502; PV from A/D at D501, MV D502 can be sent to D/A. (pp.187–190)."
     }
   ]
 }

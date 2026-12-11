@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_Home",
-  "name": "Thực hiện trình tự tìm gốc và đặt mốc vị trí",
+  "name": "Perform the homing sequence and establish the position reference",
   "category": "motion_move",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 30,
       "page_end": 30,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -69,7 +69,7 @@
       ],
       "description": "Defines the chronological sequence of the FB. See 2.4.2 Aborting versus Buffered modes",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -89,7 +89,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -100,7 +100,7 @@
       ],
       "description": "Indicates that the FB has control on the axis",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -111,7 +111,7 @@
       ],
       "description": "‘Command’ is aborted by another command",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -131,29 +131,29 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Thực hiện trình tự tìm gốc và đặt mốc vị trí. Phương pháp tìm gốc phụ thuộc drive và cấu hình. Nếu bắt đầu ở Standstill, khối hoàn tất ở Standstill.",
+    "description": "Perform the homing sequence and establish the position reference. The homing method depends on the drive and configuration. If started in Standstill, the block completes in Standstill.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+    "reset_behavior": "Release Execute to prepare for the next edge according to the block rules. For motion commands, releasing Execute does not cancel the command by default."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_Home; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    Position := arg_position,\n    BufferMode := arg_buffermode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_errorid := fb.ErrorID;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_Home; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    Position := arg_position,\n    BufferMode := arg_buffermode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_errorid := fb.ErrorID;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_Home instance fb. Chân vào: Axis := arg_axis, Execute := arg_execute, Position := arg_position, BufferMode := arg_buffermode. Đọc chân Done, Busy, Error, CommandAborted, Active, ErrorID."
+      "code": "Block MC_Home instance fb. Input pins: Axis := arg_axis, Execute := arg_execute, Position := arg_position, BufferMode := arg_buffermode. Read pins Done, Busy, Error, CommandAborted, Active, ErrorID."
     }
   ]
 }

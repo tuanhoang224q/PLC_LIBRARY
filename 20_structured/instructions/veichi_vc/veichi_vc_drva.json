@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "DRVA",
-  "name": "Định vị tuyệt đối",
+  "name": "Absolute positioning",
   "category": "positioning",
   "languages": [
     "LD",
@@ -15,16 +15,16 @@
       "doc_id": "8d9225e42bea",
       "page_start": 243,
       "page_end": 243,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
-      "Application instance không có IL đọc được trong văn bản nguồn (tr.243); không tái dựng IL.",
-      "Không đọc được rung LD trong văn bản nguồn (tr.243)."
+      "Not compiled in Veichi software or run on the PLC.",
+      "No readable IL is available for the Application instance in the source text (p.243); IL is not reconstructed.",
+      "The LD rung is unreadable in the source text (p.243)."
     ]
   },
   "operands": [
@@ -34,11 +34,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Vị trí đích tuyệt đối",
+      "description": "Absolute target position",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.243).",
-        "Indexing: có dấu √ trên dòng operand (tr.243).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.243"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (p.243).",
+        "Indexing: marked √ on the operand row (p.243).",
+        "The soft element list may be incomplete due to merged table cells, p.243"
       ]
     },
     {
@@ -47,11 +47,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Tần số xung Hz",
+      "description": "Pulse frequency Hz",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.243).",
-        "Indexing: có dấu √ trên dòng operand (tr.243).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.243"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (p.243).",
+        "Indexing: marked √ on the operand row (p.243).",
+        "The soft element list may be incomplete due to merged table cells, p.243"
       ]
     },
     {
@@ -60,11 +60,11 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Cổng phát xung",
+      "description": "Pulse output port",
       "constraints": [
-        "Applicable soft element đọc được: Y (tr.243).",
-        "Indexing: ô trống, chưa xác nhận (tr.243).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.243"
+        "Readable applicable soft elements: Y (p.243).",
+        "Indexing: blank, unconfirmed (p.243).",
+        "The soft element list may be incomplete due to merged table cells, p.243"
       ]
     },
     {
@@ -73,30 +73,30 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Tín hiệu hướng",
+      "description": "Direction signal",
       "constraints": [
-        "Applicable soft element đọc được: Y, M, S (tr.243).",
-        "Indexing: ô trống, chưa xác nhận (tr.243).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.243"
+        "Readable applicable soft elements: Y, M, S (p.243).",
+        "Indexing: blank, unconfirmed (p.243).",
+        "The soft element list may be incomplete due to merged table cells, p.243"
       ]
     }
   ],
   "semantics": {
-    "description": "S1 là target position tuyệt đối theo Operand description; S2 tần số Hz. Khi quay ngược current value giảm. D2 ON khi forward, OFF khi reverse; nguồn cũng ghi hướng theo dấu S1, chưa xác nhận. Thay operand đang chạy chỉ hiệu lực lần sau. Energy flow OFF giảm tốc đến dừng, completion flag SM không tác động; khi high-speed pulse output flag ON không kích lại sau OFF. Current position MSB/LSB: Y0 SD162/163, Y1 SD182/183, Y2 SD202/203, Y3 SD222/223, Y4 SD242/243, Y5 SD262/263, Y6 SD282/283; Y7 chỉ thấy SD302 (MSB). Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. 0<crawling speed<1/10 max. speed; transistor output, VC1S chỉ Y0/Y1 (tr.243). Step length: 11. Applicable model: VC1S VC1 VC2 VC3 (tr.243).",
+    "description": "S1 is the absolute target position according to the Operand description; S2 is the frequency in Hz. During reverse rotation, the current value decreases. D2 is ON during forward operation and OFF during reverse operation. The source also states that direction is determined by the sign of S1, which remains unconfirmed. Changing an operand while the instruction is running takes effect on the next execution only. When energy flow turns OFF, the system decelerates to a stop. The completion flag SM has no effect. When the high-speed pulse output flag is ON, it is not triggered again after turning OFF. Current position MSB/LSB: Y0 SD162/163, Y1 SD182/183, Y2 SD202/203, Y3 SD222/223, Y4 SD242/243, Y5 SD262/263, Y6 SD282/283; only SD302 (MSB) is shown for Y7. The minimum frequency limit Fmin_acc depends on Fmax and T (ms); the formula is missing from the text. The initial ACC frequency and final DEC frequency must not be below the limit; if Fmax is below the limit, no pulses are output. 0<crawling speed<1/10 max. speed; transistor output, VC1S supports only Y0/Y1 (p.243). Step length: 11. Applicable model: VC1S VC1 VC2 VC3 (p.243).",
     "execution": "vendor_specific",
     "stateful": true,
-    "reset_behavior": "Energy flow OFF giảm tốc dừng; completion flag không tác động (tr.243)."
+    "reset_behavior": "When energy flow turns OFF, the system decelerates to a stop; the completion flag has no effect (p.243)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 (tr.243).",
-    "Function description ghi \"as a relative position\" mâu thuẫn Operand description \"Target position (absolutelyspecified)\"; hướng theo dấu S1 cũng cần xác nhận (tr.243).",
-    "Bảng current position Y7 chỉ có SD302 (MSB), thiếu LSB; không tự bổ sung (tr.243).",
-    "Công thức Fmin_acc không đọc được trong text (tr.243)."
+    "The Function description states \"as a relative position\", which conflicts with the Operand description \"Target position (absolutelyspecified)\"; the direction based on the sign of S1 also requires confirmation (p.243).",
+    "The current position table lists only SD302 (MSB) for Y7 and omits the LSB; do not add it (p.243).",
+    "The Fmin_acc formula is unreadable in the text (p.243)."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → DRVA S1 S2 D1 D2. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.243–243)."
+      "code": "LD notation description based on the operand table: energy flow ? DRVA S1 S2 D1 D2. No Application instance rung is readable; specific addresses or contacts cannot be confirmed (p.243?243)."
     }
   ]
 }

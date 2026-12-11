@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "profile": "core_scan_v1",
+  "scan": {
+    "execution": "top_to_bottom_immediate",
+    "startup": "cold_nonretentive"
+  },
+  "id": "motor_start_stop",
+  "title": "Khởi động/dừng động cơ tự giữ, có rơ-le nhiệt và đèn báo",
+  "variables": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StopOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "OverloadOK",
+      "type": "BOOL",
+      "role": "input",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "KM",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "RunLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "TripLamp",
+      "type": "BOOL",
+      "role": "output",
+      "retentive": false,
+      "initial": false
+    },
+    {
+      "name": "StartReleasedPrev",
+      "type": "BOOL",
+      "role": "internal",
+      "retentive": false,
+      "initial": false
+    }
+  ],
+  "bindings": {
+    "mitsubishi_fx3u": {
+      "StartPB": "X000",
+      "StopOK": "X001",
+      "OverloadOK": "X002",
+      "KM": "Y000",
+      "RunLamp": "Y001",
+      "TripLamp": "Y002",
+      "StartReleasedPrev": "M100"
+    }
+  },
+  "rungs": [
+    {
+      "id": "r1",
+      "comment": "Chỉ nhận cạnh lên của StartPB sau một scan đã nhả; KM tự giữ, StopOK/OverloadOK ưu tiên ngắt.",
+      "action": {
+        "kind": "coil",
+        "target": "KM",
+        "mode": "normal",
+        "condition": {
+          "op": "series",
+          "children": [
+            {
+              "op": "contact",
+              "ref": "StopOK",
+              "negated": false
+            },
+            {
+              "op": "contact",
+              "ref": "OverloadOK",
+              "negated": false
+            },
+            {
+              "op": "parallel",
+              "children": [
+                {
+                  "op": "series",
+                  "children": [
+                    {
+                      "op": "contact",
+                      "ref": "StartPB",
+                      "negated": false
+                    },
+                    {
+                      "op": "contact",
+                      "ref": "StartReleasedPrev",
+                      "negated": false
+                    }
+                  ]
+                },
+                {
+                  "op": "contact",
+                  "ref": "KM",
+                  "negated": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "comment": "Ghi trạng thái Start đã nhả ở scan trước SAU rung KM; khởi tạo FALSE chặn Start giữ từ scan đầu.",
+      "action": {
+        "kind": "coil",
+        "target": "StartReleasedPrev",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "StartPB",
+          "negated": true
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "comment": "Đèn chạy theo lệnh contactor (nên dùng tiếp điểm phụ KM nếu cần phản hồi thật).",
+      "action": {
+        "kind": "coil",
+        "target": "RunLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "KM",
+          "negated": false
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "comment": "Đèn báo quá tải khi rơ-le nhiệt tác động.",
+      "action": {
+        "kind": "coil",
+        "target": "TripLamp",
+        "mode": "normal",
+        "condition": {
+          "op": "contact",
+          "ref": "OverloadOK",
+          "negated": true
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "42ccf0ec3a21",
+      "page_start": 185,
+      "page_end": 193
+    }
+  ],
+  "assumptions": [
+    "StopOK và OverloadOK là TRUE khi mạch khoẻ (nút Stop NC không bị nhấn, rơ-le nhiệt chưa tác động). Đứt dây đọc thành FALSE nên máy dừng.",
+    "Mạch dừng khẩn cấp (E-Stop) phải là mạch cứng/relay an toàn ngoài PLC; mẫu này không thay thế chức năng an toàn.",
+    "Địa chỉ FX3U chỉ là ví dụ; X/Y bát phân. Kiểm tra module I/O thực tế trước khi dùng.",
+    "Sau khi rơ-le nhiệt reset, động cơ KHÔNG tự chạy lại; phải nhả rồi nhấn StartPB.",
+    "StartReleasedPrev (M100) khởi tạo FALSE và chỉ được cập nhật SAU rung KM mỗi scan. Start giữ TRUE ngay scan đầu không tạo lệnh chạy; phải có ít nhất một scan StartPB=FALSE rồi mới nhấn lại."
+  ]
+}

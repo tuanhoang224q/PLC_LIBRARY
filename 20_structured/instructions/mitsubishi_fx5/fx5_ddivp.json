@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_ddivp",
   "mnemonic": "DDIVP",
-  "name": "Chia nhị phân 32 bit có dấu theo cạnh lên",
+  "name": "Signed 32-bit binary division on the rising edge",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "arithmetic",
@@ -11,7 +11,7 @@
       "doc_id": "31932c6bc71b",
       "page_start": 252,
       "page_end": 253,
-      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+      "note": "Instruction content in JY997D55801-AC. PDF page numbering starts at 1."
     }
   ],
   "operands": [
@@ -21,7 +21,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện đầu vào của khối ST.",
+      "description": "Input condition of the ST block.",
       "constraints": []
     },
     {
@@ -30,7 +30,7 @@
         "ANY32_S"
       ],
       "direction": "in",
-      "description": "Số bị chia.",
+      "description": "Dividend.",
       "constraints": []
     },
     {
@@ -39,7 +39,7 @@
         "ANY32_S"
       ],
       "direction": "in",
-      "description": "Số chia.",
+      "description": "Divisor.",
       "constraints": []
     },
     {
@@ -48,9 +48,9 @@
         "ANY32_S_ARRAY"
       ],
       "direction": "out",
-      "description": "Thiết bị đầu vùng đích.",
+      "description": "First device in the destination area.",
       "constraints": [
-        "Ví dụ Ladder dùng D30–D31 cho thương và D32–D33 cho số dư."
+        "Ladder example uses D30–D31 for the quotient and D32–D33 for the remainder."
       ]
     },
     {
@@ -59,7 +59,7 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả đầu ra của khối ST.",
+      "description": "Output result of the ST block.",
       "constraints": []
     }
   ],
@@ -71,7 +71,7 @@
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → DDIVP K7 K2 D30."
+      "code": "Contact X0 → DDIVP K7 K2 D30."
     },
     {
       "language": "ST",
@@ -80,22 +80,22 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "method": "Checked against the instruction page, operand table, and execution behavior in JY997D55801-AC.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Ladder is a rung description. The labels and device areas must be mapped in the project."
     ]
   },
   "semantics": {
-    "description": "Chia s1 cho s2 theo số có dấu 32 bit. Ghi kết quả vào vùng từ d. Thực thi một lần ở cạnh lên của điều kiện.",
+    "description": "Divide s1 by s2 as signed 32-bit values. Write the result to the area starting at d. Execute once on the rising edge of the condition.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+    "reset_behavior": "Retain the destination data between executions."
   },
   "constraints": [
-    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
-    "Bố trí đích của ví dụ Ladder dùng D30–D31 cho thương và D32–D33 cho số dư.",
-    "Trong ST, khai báo result_pair là ARRAY[0..1] OF DINT.",
-    "Giữ số chia khác 0 và bảo đảm thương nằm trong miền có dấu của độ rộng tương ứng."
+    "Check the device table applicable to the FX5 CPU model in use.",
+    "Destination layout in the Ladder example uses D30–D31 for the quotient and D32–D33 for the remainder.",
+    "In ST, declare result_pair as ARRAY[0..1] OF DINT.",
+    "Keep the divisor nonzero and ensure the quotient is within the signed range for the corresponding width."
   ]
 }

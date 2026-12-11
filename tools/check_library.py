@@ -218,7 +218,7 @@ class Checker:
             if not doc_id:
                 continue
             if doc_id in self.registry:
-                self.add("REGISTRY_DUPLICATE_DOC_ID", path, f"doc_id trùng {doc_id}")
+                self.add("REGISTRY_DUPLICATE_DOC_ID", path, f"duplicate doc_id {doc_id}")
             self.registry[doc_id] = row
         self.stats["registry_documents"] = len(self.registry)
 
@@ -267,26 +267,26 @@ class Checker:
     ) -> None:
         doc_id = reference.get("doc_id")
         if not isinstance(doc_id, str) or not re.fullmatch(r"[0-9a-fA-F]{12}", doc_id):
-            self.add("SOURCE_DOC_ID_INVALID", source_path, f"{location}: doc_id không hợp lệ")
+            self.add("SOURCE_DOC_ID_INVALID", source_path, f"{location}: invalid doc_id")
             return
         doc_id = doc_id.lower()
         entry = self.registry.get(doc_id)
         if entry is None:
-            self.add("SOURCE_DOC_MISSING", source_path, f"{location}: {doc_id} không có trong tracking/registry.csv")
+            self.add("SOURCE_DOC_MISSING", source_path, f"{location}: {doc_id} not found in tracking/registry.csv")
             return
         status = (entry.get("status") or "").strip().upper()
         if status in {"DUP", "SKIP"}:
-            self.add("SOURCE_DOC_EXCLUDED", source_path, f"{location}: {doc_id} có registry status={status}")
+            self.add("SOURCE_DOC_EXCLUDED", source_path, f"{location}: {doc_id} has registry status={status}")
             return
 
         if source_path.replace("\\", "/").startswith("50_eval/"):
             info = self.page_info(doc_id)
             if info["markdown"] is None:
-                self.add("SOURCE_TEXT_FILE_MISSING", source_path, f"{location}: thiếu 10_processed/text/{entry.get('group')}/{doc_id}.md")
+                self.add("SOURCE_TEXT_FILE_MISSING", source_path, f"{location}: missing 10_processed/text/{entry.get('group')}/{doc_id}.md")
                 return
             page_keys = ("pages", "page", "page_start", "page_end", "$page_any")
             if not any(key in reference and reference[key] not in (None, []) for key in page_keys):
-                self.add("SOURCE_PAGE_OPTIONAL", source_path, f"{location}: {doc_id} là dữ liệu eval, trang nguồn tùy chọn", "warning")
+                self.add("SOURCE_PAGE_OPTIONAL", source_path, f"{location}: {doc_id} is eval data; source pages are optional", "warning")
             return
 
         pages_value = reference.get("pages")
@@ -294,31 +294,31 @@ class Checker:
         if isinstance(pages_value, list):
             pages = [page for page in pages_value if integer(page)]
             if len(pages) != len(pages_value):
-                self.add("SOURCE_PAGE_INVALID", source_path, f"{location}: pages phải là danh sách số nguyên")
+                self.add("SOURCE_PAGE_INVALID", source_path, f"{location}: pages must be a list of integers")
         elif pages_value is not None:
             if integer(pages_value):
                 pages = [pages_value]
             else:
-                self.add("SOURCE_PAGE_INVALID", source_path, f"{location}: pages phải là số nguyên hoặc danh sách")
+                self.add("SOURCE_PAGE_INVALID", source_path, f"{location}: pages must be an integer or a list")
         elif "page_start" in reference or "page_end" in reference:
             first = reference.get("page_start")
             last = reference.get("page_end")
             if integer(first) and integer(last) and first <= last and last - first <= 10000:
                 pages = list(range(first, last + 1))
             else:
-                self.add("SOURCE_PAGE_INVALID", source_path, f"{location}: page_start/page_end không hợp lệ")
+                self.add("SOURCE_PAGE_INVALID", source_path, f"{location}: invalid page_start/page_end")
         elif integer(reference.get("page")):
             pages = [reference["page"]]
         else:
-            self.add("SOURCE_PAGE_MISSING", source_path, f"{location}: {doc_id} chưa khai báo trang nguồn")
+            self.add("SOURCE_PAGE_MISSING", source_path, f"{location}: {doc_id} has no source pages declared")
             return
         if not pages:
-            self.add("SOURCE_PAGE_MISSING", source_path, f"{location}: {doc_id} chưa khai báo trang nguồn")
+            self.add("SOURCE_PAGE_MISSING", source_path, f"{location}: {doc_id} has no source pages declared")
             return
 
         info = self.page_info(doc_id)
         if info["markdown"] is None:
-            self.add("SOURCE_TEXT_FILE_MISSING", source_path, f"{location}: thiếu 10_processed/text/{entry.get('group')}/{doc_id}.md")
+            self.add("SOURCE_TEXT_FILE_MISSING", source_path, f"{location}: missing 10_processed/text/{entry.get('group')}/{doc_id}.md")
             return
         total = info["total"]
         for page in sorted(set(pages)):
@@ -326,13 +326,13 @@ class Checker:
                 self.add(
                     "SOURCE_PAGE_OUT_OF_RANGE",
                     source_path,
-                    f"{location}: {doc_id} trang {page}, tổng số trang {total or 'không xác định'}",
+                    f"{location}: {doc_id} page {page}, total pages {total or 'unknown'}",
                 )
                 continue
             if page not in info["pages"]:
-                self.add("SOURCE_PAGE_MARKER_MISSING", source_path, f"{location}: {doc_id} thiếu marker <!-- page: {page} -->")
+                self.add("SOURCE_PAGE_MARKER_MISSING", source_path, f"{location}: {doc_id} missing marker <!-- page: {page} -->")
             elif not info["pages"][page].strip():
-                self.add("SOURCE_PAGE_EMPTY", source_path, f"{location}: {doc_id} trang {page} không có văn bản")
+                self.add("SOURCE_PAGE_EMPTY", source_path, f"{location}: {doc_id} page {page} has no text")
 
     def walk_source_refs(self, value: Any, source_path: str, location: str = "$") -> None:
         if isinstance(value, dict):
@@ -361,7 +361,7 @@ class Checker:
                     self.add("JSON_INVALID", path, str(error))
                     continue
                 if not isinstance(data, dict):
-                    self.add("RECORD_NOT_OBJECT", path, "Bản ghi JSON phải là object")
+                    self.add("RECORD_NOT_OBJECT", path, "JSON record must be an object")
                     continue
                 if category == "instructions":
                     group = path.parent.name
@@ -372,7 +372,7 @@ class Checker:
                 record_id = data.get("id")
                 if isinstance(record_id, str) and record_id:
                     if record_id in seen_ids:
-                        self.add("DUPLICATE_RECORD_ID", path, f"id={record_id} đã xuất hiện tại {seen_ids[record_id]}")
+                        self.add("DUPLICATE_RECORD_ID", path, f"id={record_id} already appears at {seen_ids[record_id]}")
                     else:
                         seen_ids[record_id] = relpath(path, self.root)
                 self.walk_source_refs(data, relpath(path, self.root))
@@ -398,7 +398,7 @@ class Checker:
                 if isinstance(aliases, dict):
                     for alias_id, value in aliases.items():
                         if alias_id not in self.instruction_groups:
-                            self.add("ALIAS_TARGET_MISSING", aliases_path, f"alias key {alias_id} không trỏ tới instruction ID")
+                            self.add("ALIAS_TARGET_MISSING", aliases_path, f"alias key {alias_id} does not refer to an instruction ID")
                         self.walk_source_refs(value, relpath(aliases_path, self.root), f"$.{alias_id}")
             except (OSError, ValueError) as error:
                 self.add("JSON_INVALID", aliases_path, str(error))
@@ -470,7 +470,7 @@ class Checker:
                 self.add(
                     "DUPLICATE_INSTRUCTION_SIGNATURE",
                     path,
-                    f"cùng vendor/family, mnemonic và operands với {signatures[signature]}",
+                    f"same vendor/family, mnemonic and operands as {signatures[signature]}",
                 )
             else:
                 signatures[signature] = relpath(path, self.root)
@@ -482,11 +482,11 @@ class Checker:
             except (OSError, ValueError):
                 continue
             if not isinstance(records, list):
-                self.add("CROSSREF_NOT_LIST", path, "Cross-reference phải là danh sách")
+                self.add("CROSSREF_NOT_LIST", path, "Cross-reference must be a list")
                 continue
             for index, record in enumerate(records):
                 if not isinstance(record, dict):
-                    self.add("CROSSREF_RECORD_INVALID", path, f"record[{index}] không phải object")
+                    self.add("CROSSREF_RECORD_INVALID", path, f"record[{index}] is not an object")
                     continue
                 for field, expected_group in CROSSREF_GROUPS.items():
                     for key in (field, field + "_related"):
@@ -499,14 +499,14 @@ class Checker:
                             targets = [targets]
                         for target in targets:
                             if not isinstance(target, str) or not target:
-                                self.add("CROSSREF_TARGET_INVALID", path, f"record[{index}].{key} chứa target không hợp lệ")
+                                self.add("CROSSREF_TARGET_INVALID", path, f"record[{index}].{key} contains an invalid target")
                             elif target not in ids:
-                                self.add("CROSSREF_TARGET_MISSING", path, f"record[{index}].{key} trỏ tới ID không tồn tại: {target}")
+                                self.add("CROSSREF_TARGET_MISSING", path, f"record[{index}].{key} refers to a nonexistent ID: {target}")
                             elif self.instruction_groups.get(target) != expected_group:
                                 self.add(
                                     "CROSSREF_GROUP_MISMATCH",
                                     path,
-                                    f"record[{index}].{key} trỏ {target} thuộc {self.instruction_groups.get(target)}, cần {expected_group}",
+                                    f"record[{index}].{key} refers to {target} in {self.instruction_groups.get(target)}, expected {expected_group}",
                                 )
 
     def check_instruction_schema(self) -> None:
@@ -514,10 +514,10 @@ class Checker:
             record_id = record.get("id")
             prefix = GROUP_PREFIXES.get(group)
             if prefix and (not isinstance(record_id, str) or not record_id.startswith(prefix)):
-                self.add("INSTRUCTION_ID_PREFIX_INVALID", path, f"id={record_id!r}, prefix nhóm yêu cầu {prefix}")
+                self.add("INSTRUCTION_ID_PREFIX_INVALID", path, f"id={record_id!r}, required group prefix {prefix}")
             mnemonic = record.get("mnemonic")
             if not isinstance(mnemonic, str) or not mnemonic.strip():
-                self.add("INSTRUCTION_MNEMONIC_MISSING", path, "Thiếu mnemonic")
+                self.add("INSTRUCTION_MNEMONIC_MISSING", path, "Missing mnemonic")
             elif prefix and isinstance(record_id, str) and record_id.startswith(prefix):
                 suffix = re.sub(r"[^a-z0-9]", "", record_id[len(prefix):].lower())
                 if group == "siemens_s7_1200" and suffix.startswith("stmt"):
@@ -532,29 +532,29 @@ class Checker:
 
             languages = record.get("languages")
             if not isinstance(languages, list) or not languages:
-                self.add("INSTRUCTION_LANGUAGES_INVALID", path, "languages phải là danh sách không rỗng")
+                self.add("INSTRUCTION_LANGUAGES_INVALID", path, "languages must be a nonempty list")
             else:
                 for language in languages:
                     if language not in VALID_LANGUAGES:
-                        self.add("INSTRUCTION_LANGUAGE_UNKNOWN", path, f"language không hợp lệ: {language!r}")
+                        self.add("INSTRUCTION_LANGUAGE_UNKNOWN", path, f"invalid language: {language!r}")
 
             operands = record.get("operands")
             if not isinstance(operands, list):
-                self.add("INSTRUCTION_OPERANDS_INVALID", path, "operands phải là danh sách")
+                self.add("INSTRUCTION_OPERANDS_INVALID", path, "operands must be a list")
                 continue
             for index, operand in enumerate(operands):
                 location = f"operands[{index}]"
                 if not isinstance(operand, dict):
-                    self.add("OPERAND_INVALID", path, f"{location} phải là object")
+                    self.add("OPERAND_INVALID", path, f"{location} must be an object")
                     continue
                 if not isinstance(operand.get("name"), str) or not operand["name"].strip():
-                    self.add("OPERAND_NAME_MISSING", path, f"{location} thiếu name")
+                    self.add("OPERAND_NAME_MISSING", path, f"{location} missing name")
                 role = operand.get("role", operand.get("direction"))
                 if not isinstance(role, str) or not role.strip():
-                    self.add("OPERAND_ROLE_MISSING", path, f"{location} thiếu role/direction")
+                    self.add("OPERAND_ROLE_MISSING", path, f"{location} missing role/direction")
                 data_types = operand.get("data_types")
                 if not isinstance(data_types, list) or not data_types or any(not isinstance(item, str) or not item.strip() for item in data_types):
-                    self.add("OPERAND_DATA_TYPES_INVALID", path, f"{location}.data_types phải là danh sách kiểu dữ liệu không rỗng")
+                    self.add("OPERAND_DATA_TYPES_INVALID", path, f"{location}.data_types must be a nonempty list of data types")
 
     @staticmethod
     def region_scope(region: dict[str, Any]) -> set[str] | None:
@@ -598,24 +598,24 @@ class Checker:
                 self.add("MEMORY_MAP_ID_MISMATCH", path, f"id={map_id!r}, file stem={path.stem}")
             regions = data.get("regions")
             if not isinstance(regions, list):
-                self.add("MEMORY_REGIONS_INVALID", path, "regions phải là danh sách")
+                self.add("MEMORY_REGIONS_INVALID", path, "regions must be a list")
                 continue
             valid_regions: list[dict[str, Any]] = []
             for index, region in enumerate(regions):
                 if not isinstance(region, dict):
-                    self.add("MEMORY_REGION_INVALID", path, f"regions[{index}] phải là object")
+                    self.add("MEMORY_REGION_INVALID", path, f"regions[{index}] must be an object")
                     continue
                 start, end = region.get("start"), region.get("end")
                 if not integer(start) or not integer(end):
-                    self.add("MEMORY_RANGE_INVALID", path, f"regions[{index}] start/end phải là số nguyên")
+                    self.add("MEMORY_RANGE_INVALID", path, f"regions[{index}] start/end must be integers")
                     continue
                 if start > end:
                     self.add("MEMORY_RANGE_REVERSED", path, f"{region.get('name', index)} start={start} > end={end}")
                 radix = region.get("radix")
                 if not integer(radix) or radix not in VALID_RADIX:
-                    self.add("MEMORY_RADIX_INVALID", path, f"{region.get('name', index)} radix={radix!r}, hợp lệ {sorted(VALID_RADIX)}")
+                    self.add("MEMORY_RADIX_INVALID", path, f"{region.get('name', index)} radix={radix!r}, valid values {sorted(VALID_RADIX)}")
                 if not isinstance(region.get("prefix"), str) or not region["prefix"].strip():
-                    self.add("MEMORY_PREFIX_MISSING", path, f"regions[{index}] thiếu prefix")
+                    self.add("MEMORY_PREFIX_MISSING", path, f"regions[{index}] missing prefix")
                 if start <= end:
                     valid_regions.append(region)
 
@@ -642,8 +642,8 @@ class Checker:
                     self.add(
                         code,
                         path,
-                        f"{first.get('name')} [{first['start']},{first['end']}] và "
-                        f"{second.get('name')} [{second['start']},{second['end']}] cùng area/model",
+                        f"{first.get('name')} [{first['start']},{first['end']}] and "
+                        f"{second.get('name')} [{second['start']},{second['end']}] in the same area/model",
                         severity,
                     )
 
@@ -668,9 +668,9 @@ class Checker:
         for name, path in sorted(template_dirs.items()):
             for filename, label in required.items():
                 if not (path / filename).is_file():
-                    self.add("TEMPLATE_ARTIFACT_MISSING", path, f"{name} thiếu {label} ({filename})")
+                    self.add("TEMPLATE_ARTIFACT_MISSING", path, f"{name} missing {label} ({filename})")
             if not list(path.glob("program.*.il")):
-                self.add("TEMPLATE_ARTIFACT_MISSING", path, f"{name} thiếu IL (program.*.il)")
+                self.add("TEMPLATE_ARTIFACT_MISSING", path, f"{name} missing IL (program.*.il)")
         self.stats["template_folders"] = len(template_dirs)
 
     def check_sync(self) -> None:
@@ -690,13 +690,13 @@ class Checker:
         for index, row in enumerate(rows, start=2):
             value = (row.get("json_path") or "").replace("\\", "/").strip()
             if not value:
-                self.add("INSTRUCTIONS_CSV_PATH_MISSING", csv_path, f"line {index} thiếu json_path")
+                self.add("INSTRUCTIONS_CSV_PATH_MISSING", csv_path, f"line {index} missing json_path")
                 continue
             if value in csv_paths:
-                self.add("INSTRUCTIONS_CSV_DUPLICATE_PATH", csv_path, f"line {index} json_path trùng {value}")
+                self.add("INSTRUCTIONS_CSV_DUPLICATE_PATH", csv_path, f"line {index} duplicate json_path {value}")
             csv_paths.add(value)
             if not (self.root / value).is_file():
-                self.add("INSTRUCTIONS_JSON_MISSING", csv_path, f"line {index} không tìm thấy {value}")
+                self.add("INSTRUCTIONS_JSON_MISSING", csv_path, f"line {index} cannot find {value}")
             doc_id = (row.get("source_doc_id") or "").strip()
             pages_text = (row.get("source_pages") or "").strip()
             if doc_id:
@@ -707,9 +707,9 @@ class Checker:
                     f"line {index}",
                 )
         for path in sorted(instruction_files - csv_paths):
-            self.add("INSTRUCTION_JSON_UNTRACKED", path, "Instruction JSON chưa có trong instructions_done.csv")
+            self.add("INSTRUCTION_JSON_UNTRACKED", path, "Instruction JSON is not listed in instructions_done.csv")
         for path in sorted(csv_paths - instruction_files):
-            self.add("INSTRUCTIONS_CSV_EXTRA_PATH", csv_path, f"CSV trỏ tới file không thuộc instruction set: {path}")
+            self.add("INSTRUCTIONS_CSV_EXTRA_PATH", csv_path, f"CSV refers to a file outside the instruction set: {path}")
         self.stats["instructions_done_rows"] = len(rows)
         self.stats["instruction_json_files"] = len(instruction_files)
 
@@ -729,40 +729,40 @@ class Checker:
         for index, row in enumerate(template_rows, start=2):
             name = (row.get("name") or "").strip()
             if not name:
-                self.add("TEMPLATE_CSV_NAME_MISSING", template_csv, f"line {index} thiếu name")
+                self.add("TEMPLATE_CSV_NAME_MISSING", template_csv, f"line {index} missing name")
                 continue
             if name in names:
-                self.add("TEMPLATE_CSV_DUPLICATE_NAME", template_csv, f"line {index} name trùng {name}")
+                self.add("TEMPLATE_CSV_DUPLICATE_NAME", template_csv, f"line {index} duplicate name {name}")
             names.add(name)
             path = template_dirs.get(name)
             if path is None:
-                self.add("TEMPLATE_FOLDER_MISSING", template_csv, f"line {index} không tìm thấy thư mục template {name}")
+                self.add("TEMPLATE_FOLDER_MISSING", template_csv, f"line {index} cannot find template directory {name}")
                 continue
             expected_category = path.parent.name
             category = (row.get("category") or "").strip()
             if expected_category == "00_conformance":
                 expected_category = "G04_conformance"
             if category and category != expected_category:
-                self.add("TEMPLATE_CATEGORY_MISMATCH", template_csv, f"line {index} {name}: category={category}, thư mục={expected_category}")
+                self.add("TEMPLATE_CATEGORY_MISMATCH", template_csv, f"line {index} {name}: category={category}, directory={expected_category}")
             verified = (row.get("verified") or "").strip()
             if verified not in VALID_VERIFICATION:
                 self.add("VERIFICATION_LEVEL_INVALID", template_csv, f"line {index} {name}: verified={verified!r}")
             for field in ("st", "ladder_ir", "mitsubishi", "siemens", "codesys"):
                 relative = (row.get(field) or "").replace("\\", "/").strip()
                 if relative and not (self.root / relative).is_file():
-                    self.add("TEMPLATE_CSV_ARTIFACT_MISSING", template_csv, f"line {index} {name}: {field} trỏ tới {relative}")
+                    self.add("TEMPLATE_CSV_ARTIFACT_MISSING", template_csv, f"line {index} {name}: {field} refers to {relative}")
         for name, path in list(template_dirs.items()):
             if path.parent.name == "00_conformance" and name not in names:
                 del template_dirs[name]
         for name in sorted(set(template_dirs) - names):
-            self.add("TEMPLATE_FOLDER_UNTRACKED", template_dirs[name], f"Template {name} chưa có trong templates_done.csv")
+            self.add("TEMPLATE_FOLDER_UNTRACKED", template_dirs[name], f"Template {name} is not listed in templates_done.csv")
         for name in sorted(names - set(template_dirs)):
-            self.add("TEMPLATE_CSV_EXTRA_NAME", template_csv, f"CSV có template không tồn tại: {name}")
+            self.add("TEMPLATE_CSV_EXTRA_NAME", template_csv, f"CSV lists a nonexistent template: {name}")
         if len(template_dirs) != len(template_rows):
             self.add(
                 "TEMPLATE_COUNT_MISMATCH",
                 template_csv,
-                f"thư mục template={len(template_dirs)}, dòng CSV={len(template_rows)}",
+                f"template directories={len(template_dirs)}, CSV rows={len(template_rows)}",
             )
         self.stats["templates_done_rows"] = len(template_rows)
 
@@ -848,7 +848,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         for finding in entry["examples"]:
             lines.append(f"- [{finding['severity']}] {finding['path']} - {finding['detail']}")
         if entry["count"] > len(entry["examples"]):
-            lines.append(f"- ... còn {entry['count'] - len(entry['examples'])} finding cùng mã.")
+            lines.append(f"- ... {entry['count'] - len(entry['examples'])} more findings with the same code.")
     return "\n".join(lines) + "\n"
 
 
@@ -935,10 +935,13 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--json", action="store_true", help="In báo cáo JSON ra stdout")
-    parser.add_argument("--only", choices=CHECK_NAMES, help="Chỉ chạy một nhóm kiểm tra")
+    parser.add_argument("--json", action="store_true", help="Print JSON report to stdout")
+    parser.add_argument("--only", choices=CHECK_NAMES, help="Run only one check group")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()

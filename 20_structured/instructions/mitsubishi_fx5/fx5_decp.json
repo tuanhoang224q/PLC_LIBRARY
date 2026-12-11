@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_decp",
   "mnemonic": "DECP",
-  "name": "Giảm tại chỗ 1 đơn vị trên dữ liệu 16 bit có dấu",
+  "name": "Decrement signed 16-bit data in place by 1",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "arithmetic",
@@ -11,15 +11,15 @@
       "doc_id": "31932c6bc71b",
       "page_start": 283,
       "page_end": 283,
-      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+      "note": "JY997D55801-AC, PDF page numbering starts at 1."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "method": "Checked against the function, operand table, and examples in the Mitsubishi S11 manual.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Descriptive Ladder diagram. The illustrative ST notation requires the correct data types and devices to be declared."
     ]
   },
   "languages": [
@@ -34,7 +34,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện thực thi.",
+      "description": "Execution condition.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
         "ANY16_S"
       ],
       "direction": "inout",
-      "description": "Thiết bị chứa kết quả trước và sau phép tính.",
+      "description": "Device holding the value before and after the operation.",
       "constraints": []
     },
     {
@@ -52,14 +52,14 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả thực thi của khối.",
+      "description": "Block execution result.",
       "constraints": []
     }
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → DECP D20."
+      "code": "Contact X0 → DECP D20."
     },
     {
       "language": "ST",
@@ -67,16 +67,16 @@
     }
   ],
   "semantics": {
-    "description": "Giảm tại chỗ 1 đơn vị trên dữ liệu 16 bit có dấu. Thực thi một lần ở cạnh lên của điều kiện.",
+    "description": "Decrement signed 16-bit data in place by 1. Execute once on the rising edge of the condition.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Giữ dữ liệu đích khi lệnh không được thực thi."
+    "reset_behavior": "Retains destination data when the instruction is not executed."
   },
   "constraints": [
-    "Kiểm tra bảng device của đúng lệnh và model FX5.",
-    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
-    "Bản ghi áp dụng biến thể có dấu. Kiểm tra dải trước khi thay đổi nếu ứng dụng không cho phép quay vòng.",
-    "Manual không kích cờ zero/carry/borrow cho các lệnh này.",
-    "Tại -32768, giảm 1 tạo 32767 theo manual."
+    "Check the device table for the exact instruction and FX5 model.",
+    "The X0 address and condition in each example are independent. Remap them before combining the examples.",
+    "This record applies to the signed variant. Check the range before changing the value if the application does not allow wraparound.",
+    "The manual does not set the zero/carry/borrow flags for these instructions.",
+    "At -32768, decrementing by 1 produces 32767 according to the manual."
   ]
 }

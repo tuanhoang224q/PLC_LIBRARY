@@ -8,11 +8,11 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 285,
       "page_end": 287,
-      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+      "note": "SIMATIC S7-1200 System Manual V4.6, physical PDF page."
     }
   ],
   "mnemonic": "RUNTIME",
-  "name": "Đo thời gian thực thi",
+  "name": "Measure execution time",
   "category": "program_control",
   "languages": [
     "LD",
@@ -21,10 +21,10 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "method": "Checked against the parameter tables, descriptions and syntax on the source pages.",
     "limitations": [
-      "Chưa biên dịch trong TIA Portal.",
-      "Chưa chạy trên PLC."
+      "Not compiled in TIA Portal.",
+      "Not run on a PLC."
     ]
   },
   "operands": [
@@ -34,7 +34,7 @@
       "data_types": [
         "LReal"
       ],
-      "description": "Mốc bắt đầu đo được dùng chung giữa hai lần gọi.",
+      "description": "Start timestamp shared between two calls.",
       "constraints": []
     },
     {
@@ -43,25 +43,25 @@
       "data_types": [
         "LReal"
       ],
-      "description": "Thời gian đo được, tính bằng giây.",
+      "description": "Measured time, in seconds.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Lần gọi đầu lưu mốc từ bộ đếm nội bộ vào MEM. Lần gọi thứ hai dùng cùng MEM để tính thời gian đã trôi qua và trả RET_VAL.",
+    "description": "The first call stores the internal counter timestamp in MEM. The second call uses the same MEM to calculate the elapsed time and returns RET_VAL.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Không nêu thao tác reset riêng trong nguồn."
+    "reset_behavior": "No separate reset operation is specified in the source."
   },
   "constraints": [
-    "Có thể đo toàn chương trình bằng cách gọi trong OB 1. Khi đo riêng một khối hoặc đoạn lệnh, dùng ba mạng liên tiếp cho lần gọi đầu, đoạn cần đo và lần gọi sau.",
-    "Kết quả bao gồm xử lý ngắt và truyền thông xảy ra trong thời gian đo. Bỏ qua kết quả ≤ 0.0 do tràn bộ đếm.",
-    "Tối ưu hóa khi biên dịch có thể thay đổi trình tự lệnh, nên CPU không xác định chính xác thời gian của một đoạn lệnh."
+    "The entire program can be measured by calling it in OB 1. To measure a single block or instruction segment, use three consecutive networks for the first call, the segment being measured, and the second call.",
+    "The result includes interrupt processing and communication occurring during the measurement. Ignore results ≤ 0.0 caused by counter overflow.",
+    "Compiler optimization may change the instruction sequence, so the CPU cannot determine the exact execution time of an instruction segment."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Đặt RUNTIME ở mạng 1 và mạng 3, dùng cùng tag Mem. Đặt lời gọi FB cần đo ở mạng 2 và đọc RET_VAL ở mạng 3."
+      "code": "Place RUNTIME in network 1 and network 3, using the same tag Mem. Place the FB call to be measured in network 2 and read RET_VAL in network 3."
     },
     {
       "language": "ST",

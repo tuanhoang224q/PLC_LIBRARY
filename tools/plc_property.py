@@ -1,7 +1,7 @@
-"""Kiểm tra thuộc tính Ladder-IR trên mô hình ST đã xuất (software_checked).
+"""Check Ladder-IR properties against the exported ST model (software_checked).
 
-Thiết kế thêm, không có nguồn PDF riêng. Kết quả phụ thuộc profile, miền input,
-độ sâu và ngân sách. Fuzz không chứng minh thuộc tính đúng cho mọi chuỗi.
+Additional design without a separate PDF source. Results depend on the profile, input domain,
+depth, and budget. Fuzzing does not prove properties for all input sequences.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import random
 import re
+import sys
 import time
 
 import ladder_ir
@@ -32,10 +33,10 @@ def declarations(tests):
         elif isinstance(entry, dict):
             expr = entry.get('invariant', entry.get('expression', entry.get('expr')))
             if not isinstance(expr, str):
-                raise ValueError('Property cần invariant hoặc expression dạng chuỗi.')
+                raise ValueError('Property requires an invariant or expression string.')
             result.append((entry.get('id', entry.get('name', expr)), expr))
         else:
-            raise ValueError('Property phải là chuỗi hoặc object.')
+            raise ValueError('Property must be a string or object.')
     return list(dict.fromkeys(result))
 
 
@@ -50,7 +51,7 @@ class Search:
         self.rng = random.Random(seed)
         self.dt = tests.get('scan_ms', 100)
         if type(self.dt) is not int or self.dt <= 0:
-            raise ValueError('scan_ms phải là số nguyên dương.')
+            raise ValueError('scan_ms must be a positive integer.')
         self.text = ladder_ir.emit_st(data)
         self.model = factory(self.text, data)
         self.inputs = {v['name']: v.get('initial', False if v['type'] == 'BOOL' else 0)
@@ -106,7 +107,7 @@ class Search:
             healthy = seen & self.healthy
             if healthy or self.healthy:
                 self.stop[out] = sorted(healthy or self.healthy)
-            # Chỉ dò nhiễu ở cực đảo ngay trên rung tải, tránh báo oan dừng đúng cực.
+            # Probe glitches only at inverted contacts on the load rung to avoid flagging correctly polarized stops.
             self.glitch.update((out, h) for h in reversed_healthy.get(out, ()))
 
     @staticmethod
@@ -132,7 +133,7 @@ class Search:
         try:
             self.model.scan(image, self.dt)
         except (ValueError, ArithmeticError) as exc:
-            self.add('P_RUNTIME', str(exc), 'Lỗi thực thi mô hình.', sequence)
+            self.add('P_RUNTIME', str(exc), 'Model execution error.', sequence)
             return None
         result = self.snapshot(self.model)
         if inspect:
@@ -146,10 +147,10 @@ class Search:
                 self.add('P_INVARIANT', name, expr, sequence)
         for a, b in self.pairs:
             if values[a] and values[b]:
-                self.add('P_MUTEX', f'{a}/{b}', 'Hai output cùng TRUE.', sequence)
+                self.add('P_MUTEX', f'{a}/{b}', 'Both outputs are TRUE.', sequence)
         for out, hs in self.stop.items():
             if values[out] and all(not image[h] for h in hs):
-                self.add('P_STOP', out, 'Tải vẫn TRUE khi mọi tín hiệu khoẻ liên quan FALSE: ' + ', '.join(hs), sequence)
+                self.add('P_STOP', out, 'Load remains TRUE when all related healthy-state signals are FALSE: ' + ', '.join(hs), sequence)
         for name in self.latches:
             if values[name] and (name not in self.active or len(sequence) < len(self.active[name][1])):
                 self.active[name] = (state, sequence)
@@ -212,14 +213,14 @@ class Search:
                     again = other.scan(image, self.dt)
                     for name in self.outputs:
                         if values[name] != again[name]:
-                            self.add('P_DETERMINISM', name, 'Hai lần cold start cùng input cho output khác nhau.', prefix)
+                            self.add('P_DETERMINISM', name, 'Two cold starts with identical inputs produce different outputs.', prefix)
                 except (ValueError, ArithmeticError) as exc:
                     self.add('P_DETERMINISM', 'runtime', str(exc), prefix)
             if i >= 3 and all(x == image for x in images[i-3:i+1]):
                 for name in self.bool_outputs:
                     a, b, c, d = (v[name] for v in trace[-4:])
                     if a == c and b == d and a != b:
-                        self.add('P_OSCILLATION', name, 'Output đảo mỗi scan trong 4 scan input không đổi; xác nhận nhịp có chủ đích.', prefix, 'warning')
+                        self.add('P_OSCILLATION', name, 'Output toggles each scan for 4 scans with constant inputs; confirm intentional cycling.', prefix, 'warning')
         return trace
 
     def scenarios(self):
@@ -243,14 +244,14 @@ class Search:
                     normal = self.sequence([image] * 3, replay=False)
                     glitch = self.sequence([image, dict(image, **{h: False}), image], replay=False)
                     if len(normal) == len(glitch) == 3 and normal[0][out] == normal[1][out] and normal[1][out] != glitch[1][out]:
-                        self.add('P_GLITCH', f'{out}/{h}', 'Nhiễu một scan trên tín hiệu khoẻ bị dùng NC làm đổi output.', [image, dict(image, **{h: False}), image], 'warning')
+                        self.add('P_GLITCH', f'{out}/{h}', 'A one-scan glitch on a healthy-state signal used as an NC contact changes the output.', [image, dict(image, **{h: False}), image], 'warning')
                         break
 
     def reset_search(self, alphabet):
-        # Kiểm tra trạng thái TRUE ngắn nhất đã gặp của từng latch output.
+        # Check the shortest observed path to the TRUE state of each latched output.
         for name, (start, prefix) in sorted(self.active.items()):
             images = alphabet or [self.image() for _ in range(64)]
-            # Ưu tiên reset/dừng; kết quả vẫn được kiểm chứng bằng mô hình.
+            # Prioritize reset/stop inputs; the model still verifies the result.
             images = sorted(images, key=lambda x: (-sum(bool(v) for k, v in x.items() if 'reset' in k.lower()), sum(bool(x[h]) for h in self.healthy)))
             frontier = [(start, [])]; seen = {self.key(start)}
             count = 0; found = False; incomplete = False
@@ -282,7 +283,7 @@ class Search:
                 self.reset_checked.add(name)
             elif alphabet and not incomplete and not self.numeric:
                 self.reset_checked.add(name)
-                self.add('P_STUCK', name, f'Không tìm được chuỗi reset trong {self.max_steps} scan từ trạng thái TRUE đã tới.', prefix, 'warning')
+                self.add('P_STUCK', name, f'No reset sequence found within {self.max_steps} scans from the reached TRUE state.', prefix, 'warning')
             else:
                 self.reset_inconclusive.add(name)
 
@@ -316,7 +317,7 @@ def read_tests(path, props=None):
         if isinstance(extra, list):
             extra = {'properties': extra}
         if not isinstance(extra, dict):
-            raise ValueError('--props phải là object hoặc danh sách.')
+            raise ValueError('--props must be an object or list.')
         for key in ('properties', 'invariants'):
             tests[key] = tests.get(key, []) + extra.get(key, [])
         if 'scan_ms' in extra:
@@ -336,14 +337,14 @@ def self_test():
             got = check(data, spec.get('tests'), max_steps=4, seed=17, budget=256)
             actual = {f['property'] for f in got['findings']}
             if actual != set(spec['findings']):
-                raise AssertionError(f'Mong đợi {spec["findings"]}, nhận {sorted(actual)}')
+                raise AssertionError(f'Expected {spec["findings"]}, got {sorted(actual)}')
             if any(not f['inputs'] for f in got['findings']):
-                raise AssertionError('Thiếu phản ví dụ.')
+                raise AssertionError('Missing counterexample.')
             print(f'PASS {name}: {sorted(actual)}')
         except Exception as exc:
             print(f'FAIL {name}: {exc}')
             failures += 1
-    # Tiêm lỗi mô hình trong self-test, vì ST hợp lệ vốn có tính xác định.
+    # Inject a model fault in the self-test because valid ST is deterministic.
     class Unstable(STTemplateModel):
         serial = 0
         def __init__(self, text, data):
@@ -357,13 +358,16 @@ def self_test():
             return values
     got = check(load(FIXTURES / 'determinism_good.json'), max_steps=4, seed=17, budget=256, factory=Unstable)
     ok = any(f['property'] == 'P_DETERMINISM' for f in got['findings'])
-    print(('PASS' if ok else 'FAIL') + ' P_DETERMINISM (tiêm lỗi mô hình)')
+    print(('PASS' if ok else 'FAIL') + ' P_DETERMINISM (model fault injection)')
     failures += not ok
-    print(f'Tổng: {len(expected) + 1 - failures}/{len(expected) + 1} PASS')
+    print(f'Total: {len(expected) + 1 - failures}/{len(expected) + 1} PASS')
     return int(bool(failures))
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', nargs='?', type=Path)
     parser.add_argument('--props', type=Path)
@@ -374,9 +378,9 @@ def main(argv=None):
     parser.add_argument('--self-test', action='store_true')
     args = parser.parse_args(argv)
     if sum((args.file is not None, args.all_templates, args.self_test)) != 1 or not 1 <= args.max_steps <= 1000:
-        parser.error('Chọn một chế độ, max-steps từ 1 đến 1000.')
+        parser.error('Select one mode and set max-steps between 1 and 1000.')
     if args.props and not args.file:
-        parser.error('--props chỉ dùng cho file riêng.')
+        parser.error('--props is only supported for individual files.')
     if args.self_test:
         return self_test()
     paths = [args.file] if args.file else [p / 'program.ladder.json' for p in plc_io.template_dirs(True).values()]
@@ -388,7 +392,7 @@ def main(argv=None):
                            budget=1536 if args.all_templates else 8192)
             reports.append(report)
             if not args.json:
-                print(f'{report["template"]}: {report["scans"]} scan, vét cạn sâu {report["exhaustive_depth"]}, {len(report["findings"])} phát hiện', flush=True)
+                print(f'{report["template"]}: {report["scans"]} scan, exhaustive depth {report["exhaustive_depth"]}, {len(report["findings"])} findings', flush=True)
                 for finding in report['findings']:
                     print(json.dumps(finding, ensure_ascii=False), flush=True)
         except Exception as exc:

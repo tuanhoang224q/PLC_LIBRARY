@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_dbkcmp_gt",
   "mnemonic": "DBKCMP>",
-  "name": "So sánh khối 32 bit lớn hơn",
+  "name": "32-bit block greater-than comparison",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "compare",
@@ -11,13 +11,13 @@
       "doc_id": "31932c6bc71b",
       "page_start": 211,
       "page_end": 213,
-      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+      "note": "Instruction content in JY997D55801-AC. PDF page numbering starts at 1."
     },
     {
       "doc_id": "31932c6bc71b",
       "page_start": 59,
       "page_end": 59,
-      "note": "Bảng ký hiệu đầy đủ của lệnh Ladder. Số thứ tự trang PDF bắt đầu từ 1."
+      "note": "Complete symbol table for the Ladder instruction. PDF page numbering starts at 1."
     }
   ],
   "operands": [
@@ -27,7 +27,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện đầu vào của khối ST.",
+      "description": "Input condition of the ST block.",
       "constraints": []
     },
     {
@@ -36,7 +36,7 @@
         "ANY32_S"
       ],
       "direction": "in",
-      "description": "Thiết bị đầu dãy bên trái. Manual cho phép dùng một hằng số.",
+      "description": "First device in the left-hand range. The manual allows a constant to be used.",
       "constraints": []
     },
     {
@@ -45,7 +45,7 @@
         "ANY32_S"
       ],
       "direction": "in",
-      "description": "Thiết bị đầu dãy bên phải.",
+      "description": "First device in the right-hand range.",
       "constraints": []
     },
     {
@@ -54,9 +54,9 @@
         "ANY16"
       ],
       "direction": "in",
-      "description": "Số phần tử so sánh.",
+      "description": "Number of elements to compare.",
       "constraints": [
-        "Bảng thiết lập ghi 0..65535. Dùng n dương và vừa vùng thiết bị."
+        "The setup table specifies 0..65535. Use a positive n that fits within the device area."
       ]
     },
     {
@@ -65,7 +65,7 @@
         "ANY_BOOL"
       ],
       "direction": "out",
-      "description": "Địa chỉ bit đầu tiên trong n bit kết quả liên tiếp.",
+      "description": "Address of the first bit in the n consecutive result bits.",
       "constraints": []
     },
     {
@@ -74,7 +74,7 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả đầu ra của khối ST.",
+      "description": "Output result of the ST block.",
       "constraints": []
     }
   ],
@@ -86,7 +86,7 @@
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → DBKCMP> D10 D30 M20 K4."
+      "code": "Contact X0 → DBKCMP> D10 D30 M20 K4."
     },
     {
       "language": "ST",
@@ -95,22 +95,22 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "method": "Checked against the instruction page, operand table, and execution behavior in JY997D55801-AC.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Ladder is a rung description. The labels and device areas must be mapped in the project."
     ]
   },
   "semantics": {
-    "description": "So sánh n cặp phần tử 32 bit có dấu. Bit d+i ON khi giá trị bên trái lớn hơn giá trị bên phải ở phần tử i, OFF khi điều kiện sai. Mỗi phần tử chiếm 2 word tại mỗi nguồn.",
+    "description": "Compare n pairs of signed 32-bit elements. Bit d+i turns ON when the left value is greater than the right value for element i, and turns OFF when the condition is false. Each element occupies 2 words at each source.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+    "reset_behavior": "Retain the destination data between executions."
   },
   "constraints": [
-    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
-    "Dành vùng riêng D10–D17, D30–D37 và M20–M23. Ánh xạ đầu vùng theo đúng độ rộng.",
-    "Thứ tự Ladder là s1, s2, d, n. ST dùng EN, s1, s2, n, d và trả về ENO.",
-    "ST yêu cầu engineering tool từ 1.035M."
+    "Check the device table applicable to the FX5 CPU model in use.",
+    "Reserve separate areas D10–D17, D30–D37, and M20–M23. Map each starting address to the correct width.",
+    "The Ladder order is s1, s2, d, n. ST uses EN, s1, s2, n, d and returns ENO.",
+    "ST requires engineering tool version 1.035M or later."
   ]
 }

@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "MODRW",
-  "name": "Đọc/ghi Modbus",
+  "name": "Modbus read/write",
   "category": "communication",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 200,
       "page_end": 203,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.12.4, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.12.4, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Kênh; VC1: 0, 1, 2.",
+      "description": "Channel; VC1: 0, 1, 2.",
       "constraints": [
-        "Applicable soft element đọc được: Constant (tr.200).",
-        "Indexing: ô trống, không có dấu √ (tr.200).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.200"
+        "Applicable soft element identifiable: Constant (p.200).",
+        "Indexing: blank cell, no √ mark (p.200).",
+        "The soft element list may be incomplete due to merged table cells, p.200"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Slave address 1–247, broadcast dùng ghi.",
+      "description": "Slave address 1–247, broadcast used for writing.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, D, V, R (tr.200).",
-        "Indexing: có dấu √ (tr.200).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.200"
+        "Applicable soft element identifiable: Constant, D, V, R (p.200).",
+        "Indexing: √ mark (p.200).",
+        "The soft element list may be incomplete due to merged table cells, p.200"
       ]
     },
     {
@@ -60,9 +60,9 @@
       ],
       "description": "Function code.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, D, V, R (tr.200).",
-        "Indexing: có dấu √ (tr.200).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.200"
+        "Applicable soft element identifiable: Constant, D, V, R (p.200).",
+        "Indexing: √ mark (p.200).",
+        "The soft element list may be incomplete due to merged table cells, p.200"
       ]
     },
     {
@@ -71,11 +71,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu element đọc/ghi.",
+      "description": "Start address of elements to read/write.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, D, V, R (tr.200).",
-        "Indexing: có dấu √ (tr.200).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.200"
+        "Applicable soft element identifiable: Constant, D, V, R (p.200).",
+        "Indexing: √ mark (p.200).",
+        "The soft element list may be incomplete due to merged table cells, p.200"
       ]
     },
     {
@@ -84,11 +84,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số element đọc/ghi.",
+      "description": "Number of elements to read/write.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, D, V, R (tr.200).",
-        "Indexing: có dấu √ (tr.200).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.200"
+        "Applicable soft element identifiable: Constant, D, V, R (p.200).",
+        "Indexing: √ mark (p.200).",
+        "The soft element list may be incomplete due to merged table cells, p.200"
       ]
     },
     {
@@ -97,30 +97,30 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ lưu element đọc/ghi.",
+      "description": "Storage address for read/write elements.",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.200).",
-        "Indexing: có dấu √ (tr.200).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.200"
+        "Applicable soft element identifiable: D, R (p.200).",
+        "Indexing: √ mark (p.200).",
+        "The soft element list may be incomplete due to merged table cells, p.200"
       ]
     }
   ],
   "semantics": {
-    "description": "Energy flow hợp lệ thì gửi message và nhận dữ liệu phản hồi (tr.201). VC1S/1L hỗ trợ 01/02/03/04/05/06/15/16; VC2/3/5 hỗ trợ 01/03/15/16. Bảng VC1S/1L giới hạn RTU frame 256: 01/02 số 1–2000, D=(S5+15)/16; 03/04 số 1–125, D=S5; 05/06 S5=0, D=1; 15 số 1–1968, D=(S5+15)/16; 16 số 1–123, D=S5. Bit địa chỉ nhỏ lưu LSB. Polling ví dụ chỉ VC1; reset/set M tương ứng loại/thêm lệnh vào chu kỳ (tr.201). SM126 set khi lỗi, SD133 mã lỗi; ghi lại trước MODRW kế tiếp. Mã 1 function, 2 address, 3 data, 4–15 reserved, 16 timeout, 17 reserved, 18 mode/master-slave, 19 S2 địa chỉ slave, 20 D overflow, 21 execution failed, 22 địa chỉ không khớp, 23 function code không khớp, 24 frame/start address, 25 data length, 26 CRC/LRC, 27 reserved, 28 S3 element address, 29 S4 function code, 30 S5 count, 31 reserved, 32 non-modifiable (tr.202); 33 non-modifiable khi chạy (EV3000), 34 password protected (tr.203). Tm=T1+T2, T1 inter-frame tối thiểu 3.5 character; character gồm start 1, data 7/8, check 0/1, stop 1/2 bit. T6 chờ slave không vượt timeout master (tr.203). Step length: 14. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.200). Influenced flag bit để trống (tr.200); không xác định tác động SM80/SM81/SM82.",
+    "description": "When energy flow is valid, send the message and receive response data (p.201). VC1S/1L supports 01/02/03/04/05/06/15/16; VC2/3/5 supports 01/03/15/16. The VC1S/1L table limits RTU frame to 256: 01/02 count 1–2000, D=(S5+15)/16; 03/04 count 1–125, D=S5; 05/06 S5=0, D=1; 15 count 1–1968, D=(S5+15)/16; 16 count 1–123, D=S5. Lower-addressed bits are stored in the LSB. The polling example is for VC1 only; reset/set M to remove/add the corresponding instruction from/to the cycle (p.201). SM126 is set on error, SD133 holds the error code; record it before the next MODRW. Codes: 1 function, 2 address, 3 data, 4–15 reserved, 16 timeout, 17 reserved, 18 mode/master-slave, 19 S2 slave address, 20 D overflow, 21 execution failed, 22 address mismatch, 23 function code mismatch, 24 frame/start address, 25 data length, 26 CRC/LRC, 27 reserved, 28 S3 element address, 29 S4 function code, 30 S5 count, 31 reserved, 32 non-modifiable (p.202); 33 non-modifiable during operation (EV3000), 34 password protected (p.203). Tm=T1+T2, T1 inter-frame minimum 3.5 characters; a character consists of start 1, data 7/8, check 0/1, stop 1/2 bits. T6 slave wait time must not exceed the master timeout (p.203). Step length: 14. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.200). Influenced flag bit is blank (p.200); effects on SM80/SM81/SM82 are unspecified.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.200–203)."
+    "reset_behavior": "The manual does not specify a separate reset operation (pp.200–203)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.200).",
-    "tr.201: Operand description ghi D1 nhưng bảng IL ghi D; Note ghi “The number of elements cannot exceed 16” và “one byte stores 16 bits”, mâu thuẫn giới hạn bảng RTU và mô tả one word; giữ nguyên, chưa xác định giới hạn theo model.",
-    "tr.202: mã 28 “Parameter S3 error, namely parameter error of the element address”, mã 29 “Parameter S4 error, namely parameter error of the function codes”, ngược với mô tả operand tr.201.",
-    "tr.203: ví dụ T5=2.6 ms, T7=114. ms nhưng T3 dùng 6.2 và 11.4; kết quả T10=336. ms và công thức scan không nhất quán. Không dùng các kết quả này làm giới hạn."
+    "p.201: Operand description shows D1 but the IL table shows D; the Note states “The number of elements cannot exceed 16” and “one byte stores 16 bits”, conflicting with the RTU table limits and the one word description; retained as printed, model-specific limits are unconfirmed.",
+    "p.202: code 28 “Parameter S3 error, namely parameter error of the element address”, code 29 “Parameter S4 error, namely parameter error of the function codes”, reversed relative to the operand descriptions on p.201.",
+    "p.203: example T5=2.6 ms, T7=114. ms but T3 uses 6.2 and 11.4; the result T10=336. ms and the scan formula are inconsistent. Do not use these results as limits."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Standard polling: ba rung M0, M1, M2 điều khiển ba MODRW truy cập lần lượt; reset M2 còn M0/M1, set M2 lại thì ba lệnh polling. Manual trình bày LAD, không có IL cho ví dụ này. (tr.200–203)."
+      "code": "Standard polling: three rungs M0, M1, M2 control three MODRW instructions that access in sequence; reset M2 to leave M0/M1, set M2 again to poll all three instructions. The manual presents LAD, with no IL for this example. (pp.200–203)."
     }
   ]
 }

@@ -27,7 +27,7 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from plclib import ROOT, TESSDATA, console_utf8, load_registry, lp, now_utc, save_registry  # noqa: E402
+from plclib import ROOT, TESSDATA, load_registry, lp, now_utc, save_registry  # noqa: E402
 
 OUT = ROOT / "10_processed" / "text"
 EXTRACTOR = "pymupdf4llm-0.3.4/pymupdf-1.28.2/tesseract-5.4 v3"
@@ -366,7 +366,9 @@ def doc_note(meta: dict) -> str:
 
 
 def main() -> int:
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", default="manual")
     ap.add_argument("--doc-id", action="append", default=[])

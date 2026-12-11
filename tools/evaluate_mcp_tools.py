@@ -1,4 +1,4 @@
-"""Harness hồi quy GĐ 8.1. Chạy với --no-report trong quá trình phát triển."""
+"""Phase 8.1 regression harness. Run with --no-report during development."""
 from __future__ import annotations
 
 import argparse
@@ -32,8 +32,8 @@ ALIASES = {
     "lad": "siemens_lad",
 }
 
-# Kỳ vọng cố định từ tiêu đề và chức năng trong README.md của từng mẫu.
-# Chấp nhận hai mẫu traffic nếu truy vấn chung vì cùng chức năng đèn giao thông.
+# Fixed expectations based on the title and function in each template README.md.
+# Accept either traffic template for generic queries because both control traffic lights.
 QUERIES = {
     "vi": [
         ("khởi động sao tam giác", ("star_delta",)),
@@ -63,8 +63,8 @@ QUERIES = {
     ],
 }
 
-# (rung, coil output, contact bảo vệ/liên động). Đã kiểm chứng từng ca
-# bằng bộ mô phỏng ST/IL độc lập trước khi chọn.
+# (rung, output coil, protective/interlock contact). Each case was verified
+# with independent ST/IL simulators before selection.
 MUTATIONS = {
     "motor_start_stop": ("r1", "KM", "StopOK"),
     "forward_reverse": ("r2", "KM_Fwd", "StopOK"),
@@ -77,7 +77,7 @@ MUTATIONS = {
 }
 MCP_TOOLS = {
     "list_sources", "get_instruction", "get_error_code", "map_address",
-    "search_manual", "get_template", "validate_code", "convert_ladder",
+    "crossref_lookup", "search_manual", "get_template", "validate_code", "convert_ladder",
 }
 
 
@@ -106,20 +106,20 @@ class Group:
                 self.module = importlib.import_module(module)
             except ModuleNotFoundError as exc:
                 if exc.name == module:
-                    self.missing = f"Chưa có module {module}: {exc}"
+                    self.missing = f"Module {module} unavailable: {exc}"
                 else:
                     self.check("import", lambda: require(False, str(exc)))
-                    self.missing = f"Không thể import {module}: {exc}"
+                    self.missing = f"Cannot import {module}: {exc}"
             except Exception as exc:
                 self.check("import", lambda: require(False, f"{type(exc).__name__}: {exc}"))
-                self.missing = f"Không thể import {module}: {exc}"
+                self.missing = f"Cannot import {module}: {exc}"
 
     def check(self, name, fn):
         if self.missing:
             status, detail = "missing", self.missing
         else:
             try:
-                detail = fn() or "Đạt"
+                detail = fn() or "Pass"
                 status = "pass"
             except Exception as exc:
                 status, detail = "fail", f"{type(exc).__name__}: {exc}"
@@ -138,13 +138,13 @@ class Group:
 
 def success(result):
     require(isinstance(result, dict) and "error" not in result,
-            f"Kết quả lỗi: {excerpt(result)}")
+            f"Error result: {excerpt(result)}")
     return result
 
 
 def error_result(result):
     require(isinstance(result, dict) and bool(result.get("error")),
-            f"Thiếu error: {excerpt(result)}")
+            f"Missing error: {excerpt(result)}")
     return excerpt(result["error"])
 
 
@@ -154,10 +154,10 @@ def check_templates(dirs, standard):
     def listing(include, expected, total):
         r = success(g.module.get_template(include_conformance=include, limit=1000))
         ids = [x["id"] for x in r["results"]]
-        require(len(expected) == total, f"Số mẫu trên đĩa: {len(expected)}")
+        require(len(expected) == total, f"Templates on disk: {len(expected)}")
         require(r["count"] == total and len(ids) == total and set(ids) == set(expected),
-                f"count={r['count']}, thiếu={sorted(set(expected)-set(ids))}, "
-                f"thừa={sorted(set(ids)-set(expected))}, len={len(ids)}")
+                f"count={r['count']}, missing={sorted(set(expected)-set(ids))}, "
+                f"extra={sorted(set(ids)-set(expected))}, len={len(ids)}")
         return f"{total} ID"
 
     g.check("list_76", lambda: listing(False, standard, 76))
@@ -165,10 +165,10 @@ def check_templates(dirs, standard):
 
     def files(tid, directory):
         r = success(g.module.get_template(template_id=tid, formats="all"))
-        require(r["template"]["id"] == tid, "Sai ID mẫu")
+        require(r["template"]["id"] == tid, "Incorrect template ID")
         expected = {fmt: (directory / filename).read_text(encoding="utf-8")
                     for fmt, filename in FORMATS.items() if (directory / filename).is_file()}
-        # G05-G08 còn có vendor notes riêng trong thư mục mẫu.
+        # G05-G08 also have separate vendor notes in the template directory.
         vendors = {p.name: p.read_text(encoding="utf-8")
                    for parent in (directory.parent, directory)
                    for p in sorted(parent.glob("vendor_*.md"))}
@@ -176,12 +176,12 @@ def check_templates(dirs, standard):
             expected["vendor_notes"] = vendors
         actual = r["files"]
         require(set(actual) == set(expected),
-                f"Định dạng thiếu={sorted(set(expected)-set(actual))}, "
-                f"thừa={sorted(set(actual)-set(expected))}")
+                f"Missing formats={sorted(set(expected)-set(actual))}, "
+                f"extra={sorted(set(actual)-set(expected))}")
         for fmt, content in expected.items():
-            require(actual[fmt] == content, f"Nội dung {fmt} khác đĩa")
+            require(actual[fmt] == content, f"{fmt} content differs from disk")
         require(set(r["available_formats"]) == set(expected), "available_formats sai")
-        return f"{len(expected)} định dạng"
+        return f"{len(expected)} formats"
 
     for tid, directory in dirs.items():
         g.check(f"files/{tid}", lambda tid=tid, directory=directory: files(tid, directory))
@@ -190,8 +190,8 @@ def check_templates(dirs, standard):
         r = success(g.module.get_template(query=query, limit=3))
         ids = [x["id"] for x in r["results"][:3]]
         require(any(tid in ids for tid in expected),
-                f"{query!r}: top 3={ids}, kỳ vọng={expected}")
-        return f"{query!r}: top 3={ids}, kỳ vọng={expected}"
+                f"{query!r}: top 3={ids}, expected={expected}")
+        return f"{query!r}: top 3={ids}, expected={expected}"
 
     for lang, cases in QUERIES.items():
         for i, (query, expected) in enumerate(cases, 1):
@@ -221,13 +221,13 @@ def check_convert(dirs):
             expected = emit(data).encode("utf-8")
             disk = (directory / filename).read_bytes()
             if actual != expected:
-                problems.append(f"{target}: khác byte emitter")
-            # S42 (Claude): repo lưu LF; checkout Windows với core.autocrlf=true đổi thành CRLF.
-            # So sau khi chuẩn hoá xuống dòng, giống evaluate_templates.py (read_text).
+                problems.append(f"{target}: emitter bytes differ")
+            # S42 (Claude): The repo stores LF; Windows checkout with core.autocrlf=true converts to CRLF.
+            # Compare after normalizing line endings, as in evaluate_templates.py (read_text).
             if actual != disk.replace(b"\r\n", b"\n"):
-                problems.append(f"{target}: khác byte đĩa")
+                problems.append(f"{target}: disk bytes differ")
         require(not problems, "; ".join(problems))
-        return f"{len(EXPORTS)} target trùng byte"
+        return f"{len(EXPORTS)} targets match byte for byte"
 
     for tid, directory in dirs.items():
         g.check(f"exports/{tid}", lambda tid=tid, directory=directory: conversion(tid, directory))
@@ -247,8 +247,8 @@ def check_convert(dirs):
     def invalid(data):
         r = g.module.convert_ladder(ladder_ir=data)
         error_result(r)
-        require("outputs" not in r, "IR sai vẫn sinh outputs")
-        require(isinstance(r.get("errors"), list) and r["errors"], "Thiếu errors")
+        require("outputs" not in r, "Invalid IR still generates outputs")
+        require(isinstance(r.get("errors"), list) and r["errors"], "Missing errors")
         return excerpt(r["error"])
 
     g.check("invalid_ir", lambda: invalid({}))
@@ -260,7 +260,7 @@ def mutate(tid, directory):
     data = read_json(directory / "program.ladder.json")
     rung_id, output, contact = MUTATIONS[tid]
     require(any(v["name"] == output and v["role"] == "output" for v in data["variables"]),
-            f"{output} không là output")
+            f"{output} is not an output")
     action = next(r["action"] for r in data["rungs"] if r["id"] == rung_id)
     require(action["kind"] == "coil" and action["target"] == output, "Sai coil")
     condition = action["condition"]
@@ -271,7 +271,7 @@ def mutate(tid, directory):
             action["condition"] = trial
             validate(data)
             return data
-    raise AssertionError(f"Không tìm thấy contact {contact} có thể bỏ")
+    raise AssertionError(f"Cannot find a removable contact {contact}")
 
 
 def check_validation(dirs):
@@ -286,8 +286,8 @@ def check_validation(dirs):
         if (dirs[tid] / "testcases.json").exists():
             expected = len(read_json(dirs[tid] / "testcases.json")["cases"])
             require(tests["ran"] is True and tests["passed"] == expected and tests["failed"] == 0,
-                    f"Testcases không chạy đầy đủ: {excerpt(tests)}")
-        return f"ok=True; {tests['passed']} ca đạt"
+                    f"Incomplete testcase execution: {excerpt(tests)}")
+        return f"ok=True; {tests['passed']} cases passed"
 
     for tid in dirs:
         g.check(f"template/{tid}", lambda tid=tid: baseline(tid))
@@ -298,18 +298,18 @@ def check_validation(dirs):
         r = g.module.validate_code(ladder_ir=data, testcases=tests)
         failed = [c["name"] for c in r["tests"]["cases"] if c["status"] == "fail"]
         require(r["valid"] is True and r["ok"] is False and failed,
-                f"Đột biến hợp lệ phải có ca fail: {excerpt(r)}")
-        return f"Bỏ {MUTATIONS[tid][2]} ở {MUTATIONS[tid][1]}; ca fail={failed}"
+                f"A valid mutation must produce a failing case: {excerpt(r)}")
+        return f"Removed {MUTATIONS[tid][2]} from {MUTATIONS[tid][1]}; failed cases={failed}"
 
     for tid in MUTATIONS:
         g.check(f"mutation/{tid}", lambda tid=tid: mutation(tid))
 
     def stage(result, expected):
         require(result.get("valid") is False and result.get("ok") is False,
-                f"Đầu vào sai vẫn hợp lệ: {excerpt(result)}")
+                f"Invalid input still accepted: {excerpt(result)}")
         errors = result.get("errors", [])
         require(errors and all(e["stage"] == expected for e in errors),
-                f"Kỳ vọng stage={expected}; errors={excerpt(errors)}")
+                f"Expected stage={expected}; errors={excerpt(errors)}")
         return f"stage={expected}: {excerpt(errors)}"
 
     base = read_json(dirs["motor_start_stop"] / "program.ladder.json")
@@ -327,7 +327,7 @@ def check_validation(dirs):
             g.module.validate_code(ladder_ir=d), e))
 
     def scan_budget():
-        # Tách process để giới hạn thời gian nếu module chưa chặn tổng scans.
+        # Use a separate process to limit runtime if the module does not cap total scans.
         code = """
 import json
 from plc_validate import validate_code
@@ -340,7 +340,7 @@ print(json.dumps(validate_code(ladder_ir=d, testcases=tests), ensure_ascii=True)
         proc = subprocess.run([sys.executable, "-B", "-c", code],
                               cwd=ROOT / "tools", capture_output=True,
                               text=True, encoding="utf-8", timeout=30)
-        require(proc.returncode == 0, f"Process lỗi: {excerpt(proc.stderr)}")
+        require(proc.returncode == 0, f"Process failed: {excerpt(proc.stderr)}")
         return stage(json.loads(proc.stdout), "input")
 
     g.check("invalid/total_scans", scan_budget)
@@ -357,9 +357,9 @@ def check_lint():
         detail = (proc.stdout + "\n" + proc.stderr).strip()
         require(proc.returncode == 0, f"exit={proc.returncode}: {detail[-1500:]}")
         if flag == "--self-test":
-            require("PASS" in detail.upper(), f"Thiếu PASS: {detail[-1000:]}")
+            require("PASS" in detail.upper(), f"Missing PASS: {detail[-1000:]}")
         else:
-            # Kiểm trực tiếp severity để không phụ thuộc định dạng CLI.
+            # Check severity directly to avoid depending on CLI formatting.
             errors = []
             for tid, directory in template_dirs(True).items():
                 data = read_json(directory / "program.ladder.json")
@@ -387,6 +387,10 @@ def check_mcp():
         {"id": 4, "method": "tools/call", "params": {
             "name": "convert_ladder", "arguments": {
                 "template_id": "motor_start_stop", "targets": ["st"]}}},
+        {"id": 5, "method": "tools/call", "params": {
+            "name": "crossref_lookup", "arguments": {
+                "source_id": "iec1996_and", "target_vendor": "mitsubishi",
+                "target_family": "iQ-F/FX5"}}},
     ]
     replies = {}
 
@@ -400,14 +404,14 @@ def check_mcp():
             message = json.loads(line)
             require(message.get("jsonrpc") == "2.0", "Sai JSON-RPC")
             ident = message.get("id")
-            require(ident not in replies, f"Trùng id: {ident}")
+            require(ident not in replies, f"Duplicate id: {ident}")
             replies[ident] = message
-        return f"{len(replies)} phản hồi"
+        return f"{len(replies)} replies"
 
     g.check("exchange", exchange)
 
     def result(ident):
-        require(ident in replies, f"Thiếu phản hồi id={ident}")
+        require(ident in replies, f"Missing reply id={ident}")
         reply = replies[ident]
         require("error" not in reply, f"RPC error: {excerpt(reply)}")
         return reply["result"]
@@ -420,12 +424,12 @@ def check_mcp():
 
     def list_tools():
         names = {tool["name"] for tool in result(2)["tools"]}
-        require(MCP_TOOLS <= names, f"Thiếu tool: {sorted(MCP_TOOLS - names)}")
+        require(MCP_TOOLS <= names, f"Missing tools: {sorted(MCP_TOOLS - names)}")
         return f"{len(names)} tool"
 
     def call(ident):
         r = result(ident)
-        require(not r.get("isError"), f"Tool lỗi: {excerpt(r)}")
+        require(not r.get("isError"), f"Tool error: {excerpt(r)}")
         return success(json.loads(r["content"][0]["text"]))
 
     def template_call():
@@ -436,19 +440,34 @@ def check_mcp():
     def convert_call():
         r = call(4)
         expected = emit_st(read_json(template_dirs()["motor_start_stop"] / "program.ladder.json"))
-        require(r["outputs"]["st"]["text"] == expected, "ST không trùng emitter")
-        return "ST trùng emitter"
+        require(r["outputs"]["st"]["text"] == expected, "ST differs from emitter")
+        return "ST matches emitter"
+
+    def crossref_call():
+        r = call(5)
+        matches = [item for item in r["results"] if item["id"] == "fx5_and"]
+        require(bool(matches),
+                f"Incorrect crossref result: {excerpt(r)}")
+        result = matches[0]
+        require(result["source"]["id"] == "iec1996_and"
+                and result["target"]["id"] == "fx5_and",
+                f"Missing source/target record: {excerpt(result)}")
+        require({"doc_id", "page_start", "page_end"} <= result["sources"][0].keys()
+                and any(source.get("role") == "target" for source in result["sources"]),
+                f"Missing citations for both sides: {excerpt(result)}")
+        return "iec1996_and -> fx5_and, sources present on both sides"
 
     g.check("initialize", initialize)
     g.check("tools_list", list_tools)
     g.check("call_get_template", template_call)
     g.check("call_convert_ladder", convert_call)
+    g.check("call_crossref_lookup", crossref_call)
     return g.finish()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--no-report", action="store_true", help="Không ghi báo cáo JSON")
+    parser.add_argument("--no-report", action="store_true", help="Do not write the JSON report")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -463,11 +482,11 @@ def main():
     report = {"groups": groups, "counts": counts,
               "seconds": round(time.perf_counter() - start, 3),
               "ok": counts["fail"] == counts["missing"] == 0}
-    print(f"Tổng: {counts}, {report['seconds']:.3f} s", flush=True)
+    print(f"Total: {counts}, {report['seconds']:.3f} s", flush=True)
     if not args.no_report:
         REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8", newline="\n")
-        print(f"Báo cáo: {REPORT}")
+        print(f"Report: {REPORT}")
     return 0 if report["ok"] else 1
 
 

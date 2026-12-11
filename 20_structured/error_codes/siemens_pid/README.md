@@ -1,13 +1,13 @@
-# ErrorBits của Siemens PID
+# Siemens PID ErrorBits
 
-Nguồn 8a53125452ab. Mỗi dòng giá trị trong bảng ErrorBits có một bản ghi riêng theo khối. Dòng 0000_0000 nghĩa là không có lỗi và mang severity info.
+Source `8a53125452ab`. Each value row in the ErrorBits table has a separate record for each block. The `0000_0000` row means no error and has severity `info`.
 
-| Khối | Số giá trị | Số mã lỗi | Trang bảng ErrorBits |
+| Block | Value count | Error code count | ErrorBits table pages |
 |---|---:|---:|---|
 | PID_Compact | 16 | 15 | 277–279 |
 | PID_3Step | 18 | 17 | 336–338 |
 | PID_Temp | 23 | 22 | 422–424 |
 
-ErrorBits có thể kết hợp nhiều bit. Warning là tag riêng và được tóm tắt trong các bản ghi instruction.
+ErrorBits can combine multiple bits. Warning is a separate tag and is summarized in the instruction records.
 
-Với PID_Temp 0002_0000, bảng ErrorBits (tr. 424) nêu cả Config.Output.Heat.PidLowerLimit và Config.Output.Cool.PidUpperLimit. Bảng ActivateRecoverMode (tr. 426) chỉ nêu Config.Output.Heat.PidLowerLimit. Bản ghi giữ cả hai trích dẫn.
+For PID_Temp `0002_0000`, the ErrorBits table (p. 424) lists both `Config.Output.Heat.PidLowerLimit` and `Config.Output.Cool.PidUpperLimit`. The ActivateRecoverMode table (p. 426) lists only `Config.Output.Heat.PidLowerLimit`. The record retains both citations.

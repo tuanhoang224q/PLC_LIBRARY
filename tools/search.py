@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 import re
 import sqlite3
-from plclib import ROOT, console_utf8
+import sys
+from plclib import ROOT
 
 def search(db_path, query, vendor=None, family=None, priority=None, doc_type=None,
            limit=5, fts=False):
@@ -36,7 +37,9 @@ def search(db_path, query, vendor=None, family=None, priority=None, doc_type=Non
         return [dict(row) for row in db.execute(sql, params)]
 
 if __name__ == '__main__':
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('query')
     ap.add_argument('--db', type=Path, default=ROOT/'60_index/library.db')

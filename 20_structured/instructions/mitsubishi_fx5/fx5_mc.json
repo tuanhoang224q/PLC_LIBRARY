@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_mc",
   "mnemonic": "MC",
-  "name": "Mở vùng master control",
+  "name": "Open a master control area",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "sequence_control",
@@ -11,15 +11,15 @@
       "doc_id": "31932c6bc71b",
       "page_start": 185,
       "page_end": 188,
-      "note": "JY997D55801-AC, số thứ tự trang PDF bắt đầu từ 1."
+      "note": "JY997D55801-AC, PDF page numbering starts at 1."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu chức năng, bảng toán hạng và ví dụ trong manual Mitsubishi S11.",
+    "method": "Checked against the function, operand table, and examples in the Mitsubishi S11 manual.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Sơ đồ Ladder dạng mô tả. Ký hiệu ST minh họa cần khai báo đúng kiểu và thiết bị."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Descriptive Ladder diagram. The illustrative ST notation requires the correct data types and devices to be declared."
     ]
   },
   "languages": [
@@ -34,7 +34,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện thực thi.",
+      "description": "Execution condition.",
       "constraints": []
     },
     {
@@ -43,9 +43,9 @@
         "ANY16_S"
       ],
       "direction": "in",
-      "description": "Mức lồng của master control.",
+      "description": "Master control nesting level.",
       "constraints": [
-        "0..14, ký hiệu N0..N14 trong Ladder."
+        "0..14, denoted N0..N14 in Ladder."
       ]
     },
     {
@@ -54,7 +54,7 @@
         "ANY_BOOL"
       ],
       "direction": "inout",
-      "description": "Coil dành cho master control.",
+      "description": "Coil for master control.",
       "constraints": []
     },
     {
@@ -63,14 +63,14 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả thực thi của khối.",
+      "description": "Block execution result.",
       "constraints": []
     }
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → MC N0 M15. Đặt vùng rung cần kiểm soát, rồi đóng bằng MCR N0."
+      "code": "Contact X0 → MC N0 M15. Place the rung area to be controlled, then close it with MCR N0."
     },
     {
       "language": "ST",
@@ -78,15 +78,15 @@
     }
   ],
   "semantics": {
-    "description": "Mở vùng master control. Khi điều kiện MC OFF, các lệnh trong vùng có hành vi theo loại thiết bị.",
+    "description": "Open a master control area. When the MC condition is OFF, instructions in the area behave according to the device type.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Khi MC OFF, OUT thông thường về OFF và timer thường về 0. Counter/timer tích lũy giữ giá trị và tiếp điểm, coil về OFF."
+    "reset_behavior": "When MC is OFF, normal OUT outputs turn OFF and non-retentive timers reset to 0. Counters/retentive timers retain their values and contacts, and coils turn OFF."
   },
   "constraints": [
-    "Kiểm tra bảng device của đúng lệnh và model FX5.",
-    "Địa chỉ và điều kiện X0 trong từng ví dụ độc lập, cần ánh xạ lại trước khi ghép.",
-    "Không dùng coil MC ở một lệnh ghi khác.",
-    "Một số lệnh không cần tiếp điểm đầu vào (ví dụ FOR/NEXT) vẫn thực thi."
+    "Check the device table for the exact instruction and FX5 model.",
+    "The X0 address and condition in each example are independent. Remap them before combining the examples.",
+    "Do not use the MC coil in another write instruction.",
+    "Some instructions that do not require an input contact (e.g. FOR/NEXT) still execute."
   ]
 }

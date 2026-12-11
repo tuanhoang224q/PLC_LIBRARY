@@ -1,0 +1,41 @@
+{
+  "issue_id": "KI-0062",
+  "group": "memory_maps",
+  "created_by": "codex-agent",
+  "rationale": "Thống kê trên 9 memory maps, 1.373 instruction records và 122 error-code records (1.504 records): vendor có 11 chuỗi phân biệt chính xác, tương ứng 8 nhóm không phân biệt hoa/thường. Ba biến thể chỉ khác kiểu viết là Omron (1) / omron (320), Panasonic (1) / panasonic (166), Siemens (1) / siemens (163). Các vendor còn lại đã thống nhất ở dạng chữ thường gồm automationdirect (100), iec (84), mitsubishi (291), plcopen (47), veichi (330). Đề xuất chuẩn chữ thường omron, panasonic, siemens theo quy ước đang dùng trong toàn bộ instructions/error_codes và các memory maps còn lại.\n\nKiểm tra đối sánh: tools/search.py lọc vendor bằng lower(d.vendor) = lower(?) và family bằng instr(lower(d.family), lower(?)) > 0. tools/mcp_server.py chuẩn hóa model/family qua _norm(), trong đó gọi lower(), và map_address dùng giá trị đã chuẩn hóa. Kiểm tra chạy thực tế với biến thể hoa/thường cho map_address trên cả 5 họ đang thiếu addressing, get_instruction và get_error_code đều cho kết quả tương đương.\n\nFamily có 18 chuỗi phân biệt chính xác và cũng là 18 nhóm sau casefold, không có cặp chỉ khác hoa/thường. Giữ nguyên family vì các nhãn đang phân biệt phạm vi model hoặc tài liệu, ví dụ CP1E với CP1H / CP1L, FP0R với danh sách model FP0R cụ thể, S7-1200 với S7-1200/S7-1500, và VC1S/VC1 với nhóm VC rộng hơn.\n\nKhảo sát addressing cho 5/9 map còn thiếu cho thấy đều dùng ký hiệu thiết bị dạng prefix + hậu tố số, vì vậy đề xuất giá trị top-level addressing = suffix. Mitsubishi FX1N: doc_id 34144d82e28b trang 87 và 91 ghi T/C đánh số thập phân, doc_id 64c59126006b trang 119–121 liệt kê M/S/T/C/D theo dạng M0, T0, D0. Mitsubishi FX1S: doc_id f55bcfbcd70a trang 85–87 liệt kê M/S/T/C/D theo dạng prefix + chỉ số, kết hợp doc_id 34144d82e28b trang 87 và 91 về T/C thập phân. Mitsubishi FX2N/FX2NC: doc_id 1931a0067a94 trang 135–136 liệt kê M/T/C/D theo dạng prefix + chỉ số, doc_id 5fb27f648f20 trang 43, 46, 57 và 97 thể hiện các vùng M/S/C/D đánh số thập phân. Mitsubishi FX3U: doc_id 42ccf0ec3a21 trang 90–93 thể hiện địa chỉ prefix + chỉ số; X/Y dùng hệ bát phân, các vùng M/S/T/C/D dùng chỉ số thập phân theo từng vùng. Veichi VC: doc_id 8d9225e42bea trang 49–51 ghi Numbered in decimal cho các vùng tương ứng, đồng thời X/Y dùng hệ bát phân. Các radix riêng đã được biểu diễn ở từng region, nên addressing = suffix chỉ mô tả dạng prefix + chỉ số và không thay thế radix của region.\n\nChưa thể đưa 5 thay đổi addressing thành ops hợp lệ trong workflow hiện tại. knowledge_proposal.schema.json chỉ cho phép set/remove_field/add_alias/add_record; apply_proposal.py yêu cầu pointer của set/remove_field phải tồn tại và dành root pointer cho add_record. Cả 5 file đều chưa có /addressing, nên set /addressing sẽ bị từ chối. Các giá trị suffix và bằng chứng doc_id/trang được ghi ở đây để người duyệt xem xét. Cần bổ sung thao tác add_field vào workflow trong một nhiệm vụ riêng trước khi có thể lập proposal máy đọc được cho 5 trường này.",
+  "ops": [
+    {
+      "op": "set",
+      "file": "20_structured/memory_maps/omron_cp1_memory.json",
+      "pointer": "/vendor",
+      "old": "Omron",
+      "value": "omron",
+      "source": {
+        "doc_id": "54e35e85ab3a",
+        "pages": [40, 43]
+      }
+    },
+    {
+      "op": "set",
+      "file": "20_structured/memory_maps/panasonic_fp0r_devices.json",
+      "pointer": "/vendor",
+      "old": "Panasonic",
+      "value": "panasonic",
+      "source": {
+        "doc_id": "cf83f16babc5",
+        "pages": [890, 893]
+      }
+    },
+    {
+      "op": "set",
+      "file": "20_structured/memory_maps/siemens_s7_200_smart_memory.json",
+      "pointer": "/vendor",
+      "old": "Siemens",
+      "value": "siemens",
+      "source": {
+        "doc_id": "2858fe1bb0a9",
+        "pages": [25, 28]
+      }
+    }
+  ]
+}

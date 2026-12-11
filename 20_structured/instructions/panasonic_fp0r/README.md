@@ -1,20 +1,20 @@
-# Panasonic FP0R — GĐ 5, gói 1 (S30-D)
+# Panasonic FP0R — Phase 5, Package 1 (S30-D)
 
-Nguồn: FP0R Control Unit Command Manual WUME-FP0RPGR-01, doc_id `cf83f16babc5`. Trang PDF vật lý, 1-based.
+Source: FP0R Control Unit Command Manual WUME-FP0RPGR-01, doc_id `cf83f16babc5`. Physical PDF pages, 1-based.
 
-| Phạm vi | Trang | Bản ghi |
+| Scope | Pages | Records |
 | --- | --- | ---: |
-| Chương 2 Sequence Basic Instructions | 38–69 | 16 |
-| Chương 3 Basic Function | 72–103 | 11 |
-| Chương 4 Control | 106–122 | 8 |
-| Mục 9.1–9.2 Compare Contact | 182–185 | 12 |
-| Tổng | | 58 (47 + 11 biến thể ký hiệu) |
+| Chapter 2 Sequence Basic Instructions | 38–69 | 16 |
+| Chapter 3 Basic Function | 72–103 | 11 |
+| Chapter 4 Control | 106–122 | 8 |
+| Sections 9.1–9.2 Compare Contact | 182–185 | 12 |
+| Total | | 58 (47 + 11 symbol variants) |
 
-Chương 1 (18–21) chỉ dùng tra steps. 11 biến thể dấu / hoặc mũi tên (ST/, /, AN/, OR/, DF/, ST↑/↓, AN↑/↓, OR↑/↓) ban đầu để draft do regex validator; S30 đã sửa validator và đưa vào nhóm (Claude đối chiếu bảng thiết bị tr.45 với lớp chữ PDF). Review ở tracking/s30_review_sample.json (lanes.D). Mục 9.3 trở đi để gói sau. Chương 5–8 chưa thuộc phạm vi gói.
+Chapter 1 (18–21) is used only to look up steps. The 11 slash or arrow symbol variants (ST/, /, AN/, OR/, DF/, ST↑/↓, AN↑/↓, OR↑/↓) were initially left in draft by the regex validator. S30 corrected the validator and included them in the group (Claude cross-checked the device table on p.45 against the PDF text layer). Review is in tracking/s30_review_sample.json (lanes.D). Section 9.3 onward is deferred to a later package. Chapters 5–8 are outside this package's scope.
 
-Ví dụ LD mô tả rung hoặc điều kiện từ nguồn, IL chỉ ghi khi có mã in trong nguồn. Không có ST trong các mục đã trích. Các bản ghi source_checked chưa biên dịch hoặc chạy PLC. Các mâu thuẫn và giới hạn nguồn được ghi tại constraints và review.json. Bảng operand bị mất ô khi trích Markdown; cần rà lại PDF các mẫu đề xuất.
+LD examples describe the rungs or conditions shown in the source. IL is recorded only when code is printed in the source. No ST is provided in the extracted sections. The source_checked records have not been compiled or run on a PLC. Source discrepancies and limitations are documented in constraints and review.json. Operand table cells were lost during Markdown extraction, so the proposed samples require PDF review.
 
-Kiểm tra: `python tools/validate_knowledge.py --group panasonic_fp0r --no-report` — PASS (58 records).
+Validation: `python tools/validate_knowledge.py --group panasonic_fp0r --no-report` — PASS (58 records).
 
 # S31 - package 2
 

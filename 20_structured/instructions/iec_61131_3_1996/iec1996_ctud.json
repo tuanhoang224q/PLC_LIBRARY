@@ -8,11 +8,11 @@
       "doc_id": "63b123cc9026",
       "page_start": 39,
       "page_end": 39,
-      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+      "note": "PDF page number, starting at 1."
     }
   ],
   "mnemonic": "CTUD",
-  "name": "Bộ đếm lên/xuống",
+  "name": "Up/down counter",
   "category": "counter",
   "languages": [
     "ST",
@@ -21,10 +21,10 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "method": "Checked against the table or description on the source page, then checked schema and citations S08.",
     "limitations": [
-      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
-      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+      "Not compiled on the IDE or run on the PLC.",
+      "Illustrative examples require appropriate variable declarations and runtime signature checks."
     ]
   },
   "operands": [
@@ -34,7 +34,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Tăng một đơn vị theo cạnh lên được khối quan sát.",
+      "description": "Increment by one on a rising edge observed by the block.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Giảm một đơn vị theo cạnh lên được khối quan sát.",
+      "description": "Decrement by one on a rising edge observed by the block.",
       "constraints": []
     },
     {
@@ -52,7 +52,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Đặt CV về 0 khi TRUE.",
+      "description": "Set CV to 0 when TRUE.",
       "constraints": []
     },
     {
@@ -61,7 +61,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Nạp PV vào CV khi TRUE.",
+      "description": "Load PV into CV when TRUE.",
       "constraints": []
     },
     {
@@ -70,7 +70,7 @@
       "data_types": [
         "INT"
       ],
-      "description": "Giá trị đặt hoặc giá trị để nạp, tùy khối.",
+      "description": "Preset value or load value, depending on the block.",
       "constraints": []
     },
     {
@@ -88,7 +88,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "CV <= 0 theo nguồn IEC.",
+      "description": "CV <= 0 according to the IEC source.",
       "constraints": []
     },
     {
@@ -97,19 +97,19 @@
       "data_types": [
         "INT"
       ],
-      "description": "Giá trị đếm hiện hành.",
+      "description": "Current count value.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Khi không reset hoặc nạp, tăng/giảm theo cạnh lên CU/CD trong giới hạn PVmin/PVmax. Nếu nhận đồng thời hai cạnh thì giữ CV.",
+    "description": "When neither reset nor load is active, increment/decrement on rising edges of CU/CD within PVmin/PVmax limits. If both edges occur simultaneously, retain CV.",
     "stateful": true,
     "execution": "rising_edge",
-    "reset_behavior": "R ưu tiên cao nhất và đặt CV về 0. LD đứng sau R, ưu tiên hơn đếm và nạp PV."
+    "reset_behavior": "R has highest priority and sets CV to 0. LD follows R, takes precedence over counting and loads PV."
   },
   "constraints": [
-    "PVmin/PVmax là giới hạn do triển khai quy định. Không lấy PV làm giới hạn bão hòa của mô tả IEC này.",
-    "Gọi cùng instance theo chu kỳ để quan sát cạnh. Chân và kiểu của CODESYS được đối chiếu riêng trong hồ sơ S08."
+    "PVmin/PVmax are implementation-defined limits. Do not use PV as the saturation limit in this IEC description.",
+    "Call the same instance cyclically to observe edges. CODESYS pins and types are checked separately in the S08 record."
   ],
   "examples": [
     {
@@ -118,7 +118,7 @@
     },
     {
       "language": "LD",
-      "code": "Hộp CTUD, instance fb, nối CU := count_up, CD := count_down, R := reset_request, LD := load_request, PV := INT#3. Chân QU → result."
+      "code": "CTUD box, instance fb, connect CU := count_up, CD := count_down, R := reset_request, LD := load_request, PV := INT#3. Pin QU → result."
     }
   ]
 }

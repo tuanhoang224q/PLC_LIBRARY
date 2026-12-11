@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_TouchProbe",
-  "name": "Ghi nhận vị trí trục tại sự kiện trigger đầu tiên sau khi khối được kích hoạt",
+  "name": "Record the axis position at the first trigger event after the block is activated",
   "category": "motion_trigger",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 85,
       "page_end": 85,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -51,7 +51,7 @@
       ],
       "description": "Reference to the trigger signal source. Trigger input may be specified by the AXIS_REF.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -71,7 +71,7 @@
       ],
       "description": "If SET, only use the window (defined hereunder) to accept trigger events",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -82,7 +82,7 @@
       ],
       "description": "Start position from where (positive direction) trigger events are accepted (in technical units [u]). Value included in window.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -93,7 +93,7 @@
       ],
       "description": "Stop position of the window (in technical units [u]). Value included in window.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -113,7 +113,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -124,7 +124,7 @@
       ],
       "description": "‘Command’ is aborted by another command (MC_AbortTrigger)",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -144,7 +144,7 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -158,27 +158,27 @@
     }
   ],
   "semantics": {
-    "description": "Ghi nhận vị trí trục tại sự kiện trigger đầu tiên sau khi khối được kích hoạt.",
+    "description": "Record the axis position at the first trigger event after the block is activated.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+    "reset_behavior": "Release Execute to prepare for the next edge according to the block rules. For motion commands, releasing Execute does not cancel the command by default."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
-    "Nếu dùng cửa sổ, xác minh thứ tự biên và quy ước chiều theo trục. Đọc RecordedPosition khi Done.",
-    "Mỗi instance MC_TouchProbe nên đại diện cho đúng một probing command.",
-    "Khi có nhiều instance trên cùng probe và trục, nên mở rộng MC_TRIGGER_REF bằng TouchProbeID để định danh duy nhất từng probing command; ID này có thể liên kết với MC_AbortTrigger."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs.",
+    "If using a window, verify the boundary order and axis direction convention. Read RecordedPosition when Done.",
+    "Each MC_TouchProbe instance should represent exactly one probing command.",
+    "When multiple instances use the same probe and axis, extend MC_TRIGGER_REF with TouchProbeID to uniquely identify each probing command; this ID can be linked to MC_AbortTrigger."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_TouchProbe; END_VAR\nfb(\n    Axis := arg_axis,\n    TriggerInput := arg_triggerinput,\n    Execute := arg_execute,\n    WindowOnly := arg_windowonly,\n    FirstPosition := arg_firstposition,\n    LastPosition := arg_lastposition\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_errorid := fb.ErrorID;\nIF fb.Done AND NOT fb.Error THEN\n    result_value := fb.RecordedPosition;\nEND_IF;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_TouchProbe; END_VAR\nfb(\n    Axis := arg_axis,\n    TriggerInput := arg_triggerinput,\n    Execute := arg_execute,\n    WindowOnly := arg_windowonly,\n    FirstPosition := arg_firstposition,\n    LastPosition := arg_lastposition\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_errorid := fb.ErrorID;\nIF fb.Done AND NOT fb.Error THEN\n    result_value := fb.RecordedPosition;\nEND_IF;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_TouchProbe instance fb. Chân vào: Axis := arg_axis, TriggerInput := arg_triggerinput, Execute := arg_execute, WindowOnly := arg_windowonly, FirstPosition := arg_firstposition, LastPosition := arg_lastposition. Đọc chân Done, Busy, Error, CommandAborted, ErrorID, RecordedPosition."
+      "code": "Block MC_TouchProbe instance fb. Input pins: Axis := arg_axis, TriggerInput := arg_triggerinput, Execute := arg_execute, WindowOnly := arg_windowonly, FirstPosition := arg_firstposition, LastPosition := arg_lastposition. Read pins Done, Busy, Error, CommandAborted, ErrorID, RecordedPosition."
     }
   ]
 }

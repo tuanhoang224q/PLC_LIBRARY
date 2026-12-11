@@ -8,21 +8,21 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 201,
       "page_end": 205,
-      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+      "note": "SIMATIC S7-1200 System Manual V4.6, physical PDF page."
     }
   ],
   "mnemonic": "TONR",
-  "name": "Timer tích lũy thời gian dạng cuộn",
+  "name": "Retentive on-delay timer coil",
   "category": "timer",
   "languages": [
     "LD"
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "method": "Checked against the parameter tables, descriptions and syntax on the source pages.",
     "limitations": [
-      "Chưa biên dịch trong TIA Portal.",
-      "Chưa chạy trên PLC."
+      "Not compiled in TIA Portal.",
+      "Not run on a PLC."
     ]
   },
   "operands": [
@@ -32,7 +32,7 @@
       "data_types": [
         "Bool"
       ],
-      "description": "Power flow vào cuộn timer.",
+      "description": "Power flow into the timer coil.",
       "constraints": []
     },
     {
@@ -41,25 +41,25 @@
       "data_types": [
         "Time"
       ],
-      "description": "Tag thời gian đặt.",
+      "description": "Preset time tag.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Q bật khi thời gian tích lũy đạt PT. Khi đầu vào tắt, dừng và giữ thời gian đã tích lũy. Khi đếm tiếp, PT mới có hiệu lực.",
+    "description": "Q turns on when the accumulated time reaches PT. When the input turns off, timing stops and the accumulated time is retained. When timing resumes, the new PT takes effect.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Có thể dùng cuộn RT để đưa ELAPSED về 0."
+    "reset_behavior": "Use the RT coil to reset ELAPSED to 0."
   },
   "constraints": [
-    "Mỗi timer dùng một cấu trúc IEC_Timer trong DB. Ví dụ SCL gọi qua instance DB.",
-    "PT và ET được lưu theo mili giây dưới dạng DInt. PT âm được xử lý thành 0.",
-    "Cuộn timer phải ở cuối mạng LAD. Q và thời gian đã đếm được đọc qua cấu trúc timer trong DB."
+    "Each timer uses an IEC_Timer structure in a DB. The SCL example calls it through an instance DB.",
+    "PT and ET are stored in milliseconds as DInt values. A negative PT is treated as 0.",
+    "The timer coil must be at the end of the LAD network. Q and elapsed time are read through the timer structure in the DB."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm Lenh cấp power flow vào cuộn TONR cuối mạng, dùng IEC_Timer trong DB và PRESET_Tag là Tag_Time. Mạng sau đọc Q trong DB."
+      "code": "The Lenh contact supplies power flow to the TONR coil at the end of the network, using IEC_Timer in the DB and PRESET_Tag = Tag_Time. The next network reads Q from the DB."
     }
   ]
 }

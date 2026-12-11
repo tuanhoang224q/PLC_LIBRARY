@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "STOPDV",
-  "name": "Dừng trục với số xung chỉ định",
+  "name": "Stop axis with specified pulse count",
   "category": "positioning",
   "languages": [
     "LD",
@@ -15,15 +15,15 @@
       "doc_id": "8d9225e42bea",
       "page_start": 246,
       "page_end": 247,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
-      "Application instance không có IL đọc được trong văn bản nguồn (tr.246–247); không tái dựng IL."
+      "Not compiled in Veichi software or run on the PLC.",
+      "The Application instance has no readable IL in the source text (p.246–247); IL was not reconstructed."
     ]
   },
   "operands": [
@@ -33,11 +33,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Số xung tương đối sau khi kích",
+      "description": "Relative pulse count after triggering",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.246–247).",
-        "Indexing: có dấu √ trên dòng operand (tr.246–247).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (p.246–247).",
+        "Indexing: marked √ in the operand row (p.246–247).",
+        "soft element list may be incomplete due to merged table cells, p.246–247"
       ]
     },
     {
@@ -46,11 +46,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Base speed giảm tốc",
+      "description": "Deceleration base speed",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.246–247).",
-        "Indexing: có dấu √ trên dòng operand (tr.246–247).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (p.246–247).",
+        "Indexing: marked √ in the operand row (p.246–247).",
+        "soft element list may be incomplete due to merged table cells, p.246–247"
       ]
     },
     {
@@ -59,11 +59,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Thời gian giảm từ tốc độ hiện tại về base speed",
+      "description": "Deceleration time from current speed to base speed",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (tr.246–247).",
-        "Indexing: có dấu √ trên dòng operand (tr.246–247).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V (p.246–247).",
+        "Indexing: marked √ in the operand row (p.246–247).",
+        "soft element list may be incomplete due to merged table cells, p.246–247"
       ]
     },
     {
@@ -72,28 +72,28 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Trục Y0–Y7",
+      "description": "Axis Y0–Y7",
       "constraints": [
-        "Applicable soft element đọc được: Y (tr.246–247).",
-        "Indexing: ô trống, chưa xác nhận (tr.246–247).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.246–247"
+        "Applicable soft elements identified: Y (p.246–247).",
+        "Indexing: blank cell, not confirmed (p.246–247).",
+        "soft element list may be incomplete due to merged table cells, p.246–247"
       ]
     }
   ],
   "semantics": {
-    "description": "Dừng trục đang chạy PLSY/PLS/positioning: S1=0 dừng ngay, S1>0 tiếp tục xung rồi giảm tốc đến base speed và dừng. S2/S3 không thay đổi special data register của trục; giữ hướng ban đầu. SD85/86 Fmax và SD87 T (ms) liên quan giới hạn Fmin_acc. Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. Trục đã dừng hoặc đang LIN/CW/CCW thì không thao tác. Khi gọi STOPDV cần cắt energy flow của lệnh phát xung main program để tránh khởi động lại (tr.246–247). Step length: 12. Applicable model: VC3 (tr.246–247).",
+    "description": "Stop an axis executing PLSY/PLS/positioning: S1=0 stops immediately, S1>0 continues pulse output, then decelerates to base speed and stops. S2/S3 do not change the axis special data register; retain the original direction. SD85/86 Fmax and SD87 T (ms) are associated with the Fmin_acc limit. The minimum frequency limit Fmin_acc depends on Fmax and T (ms); the formula is missing from the text. Initial ACC and final DEC frequencies are not below the limit; if Fmax is below the limit, no pulses are output. No operation if the axis is already stopped or executing LIN/CW/CCW. When calling STOPDV, interrupt the energy flow to the pulse output instruction in the main program to prevent restarting (p.246–247). Step length: 12. Applicable model: VC3 (p.246–247).",
     "execution": "vendor_specific",
     "stateful": true,
-    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.246–247)."
+    "reset_behavior": "The manual does not specify a separate reset operation (p.246–247)."
   },
   "constraints": [
     "Applicable model: VC3 (tr.246–247).",
-    "Công thức Fmin_acc bị mất (tr.246–247)."
+    "The Fmin_acc formula is missing (p.246–247)."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Main program M0 điều khiển PLSY Y0; interrupt cạnh lên X6 gọi STOPDV, ví dụ 30000 xung rồi dừng; S1=0 dừng ngay. Hình rung không đọc được (tr.246–247)."
+      "code": "Main program M0 controls PLSY Y0; rising edge interrupt X6 calls STOPDV, example of 30000 pulses followed by a stop; S1=0 stops immediately. Rung diagram is unreadable (p.246–247)."
     }
   ]
 }

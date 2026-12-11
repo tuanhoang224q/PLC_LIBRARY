@@ -21,7 +21,7 @@ import sys
 import zlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from plclib import ROOT, TRACKING, console_utf8, load_registry, save_registry  # noqa: E402
+from plclib import ROOT, TRACKING, load_registry, save_registry  # noqa: E402
 
 TEXT = ROOT / "10_processed" / "text"
 MANIFEST = TRACKING / "download_logs" / "manifest.csv"
@@ -293,7 +293,9 @@ def near_duplicates(docs: dict[str, set[int]], info: dict[str, dict]) -> list[di
 
 
 def main() -> int:
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", default="manual")
     ap.add_argument("--dry-run", action="store_true")

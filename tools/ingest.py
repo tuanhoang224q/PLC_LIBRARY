@@ -26,7 +26,7 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from plclib import (  # noqa: E402
-    ARCHIVES, DOC_EXTS, INBOX, RAW, ROOT, UNZIP_DIR, console_utf8, group_of,
+    ARCHIVES, DOC_EXTS, INBOX, RAW, ROOT, UNZIP_DIR, group_of,
     guess_group, load_packages, load_registry, lp, now_utc, rel, save_packages,
     save_registry, sha256_file,
 )
@@ -277,7 +277,9 @@ def step_docs(args, reg, pkgs, moved, report) -> None:
 
 
 def main() -> int:
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", default="manual", help="session id written to the registry, e.g. S00")
     ap.add_argument("--group", help="vendor folder for inbox files, e.g. 02_MITSUBISHI")

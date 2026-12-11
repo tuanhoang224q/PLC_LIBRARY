@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "RAMP",
-  "name": "Tạo tín hiệu ramp",
+  "name": "Ramp signal generation",
   "category": "control_calculation",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 191,
       "page_end": 192,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.11.2, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.11.2, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -34,9 +34,9 @@
       ],
       "description": "Start value",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.191–192).",
-        "Indexing: có dấu √ (tr.191–192).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.191"
+        "Readable applicable soft elements: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.191–192).",
+        "Indexing: √ marked (p.191–192).",
+        "the soft element list may be incomplete due to merged table cells, p.191"
       ]
     },
     {
@@ -47,9 +47,9 @@
       ],
       "description": "End value",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.191–192).",
-        "Indexing: có dấu √ (tr.191–192).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.191"
+        "Readable applicable soft elements: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.191–192).",
+        "Indexing: √ marked (p.191–192).",
+        "the soft element list may be incomplete due to merged table cells, p.191"
       ]
     },
     {
@@ -60,9 +60,9 @@
       ],
       "description": "Output value",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.191–192).",
-        "Indexing: có dấu √ (tr.191–192).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.191"
+        "Readable applicable soft elements: D, V, R (p.191–192).",
+        "Indexing: √ marked (p.191–192).",
+        "the soft element list may be incomplete due to merged table cells, p.191"
       ]
     },
     {
@@ -73,9 +73,9 @@
       ],
       "description": "Number of steps >0",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.191–192).",
-        "Indexing: có dấu √ (tr.191–192).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.191"
+        "Readable applicable soft elements: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.191–192).",
+        "Indexing: √ marked (p.191–192).",
+        "the soft element list may be incomplete due to merged table cells, p.191"
       ]
     },
     {
@@ -86,17 +86,17 @@
       ],
       "description": "Output state",
       "constraints": [
-        "Applicable soft element đọc được: Y, M, S, LM, C, T (tr.191–192).",
-        "Indexing: ô trống, chưa xác nhận (tr.191–192).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.191"
+        "Readable applicable soft elements: Y, M, S, LM, C, T (p.191–192).",
+        "Indexing: blank cell, unconfirmed (p.191–192).",
+        "the soft element list may be incomplete due to merged table cells, p.191"
       ]
     }
   ],
   "semantics": {
-    "description": "Cạnh lên energy flow khởi tạo D1=S1, mỗi scan tính tăng lượng theo độ cao và S3, đến S2 giữ D1 và D2 ON; chỉ một ramp mỗi cạnh lên. Cạnh xuống D2 OFF, giữ D1 theo Function description; cạnh lên mới khởi tạo S1. S3≤0 operand error không chạy; làm tròn nếu không chia hết; S1=S2 thì D1=S2, D2 ON. Tổng RAMP/HACKLE/TRIANGLE tối đa 100 trong program. (tr.191–192). Step length: 12. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.191–192).",
+    "description": "The rising edge of energy flow initializes D1=S1, calculates the increment from the ramp height and S3 each scan, holds D1 at S2 and sets D2 ON; only one ramp per rising edge. Falling edge sets D2 OFF and retains D1 according to Function description; a new rising edge initializes to S1. S3≤0 causes an operand error and prevents execution; rounds if not exactly divisible; if S1=S2, D1=S2, D2 ON. Total RAMP/HACKLE/TRIANGLE instructions limited to 100 in the program. (p.191–192). Step length: 12. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.191–192).",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.191–192)."
+    "reset_behavior": "See Function description and Note; the manual specifies no separate reset beyond the behavior described (p.191–192)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.191–192)."
@@ -108,7 +108,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 nạp D0=0,D1=2000; NO X0 → RAMP D0 D1 D10 1000 M0; D10 tăng 2 mỗi scan, đến 2000 giữ và M0 ON; NO X1 → TO 0 6 D10 1 đưa ra DA. (tr.191–192)."
+      "code": "SM1 loads D0=0,D1=2000; NO X0 → RAMP D0 D1 D10 1000 M0; D10 increases by 2 each scan, holds at 2000 and M0 ON; NO X1 → TO 0 6 D10 1 outputs to DA. (p.191–192)."
     }
   ]
 }

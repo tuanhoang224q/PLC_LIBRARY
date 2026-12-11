@@ -8,11 +8,11 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 74,
       "page_end": 74,
-      "note": "Số thứ tự trang PDF, bắt đầu từ 1."
+      "note": "PDF page number, starting at 1."
     }
   ],
   "mnemonic": "MC_ReadActualVelocity",
-  "name": "Đọc vận tốc thực tế",
+  "name": "Read the actual velocity",
   "category": "motion_read",
   "languages": [
     "ST",
@@ -21,10 +21,10 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng hoặc mô tả tại trang nguồn, sau đó kiểm tra schema và trích dẫn S08.",
+    "method": "Checked against the table or description on the source page, then checked schema and citations S08.",
     "limitations": [
-      "Chưa biên dịch trên IDE hoặc chạy trên PLC.",
-      "Ví dụ minh họa cần khai báo biến phù hợp và kiểm tra chữ ký runtime."
+      "Not compiled on the IDE or run on the PLC.",
+      "Illustrative examples require appropriate variable declarations and runtime signature checks."
     ]
   },
   "operands": [
@@ -34,7 +34,7 @@
       "data_types": [
         "AXIS_REF"
       ],
-      "description": "Tham chiếu tới trục đã cấu hình.",
+      "description": "Reference to the configured axis.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Yêu cầu cập nhật liên tục khi TRUE.",
+      "description": "Request continuous updates when TRUE.",
       "constraints": []
     },
     {
@@ -52,7 +52,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Dữ liệu đầu ra có hiệu lực.",
+      "description": "Output data is valid.",
       "constraints": []
     },
     {
@@ -61,9 +61,9 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Đang xử lý, có thể có dữ liệu mới.",
+      "description": "Processing is in progress; new data may be available.",
       "constraints": [
-        "Chân mở rộng E."
+        "E extension pin."
       ]
     },
     {
@@ -72,7 +72,7 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Có lỗi khi thực thi khối.",
+      "description": "An error occurred during block execution.",
       "constraints": []
     },
     {
@@ -81,9 +81,9 @@
       "data_types": [
         "WORD"
       ],
-      "description": "Mã lỗi của khối.",
+      "description": "Block error code.",
       "constraints": [
-        "Chân mở rộng E."
+        "E extension pin."
       ]
     },
     {
@@ -92,19 +92,19 @@
       "data_types": [
         "REAL"
       ],
-      "description": "Vận tốc có dấu, đơn vị trục mỗi giây.",
+      "description": "Signed velocity, in axis units per second.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Đọc vận tốc thực tế khi Enable đang bật. Chỉ dùng đầu ra có cờ Valid.",
+    "description": "Read the actual velocity while Enable is on. Use only outputs with the Valid flag.",
     "stateful": true,
     "execution": "continuous",
-    "reset_behavior": "Khi tắt Enable, ngừng sử dụng dữ liệu đọc. Kiểm tra thời điểm Valid hạ và giá trị các chân theo thư viện đích. Theo PLCopen v2.0, khi Enable bị reset, dữ liệu mất hiệu lực và tất cả đầu ra được reset, bất kể có dữ liệu mới hay không."
+    "reset_behavior": "When Enable is turned off, stop using the read data. Check when Valid falls and the pin values in the target library. According to PLCopen v2.0, when Enable is reset, data becomes invalid and all outputs are reset, regardless of whether new data is available."
   },
   "constraints": [
-    "Hồ sơ PLCopen Part 1 v2.0. Kiểm tra chân E, tên chân, kiểu dữ liệu, đơn vị và enum theo thư viện đích.",
-    "Nếu giữ result để hiển thị khi Valid=FALSE, phải lưu cờ chất lượng riêng để nhận biết dữ liệu cũ."
+    "PLCopen Part 1 v2.0 profile. Check E pins, pin names, data types, units and enums against the target library.",
+    "If result is retained for display when Valid=FALSE, store a separate quality flag to identify stale data."
   ],
   "examples": [
     {
@@ -113,7 +113,7 @@
     },
     {
       "language": "LD",
-      "code": "Hộp MC_ReadActualVelocity, instance fb, nối Axis := axis_ref, Enable := read_enable. Chỉ cập nhật result từ Velocity khi Valid."
+      "code": "Block MC_ReadActualVelocity, instance fb, connect Axis := axis_ref, Enable := read_enable. Update result only from Velocity when Valid."
     }
   ]
 }

@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "CCITT",
-  "name": "Kiểm tra dữ liệu CCITT",
+  "name": "CCITT data check",
   "category": "checksum",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 204,
       "page_end": 204,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.13.1, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.13.1, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu dữ liệu kiểm tra.",
+      "description": "Starting address of data to check.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.204).",
-        "Indexing: có dấu √ (tr.204).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.204"
+        "Applicable soft elements identified: D, V, R (p.204).",
+        "Indexing: marked √ (p.204).",
+        "soft element list may be incomplete due to merged table cells, p.204"
       ]
     },
     {
@@ -45,12 +45,12 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số dữ liệu.",
+      "description": "Number of data items.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.204).",
-        "Indexing: có dấu √ (tr.204).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.204",
-        "S2 ≥ 0, nếu không báo operand error (tr.204)."
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.204).",
+        "Indexing: marked √ (p.204).",
+        "soft element list may be incomplete due to merged table cells, p.204",
+        "S2 ≥ 0, otherwise an operand error is reported (p.204)."
       ]
     },
     {
@@ -59,23 +59,23 @@
       "data_types": [
         "INT"
       ],
-      "description": "Kết quả kiểm tra; giá trị trước lệnh tham gia phép tính.",
+      "description": "Check result; the value before the instruction participates in the calculation.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.204).",
-        "Indexing: có dấu √ (tr.204).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.204"
+        "Applicable soft elements identified: D, V, R (p.204).",
+        "Indexing: marked √ (p.204).",
+        "soft element list may be incomplete due to merged table cells, p.204"
       ]
     }
   ],
   "semantics": {
-    "description": "Tính CCITT trên S2 dữ liệu từ S1, ghi D (tr.204). Đa thức X^16 + X^12 + X^5 + 1; kết quả 16 bit. Cần khởi tạo D trước mỗi lần vì giá trị D trước lệnh tham gia phép tính; mặc định byte mode, high byte lấy 0 (tr.204).  Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.204). Influenced flag bit để trống (tr.204); không xác định tác động SM80/SM81/SM82.",
+    "description": "Calculate CCITT on S2 data items starting at S1, write to D (p.204). Polynomial X^16 + X^12 + X^5 + 1; 16-bit result. Initialize D before each execution because the prior value of D participates in the calculation; default byte mode, high byte taken as 0 (p.204).  Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.204). Influenced flag bit is blank (p.204); effects on SM80/SM81/SM82 are unspecified.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Khởi tạo D trước khi chạy lệnh (tr.204)."
+    "reset_behavior": "Initialize D before executing the instruction (p.204)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.204).",
-    "Note ghi vùng dữ liệu bắt đầu từ S2, mâu thuẫn Function description chỉ định S1 (tr.204)."
+    "Note states that the data area starts at S2, contradicting Function description, which specifies S1 (p.204)."
   ],
   "examples": [
     {
@@ -84,7 +84,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 ghi 8 byte 00,11,22,33,44,55,66,77 vào D0–D7; X0 khởi tạo D100=0 và gọi CCITT D0 8 D100. (tr.204)."
+      "code": "SM1 writes 8 bytes 00,11,22,33,44,55,66,77 to D0–D7; X0 initializes D100=0 and calls CCITT D0 8 D100. (p.204)."
     }
   ]
 }

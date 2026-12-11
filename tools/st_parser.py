@@ -1,11 +1,12 @@
-"""Bộ phân tích ST tập con. Nguồn cú pháp: 746a3f0dfafc, PDF 1-6.
-Thiết kế thêm, không có nguồn: AST, chẩn đoán, giới hạn và phân tích luồng.
+"""ST subset parser. Syntax source: 746a3f0dfafc, PDF 1-6.
+Additional design without a source: AST, diagnostics, limits, and flow analysis.
 """
 from dataclasses import dataclass, field
 from pathlib import Path
 import argparse
 import math
 import re
+import sys
 
 NUM = {'INT', 'DINT', 'LINT', 'WORD', 'REAL'}
 TYPES = NUM | {'BOOL', 'TIME'}
@@ -90,7 +91,7 @@ def lex(source):
     while pos < len(source):
         m = TOKEN.match(source, pos)
         if not m or (source.startswith('(*', pos) and m.lastgroup != 'comment'):
-            raise STError('LEX', Token(source[pos], line, col), 'Ký tự hoặc comment không hợp lệ.', source)
+            raise STError('LEX', Token(source[pos], line, col), 'Invalid character or comment.', source)
         value = m[0]
         if m.lastgroup not in {'space','line','comment'}:
             tokens.append(Token(value, line, col, m.lastgroup))
@@ -132,7 +133,7 @@ def literal(t, source):
         if not low <= value <= high: raise ValueError()
         return Node('literal', t, (value,), typ)
     except (ValueError, OverflowError, KeyError):
-        raise STError('LITERAL', t, 'Hằng số không hợp lệ hoặc vượt miền kiểu.', source) from None
+        raise STError('LITERAL', t, 'Invalid literal or value outside the type range.', source) from None
 
 
 class Parser:
@@ -158,12 +159,12 @@ class Parser:
 
     def need(self, key):
         t = self.accept(key)
-        if t is None: self.error(f'Cần {key}, gặp {self.t.text}.')
+        if t is None: self.error(f'Expected {key}, got {self.t.text}.')
         return t
 
     def ident(self):
         if self.t.kind != 'id' or self.t.key in RESERVED:
-            self.error('Cần tên định danh.')
+            self.error('Expected an identifier.')
         return self.take()
 
     def parse(self):
@@ -173,7 +174,7 @@ class Parser:
             name = self.ident().text
             self.accept(';')
         elif self.t.key == 'FUNCTION_BLOCK':
-            self.error('Chưa hỗ trợ định nghĩa FUNCTION_BLOCK.', 'UNSUPPORTED')
+            self.error('FUNCTION_BLOCK definitions are not supported.', 'UNSUPPORTED')
         result = Parsed(self.source, name)
         while self.t.key in BLOCKS:
             block = self.take().key
@@ -183,16 +184,16 @@ class Parser:
                 while self.accept(','): names.append(self.ident())
                 address = None
                 if self.accept('AT'):
-                    if self.t.kind != 'address': self.error('Địa chỉ AT không hợp lệ.')
+                    if self.t.kind != 'address': self.error('Invalid AT address.')
                     address = self.take().key
-                    if len(names) != 1: self.error('AT cần đúng một biến.')
+                    if len(names) != 1: self.error('AT requires exactly one variable.')
                 self.need(':')
                 typ = self.take().key
-                if typ not in TYPES and typ not in FB: self.error('Kiểu dữ liệu chưa hỗ trợ.', 'TYPE')
+                if typ not in TYPES and typ not in FB: self.error('Unsupported data type.', 'TYPE')
                 initial = self.expr() if self.accept(':=') else None
                 self.need(';')
                 for n in names:
-                    if n.key in result.symbols: raise STError('DUPLICATE', n, 'Trùng tên biến.', self.source)
+                    if n.key in result.symbols: raise STError('DUPLICATE', n, 'Duplicate variable name.', self.source)
                     result.symbols[n.key] = Symbol(n, typ, block, const, address, initial)
             self.need('END_VAR')
             self.accept(';')
@@ -231,7 +232,7 @@ class Parser:
                 member = self.ident().key if self.accept('.') else ''
                 left = Node('ref', t, (member,))
         else:
-            raise STError('SYNTAX', t, 'Cần biểu thức.', self.source)
+            raise STError('SYNTAX', t, 'Expected an expression.', self.source)
         while self.t.key in PREC and PREC[self.t.key] >= minimum:
             op = self.take()
             right = self.expr(PREC[op.key] + 1)
@@ -351,7 +352,7 @@ class Semantic:
 
     def symbol(self, n):
         s = self.p.symbols.get(n.token.key)
-        if s is None: self.error('UNDECLARED', n, f'Biến {n.token.text} chưa khai báo.')
+        if s is None: self.error('UNDECLARED', n, f'Variable {n.token.text} is undeclared.')
         return s
 
     def ref(self, n, called, write=False):
@@ -359,21 +360,21 @@ class Semantic:
         member = n.args[0]
         if member:
             if s.typ not in FB or member not in FB[s.typ][1]:
-                self.error('MEMBER', n, 'Thành viên FB không hợp lệ.')
-            if write: self.error('READONLY', n, 'Không ghi trực tiếp vào output FB.')
+                self.error('MEMBER', n, 'Invalid FB member.')
+            if write: self.error('READONLY', n, 'Cannot write directly to an FB output.')
             if n.token.key not in called:
-                self.error('FB_BEFORE_CALL', n, 'Đọc output FB trước lần gọi chắc chắn trong scan.')
+                self.error('FB_BEFORE_CALL', n, 'FB output read before a guaranteed call in the scan cycle.')
             n.typ = FB[s.typ][1][member]
         else:
-            if s.typ in FB: self.error('TYPE', n, 'Instance FB cần thành viên hoặc lời gọi.')
+            if s.typ in FB: self.error('TYPE', n, 'FB instance requires member access or a call.')
             if write and (s.constant or s.block == 'VAR_INPUT' or (s.address or '').startswith('%I')):
-                self.error('READONLY', n, 'Không ghi vào input hoặc hằng.')
+                self.error('READONLY', n, 'Cannot write to an input or constant.')
             n.typ = s.typ
         return n.typ
 
     def require(self, node, typ):
         if not compatible(typ, node.typ):
-            self.error('TYPE', node, f'Cần kiểu {typ}, nhận {node.typ}.')
+            self.error('TYPE', node, f'Expected type {typ}, got {node.typ}.')
 
     def expr(self, n, called, guarded=frozenset()):
         if n.kind == 'ref': return self.ref(n, called)
@@ -385,7 +386,7 @@ class Semantic:
             if op == 'NOT':
                 self.require(n.args[0], 'BOOL')
             elif n.typ not in NUM:
-                self.error('TYPE',n,'Dấu số học cần kiểu số.')
+                self.error('TYPE',n,'Arithmetic sign operator requires a numeric type.')
         elif n.kind == 'binary':
             a,b = n.args
             x,y = types
@@ -394,19 +395,19 @@ class Semantic:
                 n.typ = 'BOOL'
             elif op in {'=','<>','<','>','<=','>='}:
                 if not (x == y or x in NUM and y in NUM):
-                    self.error('TYPE',n,'Kiểu so sánh không tương thích.')
+                    self.error('TYPE',n,'Incompatible comparison types.')
                 n.typ = 'BOOL'
             else:
                 if x == y == 'TIME' and op in {'+','-'}: n.typ = 'TIME'
                 elif x in NUM and y in NUM and not (op == 'MOD' and 'REAL' in types):
                     n.typ = max(types, key=['WORD','INT','DINT','LINT','REAL'].index)
-                else: self.error('TYPE',n,'Toán tử số học không phù hợp kiểu.')
+                else: self.error('TYPE',n,'Arithmetic operator is incompatible with the operand types.')
                 if op in {'/','MOD'} and not (
                     b.kind == 'literal' and b.args[0] != 0 or
                     b.kind == 'ref' and b.token.key in guarded or
                     b.kind == 'function' and '_TO_' in b.token.key and b.args and
                     b.args[0].kind == 'ref' and b.args[0].token.key in guarded):
-                    self.warn('DIV_ZERO',n,'Mẫu số có thể bằng 0; cần điều kiện bảo vệ.')
+                    self.warn('DIV_ZERO',n,'Denominator may be zero; a guard condition is required.')
         elif n.kind == 'function':
             if op == 'LIMIT' and len(types)==3 and all(t in NUM for t in types):
                 n.typ = max(types,key=['WORD','INT','DINT','LINT','REAL'].index)
@@ -415,9 +416,9 @@ class Semantic:
             elif '_TO_' in op and len(types)==1:
                 src,dst = op.split('_TO_',1)
                 if src not in TYPES or dst not in TYPES or types[0]!=src:
-                    self.error('TYPE',n,'Chữ ký chuyển kiểu không khớp.')
+                    self.error('TYPE',n,'Type conversion signature mismatch.')
                 n.typ = dst
-            else: self.error('FUNCTION',n,'Hàm hoặc chữ ký chưa hỗ trợ.')
+            else: self.error('FUNCTION',n,'Unsupported function or signature.')
         return n.typ
 
     def guard(self, n):
@@ -438,21 +439,21 @@ class Semantic:
                 self.require(value,typ)
             elif n.kind == 'fb':
                 s = self.symbol(n)
-                if s.typ not in FB: self.error('FB_TYPE',n,'Tên gọi không phải instance FB.')
+                if s.typ not in FB: self.error('FB_TYPE',n,'Call target is not an FB instance.')
                 ins, outs = FB[s.typ]
                 seen = set()
                 for param,direction,value in n.args:
                     key = param.key
                     table = ins if direction == 'in' else outs
                     if key not in table or key in seen:
-                        self.error('FB_PARAM',Node('param',param),'Tham số FB sai hoặc trùng.')
+                        self.error('FB_PARAM',Node('param',param),'Invalid or duplicate FB parameter.')
                     seen.add(key)
                     if direction == 'in':
                         self.expr(value,called,guarded); self.require(value,table[key])
                     else:
-                        if value.kind != 'ref': self.error('FB_PARAM',value,'Output cần biến đích.')
+                        if value.kind != 'ref': self.error('FB_PARAM',value,'Output requires a destination variable.')
                         typ = self.ref(value,called,True)
-                        if not compatible(typ,table[key]): self.error('TYPE',value,'Kiểu output FB không khớp.')
+                        if not compatible(typ,table[key]): self.error('TYPE',value,'FB output type mismatch.')
                 called.add(n.token.key)
             elif n.kind == 'if':
                 branches,other = n.args
@@ -465,24 +466,24 @@ class Semantic:
             elif n.kind == 'case':
                 selector,branches,other = n.args
                 self.expr(selector,called,guarded)
-                if selector.typ not in NUM - {'REAL'}: self.error('TYPE',selector,'CASE cần số nguyên.')
+                if selector.typ not in NUM - {'REAL'}: self.error('TYPE',selector,'CASE requires an integer.')
                 paths = []
                 for labels,block in branches:
                     for lo,hi in labels:
                         for label in (lo,hi):
                             self.expr(label,called,guarded)
-                            if label.typ not in NUM - {'REAL'}: self.error('TYPE',label,'Nhãn CASE cần số nguyên.')
+                            if label.typ not in NUM - {'REAL'}: self.error('TYPE',label,'CASE label must be an integer.')
                     paths.append(self.body(block,called,depth,guarded))
                 paths.append(self.body(other,called,depth,guarded))
                 called = set.intersection(*paths)
             elif n.kind == 'for':
                 var,start,end,step,block = n.args
                 typ = self.ref(var,called,True)
-                if typ not in NUM-{'REAL'}: self.error('TYPE',var,'FOR cần biến số nguyên.')
+                if typ not in NUM-{'REAL'}: self.error('TYPE',var,'FOR requires an integer variable.')
                 for item in (start,end,step):
                     self.expr(item,called,guarded)
-                    if item.typ not in NUM-{'REAL'}: self.error('TYPE',item,'FOR cần số nguyên.')
-                if step.kind=='literal' and step.args[0]==0: self.error('LOOP',step,'BY không được bằng 0.')
+                    if item.typ not in NUM-{'REAL'}: self.error('TYPE',item,'FOR requires an integer.')
+                if step.kind=='literal' and step.args[0]==0: self.error('LOOP',step,'BY must not be zero.')
                 self.body(block,called,depth+1,guarded)
             elif n.kind in {'while','repeat'}:
                 cond,block = n.args
@@ -494,20 +495,20 @@ class Semantic:
                     self.expr(cond,after,guarded); self.require(cond,'BOOL')
                     # EXIT can skip the remainder of a REPEAT body.
             elif n.kind == 'exit' and not depth:
-                self.error('LOOP',n,'EXIT chỉ dùng trong vòng lặp.')
+                self.error('LOOP',n,'EXIT is only valid inside a loop.')
         return called
 
     def run(self):
         for s in self.p.symbols.values():
             if s.constant and s.initial is None:
-                self.error('INITIAL',Node('ref',s.token),'Hằng cần giá trị khởi tạo.')
+                self.error('INITIAL',Node('ref',s.token),'Constant requires an initial value.')
             if s.initial:
-                if s.typ in FB: self.error('TYPE',s.initial,'Không hỗ trợ khởi tạo FB trực tiếp.')
+                if s.typ in FB: self.error('TYPE',s.initial,'Direct FB initialization is not supported.')
                 self.expr(s.initial,set()); self.require(s.initial,s.typ)
                 if s.initial.kind == 'literal' and s.typ in {'INT','DINT','LINT','WORD'}:
                     bounds={'INT':(-32768,32767),'DINT':(-2**31,2**31-1),'LINT':(-2**63,2**63-1),'WORD':(0,65535)}
                     lo,hi=bounds[s.typ]
-                    if not lo<=s.initial.args[0]<=hi: self.error('LITERAL',s.initial,'Khởi tạo vượt miền kiểu.')
+                    if not lo<=s.initial.args[0]<=hi: self.error('LITERAL',s.initial,'Initial value is outside the type range.')
         self.body(self.p.body,set())
 
 
@@ -515,7 +516,7 @@ def parse(source):
     try:
         return Parser(source).parse()
     except RecursionError:
-        raise STError('DEPTH',Token('',1,1),'Cấu trúc lồng quá sâu.',source) from None
+        raise STError('DEPTH',Token('',1,1),'Nesting depth exceeded.',source) from None
 
 
 def self_test():
@@ -537,6 +538,9 @@ def self_test():
 
 
 if __name__ == '__main__':
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--self-test',action='store_true')
     ap.add_argument('file',nargs='?',type=Path)

@@ -1,6 +1,7 @@
 # GOAL MAP – Thư viện tri thức AI lập trình PLC (dùng cho Claude)
 
 > Cập nhật: 2026-12-08 (sau S16, điều chỉnh thứ tự – xem mục 3A) · Registry: 775 tài liệu; 514 INDEXED / 42.679 trang / 65.680 đoạn; 101 DUP, 153 SKIP, 7 OLD_REV. Gói: 105 EXTRACTED, 12 OFFICE, 8 ZIP_DELETED.
+> **2026-12-11: việc ưu tiên là mục 3B (thư viện chỉ tiếng Anh + giảm token), làm trước hàng đợi GĐ 5 còn lại.**
 > Quyết định đã chốt: không tải bù file lỗi, bỏ qua thư mục trống (05_DELTA, 06_ROCKWELL, 22_VIETNAM),
 > làm lần lượt từng giai đoạn, đầu ra cần cả **Text (ST)** và **Ladder**, dùng cho Claude, không làm giao diện.
 
@@ -78,6 +79,39 @@ Lý do: với PLC, độ chính xác và khả năng kiểm chứng quan trọng
 - GraphRAG với graph DB hoặc trích thực thể tự động bằng LLM. Thay vào đó dùng **bảng đối chiếu JSON** giữa các hãng (lệnh, thiết bị, model ↔ manual), tiếp nối cách làm của S15/S16.
 - Framework Agentic RAG riêng. Claude cùng MCP tools đã đảm nhận việc truy xuất nhiều nguồn.
 - Tri thức tự tiến hoá không có người duyệt. AI không tự ghi vào `20_structured/` hay `30_templates/`. Mọi thay đổi phải đi qua validate và được người dùng chấp nhận.
+
+---
+
+## 3B. Chuyển thư viện sang CHỈ TIẾNG ANH + tối ưu token/truy xuất (chốt 2026-12-11) ← **ưu tiên trước hàng đợi GĐ 5 còn lại**
+
+**Quyết định của người dùng**: thư viện chỉ hỗ trợ **tiếng Anh**. Dữ liệu tri thức, mẫu code, quy tắc, eval, thông báo/đầu ra của tool và chỉ dẫn cho agent đều viết bằng tiếng Anh; tham số tra cứu chỉ nhận tiếng Anh. Giao tiếp với người dùng trong chat vẫn bằng tiếng Việt (theo CLAUDE.md): Claude tự dịch câu hỏi sang thuật ngữ tiếng Anh khi gọi tool và dịch câu trả lời khi trình bày.
+Lý do: manual nguồn là tiếng Anh nên thuật ngữ khớp chỉ mục FTS và alias; tiếng Việt có dấu tốn nhiều token hơn; bỏ được lớp so khớp tiếng Việt kém chính xác (ví dụ `get_template "sao tam giac"` trả cả `car_wash`, `tank_mixing`).
+
+**Hiện trạng đo ngày 2026-12-11** (file còn chữ tiếng Việt / tổng): `20_structured` 942/1540 (917 JSON) · `30_templates` 358/623 · `40_rules` 6/6 · `50_eval` 65/96 · `tools` 92/157 (30 .py, 62 .json fixture) · skill 2/2 · `docs` 1/1.
+Phản hồi MCP đo được: `get_instruction query=timer` 35 KB, `crossref_lookup TON→siemens` 25 KB, `get_template query` 23 KB, `get_instruction ADD` 19 KB, `list_sources` 7,6 KB, `map_address X10 FX3U` 5,2 KB (11 nguồn của cả bảng, mỗi nguồn lặp title + path).
+
+**Nguyên tắc dịch (bắt buộc cho mọi gói L*)**
+- Chỉ dịch trường văn bản tự do: `name`, `description`, `constraints`, `note`, `semantics.*`, `verification.method/limitations`, `examples[].code` dạng mô tả, README, vendor_*.md, chú thích trong code. **Không đổi** `id`, `mnemonic`, `doc_id`, số trang, địa chỉ, tên biến/định danh trong ST/IL/IR, giá trị số.
+- Ưu tiên dùng **nguyên văn thuật ngữ của manual** (mở trang nguồn `10_processed/text/<nhóm>/<doc_id>.md`) thay vì dịch ngược từ tiếng Việt; đối chiếu ≥10% bản ghi với trang PDF như GĐ 5.
+- `20_structured/` và `30_templates/` là tri thức đã duyệt → đi qua `tools/apply_proposal.py` (mỗi nhóm một lô đề xuất), **người dùng ghi `tracking/approvals.csv`**; AI không tự ghi approvals. Nếu `apply_proposal.py` chưa hỗ trợ lô lớn thì gói L1 mở rộng trước.
+- Gộp làm sạch nhiễu vào cùng lô: ký tự `\u0007` (313 file trong `20_structured`), chuỗi tab trang `"1 2 3 4 S 6 7 8 9 10 11 12 13 14 A B C D |"` (80 mục `aliases_en.json`), alias bị cắt `…` (100 mục).
+- Sau mỗi lô: `validate_knowledge.py --group <nhóm>` → `build_aliases.py` → `evaluate_mcp_tools.py` → eval (L5 trở đi dùng eval tiếng Anh). Không được tụt so với baseline.
+
+**Gói việc (mỗi gói = 1 phiên)**
+
+| Gói | Nội dung | Điều kiện xong | Trạng thái |
+|---|---|---|---|
+| L0 | **Kiểm tra ngôn ngữ trong CI**: script `tools/check_language.py` (đếm/chặn ký tự tiếng Việt theo thư mục, có allowlist cho `tracking/`, `GOAL_MAP.md`, `CLAUDE.md`, `00_raw/`, `10_processed/`); thêm vào `ci.py` ở chế độ báo cáo (chưa chặn). Ghi số đếm ban đầu vào `tracking/optimization/language_baseline.json` | CI chạy, có số đếm theo thư mục | ✅ S48 (1466/2426 file còn tiếng Việt) |
+| L1 | **Tool + MCP tiếng Anh và gọn token** (làm chung vì cùng sửa một file): mọi thông báo/hint/note/lỗi trong `mcp_server.py`, `plc_templates.py`, `plc_lint.py`, `plc_validate.py`, `plc_convert.py`… sang tiếng Anh; nguồn gọn dạng `{"doc":"…","p":"90-93"}` + bảng `docs {doc_id: title}` một lần/phản hồi, bỏ `path`; tra theo `query` mặc định trả tóm tắt (`full=false`, `limit=5`); `crossref_lookup` trả tóm tắt hai phía; `map_address` chỉ trả nguồn của vùng khớp; gom `verification.limitations` lặp lại thành 1 `note`; `list_sources` chỉ số lượng + `gaps` ngắn (`detail=true` mới có category); JSON không thụt lề; `get_template` có ngưỡng điểm, nhận id dạng `G01_star_delta` và `G01_basic/star_delta`; bỏ so khớp tiếng Việt. Cập nhật fixture/harness | `evaluate_mcp_tools.py` PASS; 6 lệnh đo ở trên giảm ≥60% byte; eval_v1 assisted không tụt | ✅ S48 (giảm byte: query tóm tắt −93%, ADD −83%, template search −97%, crossref −67%, list_sources −64%, map_address −58%; chưa dịch: từ đồng nghĩa tiếng Việt của plc_templates → L4, chuỗi emitter Siemens LAD trong `ladder_ir.py` → L4 cùng tái sinh export, công cụ pipeline và fixtures lint2/property/proposals/st → dọn ở L7) |
+| L2 | **Dịch `20_structured/instructions/`** theo nhóm, mỗi phiên 1–2 nhóm (thứ tự: iec_61131_3_1996 + plcopen → mitsubishi_fx5 → siemens_s7_1200 + siemens_pid → veichi_vc → omron_cp1e → panasonic_fp0r → automationdirect_dl405) kèm làm sạch nhiễu. Ước tính 5–7 phiên | Nhóm đó 0 ký tự tiếng Việt, validator PASS, proposal đã apply | ✅ S48 (phần JSON): 4643 chuỗi dịch qua `tools/l2_translate.py`, KI-0063…0069 APPLIED (787 file, 5254 op), validate_knowledge 7/7 PASS, harness 305/305. Còn chữ Việt: README nhóm và S08–S14 `*.md` (~3,4 k ký tự) + nhiễu `aliases_en.json` → gộp L3. eval_v1 literal 83%→75%, assisted 100%→96% chỉ vì 84 câu hỏi tiếng Việt (I04, I05, I12 dùng truy vấn Việt); các câu tiếng Anh/keyword vẫn 100% → thay bằng eval_v2_en ở L5 |
+| L3 | **Dịch `memory_maps/`, `error_codes/`, `crossref/`, `schemas/*.md`** (LADDER_IR_SPEC, CONVERSION_RULES, ANALOG_V1_NOTES) | `validate_memory_map.py` PASS, 0 tiếng Việt | ✅ S48: 24 file markdown dịch bằng Codex; KI-0070…0073 APPLIED (129 file, 1037 op); validate_knowledge/memory_map PASS, harness 305/305, ci quick 25/25. Còn nhiễu `aliases_en.json` (gộp L4/L5); eval_v1 gold đổi 10 tên vùng sang tiếng Anh |
+| L4 | **Dịch `30_templates/`** (README, vendor_*.md, testcases mô tả, chú thích ST/IL) theo nhóm G01–G10, 2–3 nhóm/phiên; giữ nguyên định danh biến. Ước tính 4 phiên | `evaluate_templates.py` + `mutate_templates.py` PASS | ⬜ |
+| L5 | **`40_rules/` và `50_eval/`**: dịch quy tắc; tạo `eval_v2_en.json` (câu hỏi tiếng Anh, giữ đáp án/nguồn), đo lại baseline mới `tracking/eval_baseline_en.json`; bản tiếng Việt cũ chuyển sang lưu trữ, không xoá | Có baseline tiếng Anh; điểm assisted ≥ baseline cũ | ⬜ |
+| L6 | **Chỉ dẫn agent + khởi động phiên**: viết lại skill `plc-programming` bằng tiếng Anh, gọn ~4 KB (sửa đánh số 6/6a/6b/6c0/6c1/6c; quy tắc địa chỉ từng hãng chuyển vào `hint` của `map_address`); skill `library-autopilot` bằng tiếng Anh. Tách `GOAL_MAP.md` còn ~4 KB (quy tắc + hàng đợi), lịch sử chuyển nguyên văn sang `tracking/history/GOAL_MAP_HISTORY.md`; lưu các phiên cũ của `SESSION_LOG.md` (99 KB) theo giai đoạn; thêm `status.py --brief` in mục log cuối + gói kế tiếp; giữ một nguồn hàng đợi duy nhất | Đầu phiên đọc ≤ 6 KB; ablation/eval không tụt | ⬜ |
+| L7 | **Bật chặn trong CI**: `check_language.py` chuyển sang chế độ lỗi cho các thư mục đã xong; skill/tool từ chối hoặc cảnh báo tham số không phải tiếng Anh | CI quick PASS với chặn bật | ⬜ |
+| L8 | **Vệ sinh repo (cần người đồng ý từng việc vì xoá khỏi Git)**: bỏ `tools/tessdata/chi_sim` (44 MB, 0 tài liệu tiếng Trung), xem lại `jpn` (4 tài liệu ja), cân nhắc thêm `deu` (135 tài liệu tiếng Đức); đưa `tracking/_eval82`, `_prompts_s45`, `_prompts_s47`, `audit_s46` (296 file) và `50_eval/ablation/runs` (30 MB) ra khỏi Git hoặc nén; kiểm tra `eval_baseline.json` vs `eval_last.json` trùng | Người dùng duyệt danh sách; `.gitignore` cập nhật | ⬜ |
+
+**Câu hỏi để người dùng chốt khi tới gói liên quan** (không tự quyết): (1) 135 tài liệu tiếng Đức vẫn giữ trong chỉ mục tìm kiếm hay loại (L1/L8)? (2) Tài liệu quản lý dự án (`CLAUDE.md`, `GOAL_MAP.md`, `SESSION_LOG.md`) có chuyển sang tiếng Anh không (mặc định giữ tiếng Việt vì người dùng đọc)?
 
 ---
 
@@ -214,6 +248,7 @@ Script tách sẵn trang chứa bảng lệnh → Claude chuẩn hóa thành JSO
 | 7 | 🟡 7.0 xong (44 câu). 7.1–7.3 xong S45: 60 quy tắc `40_rules/`, eval_v1 84 câu (assisted 99%) + 30 đề code có test, parser/interp ST, lint L013–L024 + plc_property. 7.4 xong S46: sổ lỗi `knowledge_issues.csv` (61 lỗi), `apply_proposal.py` có cổng duyệt, `verification_levels.py` (0 mục target_tested) | S18 |
 | 8 | 🟡 8.0 xong: tools/mcp_server.py (4 tool) + Skill plc-programming; 5/5 câu thử đạt. 8.1 xong: 8 tool (thêm get_template, validate_code + lint 12 luật, convert_ladder), Skill dùng quy trình mẫu → kiểm tra → chuyển đổi; harness 274/274. Còn 8.2 | S17, S42 |
 | 3.1 | ✅ Agent tra bằng tiếng Anh; alias tiếng Anh 372/418 lệnh lấy từ manual; eval assisted 100% | S19 |
+| 3B | 🟡 Chuyển thư viện sang chỉ tiếng Anh + tối ưu token (L0–L8, xem mục 3B). L0–L3 xong; L4 dở (7/20 lát, xem SESSION_LOG) | S48 |
 
 
 ### Bảo trì đường dẫn – 2026-12-07

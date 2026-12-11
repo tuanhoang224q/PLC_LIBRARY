@@ -5,93 +5,143 @@
   "family": "S7-1200",
   "addressing": "byte_bit",
   "sources": [
-    {"doc_id": "2858fe1bb0a9", "page_start": 25, "page_end": 28, "note": "Bảng 1-1 và 1-2: dung lượng CPU, process image, M, block và lưu trữ IEC timer/counter."},
-    {"doc_id": "2858fe1bb0a9", "page_start": 62, "page_end": 64, "note": "Immediate I/O, warm restart, memory reset và xử lý process image trong STARTUP."},
-    {"doc_id": "2858fe1bb0a9", "page_start": 81, "page_end": 95, "note": "Load/work/retentive memory, bảng system/clock memory, quyền force, cú pháp tuyệt đối và cấu hình địa chỉ I/O."},
-    {"doc_id": "2858fe1bb0a9", "page_start": 528, "page_end": 528, "note": "Bảng 10-11: địa chỉ input memory mặc định cho HSC1–HSC6."}
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 25,
+      "page_end": 28,
+      "note": "Tables 1-1 and 1-2: CPU capacity, process image, M, blocks and IEC timer/counter storage."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 62,
+      "page_end": 64,
+      "note": "Immediate I/O, warm restart, memory reset and process image processing in STARTUP."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 81,
+      "page_end": 95,
+      "note": "Load/work/retentive memory, system/clock memory tables, force permissions, absolute syntax and I/O address configuration."
+    },
+    {
+      "doc_id": "2858fe1bb0a9",
+      "page_start": 528,
+      "page_end": 528,
+      "note": "Table 10-11: default input memory addresses for HSC1–HSC6."
+    }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu văn bản theo mốc trang PDF và cột model của bảng 1-1, các bảng 5-18 đến 5-26 và 10-11. Biên byte cuối của process image và M được tính từ dung lượng trừ một, bắt đầu từ byte 0.",
+    "method": "Checked against the text using PDF page references and model columns in Table 1-1, Tables 5-18 through 5-26 and 10-11. The last byte address of the process image and M is calculated as capacity minus one, starting at byte 0.",
     "limitations": [
-      "Phạm vi SIMATIC S7-1200 System Manual V4.6; chưa thử trong TIA Portal hoặc trên PLC.",
-      "Trang 27–28 nêu 1024 block tổng cộng cho OB + FB + FC + DB. Manual không nêu dải số hiệu DB trong các trang đã đọc; không tạo region DB. Parser chỉ phân tích cú pháp và không xác nhận số hiệu hay offset của DB trong dự án.",
-      "Trang 90 quy định Temp (L) chỉ truy cập bằng symbolic addressing, 16 Kbytes cho startup/program cycle và 6 Kbytes cho mỗi additional interrupt event thread. Không có dải địa chỉ tuyệt đối để lập region.",
-      "Dải I:P và Q:P là phạm vi tra theo kích thước process image, trang 26; manual không nêu biên địa chỉ vật lý toàn cục độc lập tại trang 87–91. Điểm vật lý khả dụng và độ rộng truy cập phụ thuộc địa chỉ và kích thước từng module trong Device Configuration.",
-      "Văn bản trang 25–28 và 87–95 không nêu bảng địa chỉ onboard mặc định cho từng CPU hoặc thứ tự byte Word/DWord. Hình minh họa Device Configuration trang 91 không được trích thành bảng.",
-      "Trang 82 mô tả Optimized block access cho Retain. Trang 90–91 mô tả operand tuyệt đối DB; các trang này không đối chiếu trực tiếp cú pháp tuyệt đối giữa hai chế độ.",
-      "Byte system memory và clock memory do người dùng gán trong M, trang 83–84."
+      "Scope: SIMATIC S7-1200 System Manual V4.6; not tested in TIA Portal or on a PLC.",
+      "Pages 27–28 specify 1024 blocks in total for OB + FB + FC + DB. The manual does not specify the DB number range in the pages reviewed; no DB region is created. The parser only parses syntax and does not verify DB numbers or offsets in the project.",
+      "Page 90 specifies that Temp (L) is accessible only by symbolic addressing, with 16 Kbytes for startup/program cycle and 6 Kbytes for each additional interrupt event thread. No absolute address range is available for defining a region.",
+      "The I:P and Q:P ranges are lookup ranges based on process image size, page 26; the manual does not specify independent global physical address limits on pages 87–91. Available physical points and access widths depend on the address and size of each module in Device Configuration.",
+      "The text on pages 25–28 and 87–95 does not provide default onboard address tables for individual CPUs or Word/DWord byte order. The Device Configuration illustration on page 91 was not extracted as a table.",
+      "Page 82 describes Optimized block access for Retain. Pages 90–91 describe absolute DB operands; these pages do not directly compare absolute syntax between the two modes.",
+      "The system memory and clock memory bytes are assigned by the user in M, pages 83–84."
     ]
   },
   "regions": [
     {
       "name": "Process image input",
-      "prefix": "I", "radix": 10, "start": 0, "end": 1023, "unit_bits": 8,
-      "access": "read_write", "retention": "nonretentive",
-      "description": "Ảnh tiến trình ngõ vào, được lấy mẫu trước khi chạy cyclic OB trong chu kỳ thông thường.",
+      "prefix": "I",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Input process image, sampled before execution of the cyclic OB during the normal cycle.",
       "constraints": [
-        "1024 byte trên CPU 1211C, 1212C, 1214C, 1215C và 1217C (tr.26).",
-        "Bit I<byte>.0–.7; IB/IW/ID truy cập Byte/Word/DWord từ địa chỉ byte đầu (tr.88–89, 94–95).",
-        "Force: không. Thêm :P để đọc trực tiếp input vật lý thay cho process image (tr.87–89).",
-        "HSC1–HSC6 mặc định lần lượt là ID1000, ID1004, ID1008, ID1012, ID1016, ID1020; DInt. Không chồng địa chỉ I của thiết bị khác (tr.528)."
+        "1024 byte on CPU 1211C, 1212C, 1214C, 1215C and 1217C (p. 26).",
+        "Bit I<byte>.0–.7; IB/IW/ID access Byte/Word/DWord from the starting byte address (pp. 88–89, 94–95).",
+        "Force: no. Append :P to read the physical input directly instead of the process image (pp. 87–89).",
+        "HSC1–HSC6 default to ID1000, ID1004, ID1008, ID1012, ID1016, ID1020 respectively; DInt. Do not overlap I addresses of other devices (p. 528)."
       ]
     },
     {
       "name": "Process image output",
-      "prefix": "Q", "radix": 10, "start": 0, "end": 1023, "unit_bits": 8,
-      "access": "read_write", "retention": "nonretentive",
-      "description": "Ảnh tiến trình ngõ ra, được sao chép tới các điểm ngõ ra vật lý theo chu kỳ.",
+      "prefix": "Q",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "nonretentive",
+      "description": "Output process image, copied to the physical output points cyclically.",
       "constraints": [
-        "1024 byte trên CPU 1211C, 1212C, 1214C, 1215C và 1217C (tr.26).",
-        "Bit Q<byte>.0–.7; QB/QW/QD truy cập Byte/Word/DWord từ địa chỉ byte đầu (tr.88–90, 94–95).",
-        "Force: không. Thêm :P để ghi ngay tới output vật lý (tr.87–90)."
+        "1024 byte on CPU 1211C, 1212C, 1214C, 1215C and 1217C (p. 26).",
+        "Bit Q<byte>.0–.7; QB/QW/QD access Byte/Word/DWord from the starting byte address (pp. 88–90, 94–95).",
+        "Force: no. Append :P to write immediately to the physical output (pp. 87–90)."
       ]
     },
     {
       "name": "Physical input (:P)",
-      "prefix": "I:P", "radix": 10, "start": 0, "end": 1023, "unit_bits": 8,
-      "access": "read", "retention": "nonretentive",
-      "description": "Immediate read, chỉ đọc ngõ vào vật lý và giữ nguyên giá trị trong process image.",
+      "prefix": "I:P",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 8,
+      "access": "read",
+      "retention": "nonretentive",
+      "description": "Immediate read, reads only the physical input and leaves the process image value unchanged.",
       "constraints": [
-        "I<byte>.0–.7:P hoặc IB/IW/ID<byte>:P. Dải tra cứu theo process image (tr.26, 88–89).",
-        "Force: có theo bảng 5-20 (tr.87).",
-        "Toàn bộ toán hạng phải nằm trong các byte input được cấp cho một thiết bị, làm tròn đến byte; tra địa chỉ và kênh thực tế trong Device Configuration (tr.89, 91)."
+        "I<byte>.0–.7:P or IB/IW/ID<byte>:P. Lookup range based on the process image (pp. 26, 88–89).",
+        "Force: yes according to Table 5-20 (p. 87).",
+        "The entire operand must be within the input bytes allocated to a single device, rounded to a byte boundary; look up the actual address and channel in Device Configuration (pp. 89, 91)."
       ]
     },
     {
       "name": "Physical output (:P)",
-      "prefix": "Q:P", "radix": 10, "start": 0, "end": 1023, "unit_bits": 8,
-      "access": "write", "retention": "nonretentive",
-      "description": "Immediate write, ghi ngay tới ngõ ra vật lý và cập nhật process image nếu điểm được cấu hình vào process image.",
+      "prefix": "Q:P",
+      "radix": 10,
+      "start": 0,
+      "end": 1023,
+      "unit_bits": 8,
+      "access": "write",
+      "retention": "nonretentive",
+      "description": "Immediate write, writes immediately to the physical output and updates the process image if the point is configured in the process image.",
       "constraints": [
-        "Q<byte>.0–.7:P hoặc QB/QW/QD<byte>:P. Dải tra cứu theo process image (tr.26, 88–90).",
-        "Force: có theo bảng 5-20 (tr.87).",
-        "Toàn bộ toán hạng phải nằm trong các byte output được cấp cho một thiết bị, làm tròn đến byte; tra địa chỉ và kênh thực tế trong Device Configuration (tr.90–91).",
-        "Cập nhật Q process image phụ thuộc cấu hình của điểm (tr.62)."
+        "Q<byte>.0–.7:P or QB/QW/QD<byte>:P. Lookup range based on the process image (pp. 26, 88–90).",
+        "Force: yes according to Table 5-20 (p. 87).",
+        "The entire operand must be within the output bytes allocated to a single device, rounded to a byte boundary; look up the actual address and channel in Device Configuration (pp. 90–91).",
+        "Updating the Q process image depends on the point configuration (p. 62)."
       ]
     },
     {
       "name": "Bit memory M (CPU 1211C, 1212C)",
-      "prefix": "M", "radix": 10, "start": 0, "end": 4095, "unit_bits": 8,
-      "access": "read_write", "retention": "configurable",
-      "description": "Vùng toàn cục lưu relay điều khiển, dữ liệu và trạng thái trung gian; dung lượng 4096 byte (tr.26, 90).",
+      "prefix": "M",
+      "radix": 10,
+      "start": 0,
+      "end": 4095,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Global memory area for control relays, data and intermediate states; capacity 4096 byte (pp. 26, 90).",
       "constraints": [
-        "Bit M<byte>.0–.7; MB/MW/MD truy cập Byte/Word/DWord từ địa chỉ byte đầu. Force: không (tr.87–90, 94–95).",
-        "Retain đặt theo số byte liên tiếp từ MB0. Tối đa bằng dung lượng M của model và phần còn trống trong ngân sách chung M + DB: 14336 byte nếu project và firmware từ V4.5, 10240 byte với project V4.x cũ theo tr.82.",
-        "System memory: gán một byte M; bit 0 FirstScan, 1 DiagStatusUpdate, 2 AlwaysTRUE, 3 AlwaysFALSE, 4–7 Reserved giá trị 0 (tr.83–84).",
-        "Clock memory: gán một byte M; bit 0–7 lần lượt 10, 5, 2.5, 2, 1.25, 1, 0.625, 0.5 Hz. Hai byte được khởi tạo khi STOP → STARTUP; tránh ghi đè (tr.83–84)."
+        "Bit M<byte>.0–.7; MB/MW/MD access Byte/Word/DWord from the starting byte address. Force: no (pp. 87–90, 94–95).",
+        "Retain is set as a number of consecutive bytes from MB0. The maximum is limited by the M capacity of the model and the remaining shared M + DB budget: 14336 byte for project and firmware V4.5 or later, 10240 byte for older V4.x projects according to p. 82.",
+        "System memory: assign one M byte; bit 0 FirstScan, 1 DiagStatusUpdate, 2 AlwaysTRUE, 3 AlwaysFALSE, 4–7 Reserved with value 0 (pp. 83–84).",
+        "Clock memory: assign one M byte; bits 0–7 correspond to 10, 5, 2.5, 2, 1.25, 1, 0.625, 0.5 Hz respectively. Both bytes are initialized on STOP → STARTUP; avoid overwriting them (pp. 83–84)."
       ]
     },
     {
       "name": "Bit memory M (CPU 1214C, 1215C, 1217C)",
-      "prefix": "M", "radix": 10, "start": 0, "end": 8191, "unit_bits": 8,
-      "access": "read_write", "retention": "configurable",
-      "description": "Vùng toàn cục lưu relay điều khiển, dữ liệu và trạng thái trung gian; dung lượng 8192 byte (tr.26, 90).",
+      "prefix": "M",
+      "radix": 10,
+      "start": 0,
+      "end": 8191,
+      "unit_bits": 8,
+      "access": "read_write",
+      "retention": "configurable",
+      "description": "Global memory area for control relays, data and intermediate states; capacity 8192 byte (pp. 26, 90).",
       "constraints": [
-        "Bit M<byte>.0–.7; MB/MW/MD truy cập Byte/Word/DWord từ địa chỉ byte đầu. Force: không (tr.87–90, 94–95).",
-        "Retain đặt theo số byte liên tiếp từ MB0. Tối đa bằng dung lượng M của model và phần còn trống trong ngân sách chung M + DB: 14336 byte nếu project và firmware từ V4.5, 10240 byte với project V4.x cũ theo tr.82.",
-        "System memory: gán một byte M; bit 0 FirstScan, 1 DiagStatusUpdate, 2 AlwaysTRUE, 3 AlwaysFALSE, 4–7 Reserved giá trị 0 (tr.83–84).",
-        "Clock memory: gán một byte M; bit 0–7 lần lượt 10, 5, 2.5, 2, 1.25, 1, 0.625, 0.5 Hz. Hai byte được khởi tạo khi STOP → STARTUP; tránh ghi đè (tr.83–84)."
+        "Bit M<byte>.0–.7; MB/MW/MD access Byte/Word/DWord from the starting byte address. Force: no (pp. 87–90, 94–95).",
+        "Retain is set as a number of consecutive bytes from MB0. The maximum is limited by the M capacity of the model and the remaining shared M + DB budget: 14336 byte for project and firmware V4.5 or later, 10240 byte for older V4.x projects according to p. 82.",
+        "System memory: assign one M byte; bit 0 FirstScan, 1 DiagStatusUpdate, 2 AlwaysTRUE, 3 AlwaysFALSE, 4–7 Reserved with value 0 (pp. 83–84).",
+        "Clock memory: assign one M byte; bits 0–7 correspond to 10, 5, 2.5, 2, 1.25, 1, 0.625, 0.5 Hz respectively. Both bytes are initialized on STOP → STARTUP; avoid overwriting them (pp. 83–84)."
       ]
     }
   ]

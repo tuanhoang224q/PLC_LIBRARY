@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_WriteDigitalOutput",
-  "name": "Ghi một lần giá trị BOOL vào đầu ra được tham chiếu khi nhận cạnh lên Execute",
+  "name": "Write a BOOL value once to the referenced output on the rising edge of Execute",
   "category": "motion_write",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 72,
       "page_end": 72,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -60,7 +60,7 @@
       ],
       "description": "Selects the output. Can be part of MC_OUTPUT_REF, if only one single input is referenced.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -80,7 +80,7 @@
       ],
       "description": "Defines the chronological sequence of the FB. _mcImmediately_ - the functionality is immediately valid and may influence the on-going motion but not the state (note: is the default behaviour) _mcQueued_ - Same functionality as buffer mode ‘Buffered’",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -100,7 +100,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -120,29 +120,29 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Ghi một lần giá trị BOOL vào đầu ra được tham chiếu khi nhận cạnh lên Execute.",
+    "description": "Write a BOOL value once to the referenced output on the rising edge of Execute.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+    "reset_behavior": "Release Execute to prepare for the next edge according to the block rules. For motion commands, releasing Execute does not cancel the command by default."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_WriteDigitalOutput; END_VAR\nfb(\n    Output := arg_output,\n    Execute := arg_execute,\n    OutputNumber := arg_outputnumber,\n    Value := arg_value,\n    ExecutionMode := arg_executionmode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_WriteDigitalOutput; END_VAR\nfb(\n    Output := arg_output,\n    Execute := arg_execute,\n    OutputNumber := arg_outputnumber,\n    Value := arg_value,\n    ExecutionMode := arg_executionmode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_WriteDigitalOutput instance fb. Chân vào: Output := arg_output, Execute := arg_execute, OutputNumber := arg_outputnumber, Value := arg_value, ExecutionMode := arg_executionmode. Đọc chân Done, Busy, Error, ErrorID."
+      "code": "Block MC_WriteDigitalOutput instance fb. Input pins: Output := arg_output, Execute := arg_execute, OutputNumber := arg_outputnumber, Value := arg_value, ExecutionMode := arg_executionmode. Read pins Done, Busy, Error, ErrorID."
     }
   ]
 }

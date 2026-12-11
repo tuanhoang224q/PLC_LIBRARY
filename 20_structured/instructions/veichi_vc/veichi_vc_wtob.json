@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "WTOB",
-  "name": "Tách word thành byte",
+  "name": "Split words into bytes",
   "category": "data_processing",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 257,
       "page_end": 258,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu dữ liệu nguồn",
+      "description": "Starting address of source data",
       "constraints": [
-        "Applicable soft element đọc được: D, SD, C, T, R (tr.257–258).",
-        "Indexing: có dấu √ trên dòng operand (tr.257–258).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.257–258"
+        "Readable applicable soft elements: D, SD, C, T, R (p.257–258).",
+        "Indexing: √ mark on the operand row (p.257–258).",
+        "soft element list may be incomplete due to merged table cells, p.257–258"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu kết quả",
+      "description": "Starting address of result",
       "constraints": [
-        "Applicable soft element đọc được: Constant, D, R (tr.257–258).",
-        "Indexing: có dấu √ trên dòng operand (tr.257–258).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.257–258"
+        "Readable applicable soft elements: Constant, D, R (p.257–258).",
+        "Indexing: √ mark on the operand row (p.257–258).",
+        "soft element list may be incomplete due to merged table cells, p.257–258"
       ]
     },
     {
@@ -58,24 +58,24 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số phần tử xử lý",
+      "description": "Number of elements to process",
       "constraints": [
-        "Applicable soft element đọc được: D, SD, C, T, R (tr.257–258).",
-        "Indexing: có dấu √ trên dòng operand (tr.257–258).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.257–258"
+        "Readable applicable soft elements: D, SD, C, T, R (p.257–258).",
+        "Indexing: √ mark on the operand row (p.257–258).",
+        "soft element list may be incomplete due to merged table cells, p.257–258"
       ]
     }
   ],
   "semantics": {
-    "description": "Tách S2 byte từ word S1, lưu vào low byte S2 word từ D, xóa high byte. Ví dụ thứ tự high byte rồi low byte. S2≥0, S2=0 không thực hiện; S2 lẻ chỉ lấy high byte word nguồn cuối theo Function description. Nguồn và đích không chồng lấn (tr.257–258). Bảng Influenced flag bit liệt kê Zero SM80, Carry SM81, Borrow SM82 (tr.69,344); chưa nêu điều kiện cụ thể cho từng cờ. Step length: 7. Applicable model: VC3 VC5 (tr.257–258).",
+    "description": "Split S2 bytes from words starting at S1, store in the low byte of S2 words starting at D, and clear the high byte. The example uses high byte followed by low byte. S2≥0, S2=0 skips execution; if S2 is odd, take only the high byte of the last source word according to Function description. Source and destination must not overlap (p.257–258). The Influenced flag bit table lists Zero SM80, Carry SM81, Borrow SM82 (p.69,344); specific conditions for each flag are unspecified. Step length: 7. Applicable model: VC3 VC5 (p.257–258).",
     "execution": "level",
     "stateful": false,
-    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.257–258)."
+    "reset_behavior": "The manual specifies no separate reset operation (p.257–258)."
   },
   "constraints": [
     "Applicable model: VC3 VC5 (tr.257–258).",
-    "Bảng Applicable soft element ghi Constant ở D, không ghi Constant ở S2, nhưng Operand description D là địa chỉ kết quả và ví dụ dùng S2 Constant; chưa xác nhận bảng (tr.257–258).",
-    "Note ví dụ n=5 ghi \"the data of the low bytes of S - S+2 are stored in D - D+4.\" mâu thuẫn quy tắc high byte cuối (tr.257–258)."
+    "The Applicable soft element table lists Constant for D, but omits Constant for S2, while Operand description identifies D as the result address and the example uses S2 Constant; the table is unconfirmed (p.257–258).",
+    "The example note for n=5 states \"the data of the low bytes of S - S+2 are stored in D - D+4.\" This conflicts with the rule for the final high byte (p.257–258)."
   ],
   "examples": [
     {
@@ -84,7 +84,7 @@
     },
     {
       "language": "LD",
-      "code": "NO M1 → D0=0x102,D1=0x304,D2=0x506 thành D10…D15=0x01,0x02,0x03,0x04,0x05,0x06 (tr.257–258)."
+      "code": "NO M1 → D0=0x102,D1=0x304,D2=0x506 into D10…D15=0x01,0x02,0x03,0x04,0x05,0x06 (p.257–258)."
     }
   ]
 }

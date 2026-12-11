@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "LRC",
-  "name": "Kiểm tra dữ liệu LRC",
+  "name": "LRC data check",
   "category": "checksum",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 205,
       "page_end": 205,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.13.3, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.13.3, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu dữ liệu kiểm tra.",
+      "description": "Starting address of data to check.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.205).",
-        "Indexing: có dấu √ (tr.205).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.205"
+        "Applicable soft elements identified: D, V, R (p.205).",
+        "Indexing: marked ? (p.205).",
+        "soft element list may be incomplete due to merged table cells, p.205"
       ]
     },
     {
@@ -45,12 +45,12 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số dữ liệu.",
+      "description": "Number of data items.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.205).",
-        "Indexing: có dấu √ (tr.205).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.205",
-        "S2 ≥ 0, nếu không báo operand error (tr.205)."
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.205).",
+        "Indexing: marked ? (p.205).",
+        "soft element list may be incomplete due to merged table cells, p.205",
+        "S2 ? 0, otherwise reports operand error (p.205)."
       ]
     },
     {
@@ -59,24 +59,24 @@
       "data_types": [
         "INT"
       ],
-      "description": "Kết quả kiểm tra; giá trị trước lệnh tham gia phép tính.",
+      "description": "Check result; the value before the instruction participates in the calculation.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.205).",
-        "Indexing: có dấu √ (tr.205).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.205"
+        "Applicable soft elements identified: D, V, R (p.205).",
+        "Indexing: marked ? (p.205).",
+        "soft element list may be incomplete due to merged table cells, p.205"
       ]
     }
   ],
   "semantics": {
-    "description": "Tính LRC trên S2 dữ liệu từ S1, ghi D (tr.205). Kết quả 8 bit lưu low byte của D. Cần khởi tạo D trước mỗi lần vì giá trị D trước lệnh tham gia phép tính; mặc định byte mode, high byte lấy 0 (tr.205).  Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.205). Influenced flag bit để trống (tr.205); không xác định tác động SM80/SM81/SM82.",
+    "description": "Calculate LRC over S2 data items from S1, write to D (p.205). The 8-bit result is stored in the low byte of D. Initialize D before each operation because the value of D before the instruction participates in the calculation; default byte mode, high byte set to 0 (p.205).  Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.205). Influenced flag bit is blank (p.205); effects on SM80/SM81/SM82 are undetermined.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Khởi tạo D trước khi chạy lệnh (tr.205)."
+    "reset_behavior": "Initialize D before executing the instruction (p.205)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.205).",
-    "Note ghi vùng dữ liệu bắt đầu từ S2, mâu thuẫn Function description chỉ định S1 (tr.205).",
-    "tr.205: IL trên PDF dùng LD M0, phần diễn giải ghi X0=ON."
+    "Note states that the data area starts at S2, contradicting Function description, which specifies S1 (p.205).",
+    "p.205: IL in PDF uses LD M0, the explanation states X0=ON."
   ],
   "examples": [
     {
@@ -85,7 +85,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 ghi 8 byte 00,11,22,33,44,55,66,77 vào D0–D7; M0 khởi tạo D100=0 và gọi LRC D0 8 D100. (tr.205)."
+      "code": "SM1 writes 8 bytes 00,11,22,33,44,55,66,77 to D0?D7; M0 initializes D100=0 and calls LRC D0 8 D100. (p.205)."
     }
   ]
 }

@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "TMON",
-  "name": "Timer monostable không retrigger",
+  "name": "Non-retriggerable monostable timer",
   "category": "timer",
   "languages": [
     "LD",
@@ -15,20 +15,20 @@
       "doc_id": "8d9225e42bea",
       "page_start": 88,
       "page_end": 89,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, physical PDF page."
     },
     {
       "doc_id": "8d9225e42bea",
       "page_start": 49,
       "page_end": 49,
-      "note": "Độ phân giải timer dùng để đọc đơn vị của preset mẫu T1."
+      "note": "The timer resolution is used to determine the unit of the example preset T1."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -38,10 +38,10 @@
       "data_types": [
         "INT"
       ],
-      "description": "T element lưu timing value và timing coil.",
+      "description": "T element stores the timing value and timing coil.",
       "constraints": [
-        "Applicable soft element đọc được: T (tr.88).",
-        "Indexing: chưa xác nhận từ cột trống (tr.88)."
+        "Applicable soft elements identified: T (p.88).",
+        "Indexing: unconfirmed due to blank column (p.88)."
       ]
     },
     {
@@ -50,24 +50,24 @@
       "data_types": [
         "INT"
       ],
-      "description": "Preset value của timer.",
+      "description": "Preset value of the timer.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.88).",
-        "Indexing: có dấu √ trên dòng operand (tr.88).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.88"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.88).",
+        "Indexing: marked √ on the operand row (p.88).",
+        "the soft element list may be incomplete due to merged table cells, p.88"
       ]
     }
   ],
   "semantics": {
-    "description": "Cạnh OFF → ON bắt đầu timing từ giá trị hiện tại khi timer chưa chạy. Trong lúc timing, timing coil ON và thay đổi energy flow không làm khởi động lại timer. Khoảng đếm do S xác định (tr.88–89). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: bảng trích không ghi mã cờ (tr.88).",
+    "description": "The OFF → ON edge starts timing from the current value when the timer is idle. During timing, the timing coil is ON and changes in energy flow do not restart the timer. The timing interval is defined by S (pp.88–89). Step length: 5. Applicable model: VC1S VC1 VC2 VC3 VC5. Influenced flag bit: the extracted table does not specify flag codes (p.88).",
     "execution": "vendor_specific",
     "stateful": true,
-    "reset_behavior": "Khi timing value đạt preset, dừng timing, đưa giá trị về 0 và đặt timing coil OFF (tr.88–89)."
+    "reset_behavior": "When the timing value reaches the preset, stop timing, reset the value to 0 and set the timing coil OFF (pp.88–89)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.88).",
-    "Chỉ dùng trong main program (tr.86).",
-    "Preset là số bước timer của T element. Ví dụ T1 dùng bước 100 ms (tr.49 và biểu đồ Application instance của nhóm timer)."
+    "Use only in the main program (p.86).",
+    "The preset is the number of timer increments of the T element. For example, T1 uses 100 ms increments (p.49 and the Application instance diagram for the timer group)."
   ],
   "examples": [
     {
@@ -76,7 +76,7 @@
     },
     {
       "language": "LD",
-      "code": "NO M0 → TMON T1 với preset trong IL. NO T1 → coil Y0 (tr.88–89)"
+      "code": "NO M0 → TMON T1 with preset in IL. NO T1 → coil Y0 (pp.88–89)"
     }
   ]
 }

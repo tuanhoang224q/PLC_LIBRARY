@@ -1,12 +1,12 @@
-"""Đột biến hệ thống cho mẫu Ladder-IR (thêm ở S40).
+"""Systematic mutation of Ladder-IR templates (added in S40).
 
-Với mỗi coil normal có tên khớp --targets, bỏ lần lượt từng contact trong điều kiện,
-chạy toàn bộ testcases (mô hình ST + IL + invariants) và in các đột biến lọt.
-Đột biến lọt phải được diệt bằng test hoặc ghi lý do tương đương trong review.
+For each normal coil whose name matches --targets, remove each contact in the condition in turn,
+run all test cases (ST + IL models + invariants), and print surviving mutants.
+Surviving mutants must be killed by tests or justified as equivalent in the review.
 
   python tools/mutate_templates.py --group G07_motion [--only a b] [--targets REGEX]
-  --all (thêm S41): đột biến mọi action có condition (coil normal/set/reset, move, math...),
-  bỏ cả contact lẫn compare; --targets khớp target của coil hoặc dst của action khác.
+  --all (added in S41): mutate every action with a condition (normal/set/reset coil, move, math...),
+  remove both contacts and comparisons; --targets matches the coil target or dst of another action.
 """
 import argparse, copy, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -24,7 +24,7 @@ def contact_paths(cond, path=(), leaves=('contact',)):
     return out
 
 def drop(cond, path):
-    if not path: return None  # coil chỉ có một contact: bỏ đi thì rung vô nghĩa
+    if not path: return None  # coil has only one contact: removing it makes the rung meaningless
     node = cond
     for p in path[:-1]: node = node['children'][p]
     if len(node['children']) < 2: return None
@@ -36,6 +36,9 @@ def run_tests(data, tests):
     for i, case in enumerate(tests['cases']): run_case(data, tests, case, check, f'case{i}')
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--group', required=True); ap.add_argument('--only', nargs='+')
     ap.add_argument('--targets', default=DEFAULT_TARGETS); ap.add_argument('--json', type=pathlib.Path)

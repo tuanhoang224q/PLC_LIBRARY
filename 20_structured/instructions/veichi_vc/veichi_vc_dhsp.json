@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "DHSP",
-  "name": "Xuất dữ liệu theo bảng high-speed count",
+  "name": "Data output using a high-speed count table",
   "category": "high_speed_io",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 177,
       "page_end": 178,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.10.8, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.10.8, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Địa chỉ bảng, 4 word/record",
+      "description": "Table address, 4 word/record",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.177–178).",
-        "Indexing: ô trống, chưa xác nhận (tr.177–178).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.177"
+        "Applicable soft elements identified: D, R (pp.177–178).",
+        "Indexing: blank cell, unconfirmed (pp.177–178).",
+        "The soft element list may be incomplete due to merged table cells, p.177"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số record 1–128",
+      "description": "Number of records 1–128",
       "constraints": [
-        "Applicable soft element đọc được: Constant (tr.177–178).",
-        "Indexing: ô trống, chưa xác nhận (tr.177–178).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.177"
+        "Identifiable applicable soft elements: Constant (pp.177–178).",
+        "Indexing: blank cell, unconfirmed (pp.177–178).",
+        "The soft element list may be incomplete due to merged table cells, p.177"
       ]
     },
     {
@@ -60,21 +60,21 @@
       ],
       "description": "Counter C236–C263",
       "constraints": [
-        "Applicable soft element đọc được: C (tr.177–178).",
-        "Indexing: ô trống, chưa xác nhận (tr.177–178).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.177"
+        "Identifiable applicable soft elements: C (pp.177–178).",
+        "Indexing: blank cell, unconfirmed (pp.177–178).",
+        "The soft element list may be incomplete due to merged table cells, p.177"
       ]
     }
   ],
   "semantics": {
-    "description": "Khi xung ngoài làm counter bằng giá trị so sánh hiện tại (2 word đầu record), ghi 2 word còn lại vào SD86/87 ngay, có thể dùng làm tần số PLSY. Tiến từng record, hết bảng quay lại đầu và set SM83; SD90 record hiện tại, SD88/89 giá trị so sánh. Nếu record cuối ghi 0 thì dừng; các DHST/DHSP khác vẫn vô hiệu, DHSP này không tính vào tổng lệnh high-speed. Cần HCNT, MOV/DMOV không kích hoạt; tổng DHSCS/DHSCI/DHSCR/DHSZ/DHSP/DHST tối đa 8; chỉ một DHST hoặc DHSP có hiệu lực. Tần số đáp ứng/tổng hợp xem chương 8. (tr.177–178). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.177–178).",
+    "description": "When an external pulse causes the counter to equal the current comparison value (first 2 words of the record), immediately writes the remaining 2 words to SD86/87, which can be used as the PLSY frequency. Advances record by record, returns to the start at the end of the table and sets SM83; SD90 is the current record, SD88/89 is the comparison value. If the last record contains 0, stops; other DHST/DHSP instructions remain disabled, and this DHSP is excluded from the total high-speed instruction count. HCNT is required, MOV/DMOV does not trigger it; maximum total of 8 DHSCS/DHSCI/DHSCR/DHSZ/DHSP/DHST instructions; only one DHST or DHSP is effective. See Chapter 8 for response/aggregate frequency. (pp.177–178). Step length: 10. Applicable model: VC1S VC1 VC2 VC3 VC5 (pp.177–178).",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Xem Function description và Note; manual không nêu reset riêng ngoài hành vi đã mô tả (tr.177–178)."
+    "reset_behavior": "See Function description and Note; the manual specifies no separate reset beyond the behavior described (pp.177–178)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.177–178).",
-    "Note 2 in 'SD86 and SD 181', các đoạn khác dùng SD86/87. (tr.177–178)."
+    "Note 2 in 'SD86 and SD 181', other passages use SD86/87. (pp.177–178)."
   ],
   "examples": [
     {
@@ -83,7 +83,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 nạp bảng 4 record; NO M0 drive C244, NO M1 so sánh bảng 100,200,300,100; ghi SD86/87 lần lượt 1,2,3,4. NO M2 chọn hướng qua SM244; C244 → Y10; NO M3 phát xung Y0 với tần số SD86. (tr.177–178)."
+      "code": "SM1 loads a table of 4 records; NO M0 drives C244, NO M1 compares the table 100,200,300,100; write to SD86/87 in sequence 1,2,3,4. NO M2 selects the direction via SM244; C244 → Y10; NO M3 outputs pulses at Y0 with frequency SD86. (pp.177–178)."
     }
   ]
 }

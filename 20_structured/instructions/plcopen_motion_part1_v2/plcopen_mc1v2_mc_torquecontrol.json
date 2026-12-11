@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_TorqueControl",
-  "name": "Ra lệnh mô-men hoặc lực theo dốc thay đổi đã chọn",
+  "name": "Command torque or force with the selected ramp",
   "category": "motion_move",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 53,
       "page_end": 53,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -60,7 +60,7 @@
       ],
       "description": "See 2.4.6 The input ‘ContinuousUpdate’",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -80,7 +80,7 @@
       ],
       "description": "The maximum time derivative of the set value of the torque or force (in technical unit per sec. [u/s])",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -91,7 +91,7 @@
       ],
       "description": "Absolute value of the maximum velocity.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -102,7 +102,7 @@
       ],
       "description": "Value of the maximum acceleration (acceleration is applicable with same sign of torque and velocity)",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -113,7 +113,7 @@
       ],
       "description": "Value of the maximum deceleration (deceleration is applicable with opposite signs of torque and velocity)",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -124,7 +124,7 @@
       ],
       "description": "Value of the maximum jerk",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -135,7 +135,7 @@
       ],
       "description": "Enum type (1 of 2 values: mcPositiveDirection, mcNegativeDirection or mcCurrentDirection). Specifies the direction of the torque. (Note: Torque input can be signed value).",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -146,7 +146,7 @@
       ],
       "description": "Defines the chronological sequence of the FB. See 2.4.2 Aborting versus Buffered modes",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -166,7 +166,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -177,7 +177,7 @@
       ],
       "description": "Indicates that the FB has control on the axis",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -188,7 +188,7 @@
       ],
       "description": "‘Command’ is aborted by another command",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -208,29 +208,29 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Ra lệnh mô-men hoặc lực theo dốc thay đổi đã chọn. Sự thay đổi vận tốc phụ thuộc tải, giới hạn và khả năng drive.",
+    "description": "Command torque or force with the selected ramp. Velocity changes depend on the load, limits and drive capabilities.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+    "reset_behavior": "Release Execute to prepare for the next edge according to the block rules. For motion commands, releasing Execute does not cancel the command by default."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_TorqueControl; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    ContinuousUpdate := arg_continuousupdate,\n    Torque := arg_torque,\n    TorqueRamp := arg_torqueramp,\n    Velocity := arg_velocity,\n    Acceleration := arg_acceleration,\n    Deceleration := arg_deceleration,\n    Jerk := arg_jerk,\n    Direction := arg_direction,\n    BufferMode := arg_buffermode\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_intorque := fb.InTorque;\nfb_errorid := fb.ErrorID;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_TorqueControl; END_VAR\nfb(\n    Axis := arg_axis,\n    Execute := arg_execute,\n    ContinuousUpdate := arg_continuousupdate,\n    Torque := arg_torque,\n    TorqueRamp := arg_torqueramp,\n    Velocity := arg_velocity,\n    Acceleration := arg_acceleration,\n    Deceleration := arg_deceleration,\n    Jerk := arg_jerk,\n    Direction := arg_direction,\n    BufferMode := arg_buffermode\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_commandaborted := fb.CommandAborted;\nfb_active := fb.Active;\nfb_intorque := fb.InTorque;\nfb_errorid := fb.ErrorID;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_TorqueControl instance fb. Chân vào: Axis := arg_axis, Execute := arg_execute, ContinuousUpdate := arg_continuousupdate, Torque := arg_torque, TorqueRamp := arg_torqueramp, Velocity := arg_velocity, Acceleration := arg_acceleration, Deceleration := arg_deceleration, Jerk := arg_jerk, Direction := arg_direction, BufferMode := arg_buffermode. Đọc chân Busy, Error, CommandAborted, Active, InTorque, ErrorID."
+      "code": "Block MC_TorqueControl instance fb. Input pins: Axis := arg_axis, Execute := arg_execute, ContinuousUpdate := arg_continuousupdate, Torque := arg_torque, TorqueRamp := arg_torqueramp, Velocity := arg_velocity, Acceleration := arg_acceleration, Deceleration := arg_deceleration, Jerk := arg_jerk, Direction := arg_direction, BufferMode := arg_buffermode. Read pins Busy, Error, CommandAborted, Active, InTorque, ErrorID."
     }
   ]
 }

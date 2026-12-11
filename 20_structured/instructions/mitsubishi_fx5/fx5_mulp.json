@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_mulp",
   "mnemonic": "MULP",
-  "name": "Nhân nhị phân 16 bit có dấu theo cạnh lên",
+  "name": "Signed 16-bit binary multiplication on the rising edge",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "arithmetic",
@@ -11,7 +11,7 @@
       "doc_id": "31932c6bc71b",
       "page_start": 240,
       "page_end": 241,
-      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+      "note": "Instruction content in JY997D55801-AC. PDF page numbering starts at 1."
     }
   ],
   "operands": [
@@ -21,7 +21,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Điều kiện đầu vào của khối ST.",
+      "description": "Input condition of the ST block.",
       "constraints": []
     },
     {
@@ -30,7 +30,7 @@
         "ANY16_S"
       ],
       "direction": "in",
-      "description": "Toán hạng thứ nhất.",
+      "description": "First operand.",
       "constraints": []
     },
     {
@@ -39,7 +39,7 @@
         "ANY16_S"
       ],
       "direction": "in",
-      "description": "Toán hạng thứ hai.",
+      "description": "Second operand.",
       "constraints": []
     },
     {
@@ -48,10 +48,10 @@
         "ANY32_S"
       ],
       "direction": "out",
-      "description": "Thiết bị đầu vùng đích.",
+      "description": "First device in the destination area.",
       "constraints": [
-        "Ví dụ Ladder dùng hai word D30–D31 cho tích 32 bit.",
-        "Khi d dùng digit specification, có thể chỉ định K1..K8 để nhận các bit thấp của tích 32 bit. Ví dụ K2 chỉ nhận 8 bit thấp."
+        "The Ladder example uses two words D30–D31 for the 32-bit product.",
+        "When d uses digit specification, K1..K8 can be specified to receive the low-order bits of the 32-bit product. For example, K2 receives only the low-order 8 bits."
       ]
     },
     {
@@ -60,7 +60,7 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Kết quả đầu ra của khối ST.",
+      "description": "Output result of the ST block.",
       "constraints": []
     }
   ],
@@ -72,7 +72,7 @@
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm X0 → MULP K7 K2 D30."
+      "code": "Contact X0 → MULP K7 K2 D30."
     },
     {
       "language": "ST",
@@ -81,21 +81,21 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "method": "Checked against the instruction page, operand table, and execution behavior in JY997D55801-AC.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Ladder is a rung description. The labels and device areas must be mapped in the project."
     ]
   },
   "semantics": {
-    "description": "Nhân s1 với s2 theo số có dấu 16 bit. Ghi kết quả vào vùng từ d. Thực thi một lần ở cạnh lên của điều kiện.",
+    "description": "Multiply s1 by s2 as signed 16-bit values. Store the result starting at d. Execute once on the rising edge of the condition.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Giữ dữ liệu đích giữa các lần thực thi."
+    "reset_behavior": "Retain the destination data between executions."
   },
   "constraints": [
-    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
-    "Bố trí đích của ví dụ Ladder dùng hai word D30–D31 cho tích 32 bit.",
-    "Trong ST, khai báo result_value theo kiểu đích ANY32_S."
+    "Check the device table applicable to the FX5 CPU model in use.",
+    "The destination layout in the Ladder example uses two words D30–D31 for the 32-bit product.",
+    "In ST, declare result_value with the destination type ANY32_S."
   ]
 }

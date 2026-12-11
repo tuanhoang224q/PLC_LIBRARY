@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "DVIT",
-  "name": "Phát xung sau interrupt",
+  "name": "Pulse output after interrupt",
   "category": "positioning",
   "languages": [
     "LD",
@@ -15,16 +15,16 @@
       "doc_id": "8d9225e42bea",
       "page_start": 245,
       "page_end": 246,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC.",
-      "Application instance không có IL đọc được trong văn bản nguồn (tr.245–246); không tái dựng IL.",
-      "Không đọc được rung LD trong văn bản nguồn (tr.245–246)."
+      "Not compiled in Veichi software or run on the PLC.",
+      "The source text contains no readable IL for the Application instance (p.245?246); IL has not been reconstructed.",
+      "The LD rung is unreadable in the source text (p.245?246)."
     ]
   },
   "operands": [
@@ -34,11 +34,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Số xung tương đối sau interrupt",
+      "description": "Relative pulse count after interrupt",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.245–246).",
-        "Indexing: có dấu √ trên dòng operand (tr.245–246).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+        "Readable applicable soft elements: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (p.245?246).",
+        "Indexing: a ? mark appears on the operand row (p.245?246).",
+        "The soft element list may be incomplete due to merged table cells, p.245?246"
       ]
     },
     {
@@ -47,11 +47,11 @@
       "data_types": [
         "DINT"
       ],
-      "description": "Tần số xung",
+      "description": "Pulse frequency",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (tr.245–246).",
-        "Indexing: có dấu √ trên dòng operand (tr.245–246).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+        "Readable applicable soft elements: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, V, R (p.245?246).",
+        "Indexing: a ? mark appears on the operand row (p.245?246).",
+        "The soft element list may be incomplete due to merged table cells, p.245?246"
       ]
     },
     {
@@ -60,11 +60,11 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Cổng xung",
+      "description": "Pulse output port",
       "constraints": [
-        "Applicable soft element đọc được: Y (tr.245–246).",
-        "Indexing: ô trống, chưa xác nhận (tr.245–246).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+        "Readable applicable soft elements: Y (p.245?246).",
+        "Indexing: blank, unconfirmed (p.245?246).",
+        "The soft element list may be incomplete due to merged table cells, p.245?246"
       ]
     },
     {
@@ -73,30 +73,30 @@
       "data_types": [
         "BOOL"
       ],
-      "description": "Cổng hướng",
+      "description": "Direction output port",
       "constraints": [
-        "Applicable soft element đọc được: Y, M, S (tr.245–246).",
-        "Indexing: ô trống, chưa xác nhận (tr.245–246).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.245–246"
+        "Readable applicable soft elements: Y, M, S (p.245?246).",
+        "Indexing: blank, unconfirmed (p.245?246).",
+        "The soft element list may be incomplete due to merged table cells, p.245?246"
       ]
     }
   ],
   "semantics": {
-    "description": "Khi interrupt xảy ra, phát số xung và tần số đã đặt. SM284 bật chức năng interrupt input; SM283 đảo logic interrupt ON/OFF. SD176 LSB chọn interrupt Y0, MSB chọn Y1, X0–X7 hoặc user interrupt. SM285 Y0, SM305 Y1, SM325 Y2 theo bảng. Giới hạn tần số tối thiểu Fmin_acc phụ thuộc Fmax và T (ms); công thức bị mất trong text. Tần số ACC đầu và DEC cuối không thấp hơn giới hạn; Fmax thấp hơn giới hạn thì không có xung. Nếu số xung ít hơn số cần giảm tốc thì có thể giảm tần số. Không dùng đồng thời PLSY, PLS hoặc positioning trên cùng cổng xung tốc độ cao (tr.245–246). Step length: 11. Applicable model: VC1 (tr.245–246).",
+    "description": "When an interrupt occurs, output the configured pulse count and frequency. SM284 enables the interrupt input function; SM283 inverts the interrupt ON/OFF logic. The SD176 LSB selects interrupt Y0, and the MSB selects Y1, X0?X7, or a user interrupt. SM285 for Y0, SM305 for Y1, and SM325 for Y2, according to the table. The minimum frequency limit Fmin_acc depends on Fmax and T (ms); the formula is missing from the text. The initial ACC frequency and final DEC frequency must not be below the limit; if Fmax is below the limit, no pulses are output. If the pulse count is less than the count required for deceleration, the frequency may be reduced. Do not use PLSY, PLS, or positioning simultaneously on the same high-speed pulse port (p.245?246). Step length: 11. Applicable model: VC1 (p.245?246).",
     "execution": "vendor_specific",
     "stateful": true,
-    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.245–246)."
+    "reset_behavior": "The manual does not specify a separate reset operation (p.245?246)."
   },
   "constraints": [
     "Applicable model: VC1 (tr.245–246).",
-    "Bảng operand in S1 hai lần, signature và Operand description dùng S1, S2 (tr.245–246).",
-    "Bảng chọn interrupt có chuỗi \"8×1\" chưa rõ (tr.245–246).",
-    "Công thức Fmin_acc bị mất (tr.245–246)."
+    "The operand table prints S1 twice, while the signature and Operand description use S1, S2 (p.245?246).",
+    "The interrupt selection table contains the unclear string \"8?1\" (p.245?246).",
+    "The Fmin_acc formula is missing (p.245?246)."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Mô tả LD ký hiệu theo bảng operand: energy flow → DVIT S1 S2 D1 D2. Không có rung Application instance đọc được; không xác nhận địa chỉ hoặc contact cụ thể (tr.245–246)."
+      "code": "LD notation description based on the operand table: energy flow ? DVIT S1 S2 D1 D2. No Application instance rung is readable; specific addresses or contacts cannot be confirmed (p.245?246)."
     }
   ]
 }

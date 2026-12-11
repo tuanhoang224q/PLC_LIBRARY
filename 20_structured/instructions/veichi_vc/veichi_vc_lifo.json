@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "LIFO",
-  "name": "Lấy dữ liệu đỉnh stack",
+  "name": "Retrieve data from the top of the stack",
   "category": "data_transfer",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 109,
       "page_end": 109,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Số phần tử hiện có; dữ liệu bắt đầu sau D1.",
+      "description": "Current element count; data starts after D1.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.109).",
-        "Indexing: có dấu √ trên dòng operand (tr.109).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.109"
+        "Applicable soft elements identified: D, V, R (p.109).",
+        "Indexing: marked ? on the operand row (p.109).",
+        "soft element list may be incomplete due to merged table cells, p.109"
       ]
     },
     {
@@ -47,9 +47,9 @@
       ],
       "description": "Storage register for popped value.",
       "constraints": [
-        "Applicable soft element đọc được: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (tr.109).",
-        "Indexing: có dấu √ trên dòng operand (tr.109).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.109"
+        "Applicable soft elements identified: KnY, KnM, KnS, KnLM, D, C, T, V, Z, R (p.109).",
+        "Indexing: marked ? on the operand row (p.109).",
+        "soft element list may be incomplete due to merged table cells, p.109"
       ]
     },
     {
@@ -60,21 +60,21 @@
       ],
       "description": "Size of the queue.",
       "constraints": [
-        "Applicable soft element đọc được: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (tr.109).",
-        "Indexing: có dấu √ trên dòng operand (tr.109).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.109"
+        "Applicable soft elements identified: Constant, KnX, KnY, KnM, KnS, KnLM, KnSM, D, SD, C, T, V, Z, R (p.109).",
+        "Indexing: marked ? on the operand row (p.109).",
+        "soft element list may be incomplete due to merged table cells, p.109"
       ]
     }
   ],
   "semantics": {
-    "description": "Khi energy flow hợp lệ, gán nội dung đỉnh stack có đáy D1 vào D2, giảm D1 một đơn vị; ví dụ giữ nguyên vùng dữ liệu stack. Khi D1=0 (stack rỗng), đặt Zero SM80=1. Bảng Influenced flag bit để trống; mã cờ lấy từ Function description. (tr.109). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.109).",
+    "description": "When energy flow is valid, assign the top contents of the stack with base D1 to D2, decrement D1 by one; the example preserves the stack data area. When D1=0 (empty stack), set Zero SM80=1. The Influenced flag bit table is blank; flag codes are taken from the Function description. (p.109). Step length: 7. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.109).",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.109)."
+    "reset_behavior": "Manual specifies no separate reset operation (p.109)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.109).",
-    "S > 0; kích thước không gồm D1. Stack không hợp lệ (kích thước ≤ 0, số phần tử < 0 hoặc kích thước vượt giới hạn) báo lỗi định nghĩa stack. Manual không mô tả rõ thao tác pop khi đã rỗng. (tr.109)."
+    "S > 0; size excludes D1. An invalid stack (size ? 0, element count < 0 or size exceeding the limit) reports a stack definition error. The manual does not clearly describe popping an already empty stack. (p.109)."
   ],
   "examples": [
     {
@@ -83,7 +83,7 @@
     },
     {
       "language": "LD",
-      "code": "NO M0 → LIFO D100 D0 10, D0=10000, D100 từ 10 thành 9, giữ D101–D110 (tr.109)"
+      "code": "NO M0 ? LIFO D100 D0 10, D0=10000, D100 changes from 10 to 9, retain D101?D110 (p.109)"
     }
   ]
 }

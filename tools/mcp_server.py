@@ -1,15 +1,17 @@
-"""PLC_LIBRARY MCP server (GĐ 8.0) – stdio JSON-RPC, không cần thư viện ngoài.
+"""PLC_LIBRARY MCP server – stdio JSON-RPC, no external dependencies.
 
-Chỉ đọc dữ liệu đã có: chỉ mục 60_index/library.db, 20_structured/instructions, 20_structured/memory_maps.
-GĐ 8.1 (S42): get_template (30_templates), validate_code (Ladder-IR + lint + test mô phỏng), convert_ladder
-(Ladder-IR -> ST/FX3U IL/PLCopen XML/mô tả Siemens LAD). Không ghi file.
+Read-only over existing data: search index 60_index/library.db, 20_structured/*, 30_templates.
+Tools: get_instruction, crossref_lookup, get_error_code, map_address, search_manual, get_template,
+validate_code (Ladder-IR + lint + simulated tests), convert_ladder (Ladder-IR -> ST/FX3U IL/PLCopen XML/Siemens LAD).
+Never writes files. Responses are English-only and token-lean: compact JSON, one `docs` table per
+response instead of per-source titles, summaries by default for searches.
 
-Chạy bởi Claude Code qua .mcp.json. Thử tay:
+Started by Claude Code via .mcp.json. Manual use:
     python tools/mcp_server.py call list_sources
     python tools/mcp_server.py call get_instruction "{\"mnemonic\": \"ADD\", \"family\": \"FX5\"}"
     python tools/mcp_server.py call map_address "{\"address\": \"X17\", \"family\": \"FX3U\"}"
     python tools/mcp_server.py call search_manual "{\"query\": \"TON timer\", \"vendor\": \"mitsubishi\"}"
-    python tools/mcp_server.py call get_template "{\"query\": \"sao tam giac\"}"
+    python tools/mcp_server.py call get_template "{\"query\": \"star delta\"}"
     python tools/mcp_server.py call validate_code "{\"template_id\": \"star_delta\"}"
     python tools/mcp_server.py call convert_ladder "{\"template_id\": \"star_delta\", \"targets\": [\"st\", \"il\"]}"
 """
@@ -33,13 +35,14 @@ SERVER = {'name': 'plc-library', 'version': '0.2.0'}
 INSTR_DIR = ROOT / '20_structured/instructions'
 MAP_DIR = ROOT / '20_structured/memory_maps'
 ERROR_DIR = ROOT / '20_structured/error_codes'
+CROSSREF_PATH = ROOT / '20_structured/crossref/instruction_equivalents.json'
 DB_PATH = ROOT / '60_index/library.db'
-NOTE = ('Dữ liệu ở mức verification.status ghi trong bản ghi (thường là source_checked: '
-        'đã đối chiếu manual, CHƯA biên dịch trong IDE hoặc chạy trên PLC). Số trang là số thứ tự trang PDF, bắt đầu từ 1.')
+NOTE = ('Data level is verification.status (usually source_checked: checked against the manual, '
+        'NOT compiled in an IDE or run on a PLC). Pages are 1-based PDF pages; titles are in `docs`.')
 
 
 def _norm(s: str) -> str:
-    """Chữ thường, bỏ dấu tiếng Việt (đ→d), chỉ giữ a-z0-9."""
+    """Lowercase, strip diacritics (đ->d), keep a-z0-9 only."""
     s = unicodedata.normalize('NFKD', (s or '').lower().replace('đ', 'd'))
     return re.sub(r'[^0-9a-z]', '', ''.join(c for c in s if not unicodedata.combining(c)))
 
@@ -95,7 +98,7 @@ def _maps() -> list[dict]:
 
 @lru_cache(maxsize=1)
 def _doc_titles() -> dict:
-    """doc_id -> (title, path) từ registry, để trích nguồn dễ đọc."""
+    """doc_id -> title/path from the registry, for readable citations."""
     import csv
     with open(ROOT / 'tracking/registry.csv', encoding='utf-8-sig', newline='') as f:
         return {r['doc_id']: {'title': r['title'], 'path': r['path']} for r in csv.DictReader(f)}
@@ -111,6 +114,29 @@ def _family_match(rec: dict, family: str | None) -> bool:
         return True
     hay = _norm(rec.get('family', '') + ' ' + rec.get('_group', '') + ' ' + rec.get('id', ''))
     return _norm(family) in hay
+
+
+_CROSSREF_VENDOR_KEYS = {
+    'iec': 'iec', 'iec611313': 'iec', 'iec61131996': 'iec',
+    'mitsubishi': 'fx5', 'fx5': 'fx5', 'iqffx5': 'fx5',
+    'siemens': 's7_1200', 's7': 's7_1200', 's71200': 's7_1200',
+    'veichi': 'veichi_vc', 'veichivc': 'veichi_vc', 'vc': 'veichi_vc',
+    'omron': 'omron_cp1e', 'cp1e': 'omron_cp1e', 'omroncp1e': 'omron_cp1e',
+    'panasonic': 'panasonic_fp0r', 'fp0r': 'panasonic_fp0r', 'panasonicfp0r': 'panasonic_fp0r',
+    'automationdirect': 'automationdirect_dl405', 'dl405': 'automationdirect_dl405',
+    'automationdirectdl405': 'automationdirect_dl405',
+}
+
+
+def _crossref_vendor_key(vendor: str | None) -> str | None:
+    return _CROSSREF_VENDOR_KEYS.get(_norm(vendor or ''))
+
+
+@lru_cache(maxsize=1)
+def _crossref_records() -> list[dict]:
+    if not CROSSREF_PATH.exists():
+        return []
+    return json.loads(CROSSREF_PATH.read_text(encoding='utf-8'))
 
 
 # ---------------------------------------------------------------- tools
@@ -162,12 +188,19 @@ def get_error_code(code: str, family: str | None = None, block: str | None = Non
                       if record['block'] and number.bit_count() == 1 and number & value]
         if components:
             return {'code': code, 'value': value, 'results': results(components),
-                    'note': 'ErrorBits là tổ hợp OR. Kết quả gồm các bit thành phần đã có dữ liệu.'}
+                    'note': 'ErrorBits are an OR of bits. Results list the component bits that have data.'}
     return {'code': code, 'results': [],
-            'hint': 'Không tìm thấy mã. Kiểm tra family, block và dùng 16# hoặc 0x để chỉ rõ mã hex.'}
+            'hint': 'Code not found. Check family and block; use a 16# or 0x prefix for hex codes.'}
 
 
-def list_sources() -> dict:
+_GAPS = ('Not yet structured: Siemens PID basic functions (CONT_C/CONT_S) and PID Control Function Manual 11.5-11.12, '
+         'S7-1500 Motion and address tables, Serialize/Scatter/Variant/Array; Veichi VC2/VC3/VC5 tables and chapter 7 SFC; '
+         'Omron CP1E subtract-with-carry/BCD, multiply, divide (p.206-220), floating point (p.265+) and CP1E memory map; '
+         'Panasonic FP0R chapter 13+; AutomationDirect DL405 basic instructions and V-memory table; '
+         'Inovance has no instruction manual (use search_manual).')
+
+
+def list_sources(detail: bool = False) -> dict:
     groups: dict[str, dict] = {}
     for r in _instructions():
         g = groups.setdefault(r['_group'], {'vendor': r.get('vendor'), 'family': r.get('family'), 'count': 0, 'categories': set()})
@@ -178,21 +211,23 @@ def list_sources() -> dict:
         counts = error_groups.setdefault(record['_group'], {})
         block = record['block'] or record['family']
         counts[block] = counts.get(block, 0) + 1
-    return {
-        'instruction_groups': [{'group': k, **{**v, 'categories': sorted(v['categories'])}} for k, v in groups.items()],
+    out = {
+        'instruction_groups': [{'group': k, 'vendor': v['vendor'], 'family': v['family'], 'count': v['count'],
+                                **({'categories': sorted(v['categories'])} if detail else {})} for k, v in groups.items()],
         'error_codes': error_groups,
-        'memory_maps': [{'id': m['id'], 'vendor': m.get('vendor'), 'family': m.get('family'), 'regions': len(m.get('regions', []))} for m in _maps()],
+        'memory_maps': [{'id': m['id'], 'family': m.get('family'), 'regions': len(m.get('regions', []))} for m in _maps()],
         'search_index': DB_PATH.exists(),
-        'not_covered_yet': 'Siemens đã có PID_Compact, PID_3Step và PID_Temp. Chưa có PID basic functions, các hàm 11.5–11.12 của PID Control Function Manual, Motion S7-1500, bảng địa chỉ S7-1500 và Serialize/Scatter/Variant/Array. Veichi VC có 264 lệnh (toàn bộ chương 5 và 6, tới 6.23 DUTY) và bảng soft element VC1S/VC1; chưa có bảng VC2/VC3/VC5 và chương 7 SFC tutor; mã lỗi VC (65 mã: hệ thống, Modbus, bit SD) tra bằng get_error_code. Omron: 320 lệnh CP1E (tr.41–205 và 221–264: tiếp điểm, OUT/KEEP/SET/RSET/SETB, sequence control, timer/counter, mọi tiếp điểm so sánh, so sánh thời gian/CMP/ZCP, data movement/shift, ++/-- nhị phân và BCD, cộng, trừ nhị phân không carry, conversion, logic word, special math; chưa có trừ có carry/BCD, nhân, chia tr.206–220 và số thực tr.265 trở đi) và bảng vùng nhớ CP1H/CP1L (chưa có CP1E). Panasonic FP0R: 166 lệnh (chương 2–12: sequence, timer/counter, control, step ladder, subroutine, interrupt, SYS1/SYS2, so sánh, transfer, số học nhị phân và BCD; chưa có chương 13 trở đi) và bảng vùng nhớ FP0R C10–C32/T32/F32 (map_address: R10F, WR10, DT90000; family FP0R/C32/T32). AutomationDirect DL405: 100 IBox (hết manual IBox, tr.10–240); chưa có lệnh cơ bản và bảng V-memory. Inovance chưa có manual lệnh, chỉ tra qua search_manual.',
-        'templates': {**_templates.get_template(limit=1)['groups'],
-                      'tools': 'get_template (tìm/lấy mẫu), validate_code (kiểm Ladder-IR + lint + test mô phỏng), convert_ladder (IR -> ST/FX3U IL/PLCopen XML/Siemens LAD)',
-                      'level': 'software_checked: mô hình ST + FX3U IL, chưa import/compile IDE, chưa chạy PLC thật'},
-        'crossref': '20_structured/crossref/instruction_equivalents.json (IEC ↔ FX5 ↔ S7-1200 ↔ Veichi VC ↔ Omron CP1E ↔ Panasonic FP0R ↔ AD DL405)',
+        'templates': _templates.get_template(limit=1)['groups'],
+        'gaps': _GAPS,
+        'crossref': 'IEC <-> FX5 <-> S7-1200 <-> Veichi VC <-> Omron CP1E <-> Panasonic FP0R <-> AD DL405 (use crossref_lookup)',
         'note': NOTE,
     }
+    if not detail:
+        out['hint'] = 'detail=true adds instruction categories.'
+    return out
 
 
-def get_instruction(mnemonic: str = '', family: str | None = None, query: str | None = None, limit: int = 10, full: bool = True) -> dict:
+def get_instruction(mnemonic: str = '', family: str | None = None, query: str | None = None, limit: int | None = None, full: bool | None = None) -> dict:
     recs = [r for r in _instructions() if _family_match(r, family)]
     aliases = _aliases_en()
     hits = []
@@ -200,9 +235,10 @@ def get_instruction(mnemonic: str = '', family: str | None = None, query: str | 
         key = _norm(mnemonic)
         hits = [r for r in recs if _norm(r.get('mnemonic', '')) == key or _norm(r.get('id', '')).endswith(key)]
         hits = [r for r in hits if _norm(r.get('mnemonic', '')) == key] or hits
-        # _norm bỏ ký hiệu (ST↑, ST/, LD>= đều thành chữ); ưu tiên khớp nguyên văn nếu có.
+        # _norm drops symbols (ST↑, ST/, LD>= all become letters); prefer a literal match when one exists.
         exact = mnemonic.replace(' ', '').casefold()
         hits = [r for r in hits if r.get('mnemonic', '').replace(' ', '').casefold() == exact] or hits
+    by_mnemonic = bool(hits)
     if not hits and (query or mnemonic):
         raw = [t.lower() for t in re.findall(r'\w+', query or mnemonic)]
         english = bool(query and raw and all(t.isascii() for t in raw))
@@ -211,7 +247,7 @@ def get_instruction(mnemonic: str = '', family: str | None = None, query: str | 
         words = [(t, _norm(t)) for t in raw if _norm(t)]
         rawtoks = lambda s: {t.lower() for t in re.findall(r'\w+', s or '')}
 
-        def score(r):  # (số từ khớp, điểm): tên đúng dấu 4, tên bỏ dấu 3, nhóm/mô tả 1
+        def score(r):  # (matched words, points): exact name 4, name sans diacritics 3, alias 2, category/description 1
             head_raw = rawtoks(r.get('mnemonic', '') + ' ' + r.get('name', ''))
             head = {_norm(t) for t in head_raw}
             body = {_norm(t) for t in rawtoks(r.get('category', '').replace('_', ' ') + ' ' + r.get('semantics', {}).get('description', ''))}
@@ -225,18 +261,171 @@ def get_instruction(mnemonic: str = '', family: str | None = None, query: str | 
             return sum(1 for h in hit if h), sum(hit), -mnemonic_length
         scored = sorted(((score(r), r) for r in recs), key=lambda x: x[0], reverse=True)
         hits = [r for s, r in scored if s[0] == len(words)] or [r for s, r in scored if s[0] > 0]
-    hits = hits[:max(1, min(limit, 30))]
+    total = len(hits)
+    if limit is None:
+        limit = 10 if by_mnemonic else 5
+    hits = hits[:max(1, min(int(limit), 30))]
+    if full is None:  # exact mnemonic with few matches -> full record; searches -> summary
+        full = by_mnemonic and len(hits) <= 3
     out = []
     for r in hits:
-        rec = {k: v for k, v in r.items() if not k.startswith('_')} if full else {
-            k: r.get(k) for k in ('id', 'mnemonic', 'name', 'family', 'category')}
+        if full:
+            rec = {k: v for k, v in r.items() if not k.startswith('_')}
+            rec['json_path'] = r['_path']
+            rec['alias_en'] = aliases.get(r['id'])
+        else:
+            rec = {k: r.get(k) for k in ('id', 'mnemonic', 'name', 'family', 'category')}
+            description = (r.get('semantics') or {}).get('description')
+            if description:
+                rec['description'] = description[:160]
         rec['sources'] = _with_titles(r.get('sources', []))
-        rec['json_path'] = r['_path']
-        rec['alias_en'] = aliases.get(r['id'])
         out.append(rec)
-    return {'count': len(out), 'results': out,
-            'hint': None if out else 'Không có bản ghi cấu trúc. Dùng search_manual để tra manual gốc; nếu vẫn không có thì báo người dùng, không đoán.',
-            'note': NOTE}
+    result = {'count': len(out), 'results': out,
+              'hint': None if out else 'No structured record. Use search_manual for the original manual; if still nothing, tell the user, do not guess.',
+              'note': NOTE}
+    if total > len(out):
+        result['total_matches'] = total
+    if out and not full:
+        result['hint'] = 'Summary only. Repeat with an exact mnemonic plus family (or full=true) for operands, semantics and examples.'
+    return result
+
+
+def _instruction_summary(record: dict, detail: bool = False) -> dict:
+    if detail:
+        fields = ('id', 'mnemonic', 'name', 'vendor', 'family', 'category',
+                  'operands', 'semantics', 'verification')
+        summary = {key: record[key] for key in fields if key in record}
+    else:  # brief: enough to choose; call get_instruction(id) for the full record
+        summary = {key: record.get(key) for key in ('id', 'mnemonic', 'name', 'family')}
+        summary['operands'] = [o.get('name') for o in record.get('operands', [])]
+        description = (record.get('semantics') or {}).get('description')
+        if description:
+            summary['description'] = description[:160]
+    summary['sources'] = _with_titles(record.get('sources', []))
+    return summary
+
+
+def crossref_lookup(source_id: str | None = None, mnemonic: str | None = None,
+                    source_vendor: str | None = None, source_family: str | None = None,
+                    target_vendor: str = '', target_family: str | None = None,
+                    include_related: bool = False, limit: int = 10, detail: bool = False) -> dict:
+    """Find equivalent instructions by id/mnemonic and vendor, with notes and sources."""
+    if not (source_id or mnemonic):
+        return {'error': 'Pass source_id or mnemonic.'}
+
+    target_key = _crossref_vendor_key(target_vendor)
+    if not target_key:
+        return {'error': f"Unsupported target vendor: {target_vendor!r}.",
+                'supported_vendors': ['IEC', 'Mitsubishi/FX5', 'Siemens/S7-1200',
+                                      'Veichi VC', 'Omron CP1E', 'Panasonic FP0R',
+                                      'AutomationDirect DL405']}
+
+    source_key_filter = None
+    if source_vendor:
+        source_key_filter = _crossref_vendor_key(source_vendor)
+        if not source_key_filter:
+            return {'error': f"Unsupported source vendor: {source_vendor!r}.",
+                    'supported_vendors': ['IEC', 'Mitsubishi/FX5', 'Siemens/S7-1200',
+                                          'Veichi VC', 'Omron CP1E', 'Panasonic FP0R',
+                                          'AutomationDirect DL405']}
+
+    try:
+        limit = max(1, min(int(limit), 30))
+    except (TypeError, ValueError):
+        return {'error': 'limit must be an integer from 1 to 30.'}
+
+    instructions = _instructions()
+    source_matches = []
+    if source_id:
+        source_id_key = _norm(source_id)
+        source_matches = [record for record in instructions
+                          if _norm(record.get('id', '')) == source_id_key]
+    if not source_matches:
+        mnemonic_query = mnemonic or source_id or ''
+        mnemonic_key = _norm(mnemonic_query)
+        source_matches = [record for record in instructions
+                          if _norm(record.get('mnemonic', '')) == mnemonic_key]
+
+    if source_key_filter:
+        source_matches = [record for record in source_matches
+                          if _crossref_vendor_key(record.get('vendor')) == source_key_filter]
+    if source_family:
+        source_matches = [record for record in source_matches
+                          if _family_match(record, source_family)]
+    if not source_matches:
+        return {'count': 0, 'results': [],
+                'hint': 'No source instruction matches the given id/mnemonic, vendor and family.'}
+
+    crossrefs = _crossref_records()
+    if not crossrefs:
+        return {'error': f'Cannot read cross-reference data: {CROSSREF_PATH}'}
+
+    instruction_by_id = {record.get('id'): record for record in instructions}
+    candidates = []
+    for source in source_matches:
+        source_key = _crossref_vendor_key(source.get('vendor'))
+        if not source_key:
+            continue
+        source_instruction_id = source.get('id')
+        for row_index, mapping in enumerate(crossrefs):
+            if mapping.get(source_key) != source_instruction_id:
+                continue
+
+            target_ids = []
+            direct_id = mapping.get(target_key)
+            if direct_id:
+                target_ids.append((direct_id, 'direct', 0))
+            if include_related:
+                target_ids.extend((target_id, 'related', 1)
+                                  for target_id in mapping.get(f'{target_key}_related', []))
+
+            concept = mapping.get('concept', '')
+            concept_rank = 0 if concept and _norm(source_instruction_id).endswith(_norm(concept)) else 1
+            for target_id, relation, relation_rank in target_ids:
+                target = instruction_by_id.get(target_id)
+                if not target or _crossref_vendor_key(target.get('vendor')) != target_key:
+                    continue
+                if target_family and not _family_match(target, target_family):
+                    continue
+                candidates.append((relation_rank, concept_rank, row_index,
+                                   source, target, mapping, relation))
+
+    candidates.sort(key=lambda item: (item[0], item[1], item[2], _norm(item[4].get('id', ''))))
+    results = []
+    seen = set()
+    for _, _, _, source, target, mapping, relation in candidates:
+        result_key = (source.get('id'), target.get('id'), relation)
+        if result_key in seen:
+            continue
+        seen.add(result_key)
+
+        source_summary = _instruction_summary(source, detail)
+        target_summary = _instruction_summary(target, detail)
+        source_sources = [{**item, 'role': 'source'} for item in source_summary['sources']]
+        target_sources = [{**item, 'role': 'target'} for item in target_summary['sources']]
+        results.append({
+            'id': target.get('id'),
+            'concept': mapping.get('concept'),
+            'match_type': relation,
+            'source': source_summary,
+            'target': target_summary,
+            'note': mapping.get('note'),
+            'sources': source_sources + target_sources,
+        })
+        if len(results) >= limit:
+            break
+
+    return {
+        'source_query': {'source_id': source_id, 'mnemonic': mnemonic,
+                         'vendor': source_vendor, 'family': source_family},
+        'target_query': {'vendor': target_vendor, 'family': target_family},
+        'count': len(results),
+        'results': results,
+        'hint': None if results else
+                'No equivalent in the target vendor/family according to the cross-reference data.',
+        'crossref_path': CROSSREF_PATH.relative_to(ROOT).as_posix(),
+        'note': 'Functional match only. Read note, operands and semantics of both instructions before converting code; detail=true or get_instruction(id) gives full records.',
+    }
 
 
 _ADDR = re.compile(r'^\s*([A-Za-z]+)\s*([0-9A-Fa-f]+)\s*$')
@@ -292,13 +481,13 @@ def _parse_byte_bit(address: str) -> tuple[str, dict] | None:
 def _map_omron_address(address: str, mp: dict, model: str) -> dict:
     match = _OMRON_ADDR.fullmatch(address or '')
     if not match:
-        return {'error': f'Địa chỉ Omron không hợp lệ: {address!r}.'}
+        return {'error': f'Invalid Omron address: {address!r}.'}
     prefix, number, bit = match.groups()
     prefix = (prefix or 'CIO').upper()
     value = int(number)
     bit = int(bit) if bit is not None else None
     if bit is not None and (prefix not in ('CIO', 'W', 'H', 'A') or bit > 15):
-        return {'error': 'Omron word.bit chỉ áp dụng CIO, W, H, A với bit 00–15.'}
+        return {'error': 'Omron word.bit applies only to CIO, W, H, A with bit 00-15.'}
     is_element = prefix in ('T', 'C', 'TR', 'IR', 'DR', 'TK')
     parsed = {'area': prefix, 'element' if is_element else 'word': value,
               'bit': bit}
@@ -319,13 +508,13 @@ def _map_omron_address(address: str, mp: dict, model: str) -> dict:
                 continue
         results.append({'family': mp['family'], 'map_id': mp['id'], 'value': value,
                         'region': reg, 'parsed': parsed, 'sources': _with_titles(mp['sources']),
-                        'verification': mp['verification']})
+                        'verification': _verification_brief(mp['verification'])})
     result = {'address': canonical, 'count': len(results), 'results': results, 'parsed': parsed,
-              'hint': None if results else 'Ngoài dải vùng nhớ Omron của model đã chọn.', 'note': NOTE}
+              'hint': None if results else 'Outside the Omron memory range of the selected model.', 'note': NOTE}
     if prefix in ('T', 'C'):
-        result['address_note'] = 'Cùng số hiệu cho PV 16 bit và Completion Flag 1 bit; operand quyết định cách truy cập.'
+        result['address_note'] = 'The same number addresses the 16-bit PV and the 1-bit Completion Flag; the operand decides which.'
     elif prefix == 'D' and model in ('', 'cp1', 'cp1l', 'omron', 'omroncp1memory', 'cp1hcp1l'):
-        result['address_note'] = 'CP1L L và CP1L M có dải DM khác nhau; chọn model cụ thể.'
+        result['address_note'] = 'CP1L L and CP1L M have different DM ranges; pass a specific model.'
     return result
 
 
@@ -371,13 +560,18 @@ def _map_fp0r_address(address: str, mp: dict, model: str) -> dict:
         regions = [reg for reg in regions if reg['access'] != 'reserved']
     results = [{'family': mp['family'], 'map_id': mp['id'], 'value': value,
                 'region': reg, 'parsed': parsed, 'sources': _with_titles(mp['sources']),
-                'verification': mp['verification']} for reg in regions]
+                'verification': _verification_brief(mp['verification'])} for reg in regions]
     result = {'address': canonical, 'count': len(results), 'results': results, 'parsed': parsed,
               'hint': None if results else 'Outside documented FP0R range for the selected model.',
               'note': NOTE}
     if prefix in ('T', 'C'):
         result['address_note'] = 'Factory allocation only. System register 5 sets counter start; SV/EV are 16-bit words.'
     return result
+
+
+def _verification_brief(verification):
+    """Status only; the constant limitations live in NOTE / the skill."""
+    return {'status': verification.get('status')} if isinstance(verification, dict) else verification
 
 
 def map_address(address: str, family: str | None = None) -> dict:
@@ -434,17 +628,17 @@ def _map_address_legacy(address: str, family: str | None = None) -> dict:
     byte_bit = _parse_byte_bit(address or '') if any(mp.get('addressing') == 'byte_bit' for mp in maps) else None
     has_suffix_map = any(mp.get('addressing') != 'byte_bit' for mp in maps)
     if not byte_bit and not (suffix_match and (has_suffix_map or not maps)):
-        err = {'error': f'Địa chỉ không hợp lệ: {address!r}. Dạng hợp lệ: X17, D200, I0.0, IW64, Q0.1:P, DB5.DBX2.1, AIW16, T37.'}
+        err = {'error': f'Invalid address: {address!r}. Valid forms: X17, D200, I0.0, IW64, Q0.1:P, DB5.DBX2.1, AIW16, T37.'}
         if suffix_match and suffix_match[1].upper() == 'M' and not has_suffix_map:
             if maps and all(mp['id'] == 'siemens_s7_200_smart_memory' for mp in maps):
-                err['hint'] = ('S7-200 SMART dùng byte.bit hoặc B/W/D, ví dụ M10.0 hoặc MB10. '
-                               'Chọn byte trong dải M0.0–M31.7.')
+                err['hint'] = ('S7-200 SMART uses byte.bit or B/W/D, e.g. M10.0 or MB10. '
+                               'Pick a byte in M0.0-M31.7.')
             else:
-                err['hint'] = ('Siemens địa chỉ theo byte: thêm bit (M100.0) hoặc độ rộng B/W/D (MB100, MW100, MD100). '
-                               'M100 kiểu Mitsubishi là bit thứ 100, không tương đương MB100.')
+                err['hint'] = ('Siemens addresses are byte-based: add a bit (M100.0) or a width B/W/D (MB100, MW100, MD100). '
+                               'Mitsubishi-style M100 is bit 100 and is not equivalent to MB100.')
         return err
     if not maps:
-        return {'error': f'Chưa có bảng vùng nhớ cho {family!r}.', 'available': [mp['family'] for mp in _maps()]}
+        return {'error': f'No memory map for {family!r}.', 'available': [mp['family'] for mp in _maps()]}
 
     extra = {}
     byte_bit_hint = None
@@ -455,16 +649,16 @@ def _map_address_legacy(address: str, family: str | None = None) -> dict:
             parsed.get(key) for key in ('area', 'byte', 'bit', 'width_bits', 'db_number', 'physical', 'element')
         )
         if bit is not None and bit > 7:
-            return {'error': f'Địa chỉ không hợp lệ: bit {bit} nằm ngoài dải 0–7.', **extra}
+            return {'error': f'Invalid address: bit {bit} is outside 0-7.', **extra}
         region_prefix = f'{area}:P' if physical else area
         if area in ('AI', 'AQ') and byte % 2:
-            return {'error': f'Địa chỉ không hợp lệ: {area}W phải bắt đầu tại byte chẵn.', **extra}
+            return {'error': f'Invalid address: {area}W must start at an even byte.', **extra}
         value = element if element is not None else db_number if area == 'DB' else byte
         last = value
         if element is None and area not in ('DB', 'AI', 'AQ'):
             last += max(1, width // 8) - 1
         if area == 'DB' and byte is not None:
-            extra['address_note'] = 'Operand tuyệt đối DBX/DBB/DBW/DBD dùng với Standard block access. Xác nhận thuộc tính và offset trong DB của dự án.'
+            extra['address_note'] = 'Absolute DBX/DBB/DBW/DBD operands need Standard block access. Confirm attributes and offsets in your project DB.'
     else:
         prefix, suffix = suffix_match.groups()
         canonical = f'{prefix.upper()}{suffix}'
@@ -479,18 +673,18 @@ def _map_address_legacy(address: str, family: str | None = None) -> dict:
             for reg in regions:
                 if reg['start'] <= value <= last <= reg['end']:
                     results.append({'family': mp['family'], 'map_id': mp['id'], 'value': value, 'region': reg,
-                                    'sources': _with_titles(mp['sources']), 'verification': mp['verification']})
+                                    'sources': _with_titles(mp['sources']), 'verification': _verification_brief(mp['verification'])})
             if area == 'DB':
-                byte_bit_hint = ('Manual không nêu dải số hiệu DB trong các trang nguồn; chỉ nhận diện cú pháp.'
-                                 if not regions else f'Số hiệu DB {db_number} nằm ngoài dải của bảng vùng nhớ.')
+                byte_bit_hint = ('The manual pages give no DB number range; only the syntax is recognised.'
+                                 if not regions else f'DB number {db_number} is outside the memory map range.')
                 if not regions:
                     extra['sources'] = _with_titles(mp['sources'])
             elif element is not None:
-                byte_bit_hint = f'Số hiệu phần tử {region_prefix}{value} nằm ngoài phạm vi đã lập cho dòng CPU này.'
+                byte_bit_hint = f'Element number {region_prefix}{value} is outside the range recorded for this CPU family.'
             elif regions:
-                byte_bit_hint = f'Dải byte {value}–{last} vượt biên vùng {region_prefix} trong bảng vùng nhớ.'
+                byte_bit_hint = f'Byte range {value}-{last} crosses the {region_prefix} region boundary in the memory map.'
             else:
-                byte_bit_hint = f'Bảng vùng nhớ không có vùng địa chỉ tuyệt đối {region_prefix}.'
+                byte_bit_hint = f'The memory map has no absolute {region_prefix} region.'
             continue
         if not suffix_match:
             continue
@@ -503,31 +697,39 @@ def _map_address_legacy(address: str, family: str | None = None) -> dict:
             try:
                 value = int(suffix, radix)
             except ValueError:
-                results.append({'family': mp['family'], 'region': reg['name'], 'error': f'Hậu tố {suffix} không hợp lệ ở hệ cơ số {radix}.'})
+                results.append({'family': mp['family'], 'region': reg['name'], 'error': f'Suffix {suffix} is invalid in radix {radix}.'})
                 continue
             if reg['start'] <= value <= reg['end']:
                 results.append({'family': mp['family'], 'map_id': mp['id'], 'value': value, 'region': reg,
-                                'sources': _with_titles(mp.get('sources', [])), 'verification': mp.get('verification')})
+                                'sources': _with_titles(mp.get('sources', [])), 'verification': _verification_brief(mp.get('verification'))})
     in_range = [r for r in results if 'error' not in r]
-    return {'address': canonical, 'count': len(in_range), 'results': results,
-            'hint': None if in_range else byte_bit_hint or 'Không thuộc vùng nào trong các bảng đã có (hoặc sai hệ cơ số). Kiểm tra đúng dòng CPU.',
+    shared = {}
+    if len(results) > 1:
+        for key in ('sources', 'verification'):
+            first = results[0].get(key)
+            if first is not None and all(r.get(key) == first for r in results):
+                shared[key] = first
+                for r in results:
+                    del r[key]
+    return {'address': canonical, 'count': len(in_range), 'results': results, **shared,
+            'hint': None if in_range else byte_bit_hint or 'Not in any recorded region (or wrong radix). Check the CPU family.',
             'note': NOTE, **extra}
 
 
 def search_manual(query: str, vendor: str | None = None, family: str | None = None, doc_type: str | None = None,
                   priority: str | None = None, limit: int = 5) -> dict:
     if not DB_PATH.exists():
-        return {'error': '60_index/library.db chưa có. Chạy: python tools/index_library.py --session Sxx --rebuild'}
+        return {'error': '60_index/library.db is missing. Run: python tools/index_library.py --session Sxx --rebuild'}
     try:
         rows = _search.search(DB_PATH, query, vendor=vendor, family=family, priority=priority, doc_type=doc_type,
                               limit=max(1, min(limit, 20)))
     except sqlite3.Error as exc:
-        return {'error': f'Không mở được 60_index/library.db ({exc}).',
-                'fallback': 'Tra tracking/registry.csv lấy doc_id, rồi tìm trực tiếp trong 10_processed/text/<nhóm>/<doc_id>.md '
-                            '(marker <!-- page: N --> cho số trang). Ghi rõ đã dùng đường dự phòng này.'}
+        return {'error': f'Cannot open 60_index/library.db ({exc}).',
+                'fallback': 'Look up the doc_id in tracking/registry.csv, then search 10_processed/text/<group>/<doc_id>.md directly '
+                            '(<!-- page: N --> markers give page numbers). State that you used this fallback.'}
     return {'count': len(rows), 'results': rows,
-            'hint': None if rows else 'Không có kết quả. Các từ được nối AND: bớt từ, dùng thuật ngữ tiếng Anh của manual.',
-            'note': 'Tìm kiếm từ khóa FTS5 (AND). page_start/page_end là số trang PDF, có thể khác số in trong sách.'}
+            'hint': None if rows else 'No results. Terms are ANDed: drop words or use the exact English manual term.',
+            'note': 'FTS5 keyword search (AND). page_start/page_end are PDF pages and may differ from printed page numbers.'}
 
 
 _SEVERITY = {'info': 0, 'warning': 1, 'error': 2}
@@ -535,85 +737,126 @@ _SEVERITY = {'info': 0, 'warning': 1, 'error': 2}
 
 def get_template(template_id: str | None = None, query: str | None = None, group: str | None = None,
                  profile: str | None = None, formats=None, include_conformance: bool = False, limit: int = 10) -> dict:
-    return _templates.get_template(template_id=template_id, query=query, group=group, profile=profile, formats=formats,
+    return _templates.get_template(template_id=_templates.normalize_template_id(template_id), query=query, group=group, profile=profile, formats=formats,
                                    include_conformance=include_conformance, limit=max(1, min(int(limit), 72)))
 
 
 def validate_code(ladder_ir=None, template_id: str | None = None, testcases=None, run_lint: bool = True,
                   st_code: str | None = None, lint_level: str = 'warning',
                   interface=None) -> dict:
-    out = _validate.validate_code(ladder_ir=ladder_ir, template_id=template_id, testcases=testcases,
+    out = _validate.validate_code(ladder_ir=ladder_ir, template_id=_templates.normalize_template_id(template_id), testcases=testcases,
                                   run_lint=run_lint, st_code=st_code, interface=interface)
     floor = _SEVERITY.get(lint_level, 1)
     hidden = [f for f in out.get('lint', []) if _SEVERITY.get(f.get('severity'), 0) < floor]
     if hidden:
         out['lint'] = [f for f in out['lint'] if _SEVERITY.get(f.get('severity'), 0) >= floor]
-        out['lint_hidden'] = f'{len(hidden)} phát hiện dưới mức {lint_level} đã ẩn (lint_level=info để xem).'
+        out['lint_hidden'] = f'{len(hidden)} findings below {lint_level} hidden (lint_level=info shows them).'
     return out
 
 
 def convert_ladder(ladder_ir=None, template_id: str | None = None, targets=None) -> dict:
-    return _convert.convert_ladder(ladder_ir=ladder_ir, template_id=template_id, targets=targets)
+    return _convert.convert_ladder(ladder_ir=ladder_ir, template_id=_templates.normalize_template_id(template_id), targets=targets)
 
 
 STR = {'type': 'string'}
-IR_ARG = {'description': 'Ladder-IR (object JSON hoặc chuỗi JSON) theo 20_structured/schemas/ladder_ir.schema.json, profile core_scan_v1 hoặc analog_v1.'}
+IR_ARG = {'description': 'Ladder-IR (JSON object or JSON string) per 20_structured/schemas/ladder_ir.schema.json, profile core_scan_v1 or analog_v1.'}
 TOOLS = {
-    'list_sources': (list_sources, 'Liệt kê dữ liệu cấu trúc đang có (nhóm lệnh, bảng vùng nhớ) và phạm vi CHƯA có. Gọi trước khi trả lời để biết nên tra tool nào.',
-                     {'type': 'object', 'properties': {}}),
-    'get_instruction': (get_instruction, 'Search using English terms or a mnemonic. Tra lệnh PLC đã chuẩn hóa (IEC 61131-3, PLCopen Motion, Mitsubishi FX5): toán hạng, kiểu dữ liệu, ngữ nghĩa, ví dụ, nguồn doc_id + trang. Một mnemonic có thể có nhiều chữ ký.',
+    'list_sources': (list_sources, 'List the structured data available (instruction groups, memory maps, templates) and what is NOT covered yet. Call first to pick the right tool.',
+                     {'type': 'object', 'properties': {'detail': {'type': 'boolean', 'default': False, 'description': 'true = include instruction categories'}}}),
+    'get_instruction': (get_instruction, 'Look up a normalized PLC instruction (IEC 61131-3, PLCopen Motion, Mitsubishi FX5, Siemens S7-1200, Veichi VC, Omron CP1E, Panasonic FP0R, AutomationDirect DL405): operands, data types, semantics, examples, source doc_id + page. Use English terms or a mnemonic. An exact mnemonic with few matches returns full records; a keyword query returns summaries (full=true for details).',
                         {'type': 'object', 'properties': {
-                            'mnemonic': {**STR, 'description': 'VD: ADD, DMOV, TON, MC_MoveAbsolute'},
-                            'family': {**STR, 'description': 'Lọc chuỗi con: FX5, iec, plcopen'},
-                            'query': {**STR, 'description': 'Từ khóa khi không biết mnemonic (tên, nhóm, mô tả)'},
-                            'limit': {'type': 'integer', 'default': 10},
-                            'full': {'type': 'boolean', 'default': True, 'description': 'false = chỉ trả tóm tắt'}}}),
-    'get_error_code': (get_error_code, 'Tra mã lỗi PLC và nguồn. Với ErrorBits tổ hợp, trả các bit thành phần.',
+                            'mnemonic': {**STR, 'description': 'e.g. ADD, DMOV, TON, MC_MoveAbsolute'},
+                            'family': {**STR, 'description': 'substring filter: FX5, iec, plcopen, s7-1200, omron'},
+                            'query': {**STR, 'description': 'English keywords when the mnemonic is unknown (name, category, description)'},
+                            'limit': {'type': 'integer', 'description': 'default 10 for mnemonic, 5 for query'},
+                            'full': {'type': 'boolean', 'description': 'true = full record, false = summary; default depends on the lookup'}}}),
+    'crossref_lookup': (crossref_lookup, 'Find equivalent instructions across IEC, Mitsubishi FX5, Siemens S7-1200, Veichi VC, Omron CP1E, Panasonic FP0R and AutomationDirect DL405. Takes source_id or mnemonic plus optional source vendor/family; returns the target instruction, a note on differences and the sources of both sides. Brief by default; detail=true for full records.',
+                        {'type': 'object', 'required': ['target_vendor'],
+                         'anyOf': [{'required': ['source_id']}, {'required': ['mnemonic']}],
+                         'properties': {
+                             'source_id': {**STR, 'description': 'source instruction id, e.g. iec1996_and or fx5_set'},
+                             'mnemonic': {**STR, 'description': 'source mnemonic, e.g. AND, R_TRIG, LDP'},
+                             'source_vendor': {**STR, 'description': 'source vendor, e.g. iec, mitsubishi, siemens, omron'},
+                             'source_family': {**STR, 'description': 'source family, e.g. IEC 61131-3 (1996 excerpt), iQ-F/FX5'},
+                             'target_vendor': {**STR, 'description': 'target vendor, e.g. mitsubishi, siemens, omron, veichi'},
+                             'target_family': {**STR, 'description': 'target family filter, e.g. iQ-F/FX5, S7-1200, CP1E'},
+                             'include_related': {'type': 'boolean', 'default': False, 'description': 'also return related instructions listed in the cross-reference'},
+                             'detail': {'type': 'boolean', 'default': False, 'description': 'true = full instruction records for both sides'},
+                             'limit': {'type': 'integer', 'default': 10},
+                         }}),
+    'get_error_code': (get_error_code, 'Look up a PLC error code and its source. For combined ErrorBits, returns the component bits.',
                        {'type': 'object', 'required': ['code'], 'properties': {
-                           'code': {**STR, 'description': 'VD: 16#0000_0001, 0000 0001, 1 hoặc 0x1'},
-                           'family': STR, 'block': {**STR, 'description': 'VD: PID_Compact'}}}),
-    'map_address': (map_address, 'Tra vùng nhớ Mitsubishi FX, Siemens S7-1200, S7-200 SMART, Veichi VC và Omron CP1H/CP1L. Mitsubishi X/Y dùng hệ bát phân. Siemens dùng byte.bit và B/W/D. S7-1200 có :P và DBn.DBXb.bit. SMART có AIW/AQW và phần tử T/C/HC/AC. Omron dùng word.bit (00–15) hoặc word; CP1L L/M có dải DM khác nhau.',
+                           'code': {**STR, 'description': 'e.g. 16#0000_0001, 0000 0001, 1 or 0x1'},
+                           'family': STR, 'block': {**STR, 'description': 'e.g. PID_Compact'}}}),
+    'map_address': (map_address, 'Look up a memory region for Mitsubishi FX, Siemens S7-1200, S7-200 SMART, Veichi VC, Omron CP1H/CP1L and Panasonic FP0R. Mitsubishi X/Y are octal. Siemens uses byte.bit and B/W/D; S7-1200 has :P and DBn.DBXb.bit; SMART has AIW/AQW and T/C/HC/AC elements. Omron uses word.bit (00-15) or word; CP1L L/M have different DM ranges.',
                     {'type': 'object', 'required': ['address'], 'properties': {
-                        'address': {**STR, 'description': 'VD: X17, I0.0, IW64, Q0.1:P, DB5.DBX2.1, VD100, AIW16, T37, CIO 0.00, W5.03, D200, A500.12'},
-                        'family': {**STR, 'description': 'VD: FX3U, FX1S, FX1N, FX2N, S7-1200, S7-200 SMART, SR20, CR40, VC1S, CP1H, CP1L, CP1L L, CP1L M'}}}),
-    'search_manual': (search_manual, 'Tìm toàn văn trong 514 manual đã chỉ mục, trả đoạn trích + doc_id + trang. Từ khóa nối AND, nên dùng thuật ngữ tiếng Anh.',
+                        'address': {**STR, 'description': 'e.g. X17, I0.0, IW64, Q0.1:P, DB5.DBX2.1, VD100, AIW16, T37, CIO 0.00, W5.03, D200, A500.12'},
+                        'family': {**STR, 'description': 'e.g. FX3U, FX1S, FX1N, FX2N, S7-1200, S7-200 SMART, SR20, CR40, VC1S, CP1H, CP1L, CP1L L, CP1L M, FP0R'}}}),
+    'search_manual': (search_manual, 'Full-text search over the 514 indexed manuals; returns snippets with doc_id + page. Keywords are ANDed; use English manual terms or a mnemonic.',
                       {'type': 'object', 'required': ['query'], 'properties': {
-                          'query': STR, 'vendor': {**STR, 'description': 'mitsubishi, siemens, omron, panasonic, veichi, inovance, automationdirect, plcopen, codesys…'},
-                          'family': {**STR, 'description': 'Chuỗi con của family, VD FX5, S7-1200'},
-                          'doc_type': STR, 'priority': {**STR, 'description': 'A, B hoặc C'},
+                          'query': STR, 'vendor': {**STR, 'description': 'mitsubishi, siemens, omron, panasonic, veichi, inovance, automationdirect, plcopen, codesys...'},
+                          'family': {**STR, 'description': 'family substring, e.g. FX5, S7-1200'},
+                          'doc_type': STR, 'priority': {**STR, 'description': 'A, B or C'},
                           'limit': {'type': 'integer', 'default': 5}}}),
-    'get_template': (get_template, 'Tìm và lấy mẫu code PLC đã kiểm thử phần mềm (76 mẫu: cơ bản, timer/counter, tuần tự, analog, Modbus, biến tần, motion, hệ thống, dự án tích hợp, dự án từ giáo trình). Không có template_id: tìm theo query (tiếng Việt hoặc Anh) và trả danh sách. Có template_id: trả bảng biến, giả định, nguồn và nội dung các định dạng ST, Ladder-IR, FX3U IL, PLCopen XML, mô tả Siemens LAD, testcases.',
+    'get_template': (get_template, 'Find and fetch software-checked PLC code templates (76: basic, timer/counter, sequence, analog, Modbus, drives, motion, system, integrated projects, textbook projects). Without template_id: keyword search returning a short list. With template_id: variables, assumptions, sources and file contents (ST, Ladder-IR, FX3U IL, PLCopen XML, Siemens LAD description, testcases).',
                      {'type': 'object', 'properties': {
-                         'template_id': {**STR, 'description': 'VD: star_delta hoặc g01_star_delta'},
-                         'query': {**STR, 'description': 'VD: sao tam giác, bơm luân phiên, modbus timeout, recipe'},
-                         'group': {**STR, 'description': 'Chuỗi con của nhóm: G01..G10, analog, motion, projects, textbook...'},
-                         'profile': {**STR, 'description': 'core_scan_v1 hoặc analog_v1'},
-                         'formats': {'description': "Danh sách trong readme, st, ladder_ir, fx3u_il, plcopen_xml, siemens_lad, testcases, vendor_notes; hoặc 'all'. Mặc định readme, st, ladder_ir, fx3u_il",
+                         'template_id': {**STR, 'description': 'e.g. star_delta, g01_star_delta, G01_basic/star_delta'},
+                         'query': {**STR, 'description': 'e.g. star delta, pump duty standby, modbus timeout, recipe'},
+                         'group': {**STR, 'description': 'group substring: G01..G10, analog, motion, projects, textbook...'},
+                         'profile': {**STR, 'description': 'core_scan_v1 or analog_v1'},
+                         'formats': {'description': "List from readme, st, ladder_ir, fx3u_il, plcopen_xml, siemens_lad, testcases, vendor_notes; or 'all'. Default: readme, st, ladder_ir, fx3u_il",
                                      'anyOf': [STR, {'type': 'array', 'items': STR}]},
                          'include_conformance': {'type': 'boolean', 'default': False},
                          'limit': {'type': 'integer', 'default': 10}}}),
-    'validate_code': (validate_code, 'Kiểm tra Ladder-IR: schema + ngữ nghĩa (liệt kê mọi lỗi kèm đường dẫn), lint tĩnh (double coil, thiếu khoá chéo, DIV không chặn 0, SET thiếu RESET...), và chạy testcases trên mô hình ST + FX3U IL. ok=true nghĩa là đạt ở mức phần mềm, CHƯA phải đã biên dịch trong IDE hay chạy PLC thật. ST tự viết (st_code) được parse + kiểm ngữ nghĩa (tập con ST của CODESYS Standard) và chạy testcases bằng trình thông dịch; lỗi báo tiếng Việt kèm dòng:cột.',
+    'validate_code': (validate_code, 'Validate Ladder-IR: schema + semantics (all errors with paths), static lint (double coil, missing interlock, unguarded DIV, SET without RESET...) and testcases run on the ST + FX3U IL model. ok=true means software-level pass only, NOT compiled in an IDE or run on a real PLC. Hand-written ST (st_code) is parsed, semantically checked (CODESYS Standard subset) and run against testcases by an interpreter; errors carry line:column.',
                       {'type': 'object', 'properties': {
                           'ladder_ir': IR_ARG,
-                          'template_id': {**STR, 'description': 'Kiểm tra lại một mẫu có sẵn (thay cho ladder_ir)'},
-                          'testcases': {'description': 'Object/chuỗi JSON định dạng testcases.json của 30_templates (cases[].steps[].in/expect, invariants)'},
+                          'template_id': {**STR, 'description': 'Re-check an existing template (instead of ladder_ir)'},
+                          'testcases': {'description': 'Object or JSON string in the 30_templates testcases.json format (cases[].steps[].in/expect, invariants)'},
                           'run_lint': {'type': 'boolean', 'default': True},
                           'lint_level': {**STR, 'enum': ['info', 'warning', 'error'], 'default': 'warning'},
-                          'st_code': {**STR, 'description': 'ST tự viết (PROGRAM … END_PROGRAM). Dùng thay cho ladder_ir; thêm testcases để chạy mô phỏng'},
-                          'interface': {'description': 'Tuỳ chọn cho st_code: danh sách biến bắt buộc {name,type,role} hoặc testcases.json'}}}),
-    'convert_ladder': (convert_ladder, 'Chuyển Ladder-IR hợp lệ sang ST (CODESYS), mnemonic FX3U IL (GX Works), PLCopen XML LD (CODESYS) và mô tả network Siemens LAD (dựng tay trong TIA). Kiểm tra IR trước; IR sai thì không sinh code. Trả thêm bảng địa chỉ FX3U và cảnh báo chuyển đổi.',
+                          'st_code': {**STR, 'description': 'Hand-written ST (PROGRAM ... END_PROGRAM), used instead of ladder_ir; add testcases to simulate'},
+                          'interface': {'description': 'Optional for st_code: required variables {name,type,role} or a testcases.json object'}}}),
+    'convert_ladder': (convert_ladder, 'Convert valid Ladder-IR to ST (CODESYS), FX3U IL mnemonics (GX Works), PLCopen XML LD (CODESYS) and a Siemens LAD network description (built by hand in TIA). Validates the IR first; invalid IR produces no code. Also returns the FX3U address table and conversion warnings.',
                        {'type': 'object', 'properties': {
                            'ladder_ir': IR_ARG,
-                           'template_id': {**STR, 'description': 'Chuyển một mẫu có sẵn (thay cho ladder_ir)'},
-                           'targets': {'description': 'st, fx3u_il, plcopen_xml, siemens_lad (hoặc alias mitsubishi, il, codesys, xml, siemens, tia). Mặc định tất cả',
+                           'template_id': {**STR, 'description': 'Convert an existing template (instead of ladder_ir)'},
+                           'targets': {'description': 'st, fx3u_il, plcopen_xml, siemens_lad (or aliases mitsubishi, il, codesys, xml, siemens, tia). Default: all',
                                        'anyOf': [STR, {'type': 'array', 'items': STR}]}}}),
 }
 
 
+def _compact(data):
+    """Move per-source titles into one top-level `docs` table and drop registry paths."""
+    docs: dict[str, str] = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            if 'doc_id' in node and 'page_start' in node:
+                title = node.pop('title', None)
+                node.pop('path', None)
+                if title:
+                    docs.setdefault(node['doc_id'], title)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(data)
+    if docs and isinstance(data, dict):
+        data['docs'] = docs
+    return data
+
+
+def dumps(data) -> str:
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+
+
 def call_tool(name: str, args: dict) -> dict:
     if name not in TOOLS:
-        raise KeyError(f'Tool không tồn tại: {name}')
-    return TOOLS[name][0](**(args or {}))
+        raise KeyError(f'Unknown tool: {name}')
+    return _compact(TOOLS[name][0](**(args or {})))
 
 
 # ---------------------------------------------------------------- JSON-RPC stdio
@@ -633,7 +876,7 @@ def handle(msg: dict) -> None:
     if method == 'initialize':
         _reply(id_, {'protocolVersion': params.get('protocolVersion', '2025-06-18'),
                      'capabilities': {'tools': {}}, 'serverInfo': SERVER,
-                     'instructions': 'Thư viện tri thức PLC. Gọi list_sources trước; luôn trích doc_id + trang từ kết quả.'})
+                     'instructions': 'PLC knowledge library (English-only). Call list_sources first; always cite doc_id + page from results (titles are in `docs`).'})
     elif method == 'ping':
         _reply(id_, {})
     elif method == 'tools/list':
@@ -641,9 +884,9 @@ def handle(msg: dict) -> None:
     elif method == 'tools/call':
         try:
             data = call_tool(params.get('name'), params.get('arguments') or {})
-            _reply(id_, {'content': [{'type': 'text', 'text': json.dumps(data, ensure_ascii=False, indent=1)}],
+            _reply(id_, {'content': [{'type': 'text', 'text': dumps(data)}],
                          'isError': 'error' in data})
-        except Exception as e:  # trả lỗi cho model thay vì làm sập server
+        except Exception as e:  # return the error to the model instead of crashing the server
             _reply(id_, {'content': [{'type': 'text', 'text': f'{type(e).__name__}: {e}'}], 'isError': True})
     else:
         _reply(id_, error={'code': -32601, 'message': f'Method not found: {method}'})
@@ -667,12 +910,12 @@ def serve() -> None:
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == 'call':
         sys.stdout.reconfigure(encoding='utf-8')
-        # Đối số JSON: chuỗi, '@file.json' (tránh PowerShell làm mất dấu nháy) hoặc '-' (đọc stdin)
+        # JSON argument: a string, '@file.json' (avoids PowerShell quote loss) or '-' (read stdin)
         raw = sys.argv[3] if len(sys.argv) > 3 else '{}'
         if raw == '-':
             raw = sys.stdin.read()
         elif raw.startswith('@'):
             raw = Path(raw[1:]).read_text(encoding='utf-8-sig')
-        print(json.dumps(call_tool(sys.argv[2], json.loads(raw)), ensure_ascii=False, indent=1))
+        print(dumps(call_tool(sys.argv[2], json.loads(raw))))
     else:
         serve()

@@ -8,11 +8,11 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 201,
       "page_end": 206,
-      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+      "note": "SIMATIC S7-1200 System Manual V4.6, physical PDF page."
     }
   ],
   "mnemonic": "TONR",
-  "name": "Timer tích lũy thời gian",
+  "name": "Retentive on-delay timer",
   "category": "timer",
   "languages": [
     "LD",
@@ -21,10 +21,10 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "method": "Checked against the parameter tables, descriptions and syntax on the source pages.",
     "limitations": [
-      "Chưa biên dịch trong TIA Portal.",
-      "Chưa chạy trên PLC."
+      "Not compiled in TIA Portal.",
+      "Not run on a PLC."
     ]
   },
   "operands": [
@@ -34,7 +34,7 @@
       "data_types": [
         "Bool"
       ],
-      "description": "Tín hiệu điều khiển timer.",
+      "description": "Timer control signal.",
       "constraints": []
     },
     {
@@ -43,7 +43,7 @@
       "data_types": [
         "Bool"
       ],
-      "description": "Đưa thời gian đã đếm và Q về 0.",
+      "description": "Reset the elapsed time and Q to 0.",
       "constraints": []
     },
     {
@@ -52,7 +52,7 @@
       "data_types": [
         "Time"
       ],
-      "description": "Thời gian đặt.",
+      "description": "Preset time.",
       "constraints": []
     },
     {
@@ -61,7 +61,7 @@
       "data_types": [
         "Bool"
       ],
-      "description": "Bit đầu ra timer.",
+      "description": "Timer output bit.",
       "constraints": []
     },
     {
@@ -70,26 +70,26 @@
       "data_types": [
         "Time"
       ],
-      "description": "Thời gian đã đếm.",
+      "description": "Elapsed time.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Q bật khi thời gian tích lũy đạt PT. Khi đầu vào tắt, dừng và giữ thời gian đã tích lũy. Khi đếm tiếp, PT mới có hiệu lực.",
+    "description": "Q turns on when the accumulated time reaches PT. When the input turns off, timing stops and the accumulated time is retained. When timing resumes, the new PT takes effect.",
     "execution": "level",
     "stateful": true,
-    "reset_behavior": "R bằng 1 đưa thời gian đã đếm và Q về 0."
+    "reset_behavior": "R = 1 resets the elapsed time and Q to 0."
   },
   "constraints": [
-    "Mỗi timer dùng một cấu trúc IEC_Timer trong DB. Ví dụ SCL gọi qua instance DB.",
-    "PT và ET được lưu theo mili giây dưới dạng DInt. PT âm được xử lý thành 0.",
-    "Khi cần giá trị nhất quán suốt một scan, dùng tag nối Q và ET. Truy cập trực tiếp Q hoặc ELAPSED trong DB có thể cập nhật timer thêm lần nữa.",
-    "Để giữ dữ liệu qua RUN-STOP-RUN hoặc mất nguồn, cấu hình Retain trong global DB hoặc multi-instance DB."
+    "Each timer uses an IEC_Timer structure in a DB. The SCL example calls it through an instance DB.",
+    "PT and ET are stored in milliseconds as DInt values. A negative PT is treated as 0.",
+    "When a consistent value is required throughout a scan, use a tag connected to Q and ET. Direct access to Q or ELAPSED in the DB can update the timer again.",
+    "To retain data across RUN-STOP-RUN or power loss, configure Retain in the global DB or multi-instance DB."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm Lenh cấp IN cho hộp TONR có instance DB và PT bằng T#200ms. Nối Q đến bit Bao. Nối Reset vào R."
+      "code": "The Lenh contact supplies IN to a TONR box with an instance DB and PT = T#200ms. Connect Q to the Bao bit. Connect Reset to R."
     },
     {
       "language": "ST",

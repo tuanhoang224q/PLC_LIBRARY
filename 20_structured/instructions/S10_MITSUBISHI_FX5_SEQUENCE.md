@@ -1,21 +1,21 @@
-# S10 · Mitsubishi FX5, gói 1 Giai đoạn 5.2
+# S10 · Mitsubishi FX5, package 1 Phase 5.2
 
-48 bản ghi từ chương 6 của manual JY997D55801-AC, `doc_id=31932c6bc71b`, trang PDF vật lý 120–164. Ký hiệu và thứ tự thực thi Ladder đối chiếu với JY997D55701-M, `doc_id=51d7829ad405`, trang PDF 44–45 cho các mục liên quan.
+48 records from chapter 6 of manual JY997D55801-AC, `doc_id=31932c6bc71b`, physical PDF pages 120–164. Ladder symbols and execution order were cross-checked against JY997D55701-M, `doc_id=51d7829ad405`, PDF pages 44–45 for the relevant items.
 
-| Nhóm | Mục |
+| Group | Items |
 |---|---:|
-| Tiếp điểm cơ bản và tiếp điểm xung, gồm xung phủ định | 18 |
-| Ghép khối, giữ kết quả và biến đổi kết quả logic | 8 |
-| OUT/SET/RST thông thường, coil xung, đảo trạng thái | 8 |
-| Timer thường và timer tích lũy | 6 |
-| Counter C và long counter LC | 2 |
+| Basic and pulse contacts, including negated pulse contacts | 18 |
+| Block connections, result storage and logic result conversion | 8 |
+| Standard OUT/SET/RST, pulse coils, state inversion | 8 |
+| Standard and retentive timers | 6 |
+| Counter C and long counter LC | 2 |
 | Annunciator | 6 |
 
-- Timer FX5 chọn độ phân giải theo lệnh. OUT dùng 100 ms, OUTH dùng 10 ms và OUTHS dùng 1 ms. Ví dụ 1 giây tương ứng preset 10, 100, 1000. T về 0 khi rung OFF, còn ST giữ thời gian đã đếm. Bảng thiết lập và phần xử lý ghi cận dưới khác nhau, nên mẫu dùng từ 1 đến 32767 và ghi chú K0 cần kiểm tra riêng.
-- OUT C và OUT LC tăng theo cạnh lên. Bảng FX5 ghi preset không dấu 16 bit cho C và 32 bit cho LC. ST dùng OUT_C cho cả hai, phân biệt Coil. Đếm LC có dấu hoặc tốc độ cao theo cấu hình dùng UDCNTF và sẽ nằm ở gói khác.
-- Tiếp điểm phủ định xung cho TRUE ở các chu kỳ ngoại trừ cạnh đã chỉ định. PLS/PLF ghi một bit xung, còn MEP/MEF chuyển toàn bộ kết quả logic phía trước thành xung. ALT đảo theo chu kỳ khi điều kiện ON, ALTP đảo theo cạnh lên.
-- ANB/ORB chỉ ghi ví dụ Ladder theo hỗ trợ của manual. LD/LDI/AND/ANI/OR/ORI có biểu thức ST tương đương. Các ví dụ dùng cú pháp FX5 của manual và cần xác minh với CPU/project trước khi biên dịch. Bộ chuyển Ladder-IR của giai đoạn 4 có profile FX3U riêng.
+- FX5 timer resolution is selected by instruction. OUT uses 100 ms, OUTH uses 10 ms and OUTHS uses 1 ms. For example, 1 second corresponds to presets 10, 100, 1000. T resets to 0 when the rung is OFF, while ST retains elapsed time. The setting table and processing section specify different lower limits, so the samples use 1 to 32767 and note that K0 requires separate verification.
+- OUT C and OUT LC increment on the rising edge. The FX5 table specifies unsigned 16-bit presets for C and 32-bit presets for LC. ST uses OUT_C for both, distinguished by Coil. Signed or high-speed LC counting according to configuration uses UDCNTF and will be covered in another package.
+- Negated pulse contacts are TRUE in scans except for the specified edge. PLS/PLF write a pulse bit, while MEP/MEF convert the entire preceding logic result to a pulse. ALT toggles each scan while the condition is ON, and ALTP toggles on the rising edge.
+- ANB/ORB have only Ladder examples as supported by the manual. LD/LDI/AND/ANI/OR/ORI have equivalent ST expressions. The examples use FX5 syntax from the manual and require CPU/project verification before compilation. The Phase 4 Ladder-IR converter has a separate FX3U profile.
 
-Kiểm tra S10 gồm schema, tính duy nhất, kiểm tra SHA-256 và trang nguồn, cùng 5/48 mục lấy mẫu đối chiếu PDF. Chưa chạy GX Works3 hoặc PLC.
+S10 checks include schema, uniqueness, SHA-256 and source pages, with 5/48 sampled items cross-checked against the PDF. GX Works3 or PLC execution has not been tested.
 
-Gói tiếp theo bắt đầu từ các lệnh Sequence sau trang PDF 164 và các lệnh cơ bản theo thứ tự nguồn, ưu tiên so sánh, chuyển dữ liệu và số học. Tham chiếu [manual FX5 JY997D55801-AC](https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf).
+The next package starts with Sequence instructions after PDF page 164 and basic instructions in source order, prioritizing comparison, data transfer and arithmetic. Reference [FX5 manual JY997D55801-AC](https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/jy997d55801/jy997d55801ac.pdf).

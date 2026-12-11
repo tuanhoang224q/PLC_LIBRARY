@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "fx5_ctud",
   "mnemonic": "CTUD",
-  "name": "Khối chức năng chuẩn FX5 CTUD",
+  "name": "Standard FX5 CTUD function block",
   "vendor": "mitsubishi",
   "family": "iQ-F/FX5",
   "category": "counter",
@@ -11,7 +11,7 @@
       "doc_id": "31932c6bc71b",
       "page_start": 1386,
       "page_end": 1387,
-      "note": "Nội dung lệnh trong JY997D55801-AC. Số thứ tự trang PDF bắt đầu từ 1."
+      "note": "Instruction content in JY997D55801-AC. PDF page numbering starts at 1."
     }
   ],
   "operands": [
@@ -21,7 +21,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Đếm lên tại cạnh lên.",
+      "description": "Counts up on the rising edge.",
       "constraints": []
     },
     {
@@ -30,7 +30,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Đếm xuống tại cạnh lên.",
+      "description": "Counts down on the rising edge.",
       "constraints": []
     },
     {
@@ -39,7 +39,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Xóa giá trị đếm về 0.",
+      "description": "Resets the count value to 0.",
       "constraints": []
     },
     {
@@ -48,7 +48,7 @@
         "BOOL"
       ],
       "direction": "in",
-      "description": "Nạp PV vào CV.",
+      "description": "Loads PV into CV.",
       "constraints": []
     },
     {
@@ -57,7 +57,7 @@
         "INT"
       ],
       "direction": "in",
-      "description": "Giá trị đặt 0..32767.",
+      "description": "Preset value 0..32767.",
       "constraints": []
     },
     {
@@ -66,7 +66,7 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Đã đếm đến giới hạn trên.",
+      "description": "Count has reached the upper limit.",
       "constraints": []
     },
     {
@@ -75,7 +75,7 @@
         "BOOL"
       ],
       "direction": "out",
-      "description": "Đã đếm về 0.",
+      "description": "Count has reached 0.",
       "constraints": []
     },
     {
@@ -84,7 +84,7 @@
         "INT"
       ],
       "direction": "out",
-      "description": "Giá trị đếm hiện tại.",
+      "description": "Current count value.",
       "constraints": []
     }
   ],
@@ -96,7 +96,7 @@
   "examples": [
     {
       "language": "LD",
-      "code": "Đặt instance CTUD_1 kiểu CTUD trên rung và nối CU ↔ count_up, CD ↔ count_down, R ↔ clear_count, LD ↔ load_preset, PV ↔ 10, QU ↔ up_done, QD ↔ down_done, CV ↔ current_count."
+      "code": "Place an instance CTUD_1 of type CTUD on the rung and connect CU ↔ count_up, CD ↔ count_down, R ↔ clear_count, LD ↔ load_preset, PV ↔ 10, QU ↔ up_done, QD ↔ down_done, CV ↔ current_count."
     },
     {
       "language": "ST",
@@ -105,20 +105,20 @@
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu trang lệnh, bảng toán hạng và cách thực thi trong JY997D55801-AC.",
+    "method": "Checked against the instruction page, operand table, and execution behavior in JY997D55801-AC.",
     "limitations": [
-      "Chưa biên dịch trong GX Works3 hoặc chạy trên PLC.",
-      "Ladder là mô tả rung. Các nhãn và vùng thiết bị cần ánh xạ trong dự án."
+      "Not compiled in GX Works3 or run on the PLC.",
+      "Ladder is a rung description. The labels and device areas must be mapped in the project."
     ]
   },
   "semantics": {
-    "description": "Đếm theo cạnh lên của CU và CD. QU báo đạt PV, QD báo đạt 0. Nếu hai cạnh đếm trùng nhau, CU được ưu tiên.",
+    "description": "Counts on the rising edges of CU and CD. QU indicates that PV has been reached, and QD indicates that 0 has been reached. If both count edges occur simultaneously, CU takes priority.",
     "execution": "continuous",
     "stateful": true,
-    "reset_behavior": "R xóa CV về 0. LD nạp PV. R ưu tiên khi R và LD cùng ON."
+    "reset_behavior": "R resets CV to 0. LD loads PV. R takes priority when R and LD are both ON."
   },
   "constraints": [
-    "Đối chiếu bảng thiết bị áp dụng cho model CPU FX5 đang dùng.",
-    "Khai báo CTUD_1 kiểu CTUD và gọi instance qua các scan. Ví dụ gán đầu ra theo mẫu Structured Text của Mitsubishi."
+    "Check the device table applicable to the FX5 CPU model in use.",
+    "Declare CTUD_1 as type CTUD and call the instance on each scan. The example assigns outputs according to the Mitsubishi Structured Text template."
   ]
 }

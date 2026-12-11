@@ -1,8 +1,8 @@
-"""Chấm đề lập trình PLC GĐ 7.2 bằng mô hình phần mềm.
+"""Grade PLC programming tasks for phase 7.2 using a software model.
 
-Mỗi tiêu chí tối đa 25 điểm: schema/ngữ nghĩa, interface, tỷ lệ ca đạt, lint.
-ST được báo riêng: parser/ngữ nghĩa, interface, ca mô phỏng nếu có interpreter;
-không gán điểm lint Ladder-IR cho ST. Mức software_checked.
+Each criterion is worth up to 25 points: schema/semantics, interface, test pass rate, lint.
+ST is reported separately: parser/semantics, interface, simulation cases if an interpreter is available;
+Ladder-IR lint points are not assigned to ST. Level: software_checked.
 """
 from __future__ import annotations
 
@@ -37,21 +37,21 @@ def tasks():
     for path in sorted(TASK_ROOT.glob("*/task.json")):
         task = read_json(path)
         if task["id"] != path.parent.name:
-            raise ValueError(f"ID không khớp thư mục: {path}")
+            raise ValueError(f"ID does not match directory: {path}")
         yield task, read_json(path.with_name("testcases.json")), path.parent
 
 
 def interface_errors(task, variables):
-    """Bắt buộc đúng tên, kiểu và role. Biến nội bộ bổ sung được phép."""
+    """Name, type, and role must match. Additional internal variables are allowed."""
     actual = {v["name"]: (v["type"], v["role"]) for v in variables}
     errors = []
     for v in task["interface"]:
         name = v["name"]
         expected = (v["type"], v["role"])
         got = actual.get(name)
-        # role None = ST khai báo trong VAR thường (quy ước exporter): chỉ kiểm tên và kiểu
+        # role None = ST declared in a plain VAR block (exporter convention): check only name and type
         if got is None or got[0] != expected[0] or (got[1] is not None and got[1] != expected[1]):
-            errors.append(f"{name}: cần {expected}, nhận {got}")
+            errors.append(f"{name}: expected {expected}, got {got}")
     return errors
 
 
@@ -65,12 +65,12 @@ def grade_ladder(task, tests, path):
               "interface_ok": False, "lint_ok": False, "passed": 0, "total": total,
               "score": 0, "ok": False, "errors": []}
     if not path.is_file():
-        result["errors"] = ["Thiếu file lời giải."]
+        result["errors"] = ["Missing solution file."]
         return result
     try:
         data = read_json(path)
         if not isinstance(data, dict):
-            raise ValueError("Ladder-IR cần object JSON.")
+            raise ValueError("Ladder-IR requires a JSON object.")
         checked = validate_code(data, testcases=tests)
         result["schema_ok"] = checked["valid"]
         result["lint_ok"] = checked["valid"] and checked["lint_summary"]["error"] == 0
@@ -82,7 +82,7 @@ def grade_ladder(task, tests, path):
         if checked["valid"]:
             result["interface_errors"] = interface_errors(task, data["variables"])
             if data["profile"] != task["profile"]:
-                result["interface_errors"].append(f"Profile cần {task['profile']}.")
+                result["interface_errors"].append(f"Required profile: {task['profile']}.")
             result["interface_ok"] = not result["interface_errors"]
     except (OSError, ValueError, TypeError, KeyError) as exc:
         result["errors"] = [f"{type(exc).__name__}: {exc}"]
@@ -93,13 +93,13 @@ def grade_ladder(task, tests, path):
 
 
 def grade_st(task, tests, path):
-    """ST độc lập: kiểm parse, kiểu/role, ca mô phỏng. Không có lint IR."""
+    """Independent ST checks: parsing, type/role, simulation cases. No IR lint."""
     if not path.is_file():
         return {"status": "missing"}
     try:
         import st_parser
     except ImportError:
-        return {"status": "unsupported", "message": "ST chưa chấm: chưa có parser."}
+        return {"status": "unsupported", "message": "ST not graded: parser unavailable."}
     result = {"status": "fail", "parser_ok": False, "interface_ok": False,
               "passed": 0, "total": len(tests["cases"]), "cases": [],
               "lint_ok": None, "score": None}
@@ -127,7 +127,7 @@ def grade_st(task, tests, path):
         from st_interp import run_case as run_st_case
     except ImportError:
         result["status"] = "partial"
-        result["message"] = "ST đã parse; ST chưa chấm test vì chưa có interpreter."
+        result["message"] = "ST parsed; tests not graded because the interpreter is unavailable."
         return result
     inputs = [v["name"] for v in task["interface"] if v["role"] == "input"]
     if result["interface_ok"]:
@@ -178,16 +178,16 @@ def evaluate(answers=None):
               f"{result['score']:6.2f} {result['status']:7s}"
               + (f" ST={st.get('status')} {st.get('score', '')}" if answers else ""))
     summary = aggregate(rows)
-    print("Tổng:", json.dumps(summary.get("all", {}), ensure_ascii=False))
+    print("Total:", json.dumps(summary.get("all", {}), ensure_ascii=False))
     return {"verification": "software_checked", "mode": "reference" if answers is None else "answers",
             "score_formula": "25 schema + 25 interface + 25 test fraction + 25 lint",
-            "st_score_formula": "Ba tiêu chí riêng: parser, interface, test; không lint IR.",
+            "st_score_formula": "Three separate criteria: parser, interface, tests; no IR lint.",
             "tasks": rows, "groups": summary}
 
 
 def remove_contact(condition, path):
-    """Bỏ nhánh contact; co series/parallel một phần tử.
-    Coil chỉ có một contact trở thành rung luôn TRUE.
+    """Remove a contact branch; collapse single-child series/parallel groups.
+    A coil with a single contact becomes a rung that is always TRUE.
     """
     if not path:
         positive = dict(condition, negated=False)
@@ -282,15 +282,16 @@ def self_test():
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--answers", type=Path)
     mode.add_argument("--mutate-check", action="store_true")
     mode.add_argument("--self-test", action="store_true")
-    parser.add_argument("--json", type=Path, help="Đường dẫn JSON báo cáo")
+    parser.add_argument("--json", type=Path, help="Report JSON path")
     args = parser.parse_args()
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
     if args.self_test:
         return 0 if self_test() else 1
     if args.mutate_check:
@@ -298,7 +299,7 @@ def main():
         write_json(args.json or REPORT_ROOT / "mutation_results.json", report)
         return 0 if report["rate"] >= .85 else 1
     if args.answers is not None and not args.answers.is_dir():
-        parser.error("--answers cần thư mục tồn tại")
+        parser.error("--answers requires an existing directory")
     report = evaluate(args.answers)
     write_json(args.json or (ROOT / "tracking/code_eval_reference.json" if args.answers is None
                             else REPORT_ROOT / "answer_results.json"), report)

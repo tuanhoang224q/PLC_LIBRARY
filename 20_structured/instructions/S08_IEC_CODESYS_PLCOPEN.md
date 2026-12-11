@@ -1,27 +1,27 @@
-# S08 · Giai đoạn 5.1, gói 2
+# S08 · Phase 5.1, package 2
 
-40 bản ghi mới. 24 hàm, chữ ký và khối IEC Common Elements, 9 cấu trúc ST và 7 khối đọc PLCopen Motion Part 1 v2.0. Cộng với S07, thư viện có 91 bản ghi đã đối chiếu nguồn. Các biến thể ADD/SUB/MUL/DIV/CONCAT được định danh theo chữ ký đầu vào, để tra cứu theo đúng kiểu.
+40 new records. These comprise 24 IEC Common Elements functions, signatures and blocks, 9 ST constructs, and 7 PLCopen Motion Part 1 v2.0 read blocks. Together with S07, the library has 91 source-verified records. ADD/SUB/MUL/DIV/CONCAT variants are identified by input signature, enabling lookup by the exact data type.
 
-| Nguồn trong kho | Phạm vi |
+| Source in repository | Scope |
 |---|---|
-| `63b123cc9026` | Trang PDF 25, 29–30, 39–41. NE, BCD, 14 dòng bảng thời gian, CTU/CTD/CTUD, TON/TOF/TP, RTC |
-| `746a3f0dfafc` | Trang PDF 3–6. Gán, gọi FB, RETURN, IF, CASE, FOR, WHILE, REPEAT, EXIT |
-| `adac5d8d5f77` | Trang PDF 73–79. Vị trí, vận tốc, mô-men, trạng thái, chuyển động, thông tin và lỗi trục |
+| `63b123cc9026` | PDF pp. 25, 29–30, 39–41. NE, BCD, 14 time-table rows, CTU/CTD/CTUD, TON/TOF/TP, RTC |
+| `746a3f0dfafc` | PDF pp. 3–6. Assignment, FB call, RETURN, IF, CASE, FOR, WHILE, REPEAT, EXIT |
+| `adac5d8d5f77` | PDF pp. 73–79. Axis position, velocity, torque, status, motion, information and errors |
 
-### Đối chiếu CODESYS
+### CODESYS cross-check
 
-| Mục | Bản trích IEC 1996 | CODESYS Standard 3.5.22.0 |
+| Item | IEC 1996 excerpt | CODESYS Standard 3.5.22.0 |
 |---|---|---|
-| CTU | R, PV/CV kiểu INT. Đếm tới giới hạn PVmax của triển khai. Q dựa trên CV ≥ PV. | RESET, PV/CV kiểu WORD. Tài liệu mô tả PV là giới hạn trên khi đếm. [CTU](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Counter/CTU.html) |
-| CTD | LD nạp PV. PV/CV kiểu INT. Q khi CV ≤ 0. | LOAD nạp PV. PV/CV kiểu WORD. Q khi CV = 0. [CTD](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Counter/CTD.html) |
-| CTUD | R ưu tiên hơn LD. PV/CV kiểu INT. QD khi CV ≤ 0. | RESET/LOAD, PV/CV kiểu WORD, QD khi CV = 0. Trang hãng không nêu ưu tiên khi hai yêu cầu đồng thời, cần kiểm tra runtime. [CTUD](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Counter/CTUD.html) |
-| TON/TOF/TP | IN/PT, Q/ET. Dùng biểu đồ IEC để tra cạnh và trễ. | Cùng tên chân chính và kiểu BOOL/TIME. [TON](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Timer/TON.html), [TOF](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Timer/TOF.html), [TP](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Timer/TP.html) |
-| RTC | Sơ đồ dùng IN, mô tả ghi EN. CDT hợp lệ trong thời gian cho phép. | Chữ ký dùng EN. Tài liệu mô tả CDT trở về mốc thời gian gốc ở cạnh xuống. [RTC](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Miscellaneous/RTC.html) |
-| Cộng/trừ thời gian | Bảng 30 liệt kê các chữ ký TIME, DATE, TOD, DT. | Đối chiếu các cặp +/− trong bảng của hãng. CODESYS mô tả giá trị TIME/LTIME âm là không xác định. [ADD](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_add.html), [SUB](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_sub.html) |
-| Tách DATE/TOD từ DT | DATE_AND_TIME_TO_DATE và DATE_AND_TIME_TO_TIME_OF_DAY. | DT_TO_DATE và DT_TO_TOD. [Chuyển kiểu ngày giờ](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_date_to.html) |
+| CTU | R, PV/CV of type INT. Counts up to the implementation's PVmax limit. Q is based on CV ≥ PV. | RESET, PV/CV of type WORD. The documentation describes PV as the upper counting limit. [CTU](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Counter/CTU.html) |
+| CTD | LD loads PV. PV/CV of type INT. Q when CV ≤ 0. | LOAD loads PV. PV/CV of type WORD. Q when CV = 0. [CTD](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Counter/CTD.html) |
+| CTUD | R has priority over LD. PV/CV of type INT. QD when CV ≤ 0. | RESET/LOAD, PV/CV of type WORD, QD when CV = 0. The vendor documentation does not state the priority when both requests occur simultaneously. Verify on the runtime. [CTUD](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Counter/CTUD.html) |
+| TON/TOF/TP | IN/PT, Q/ET. Use the IEC timing diagrams to check edges and delays. | Same primary pin names and BOOL/TIME types. [TON](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Timer/TON.html), [TOF](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Timer/TOF.html), [TP](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Timer/TP.html) |
+| RTC | The diagram uses IN, while the description says EN. CDT is valid within the permitted time. | The signature uses EN. The documentation states that CDT returns to the original time at the falling edge. [RTC](https://content.helpme-codesys.com/en/libs/Standard/3.5.22.0/Miscellaneous/RTC.html) |
+| Time addition/subtraction | Table 30 lists the TIME, DATE, TOD and DT signatures. | Cross-check the +/− pairs in the vendor table. CODESYS describes negative TIME/LTIME values as undefined. [ADD](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_add.html), [SUB](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_sub.html) |
+| Extract DATE/TOD from DT | DATE_AND_TIME_TO_DATE and DATE_AND_TIME_TO_TIME_OF_DAY. | DT_TO_DATE and DT_TO_TOD. [Date/time conversions](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_date_to.html) |
 
-Không thay IEC CTU bằng profile CTU bão hòa tại PV của Giai đoạn 4. Với các khối Motion, kiểm tra cờ Valid và chân mở rộng E của bản cài. Tên/kiểu từ tài liệu PLCopen không mặc định là giao diện CODESYS SoftMotion.
+Do not replace IEC CTU with the CTU profile that saturates at PV from Phase 4. For Motion blocks, check the Valid flag and the E extension pin in the installed version. PLCopen documentation names and types are not automatically the CODESYS SoftMotion interface.
 
-Ví dụ LD là ký hiệu đấu chân. Các câu lệnh ST có ví dụ ST theo cú pháp riêng. Đã kiểm tra schema và nguồn, chưa biên dịch trên IDE hoặc chạy PLC.
+The LD example is pin-connection notation. ST instructions have ST examples in their own syntax. The schema and sources have been checked. The examples have not been compiled in the IDE or run on a PLC.
 
-Gói tiếp theo tập trung các khối PLCopen Motion điều khiển trục và đối chiếu SoftMotion có ghi phiên bản. Ba tài liệu nguồn vẫn INDEXED vì chỉ trích theo phạm vi ghi trên.
+The next package focuses on PLCopen Motion blocks for axis control and a version-specific SoftMotion cross-check. The three source documents remain INDEXED because only the scopes listed above have been extracted.

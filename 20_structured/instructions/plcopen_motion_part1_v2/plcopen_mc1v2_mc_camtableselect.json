@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_CamTableSelect",
-  "name": "Chọn bảng cam và cung cấp tham chiếu bảng cho CamIn",
+  "name": "Select a cam table and provide the table reference to CamIn",
   "category": "motion_sync",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 90,
       "page_end": 90,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -42,7 +42,7 @@
       ],
       "description": "Reference to the master axis",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -53,7 +53,7 @@
       ],
       "description": "Reference to the slave axis",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -82,7 +82,7 @@
       ],
       "description": "1 = periodic, 0 = non periodic (single-shot)",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -93,7 +93,7 @@
       ],
       "description": "1 = absolute; 0 = relative coordinates",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -104,7 +104,7 @@
       ],
       "description": "1 = absolute; 0 = relative coordinates",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -115,7 +115,7 @@
       ],
       "description": "Defines the chronological sequence of the FB. _mcImmediately_ - the functionality is immediately valid and may influence the on-going motion but not the state (note: is the default behaviour) _mcQueued_ - Same functionality as buffer mode ‘Buffered’.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -135,7 +135,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -155,7 +155,7 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -166,29 +166,29 @@
       ],
       "description": "Identifier of CAM Table to be used in the MC_CamIn FB",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Chọn bảng cam và cung cấp tham chiếu bảng cho CamIn.",
+    "description": "Select a cam table and provide the table reference to CamIn.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Nhả Execute để chuẩn bị cạnh kế tiếp theo quy tắc của khối. Đối với lệnh chuyển động, nhả Execute không mặc định hủy lệnh."
+    "reset_behavior": "Release Execute to prepare for the next edge according to the block rules. For motion commands, releasing Execute does not cancel the command by default."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_CamTableSelect; END_VAR\nfb(\n    Master := arg_master,\n    Slave := arg_slave,\n    CamTable := arg_camtable,\n    Execute := arg_execute,\n    Periodic := arg_periodic,\n    MasterAbsolute := arg_masterabsolute,\n    SlaveAbsolute := arg_slaveabsolute,\n    ExecutionMode := arg_executionmode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;\nIF fb.Done AND NOT fb.Error THEN\n    result_value := fb.CamTableID;\nEND_IF;"
+      "code": "(* Pin connection template according to the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_CamTableSelect; END_VAR\nfb(\n    Master := arg_master,\n    Slave := arg_slave,\n    CamTable := arg_camtable,\n    Execute := arg_execute,\n    Periodic := arg_periodic,\n    MasterAbsolute := arg_masterabsolute,\n    SlaveAbsolute := arg_slaveabsolute,\n    ExecutionMode := arg_executionmode\n);\nfb_done := fb.Done;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;\nIF fb.Done AND NOT fb.Error THEN\n    result_value := fb.CamTableID;\nEND_IF;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_CamTableSelect instance fb. Chân vào: Master := arg_master, Slave := arg_slave, CamTable := arg_camtable, Execute := arg_execute, Periodic := arg_periodic, MasterAbsolute := arg_masterabsolute, SlaveAbsolute := arg_slaveabsolute, ExecutionMode := arg_executionmode. Đọc chân Done, Busy, Error, ErrorID, CamTableID."
+      "code": "Box MC_CamTableSelect instance fb. Inputs: Master := arg_master, Slave := arg_slave, CamTable := arg_camtable, Execute := arg_execute, Periodic := arg_periodic, MasterAbsolute := arg_masterabsolute, SlaveAbsolute := arg_slaveabsolute, ExecutionMode := arg_executionmode. Read pins Done, Busy, Error, ErrorID, CamTableID."
     }
   ]
 }

@@ -8,21 +8,21 @@
       "doc_id": "2858fe1bb0a9",
       "page_start": 201,
       "page_end": 205,
-      "note": "SIMATIC S7-1200 System Manual V4.6, trang vật lý PDF."
+      "note": "SIMATIC S7-1200 System Manual V4.6, physical PDF page."
     }
   ],
   "mnemonic": "TP",
-  "name": "Timer phát xung dạng cuộn",
+  "name": "Pulse timer coil",
   "category": "timer",
   "languages": [
     "LD"
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng tham số, mô tả và cú pháp trong các trang nguồn.",
+    "method": "Checked against the parameter tables, descriptions and syntax on the source pages.",
     "limitations": [
-      "Chưa biên dịch trong TIA Portal.",
-      "Chưa chạy trên PLC."
+      "Not compiled in TIA Portal.",
+      "Not run on a PLC."
     ]
   },
   "operands": [
@@ -32,7 +32,7 @@
       "data_types": [
         "Bool"
       ],
-      "description": "Power flow vào cuộn timer.",
+      "description": "Power flow into the timer coil.",
       "constraints": []
     },
     {
@@ -41,25 +41,25 @@
       "data_types": [
         "Time"
       ],
-      "description": "Tag thời gian đặt.",
+      "description": "Preset time tag.",
       "constraints": []
     }
   ],
   "semantics": {
-    "description": "Cạnh lên ở đầu vào khởi động xung Q có độ dài PT. Thay đổi power flow hoặc PT trong lúc đếm không ảnh hưởng xung đang chạy.",
+    "description": "A rising edge at the input starts a Q pulse of duration PT. Changes in power flow or PT during timing do not affect the active pulse.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Khi hết PT, Q trở về 0."
+    "reset_behavior": "When PT expires, Q returns to 0."
   },
   "constraints": [
-    "Mỗi timer dùng một cấu trúc IEC_Timer trong DB. Ví dụ SCL gọi qua instance DB.",
-    "PT và ET được lưu theo mili giây dưới dạng DInt. PT âm được xử lý thành 0.",
-    "Cuộn timer phải ở cuối mạng LAD. Q và thời gian đã đếm được đọc qua cấu trúc timer trong DB."
+    "Each timer uses an IEC_Timer structure in a DB. The SCL example calls it through an instance DB.",
+    "PT and ET are stored in milliseconds as DInt values. A negative PT is treated as 0.",
+    "The timer coil must be at the end of the LAD network. Q and elapsed time are read through the timer structure in the DB."
   ],
   "examples": [
     {
       "language": "LD",
-      "code": "Tiếp điểm Lenh cấp power flow vào cuộn TP cuối mạng, dùng IEC_Timer trong DB và PRESET_Tag là Tag_Time. Mạng sau đọc Q trong DB."
+      "code": "The Lenh contact supplies power flow to the TP coil at the end of the network, using IEC_Timer in the DB and PRESET_Tag as Tag_Time. The next network reads Q in the DB."
     }
   ]
 }

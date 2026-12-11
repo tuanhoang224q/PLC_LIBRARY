@@ -1,58 +1,58 @@
 # Omron CP1H / CP1L – I/O memory (S30)
 
-Nguồn chính W451, doc_id `54e35e85ab3a`. Số trang dưới đây là trang PDF vật lý (1-based). Các dải là phạm vi operand trong manual; bố trí I/O thực tế và quyền ghi từng bit phụ thuộc CPU, cấu hình và lệnh.
+Main source: W451, doc_id `54e35e85ab3a`. The page numbers below are physical PDF pages (1-based). The ranges are operand ranges in the manual; actual I/O layout and per-bit write permissions depend on the CPU, configuration, and instruction.
 
-| Vùng | Dải địa chỉ | Truy cập / lưu giữ | Trang W451 |
+| Area | Address range | Access / retention | W451 page |
 |---|---|---|---|
-| CIO | 0–6143, bit .00–.15 | Đọc/ghi theo chức năng; IOM Hold có thể giữ trạng thái I/O | 40–41, 120–122, 146, 151, 980 |
-| W | W0–W511, .00–.15 | Đọc/ghi; chưa xác nhận retention khi mất điện | 41, 120–122, 146, 980 |
-| H | H0–H511, .00–.15 | Đọc/ghi, giữ bằng pin | 25, 40, 120–122, 151 |
-| A | A0–A447, .00–.15 | Chỉ đọc theo bảng operand | 120, 122, 146, 148, 304 |
-| A | A448–A959, .00–.15 | Cho phép làm operand đích; kiểm tra chức năng từng bit | 120, 122, 146, 148, 205–206 |
-| T | T0000–T4095 | PV word và cờ hoàn thành; giữ khi IOM Hold và PLC Setup phù hợp | 41, 94, 122, 205–206, 304–305 |
-| C | C0000–C4095 | PV word và cờ hoàn thành; giữ bằng pin | 25, 41, 122, 229, 304–305 |
-| D (CP1H X/XA/Y, CP1L M 30/40 I/O) | D0–D32767 | Word; giữ bằng pin | 25, 41, 121–123 |
-| D (CP1L L 14/20 I/O) | D0–D9999; D32000–D32767 | Word; giữ bằng pin | 25, 121–123 |
-| TR | TR0–TR15 | Bit tạm cho LD/OUT trong mnemonic | 122, 140, 146 |
-| IR | IR0–IR15 | Thanh ghi địa chỉ; operand 32 bit | 42–43, 93–94, 277–278, 283–284, 304–306 |
+| CIO | 0–6143, bit .00–.15 | Read/write by function; I/O state may be retained by IOM Hold | 40–41, 120–122, 146, 151, 980 |
+| W | W0–W511, .00–.15 | Read/write; retention on power loss not confirmed | 41, 120–122, 146, 980 |
+| H | H0–H511, .00–.15 | Read/write, battery-backed | 25, 40, 120–122, 151 |
+| A | A0–A447, .00–.15 | Read-only according to the operand table | 120, 122, 146, 148, 304 |
+| A | A448–A959, .00–.15 | Allowed as destination operands; check the function of each bit | 120, 122, 146, 148, 205–206 |
+| T | T0000–T4095 | PV word and completion flag; retained when IOM Hold and PLC Setup are configured accordingly | 41, 94, 122, 205–206, 304–305 |
+| C | C0000–C4095 | PV word and completion flag; battery-backed | 25, 41, 122, 229, 304–305 |
+| D (CP1H X/XA/Y, CP1L M 30/40 I/O) | D0–D32767 | Word; battery-backed | 25, 41, 121–123 |
+| D (CP1L L 14/20 I/O) | D0–D9999; D32000–D32767 | Word; battery-backed | 25, 121–123 |
+| TR | TR0–TR15 | Temporary bits for LD/OUT in mnemonics | 122, 140, 146 |
+| IR | IR0–IR15 | Address registers; 32-bit operand | 42–43, 93–94, 277–278, 283–284, 304–306 |
 | DR | DR0–DR15 | Thanh ghi offset; operand 16 bit | 42–43, 93–94, 275, 300–302 |
-| TK | TK00–TK31 | Đọc cờ task READY; INI/WAIT OFF | 95, 122 |
+| TK | TK00–TK31 | Read task READY flag; INI/WAIT OFF | 95, 122 |
 
-## Cú pháp và giới hạn
+## Syntax and limits
 
-- CIO có thể bỏ tiền tố (`0.00`, `10`), word.bit dùng bit 00–15; W/H/A cùng quy tắc. D là word, không dùng D.bit làm operand trực tiếp của LD/OUT (W451 trang 40–43, 122–123, 146). Một số lệnh kiểm tra bit có operand số bit riêng.
-- T/C dùng chung số hiệu cho PV và Completion Flag. MOVR(560) lấy địa chỉ cờ, MOVRW(561) lấy địa chỉ PV (trang 41, 304–305).
-- `@D` dùng nội dung binary 0–32767, `*D` dùng BCD 0–9999. IR có thể dùng offset hằng −2048..2047 hoặc offset signed-binary trong DR. CP1L không auto increment/decrement nếu P_ER/P_AER trong lệnh (trang 41–43). Parser hiện chỉ tra địa chỉ trực tiếp.
-- IR/DR có thể độc lập từng task hoặc dùng chung theo cấu hình CX-Programmer. Trong interrupt task phải khởi tạo trước khi dùng; giá trị trước interrupt được phục hồi (trang 93–94). Độ rộng IR/DR trong JSON dựa trên operand MOVL/ZCPL và DIST/ZCP (trang 275–284, 300–302).
-- Condition Flags là global symbols: P_ER, P_AER, P_CY, P_GT, P_EQ, P_LT, P_N, P_OF, P_UF, P_GE, P_NE, P_LE, P_On, P_Off (trang 121). Manual trang 122 dùng A1/A0 trong bảng operand, trang 125 dùng ON/OFF; giữ nguyên khác biệt ký hiệu. Các cờ bị xóa trước mỗi task; CCS(282)/CCL(283) dùng để chuyển trạng thái giữa các phần chương trình (trang 94).
-- Không có khác biệt phạm vi vùng chung giữa CP1H X/XA/Y được xác nhận trong các bảng đã dùng. Dải CIO 0–999 và 2000–2959 được gọi là I/O Bit Area và Special I/O Unit Bit Area trong lệnh cụ thể (trang 802–804); chưa đủ để lập bảng chân I/O từng CPU.
+- CIO can omit the prefix (`0.00`, `10`); word.bit uses bit 00–15. W/H/A follow the same rule. D is a word. Do not use D.bit as a direct LD/OUT operand (W451 pp. 40–43, 122–123, 146). Some bit-test instructions have a separate bit-number operand.
+- T/C share the same number for PV and Completion Flag. MOVR(560) obtains the flag address, and MOVRW(561) obtains the PV address (pp. 41, 304–305).
+- `@D` uses binary contents 0–32767, while `*D` uses BCD 0–9999. IR can use a constant offset −2048..2047 or a signed-binary offset in DR. CP1L does not auto-increment/decrement when P_ER/P_AER is used in the instruction (pp. 41–43). The parser currently supports direct-address lookup only.
+- IR/DR can be independent per task or shared, depending on CX-Programmer configuration. In an interrupt task, initialize them before use; the value from before the interrupt is restored (pp. 93–94). IR/DR width in JSON is based on the MOVL/ZCPL and DIST/ZCP operands (pp. 275–284, 300–302).
+- Condition Flags are global symbols: P_ER, P_AER, P_CY, P_GT, P_EQ, P_LT, P_N, P_OF, P_UF, P_GE, P_NE, P_LE, P_On, P_Off (p. 121). The manual uses A1/A0 in the operand table on p. 122 and ON/OFF on p. 125. Preserve this notation difference. The flags are cleared before each task; CCS(282)/CCL(283) are used to switch state between program sections (p. 94).
+- No differences in the common-area ranges for CP1H X/XA/Y are confirmed in the tables used. CIO ranges 0–999 and 2000–2959 are called I/O Bit Area and Special I/O Unit Bit Area in specific instructions (pp. 802–804); this is insufficient to map the I/O terminals for each CPU.
 
 ## Retention và flash
 
-W451 trang 25 xác nhận chương trình và tham số được ghi tự động vào flash khi ghi xuống CPU. DM, HR, counter PV và Completion Flag không được ghi flash bởi thao tác này; pin giữ dữ liệu, A402.04 cảnh báo pin. Trang 151 mô tả giữ bit CIO khi IOM Hold và PLC Setup hold phù hợp. Trang 980 nêu khi lỗi hệ thống nghiêm trọng, IOM Hold OFF sẽ xóa CIO/W/T/IR/DR; output vật lý OFF dù IOM Hold ON.
+W451 p. 25 confirms that the program and parameters are written automatically to flash when downloaded to the CPU. DM, HR, counter PV, and Completion Flag are not written to flash by this operation; the battery retains the data, and A402.04 indicates a battery warning. p. 151 describes CIO bit retention when IOM Hold and the PLC Setup hold setting are configured accordingly. p. 980 states that during a severe system error, IOM Hold OFF clears CIO/W/T/IR/DR; physical outputs are OFF even when IOM Hold is ON.
 
-Timer T0000–0015 tiếp tục cập nhật PV khi task standby, T0016–4095 giữ PV khi standby (trang 94). A500.12 và bảo vệ bit trong PLC Setup cho phép giữ timer qua mất điện (trang 205–206). Bảng trang 205 ghi PV 0000 sau mất điện, đoạn mô tả trang 206 ghi PV=SV; cần đối chiếu PDF, giữ nguyên hai thông tin. Counter có thể reset bằng First Cycle Flag A200.11 nếu cần (trang 229).
+Timers T0000–0015 continue updating PV while the task is on standby, while T0016–4095 hold PV during standby (p. 94). A500.12 and the protection bit in PLC Setup allow timers to be retained through power loss (pp. 205–206). The table on p. 205 lists PV 0000 after power loss, while the description on p. 206 states PV=SV. Check the PDF and retain both statements. A counter can be reset using First Cycle Flag A200.11 if needed (p. 229).
 
-CP1L L có dải DM trực tiếp cao bắt đầu D32000, trong khi bảng operand gián tiếp cùng trang 122 ghi @D30000 và *D30000. Không dùng dải gián tiếp để mở rộng dải trực tiếp.
+CP1L L has a high direct DM range starting at D32000, while the indirect operand table on the same p. 122 lists @D30000 and *D30000. Do not use indirect ranges to extend the direct range.
 
-## Đối chiếu chức năng với các memory map hiện có
+## Functional comparison with existing memory maps
 
-Các vùng dưới đây tương đương về vai trò ở mức khái quát; không có quy tắc chuyển đổi địa chỉ 1:1. Tra JSON tương ứng và manual trước khi chuyển chương trình.
+The areas below are equivalent in role at a high level; there is no 1:1 address-conversion rule. Check the corresponding JSON and manual before migrating a program.
 
 | Vai trò | Omron CP1H/CP1L (W451) | Mitsubishi FX3U | Siemens S7-1200 | Veichi VC |
 |---|---|---|---|---|
-| I/O | CIO word.bit | X/Y hệ 8, X0–X367/Y0–Y367 | I/Q byte.bit, byte 0–1023 | VC1S X0–47/Y0–27; VC1 X/Y0–177 (hệ 8) |
-| Bit nội | W/H, CIO tùy phân bổ | M; retention theo vùng | M byte.bit, retention cấu hình | M0–2047, retention cấu hình |
-| Holding | H0–511 | M1024–7679, D512–7999 giữ; một số vùng M/D cấu hình | M/DB theo cấu hình retention | M/D theo cấu hình retention |
-| Dữ liệu | D theo model | D0–7999 theo vùng | DB, MW/MD theo cấu hình và CPU | D0–7999 |
-| Timer/counter | T/C0–4095, PV và flag | T/C element, 16/32 bit tùy counter | IEC timer/counter, dữ liệu instance | T0–255; C theo vùng 16/32 bit và CPU |
-| Hệ thống | A, P_ flags | M/D đặc biệt | System/clock memory theo cấu hình | SM/SD |
-| Index/offset | IR/DR | V/Z | Indirect addressing theo ngôn ngữ và block | Z0–15 |
+| I/O | CIO word.bit | X/Y, octal, X0–X367/Y0–Y367 | I/Q byte.bit, bytes 0–1023 | VC1S X0–47/Y0–27; VC1 X/Y0–177 (octal) |
+| Internal bit | W/H, CIO by allocation | M; retention by area | M byte.bit, configurable retention | M0–2047, configurable retention |
+| Holding | H0–511 | M1024–7679, D512–7999 retained; some M/D areas configurable | M/DB by retention configuration | M/D by retention configuration |
+| Data | D by model | D0–7999 by area | DB, MW/MD by configuration and CPU | D0–7999 |
+| Timer/counter | T/C0–4095, PV and flag | T/C elements, 16/32 bit depending on counter | IEC timers/counters, instance data | T0–255; C by area, 16/32 bit and CPU |
+| System | A, P_ flags | Special M/D | System/clock memory by configuration | SM/SD |
+| Index/offset | IR/DR | V/Z | Indirect addressing by language and block | Z0–15 |
 
-Nguồn đối chiếu từ các JSON hiện có: FX3U doc_id `42ccf0ec3a21` trang 44–46, 90–105, 133–134, 151; S7-1200 doc_id `2858fe1bb0a9` trang 25–28, 81–95 (M byte 0–4095 CPU1211/1212, 0–8191 ở các CPU khác được lập map; DB không có dải số hiệu trực tiếp trong map); Veichi VC doc_id `8d9225e42bea` trang 28–31, 47–58. Omron xem bảng nguồn phía trên.
+Comparison sources from existing JSON files: FX3U doc_id `42ccf0ec3a21` pp. 44–46, 90–105, 133–134, 151; S7-1200 doc_id `2858fe1bb0a9` pp. 25–28, 81–95 (M bytes 0–4095 on CPU1211/1212, 0–8191 on other CPUs are mapped; DB has no direct numeric address range in the map); Veichi VC doc_id `8d9225e42bea` pp. 28–31, 47–58. For Omron, see the source table above.
 
-## Biểu diễn schema và phạm vi chưa lập
+## Schema representation and unmapped scope
 
-Schema 1.0 chỉ có `suffix` và `byte_bit`. JSON dùng `suffix` với start/end là chỉ số word thập phân (16 bit), không phải byte offset. T/C/TR/TK/IR/DR dùng `element`. Với T/C, unit_bits=16 biểu diễn PV; cờ hoàn thành 1 bit dùng cùng số hiệu. Condition Flags không có khoảng số nên lưu danh sách ký hiệu ở đây. Quyền access biểu diễn phạm vi operand, không xác nhận quyền ghi mọi bit phần cứng. Retention chưa xác nhận đánh dấu unknown. `map_address` phân biệt CP1H, CP1L L và CP1L M; CP1L chung trả các dải theo model.
+Schema 1.0 has only `suffix` and `byte_bit`. JSON uses `suffix` with start/end as decimal word indexes (16 bit), not byte offsets. T/C/TR/TK/IR/DR use `element`. For T/C, unit_bits=16 represents PV; the 1-bit completion flag uses the same number. Condition Flags have no numeric range, so the symbol list is stored here. Access permissions represent operand scope and do not confirm write permission for every hardware bit. Unconfirmed retention is marked unknown. `map_address` distinguishes CP1H, CP1L L, and CP1L M; generic CP1L returns ranges by model.
 
-CP1E W483 doc_id `a06e9257be1d` trang 38–39 liệt kê loại operand nhưng chưa xác nhận đủ dải số vùng nhớ, nên chưa tạo map CP1E. Trang 21 mô tả backup DM vào flash của CP1E; không áp dụng quy tắc đó cho CP1H/CP1L.
+CP1E W483 doc_id `a06e9257be1d` pp. 38–39 lists operand types but does not sufficiently confirm the numeric ranges of memory areas, so no CP1E map was created. p. 21 describes backing up DM to flash on CP1E; do not apply this rule to CP1H/CP1L.

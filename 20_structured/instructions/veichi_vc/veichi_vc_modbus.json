@@ -4,7 +4,7 @@
   "vendor": "veichi",
   "family": "VC series (VC1S/VC1/VC2/VC3/VC5)",
   "mnemonic": "MODBUS",
-  "name": "Truyền thông trạm master Modbus",
+  "name": "Modbus master station communication",
   "category": "communication",
   "languages": [
     "LD",
@@ -15,14 +15,14 @@
       "doc_id": "8d9225e42bea",
       "page_start": 197,
       "page_end": 198,
-      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, mục 6.12.1, trang PDF vật lý."
+      "note": "VEICHI VC Series Micro-PLC (Basic) Programming Manual, section 6.12.1, physical PDF page."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng lệnh, Function description, Note và Application instance trong văn bản nguồn.",
+    "method": "Checked against the instruction table, Function description, Note and Application instance in the source text.",
     "limitations": [
-      "Chưa biên dịch trong phần mềm Veichi hoặc chạy trên PLC."
+      "Not compiled in Veichi software or run on the PLC."
     ]
   },
   "operands": [
@@ -32,11 +32,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Kênh truyền thông.",
+      "description": "Communication channel.",
       "constraints": [
-        "Applicable soft element đọc được: Constant (tr.197).",
-        "Indexing: ô trống, không có dấu √ (tr.197).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.197"
+        "Applicable soft element identifiable: Constant (p.197).",
+        "Indexing: blank cell, no √ mark (p.197).",
+        "soft element list may be incomplete due to merged table cells, p.197"
       ]
     },
     {
@@ -45,11 +45,11 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu dữ liệu gửi.",
+      "description": "Send data start address.",
       "constraints": [
-        "Applicable soft element đọc được: D, V, R (tr.197).",
-        "Indexing: ô trống, không có dấu √ (tr.197).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.197"
+        "Applicable soft element identifiable: D, V, R (p.197).",
+        "Indexing: blank cell, no √ mark (p.197).",
+        "soft element list may be incomplete due to merged table cells, p.197"
       ]
     },
     {
@@ -58,19 +58,19 @@
       "data_types": [
         "INT"
       ],
-      "description": "Địa chỉ đầu vùng nhận.",
+      "description": "Receive area start address.",
       "constraints": [
-        "Applicable soft element đọc được: D, R (tr.197).",
-        "Indexing: có dấu √ (tr.197).",
-        "danh sách soft element có thể chưa đủ do bảng gộp ô, tr.197"
+        "Applicable soft element identifiable: D, R (p.197).",
+        "Indexing: √ mark (p.197).",
+        "soft element list may be incomplete due to merged table cells, p.197"
       ]
     }
   ],
   "semantics": {
-    "description": "Master gửi dữ liệu từ S2, nhận vào S3 khi có cạnh lên; slave không cần lệnh gửi/nhận. Dữ liệu lưu dạng RTU dù chọn ASCII, không chứa ký tự đầu/cuối và checksum; hệ thống tự thêm khi gửi, tự chuyển ASCII sang hex khi nhận, tự xác định chiều dài. Chỉ LSB của word được dùng (tr.197–198). Sau nhận kiểm CRC, địa chỉ và function code; SM136 báo lỗi, SD139 ghi chi tiết. SM114/SM124 chỉ trạng thái idle (tr.198). Mã lỗi hex 01 function code, 02 địa chỉ register, 03 số dữ liệu, 10 timeout, 11 frame nhận, 12 operand/mode/master-slave, 13 trùng địa chỉ trạm (tr.198). Step length: 8. Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.197). Influenced flag bit để trống (tr.197); không xác định tác động SM80/SM81/SM82.",
+    "description": "The master sends data from S2 and receives into S3 on a rising edge; the slave requires no send/receive instruction. Data is stored in RTU format even when ASCII is selected, without start/end characters or checksum; the system adds them automatically when sending, converts ASCII to hex automatically when receiving, and determines the length automatically. Only the LSB of the word is used (pp.197–198). After reception, check CRC, address and function code; SM136 indicates an error, SD139 records details. SM114/SM124 indicate the idle state (p.198). Hex error codes: 01 function code, 02 register address, 03 data count, 10 timeout, 11 received frame, 12 operand/mode/master-slave, 13 duplicate station address (p.198). Step length: 8. Applicable model: VC1S VC1 VC2 VC3 VC5 (p.197). Influenced flag bit is blank (p.197); effects on SM80/SM81/SM82 are unspecified.",
     "execution": "rising_edge",
     "stateful": true,
-    "reset_behavior": "Manual không nêu thao tác reset riêng (tr.197–198)."
+    "reset_behavior": "The manual does not specify a separate reset operation (pp.197–198)."
   },
   "constraints": [
     "Applicable model: VC1S VC1 VC2 VC3 VC5 (tr.197)."
@@ -82,7 +82,7 @@
     },
     {
       "language": "LD",
-      "code": "SM1 khởi tạo D0–D4, AND SM124 cho phép MODBUS kênh 1, vùng gửi D0, vùng nhận D100. (tr.197–198)."
+      "code": "SM1 initializes D0–D4, AND SM124 enables MODBUS channel 1, send area D0, receive area D100. (pp.197–198)."
     }
   ]
 }

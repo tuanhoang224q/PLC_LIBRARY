@@ -10,16 +10,89 @@ import argparse
 import collections
 import os
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from plclib import (  # noqa: E402
     ARCHIVES, DOC_EXTS, INBOX, RAW, STATUS_FLOW, STATUS_TERMINAL, console_utf8,
-    load_packages, load_registry, lp, rel,
+    load_packages, load_registry, lp, rel, sha256_file,
 )
-from ingest import PKG_DOC_EXTS, in_package, walk_files  # noqa: E402
+from ingest import PKG_DOC_EXTS, in_package, pdf_pages, walk_files  # noqa: E402
 
 ORDER = STATUS_FLOW + STATUS_TERMINAL
+
+
+def has_verified_split_parts(row: dict) -> bool:
+    """Recognize a missing PDF represented by verified parts documented in a README."""
+    if not row["path"].lower().endswith(".pdf") or not row["pages"].isdigit():
+        return False
+
+    original = RAW.parent / pathlib.Path(row["path"])
+    expected_pages = int(row["pages"])
+    expected_sha = row["sha256"].lower()
+
+    for split_dir in original.parent.glob("_split_*"):
+        readme = split_dir / "README.md"
+        if not split_dir.is_dir() or not readme.is_file():
+            continue
+        try:
+            readme_text = readme.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        if row["doc_id"] not in readme_text or expected_sha not in readme_text.lower():
+            continue
+
+        documented_parts = []
+        for line in readme_text.splitlines():
+            if not line.lstrip().startswith("|"):
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) != 5:
+                continue
+            filename = cells[0].strip("`")
+            part_match = re.fullmatch(
+                rf"{re.escape(original.stem)}\.part([12])of2\.pdf", filename, re.IGNORECASE
+            )
+            page_range = re.fullmatch(r"(\d+)\s*[–-]\s*(\d+)", cells[1])
+            if not part_match or not page_range or not cells[2].isdigit():
+                continue
+            part_sha = cells[4].strip("`").lower()
+            if not re.fullmatch(r"[0-9a-f]{64}", part_sha):
+                continue
+            documented_parts.append((
+                int(part_match.group(1)), filename, int(page_range.group(1)),
+                int(page_range.group(2)), int(cells[2]), part_sha,
+            ))
+
+        documented_parts.sort()
+        if len(documented_parts) != 2 or [part[0] for part in documented_parts] != [1, 2]:
+            continue
+
+        expected_start = 1
+        verified = True
+        for _, filename, page_start, page_end, page_count, part_sha in documented_parts:
+            part = split_dir / filename
+            if page_start != expected_start or page_end - page_start + 1 != page_count or not part.is_file():
+                verified = False
+                break
+            try:
+                if sha256_file(part) != part_sha:
+                    verified = False
+                    break
+                actual_pages, error = pdf_pages(part)
+            except OSError:
+                verified = False
+                break
+            if error or not actual_pages.isdigit() or int(actual_pages) != page_count:
+                verified = False
+                break
+            expected_start = page_end + 1
+
+        if verified and expected_start - 1 == expected_pages:
+            return True
+
+    return False
 
 
 def main() -> int:
@@ -88,7 +161,11 @@ def main() -> int:
             orphan_zips.append(key)
         elif ext in (PKG_DOC_EXTS if in_package(p) else DOC_EXTS) and key not in known:
             orphans.append(key)
-    missing = [r["path"] for r in reg if not os.path.exists(lp(pathlib.Path(RAW.parent, r["path"])))]
+    missing = [
+        r["path"] for r in reg
+        if not os.path.exists(lp(pathlib.Path(RAW.parent, r["path"])))
+        and not has_verified_split_parts(r)
+    ]
     inbox = [p for p in walk_files(INBOX) if "_duplicates" not in p.parts]
     ok = True
     for label, items in [("Tai lieu chua dang ky", orphans), ("ZIP chua dang ky", orphan_zips),

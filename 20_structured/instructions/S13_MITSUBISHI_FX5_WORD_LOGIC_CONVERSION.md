@@ -1,18 +1,18 @@
-# Mitsubishi FX5 | Biến thể số học, logic word và chuyển đổi dữ liệu
+# Mitsubishi FX5 | Arithmetic variants, word logic and data conversion
 
-Giai đoạn 5.2 gói 4 bổ sung 60 bản ghi có ví dụ Ladder và ST từ manual JY997D55801-AC, mã tài liệu `31932c6bc71b`. Mỗi bản ghi ghi rõ toán hạng, cách thực thi và trang nguồn.
+Phase 5.2 package 4 adds 60 records with Ladder and ST examples from manual JY997D55801-AC, document ID `31932c6bc71b`. Each record specifies operands, execution behavior and source pages.
 
-| Nhóm | Mục mới | Trang PDF từ 1 | Phạm vi |
+| Group | New items | PDF pages from 1 | Scope |
 | --- | ---: | --- | --- |
-| Số học | 28 | 218–253 theo từng lệnh, 281–285 | 4 biến thể cạnh lên của cộng/trừ có dấu, 16 biến thể cộng/trừ/nhân/chia không dấu, 8 biến thể tăng/giảm không dấu |
-| Logic theo word | 16 | 287, 289, 294, 296, 301, 303, 308, 310 | AND, OR, XOR và XNOR 16/32 bit, dạng ba toán hạng |
-| Chuyển đổi BCD | 8 | 324–331 | `BCD(P)`, `DBCD(P)`, `BIN(P)`, `DBIN(P)` |
-| Đảo bit và đổi byte | 8 | 407–409, 423–424 | `CML(P)`, `DCML(P)`, `SWAP(P)`, `DSWAP(P)` |
+| Arithmetic | 28 | 218–253 by instruction, 281–285 | 4 rising-edge variants of signed addition/subtraction, 16 unsigned addition/subtraction/multiplication/division variants, 8 unsigned increment/decrement variants |
+| Word logic | 16 | 287, 289, 294, 296, 301, 303, 308, 310 | 16/32-bit AND, OR, XOR and XNOR, three-operand form |
+| BCD conversion | 8 | 324–331 | `BCD(P)`, `DBCD(P)`, `BIN(P)`, `DBIN(P)` |
+| Bit inversion and byte swapping | 8 | 407–409, 423–424 | `CML(P)`, `DCML(P)`, `SWAP(P)`, `DSWAP(P)` |
 
-- Hậu tố `P` chạy ở cạnh lên. Khi kết hợp không dấu, chữ `P` đứng trước `_U`, ví dụ `DIVP_U`.
-- `DIV_U K7 K2 D30` ghi thương 3 ở D30 và số dư 1 ở D31. `DDIV_U` dùng cặp D30–D31 cho thương và D32–D33 cho số dư. Hai dạng cần số chia khác 0.
-- `WAND D10 D14 D30` thực hiện AND từng bit của hai word nguồn và ghi kết quả vào D30. Trong ST, gọi `WAND(X0, D10, D14, D30)` và nhận kết quả ENO.
-- `BCD` mã hóa số 1234 thành mẫu bit H1234. `BIN` giải mã H1234 về số 1234. Kiểm tra từng nhóm 4 bit nằm trong 0–9 trước khi giải mã.
-- `DSWAPP D30` đổi hai byte trong từng word D30 và D31 một lần ở cạnh lên. Ví dụ D30 từ H1234 thành H3412 và D31 từ H5678 thành H7856.
+- The suffix `P` executes on the rising edge. When combined with unsigned operation, `P` precedes `_U`, for example `DIVP_U`.
+- `DIV_U K7 K2 D30` writes quotient 3 to D30 and remainder 1 to D31. `DDIV_U` uses the D30–D31 pair for the quotient and D32–D33 for the remainder. Both forms require a divisor other than 0.
+- `WAND D10 D14 D30` performs bitwise AND on the two source words and writes the result to D30. In ST, call `WAND(X0, D10, D14, D30)` and receive the ENO result.
+- `BCD` encodes the number 1234 as bit pattern H1234. `BIN` decodes H1234 to the number 1234. Verify each 4-bit group is within 0–9 before decoding.
+- `DSWAPP D30` swaps the two bytes within each word D30 and D31 once on the rising edge. For example, D30 changes from H1234 to H3412 and D31 from H5678 to H7856.
 
-227 mục FX5 đạt kiểm tra schema và nguồn. Kết quả đối chiếu 6 mẫu PDF của gói này nằm trong `tracking/s13_review_sample.json`. Ví dụ chưa được biên dịch trong GX Works3 hoặc chạy trên PLC.
+227 FX5 items passed schema and source checks. Results of the 6 PDF sample comparisons for this package are in `tracking/s13_review_sample.json`. The examples have not been compiled in GX Works3 or run on a PLC.

@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_ReadBoolParameter",
-  "name": "Đọc tham số BOOL theo số hoặc tên tượng trưng được hỗ trợ",
+  "name": "Read a BOOL parameter by supported number or symbolic name",
   "category": "motion_read",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 66,
       "page_end": 66,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -78,7 +78,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -98,7 +98,7 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -112,25 +112,25 @@
     }
   ],
   "semantics": {
-    "description": "Đọc tham số BOOL theo số hoặc tên tượng trưng được hỗ trợ. Dùng Value khi Valid.",
+    "description": "Read a BOOL parameter by supported number or symbolic name. Use Value when Valid.",
     "execution": "continuous",
     "stateful": true,
-    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+    "reset_behavior": "When Enable is released, check the block status and validity flag before using the result."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra.",
-    "Xác minh mã và kiểu tham số trong tài liệu drive."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs.",
+    "Verify the parameter code and type in the drive documentation."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_ReadBoolParameter; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    ParameterNumber := arg_parameternumber\n);\nfb_valid := fb.Valid;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;\nIF fb.Valid AND NOT fb.Error THEN\n    result_value := fb.Value;\nEND_IF;"
+      "code": "(* Pin connection template for the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_ReadBoolParameter; END_VAR\nfb(\n    Axis := arg_axis,\n    Enable := arg_enable,\n    ParameterNumber := arg_parameternumber\n);\nfb_valid := fb.Valid;\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_errorid := fb.ErrorID;\nIF fb.Valid AND NOT fb.Error THEN\n    result_value := fb.Value;\nEND_IF;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_ReadBoolParameter instance fb. Chân vào: Axis := arg_axis, Enable := arg_enable, ParameterNumber := arg_parameternumber. Đọc chân Valid, Busy, Error, ErrorID, Value."
+      "code": "Block MC_ReadBoolParameter instance fb. Input pins: Axis := arg_axis, Enable := arg_enable, ParameterNumber := arg_parameternumber. Read pins Valid, Busy, Error, ErrorID, Value."
     }
   ]
 }

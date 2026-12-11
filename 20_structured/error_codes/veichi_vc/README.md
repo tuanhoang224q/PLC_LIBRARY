@@ -1,23 +1,23 @@
-# VEICHI VC — Mã lỗi S30
+# VEICHI VC — S30 Error Codes
 
-Nguồn duy nhất: doc_id 8d9225e42bea, trang PDF vật lý.
+Sole source: doc_id 8d9225e42bea, physical PDF pages.
 
-- Appendix E tr.375–376: 37 mã thập phân có nghĩa, gồm mã 0 (không lỗi). Bỏ qua Reserved 1–9, 46–59, 71.
-- Appendix D tr.374: 19 mã hex có nghĩa; bỏ qua 0x21, 0x25 (Reserved).
-- Appendix B tr.361, 363, 365: 9 bản ghi bit lỗi nhận (bit 3/4/5 của SD105/125/145). Code giữ nguyên nhãn Bit 3/4/5 trong bảng, radix text; phân biệt thanh ghi bằng id và name. Bit 0–2 là trạng thái hoàn thành, bit 6–15 Reserved.
-- Tổng 65 JSON. Severity phân loại theo tác động bảng; vendor_defined khi không xác định. Không suy diễn ô Description trống hay reset.
+- Appendix E pp.375–376: 37 meaningful decimal codes, including code 0 (no error). Reserved 1–9, 46–59, and 71 are omitted.
+- Appendix D p.374: 19 meaningful hexadecimal codes. 0x21 and 0x25 (Reserved) are omitted.
+- Appendix B pp.361, 363, 365: 9 received-error bit records (bits 3/4/5 of SD105/125/145). The code preserves the Bit 3/4/5 labels in the table and the text radix. Registers are distinguished by id and name. Bits 0–2 indicate completion status, and bits 6–15 are Reserved.
+- 65 JSON records in total. Severity is classified by the table's stated impact, and set to vendor_defined when undetermined. Blank Description cells and reset behavior are not inferred.
 
-## Thanh ghi và cờ liên quan
+## Related Registers and Flags
 
-Tr.39–41, 341–342, 357–358: SD3/SD03 giữ mã hệ thống nghiêm trọng nhất, SM3 báo lỗi hệ thống. SD20–SD24 FIFO 5 mã lỗi thực thi gần nhất (chỉ push khi mã mới khác SD20); SD20 giữ mã sau khi SM20 reset. Appendix B tr.357 chỉ hiện SD20–SD23, tr.40 xác nhận SD24. SM21 báo overflow chỉ số element, SM22 báo tham số bất hợp lệ; SD25/26 lưu số module/chip I/O sai, giá trị ban đầu 255. Chúng là cờ/chỉ số chẩn đoán, không phải bảng mã độc lập. SM190–193 là cờ bus/RTC (tr.347–348); SM140–171 cờ lỗi station 0–31 (tr.347).
+pp.39–41, 341–342, 357–358: SD3/SD03 retain the most severe system error code, and SM3 indicates a system error. SD20–SD24 form a FIFO of the five most recent execution error codes (a code is pushed only when the new code differs from SD20); SD20 retains the code after SM20 is reset. Appendix B p.357 shows only SD20–SD23, while p.40 confirms SD24. SM21 indicates element-index overflow, and SM22 indicates an invalid parameter. SD25/26 store the number of the faulty I/O module/chip, with an initial value of 255. These are diagnostic flags/indices, not independent error-code tables. SM190–193 are bus/RTC flags (pp.347–348); SM140–171 are station 0–31 error flags (p.347).
 
-Tr.346, 361, 363, 365: SD113/133/153 là mã lỗi Modbus PORT0/1/2 theo Appendix B; SM126/136 báo lỗi PORT1/2. SD134/154 cũng được ghi Error code for Modbus master station, giá trị 0 khi không lỗi. Appendix D nói tới detailed error code element nhưng không gán rõ địa chỉ; không tự khẳng định SD134/154 là thanh ghi chi tiết. Tr.200 còn dùng SD113 (SD123) cho inter-character timeout, cần rà PDF.
+pp.346, 361, 363, 365: SD113/133/153 are the Modbus PORT0/1/2 error codes listed in Appendix B; SM126/136 indicate PORT1/2 errors. SD134/154 are also described as Error code for Modbus master station, with a value of 0 when no error is present. Appendix D refers to a detailed error code element but does not clearly assign an address. SD134/154 are therefore not identified as detailed-code registers. p.200 also uses SD113 (SD123) for inter-character timeout and requires PDF review.
 
-## Mâu thuẫn cần rà PDF
+## Discrepancies Requiring PDF Review
 
-- Tr.39 dẫn Appendix F cho System error codes, thực tế Appendix E tr.375–376.
-- Tr.202–203 bảng MODRW dùng mã thập phân: 17 Reserved so với Appendix D 0x11 lỗi frame; 26 CRC/LRC so với 0x20 (32 decimal); 28–30 so với 0x22–0x24; 32/33/34 về non-modifiable/password so với 0x26/0x27. Không coi hai bảng là cùng không gian mã hoặc tự sửa cách đánh số. MODRW ngoài phạm vi Appendix A/B/D/E; chưa tạo bản ghi riêng.
-- Tr.375 mã 24 ghi EEPROM read/read; tr.376 mã 65–69, 72–78 có ô Description trống trong text, cần xem ô gộp trên PDF.
-- Tr.358 SD34 ghi nhỏ hơn 100 và nhỏ hơn 1000 đều bị quy về giới hạn khác nhau; không suy diễn miền clamp.
+- p.39 refers to Appendix F for System error codes, while the actual list is in Appendix E pp.375–376.
+- The MODRW table on pp.202–203 uses decimal codes: 17 Reserved versus Appendix D's 0x11 frame error; 26 CRC/LRC versus 0x20 (32 decimal); 28–30 versus 0x22–0x24; and 32/33/34 for non-modifiable/password versus 0x26/0x27. Do not treat the two tables as the same code space or normalize their numbering. MODRW is outside the scope of Appendices A/B/D/E, so no separate records have been created.
+- p.375 lists code 24 as EEPROM read/read. On p.376, codes 65–69 and 72–78 have blank Description cells in the extracted text. Check the merged cells in the PDF.
+- p.358 gives different limits for SD34, stating both less than 100 and less than 1000. Do not infer the clamp range.
 
-Chưa thử phần cứng, chưa rà hình PDF. Format có thể xóa toàn bộ dữ liệu và chương trình (tr.41).
+Hardware testing and PDF image review have not been performed. Formatting may erase all data and the program (p.41).

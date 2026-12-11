@@ -27,7 +27,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from plclib import ROOT, TRACKING, console_utf8, load_registry, save_registry  # noqa: E402
+from plclib import ROOT, TRACKING, load_registry, save_registry  # noqa: E402
 
 OVERRIDES = TRACKING / "classification_overrides.csv"
 NEAR = TRACKING / "near_dups.csv"
@@ -82,7 +82,9 @@ def decide_near_dup(n: dict, reg: dict[str, dict]) -> str:
 
 
 def main() -> int:
-    console_utf8()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", default="manual")
     ap.add_argument("--dry-run", action="store_true")

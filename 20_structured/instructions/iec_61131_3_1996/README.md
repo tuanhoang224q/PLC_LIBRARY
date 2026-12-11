@@ -1,28 +1,28 @@
-# Gói S07 — hàm và khối cơ bản IEC 61131-3
+# Package S07 — IEC 61131-3 basic functions and blocks
 
-51 bản ghi `source_checked`, trích từ tài liệu Common Elements (bản trích 1996), doc_id `63b123cc9026`. Đây là gói đầu của GĐ 5.1, chưa phải hoàn tất IEC/CODESYS/PLCopen.
+51 `source_checked` records extracted from the Common Elements document (1996 excerpt), doc_id `63b123cc9026`. This is the first package in Phase 5.1, not completion of IEC/CODESYS/PLCopen.
 
-| Nhóm | Số bản ghi |
+| Group | Record count |
 |---|---:|
-| Hàm một biến số | 11 |
-| Số học và gán MOVE | 7 |
-| Dịch/xoay và logic bit | 8 |
-| Chọn và so sánh | 10 |
-| Chuỗi ký tự | 9 |
-| Chuyển kiểu | 2 |
+| Single-variable numeric functions | 11 |
+| Arithmetic and MOVE assignment | 7 |
+| Shift/rotate and bit logic | 8 |
+| Selection and comparison | 10 |
+| Character strings | 9 |
+| Type conversions | 2 |
 | SR/RS/R_TRIG/F_TRIG | 4 |
 
-Mỗi JSON có kiểu đầu vào/đầu ra, ngữ nghĩa, điều kiện dùng, giới hạn, nguồn trang, ví dụ ST và sơ đồ hộp LD ký hiệu. Nhãn ANY_* là nhóm kiểu, không bảo đảm mọi overload có trên mọi hãng. Các điều kiện miền toán học và khuyến nghị tránh ngoài dải là ràng buộc kỹ thuật bổ sung; không coi chúng là mô tả chính sách lỗi của mọi runtime.
+Each JSON contains input/output types, semantics, usage conditions, limits, source pages, an ST example, and a symbolic LD box diagram. ANY_* labels are type groups and do not guarantee that every overload is available on every vendor platform. Mathematical domain conditions and recommendations to avoid out-of-range values are additional technical constraints. They are not descriptions of every runtime's error policy.
 
-LD trong gói này là mô tả minh hoạ, không phải Ladder-IR 1.0 có thể xuất. Ladder-IR hiện chỉ hỗ trợ một tập con nhỏ hơn; không đưa các hộp mới vào exporter trước khi bổ sung schema và kiểm thử. Ví dụ ST chưa được compile. Các bản ghi không mang trạng thái target_tested.
+LD in this package is illustrative and is not exportable Ladder-IR 1.0. Ladder-IR currently supports a smaller subset. Do not add the new boxes to the exporter before extending the schema and tests. The ST examples have not been compiled. The records are not marked `target_tested`.
 
-Kiểm tra: 51 JSON hợp schema; ID/chữ ký không trùng; doc_id và số trang hợp lệ; hash PDF khớp registry. Chọn ngẫu nhiên 6/51 mục với seed 20261207 (DIV, CONCAT, SIN, XOR, SUB, SEL), đối chiếu ảnh PDF trang 26–29; kiểm tra thêm TRUNC, SR, RS, R_TRIG, F_TRIG tại trang 25, 38–39. Chi tiết ở tracking/s07_review_sample.json và knowledge_validation_iec_61131_3_1996.json.
+Validation: 51 JSON files conform to the schema; IDs/signatures are unique; doc_id and page numbers are valid; PDF hashes match the registry. A random sample of 6/51 items with seed 20261207 (DIV, CONCAT, SIN, XOR, SUB, SEL) was cross-checked against PDF page images 26–29. TRUNC, SR, RS, R_TRIG and F_TRIG were also checked on pp. 25, 38–39. Details are in tracking/s07_review_sample.json and knowledge_validation_iec_61131_3_1996.json.
 
-Các khác biệt phải giữ rõ:
+The following differences must remain explicit:
 
-- Nguồn ghi TRUNC có đầu ra ANY_INT; [CODESYS hiện hành](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_trunc.html) mô tả đầu ra DINT. Không đổi chữ ký IEC thành chữ ký CODESYS mà không ghi profile.
-- F_TRIG trong nguồn có trạng thái M được lưu; Q ở lần gọi đầu phụ thuộc giá trị M và CLK, không mặc định luôn FALSE.
-- Bảng CTU ở trang 39 dùng PVmax; đây là việc cần làm ở gói tiếp theo. Không đồng nhất với CTU bão hoà tại preset của profile minh hoạ GĐ 4.
-- Mẫu chỉ dùng chỉ số chuỗi hợp lệ, ASCII, số dịch trong độ rộng và toán học trong miền xác định; không suy diễn hành vi tràn/chia 0/ngoài dải.
+- The source specifies an ANY_INT output for TRUNC. [Current CODESYS](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_operator_trunc.html) describes a DINT output. Do not change the IEC signature to the CODESYS signature without recording the profile.
+- F_TRIG in the source has a stored M state. Q on the first call depends on M and CLK and is not assumed to be always FALSE.
+- The CTU table on p. 39 uses PVmax. This is work for the next package. Do not equate it with the CTU profile that saturates at the preset in the illustrative Phase 4 profile.
+- Samples use only valid string indexes, ASCII, shift counts within the width, and arithmetic within the defined domain. Do not infer overflow, division-by-zero or out-of-range behavior.
 
-Gói tiếp theo: NE, các chuyển kiểu/overload thời gian còn lại, CTU/CTD/CTUD/TP/TON/TOF; sau đó các khối PLCopen Motion và đối chiếu CODESYS. Tài liệu Common Elements vẫn INDEXED vì mới được trích một phần.
+Next package: NE, the remaining type conversions/time overloads, CTU/CTD/CTUD/TP/TON/TOF, followed by PLCopen Motion blocks and a CODESYS cross-check. The Common Elements document remains INDEXED because only part of it has been extracted.

@@ -4,7 +4,7 @@
   "vendor": "plcopen",
   "family": "PLCopen Motion Control Part 1 v2.0",
   "mnemonic": "MC_DigitalCamSwitch",
-  "name": "Điều khiển các tín hiệu số theo profile cam gắn với vị trí trục và cấu hình track",
+  "name": "Control digital signals according to a cam profile associated with axis position and track configuration",
   "category": "motion_trigger",
   "languages": [
     "ST",
@@ -16,21 +16,21 @@
       "doc_id": "adac5d8d5f77",
       "page_start": 81,
       "page_end": 81,
-      "note": "Bảng chân và mô tả chức năng. Trang PDF vật lý."
+      "note": "Pin table and function description. Physical PDF page."
     },
     {
       "doc_id": "adac5d8d5f77",
       "page_start": 19,
       "page_end": 25,
-      "note": "Quy tắc giao diện chung, cạnh, buffer, đơn vị."
+      "note": "Common interface rules, edges, buffer, and units."
     }
   ],
   "verification": {
     "status": "source_checked",
-    "method": "Đối chiếu bảng chân B/E, ngữ nghĩa và trang nguồn trong phiên S09.",
+    "method": "Checked against the B/E pin table, semantics, and source page in session S09.",
     "limitations": [
-      "Chưa biên dịch hoặc chạy trên PLC.",
-      "Ví dụ dùng chữ ký tài liệu nguồn và sơ đồ LD ký hiệu."
+      "Not compiled or run on a PLC.",
+      "The example uses the source document signature and symbolic LD diagram."
     ]
   },
   "operands": [
@@ -60,7 +60,7 @@
       ],
       "description": "Reference to the signal outputs, directly related to the referenced tracks. (max. 32 per function block) (First output = first TrackNumber)",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -71,7 +71,7 @@
       ],
       "description": "Reference to structure containing track related properties, e.g. the ON and OFF compensations per output/track.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -91,7 +91,7 @@
       ],
       "description": "32 bits of BOOL. Enables the different tracks. Least significant data is related to the lowest TrackNumber. With data SET (to ‘1’ resp. TRUE) the related TrackNumber is enabled.",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -102,7 +102,7 @@
       ],
       "description": "Defines the source for axis values (e.g. positions): mcSetValue - Synchronization on set value mcActualValue - Synchronization on actual value",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -122,7 +122,7 @@
       ],
       "description": "The FB is not finished and new output values are to be expected",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     },
     {
@@ -142,29 +142,29 @@
       ],
       "description": "Error identification",
       "constraints": [
-        "Chân mở rộng E, xác minh hỗ trợ ở runtime."
+        "Extended pin E, verify runtime support."
       ]
     }
   ],
   "semantics": {
-    "description": "Điều khiển các tín hiệu số theo profile cam gắn với vị trí trục và cấu hình track.",
+    "description": "Control digital signals according to a cam profile associated with axis position and track configuration.",
     "execution": "continuous",
     "stateful": true,
-    "reset_behavior": "Khi nhả Enable, kiểm tra trạng thái và cờ hợp lệ của khối trước khi dùng kết quả."
+    "reset_behavior": "When Enable is released, check the block status and validity flag before using the result."
   },
   "constraints": [
-    "Xác minh khả năng hỗ trợ chân B/E, trạng thái trục, thứ tự gọi và đơn vị kỹ thuật theo thư viện/drive.",
-    "Ví dụ là khung nối đủ chân từ bảng IEC/PLCopen, gồm cả chân E. Bỏ chân E chỉ khi giao diện đích không có hoặc đã định nghĩa mặc định phù hợp.",
-    "Gọi instance theo chu kỳ runtime yêu cầu và đọc cờ kết quả trước khi dùng đầu ra."
+    "Verify B/E pin support, axis state, call order, and engineering units according to the library/drive.",
+    "The example is a connection template for all pins from the IEC/PLCopen table, including E pins. Omit E pins only if the target interface does not provide them or has suitable defaults defined.",
+    "Call the instance at the required runtime cycle and read the result flags before using the outputs."
   ],
   "examples": [
     {
       "language": "ST",
-      "code": "(* Khung liên kết chân theo phiên bản PLCopen, khai báo arg_* trước khi dùng. *)\nVAR fb : MC_DigitalCamSwitch; END_VAR\nfb(\n    Axis := arg_axis,\n    Switches := arg_switches,\n    Outputs := arg_outputs,\n    TrackOptions := arg_trackoptions,\n    Enable := arg_enable,\n    EnableMask := arg_enablemask,\n    ValueSource := arg_valuesource\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_inoperation := fb.InOperation;\nfb_errorid := fb.ErrorID;"
+      "code": "(* Pin connection template according to the PLCopen version, declare arg_* before use. *)\nVAR fb : MC_DigitalCamSwitch; END_VAR\nfb(\n    Axis := arg_axis,\n    Switches := arg_switches,\n    Outputs := arg_outputs,\n    TrackOptions := arg_trackoptions,\n    Enable := arg_enable,\n    EnableMask := arg_enablemask,\n    ValueSource := arg_valuesource\n);\nfb_busy := fb.Busy;\nfb_error := fb.Error;\nfb_inoperation := fb.InOperation;\nfb_errorid := fb.ErrorID;"
     },
     {
       "language": "LD",
-      "code": "Hộp MC_DigitalCamSwitch instance fb. Chân vào: Axis := arg_axis, Switches := arg_switches, Outputs := arg_outputs, TrackOptions := arg_trackoptions, Enable := arg_enable, EnableMask := arg_enablemask, ValueSource := arg_valuesource. Đọc chân Busy, Error, InOperation, ErrorID."
+      "code": "Box MC_DigitalCamSwitch instance fb. Inputs: Axis := arg_axis, Switches := arg_switches, Outputs := arg_outputs, TrackOptions := arg_trackoptions, Enable := arg_enable, EnableMask := arg_enablemask, ValueSource := arg_valuesource. Read pins Busy, Error, InOperation, ErrorID."
     }
   ]
 }
