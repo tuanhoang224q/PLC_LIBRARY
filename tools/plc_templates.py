@@ -13,6 +13,7 @@ from difflib import get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
+from ladder_ir import expression, st_operand
 from plc_io import resolve_template, template_dirs
 from plclib import ROOT
 
@@ -22,7 +23,7 @@ _FILENAMES = dict(zip(FORMATS[:-1], (
     'README.md', 'program.st', 'program.ladder.json', 'program.fx3u.il',
     'program.plcopen.xml', 'siemens_lad.md', 'testcases.json',
 )))
-_DEFAULT_FORMATS = FORMATS[:4]
+_DEFAULT_FORMATS = ('st',)
 NOTE = ('software_checked: verified with the ST/IL model only; not imported or compiled in an IDE '
         'and not run on a real PLC. Templates are starting points: review safety, I/O mapping '
         'and test on the target system.')
@@ -199,6 +200,32 @@ def _suggestions(template_id: str) -> list[str]:
     return get_close_matches(query, list(dirs), n=5, cutoff=0.3)
 
 
+def _rung_table(data: dict) -> list[dict]:
+    """Preserve rung order, branch logic, action operands and FB pins."""
+    rows = []
+    for rung in data['rungs']:
+        a = rung['action']
+        kind = a['kind']
+        if kind == 'coil':
+            action = f"coil {a['mode']} {a['target']}"
+            condition = expression(a['condition'])
+        elif kind == 'ton':
+            action = f"TON {a['instance']} (PT=T#{a['preset_ms']}ms)"
+            condition = 'IN=' + expression(a['input'])
+        elif kind == 'ctu':
+            action = f"CTU {a['instance']} (PV={a['preset']})"
+            condition = f"CU={expression(a['count'])}; RESET={expression(a['reset'])}"
+        else:
+            operand_keys = {'move': ('src', 'dst'), 'convert': ('src', 'dst'),
+                            'math': ('in1', 'in2', 'out'),
+                            'limit': ('mn', 'in', 'mx', 'out')}[kind]
+            operands = ', '.join(f'{k.upper()}={st_operand(a[k])}' for k in operand_keys)
+            action = f"{a.get('operator', kind.upper())} ({operands})"
+            condition = expression(a['condition'])
+        rows.append({'id': rung['id'], 'action': action, 'condition': condition})
+    return rows
+
+
 def get_template(template_id: str | None = None, query: str | None = None,
                  group: str | None = None, profile: str | None = None,
                  formats: list[str] | str | None = None,
@@ -221,8 +248,11 @@ def get_template(template_id: str | None = None, query: str | None = None,
                 if fmt in available:
                     files[fmt] = ({name: _read_text(file) for name, file in vendor.items()}
                                   if fmt == 'vendor_notes' else _read_text(paths[fmt]))
-            return {'template': deepcopy(_metadata(path)['detail']), 'files': files,
-                    'available_formats': available, 'note': NOTE}
+            result = {'template': deepcopy(_metadata(path)['detail']), 'files': files,
+                      'available_formats': available, 'note': NOTE}
+            if formats is None:
+                result['rung_table'] = _rung_table(json.loads(_read_text(paths['ladder_ir'])))
+            return result
 
         words = _tokens(query or '')
         ranked = []

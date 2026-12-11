@@ -13,6 +13,31 @@ import sqlite3
 import sys
 from plclib import ROOT
 
+def clean_snippet(text, tokens, limit=220):
+    # FTS uses distinct markers so literal brackets in the manual survive.
+    text = text.replace('\x01', '').replace('\x02', '')
+    text = re.sub(r'(?m)^\s*#{1,6}\s+', '', text)
+    text = re.sub(r'\*\*([^*\n]+)\*\*', r'\1', text)
+    text = re.sub(r'(?m)^\s*\|(?:\s*:?-+:?\s*\|)+\s*$', '', text)
+    text = re.sub(r'(?m)^\s*\||\|\s*$', '', text)
+    text = re.sub(r'(?<=\s)\|(?=\s)', ';', text)
+    text = ' '.join(text.split())
+    if len(text) <= limit:
+        return text
+    matches = list(re.finditer(r'\b(?:' + '|'.join(map(re.escape, tokens)) + r')\b', text, re.I)) if tokens else []
+    center = (matches[0].start() + matches[0].end()) // 2 if matches else 0
+    start = max(0, min(center - limit // 2, len(text) - limit + 2))
+    end = min(len(text), start + limit - 2)
+    if start and text[start - 1] != ' ':
+        boundary = text.find(' ', start, min(end, start + 30))
+        if boundary != -1:
+            start = boundary + 1
+    if end < len(text) and text[end] != ' ':
+        boundary = text.rfind(' ', max(start, end - 30), end)
+        if boundary != -1:
+            end = boundary
+    return ('…' if start else '') + text[start:end].strip() + ('…' if end < len(text) else '')
+
 def search(db_path, query, vendor=None, family=None, priority=None, doc_type=None,
            limit=5, fts=False):
     tokens = re.findall(r'\w+', query, flags=re.UNICODE)
@@ -27,14 +52,17 @@ def search(db_path, query, vendor=None, family=None, priority=None, doc_type=Non
         where.append('instr(lower(d.family),lower(?)) > 0'); params.append(family)
     sql = '''SELECT c.chunk_id,c.doc_id,d.title,d.source,d.vendor,d.family,d.priority,d.doc_type,
              c.page_start,c.page_end,c.section,
-             snippet(chunks_fts,2,'[',']',' … ',48) AS snippet,
+             snippet(chunks_fts,2,char(1),char(2),' … ',48) AS snippet,
              bm25(chunks_fts,0.3,2.0,1.0) AS score
              FROM chunks_fts JOIN chunks c ON c.id=chunks_fts.rowid
              JOIN documents d ON d.doc_id=c.doc_id WHERE ''' + ' AND '.join(where) + ' ORDER BY score,c.chunk_id LIMIT ?'
     params.append(limit)
     with sqlite3.connect(Path(db_path).resolve().as_uri() + '?mode=ro', uri=True) as db:
         db.row_factory = sqlite3.Row
-        return [dict(row) for row in db.execute(sql, params)]
+        rows = [dict(row) for row in db.execute(sql, params)]
+        for row in rows:
+            row['snippet'] = clean_snippet(row['snippet'], tokens)
+        return rows
 
 if __name__ == '__main__':
     for stream in (sys.stdout, sys.stderr):

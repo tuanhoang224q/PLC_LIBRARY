@@ -37,8 +37,7 @@ MAP_DIR = ROOT / '20_structured/memory_maps'
 ERROR_DIR = ROOT / '20_structured/error_codes'
 CROSSREF_PATH = ROOT / '20_structured/crossref/instruction_equivalents.json'
 DB_PATH = ROOT / '60_index/library.db'
-NOTE = ('Data level is verification.status (usually source_checked: checked against the manual, '
-        'NOT compiled in an IDE or run on a PLC). Pages are 1-based PDF pages; titles are in `docs`.')
+NOTE = 'source_checked = manual-checked, no IDE/PLC test. Pages: 1-based PDF; titles: docs.'
 
 
 def _norm(s: str) -> str:
@@ -176,19 +175,30 @@ def get_error_code(code: str, family: str | None = None, block: str | None = Non
                 candidates.append((number, record))
 
     def results(matches):
-        return [{**record, 'sources': _with_titles(record['sources'])} for record in matches]
+        output = []
+        for record in matches:
+            item = {k: v for k, v in record.items() if k not in ('_group', 'schema_version')}
+            item['sources'] = _with_titles(record['sources'])
+            verification = record['verification']
+            if verification.get('status') == 'source_checked':
+                limitations = [v for v in verification.get('limitations', [])
+                               if v not in ('Not compiled in TIA Portal.', 'Not run on a PLC.',
+                                            'Not verified on a PLC.')]
+                item['verification'] = {**verification, 'limitations': limitations}
+            output.append(item)
+        return output
 
     value = _code_value(code)
     if value is not None:
         exact = [record for number, record in candidates if number == value]
         if exact:
-            return {'code': code, 'value': value, 'results': results(exact)}
+            return {'code': code, 'value': value, 'results': results(exact), 'note': NOTE}
     if value is not None and value.bit_count() > 1:
         components = [record for number, record in candidates
                       if record['block'] and number.bit_count() == 1 and number & value]
         if components:
             return {'code': code, 'value': value, 'results': results(components),
-                    'note': 'ErrorBits are an OR of bits. Results list the component bits that have data.'}
+                    'note': 'ErrorBits: known component bits only. ' + NOTE}
     return {'code': code, 'results': [],
             'hint': 'Code not found. Check family and block; use a 16# or 0x prefix for hex codes.'}
 
@@ -219,12 +229,40 @@ def list_sources(detail: bool = False) -> dict:
         'search_index': DB_PATH.exists(),
         'templates': _templates.get_template(limit=1)['groups'],
         'gaps': _GAPS,
-        'crossref': 'IEC <-> FX5 <-> S7-1200 <-> Veichi VC <-> Omron CP1E <-> Panasonic FP0R <-> AD DL405 (use crossref_lookup)',
+        'crossref': 'IEC, FX5, S7-1200, VC, CP1E, FP0R, DL405 (crossref_lookup)',
         'note': NOTE,
     }
     if not detail:
         out['hint'] = 'detail=true adds instruction categories.'
     return out
+
+
+def _compact_instruction(r: dict) -> dict:
+    """Token-lean record: what is needed to write code. full=true returns the raw JSON record."""
+    rec = {k: r[k] for k in ('id', 'mnemonic', 'name', 'vendor', 'family', 'category', 'languages') if r.get(k)}
+    ops = []
+    for o in r.get('operands', []):
+        op = {'name': o.get('name'), 'types': o.get('data_types'), 'dir': o.get('direction')}
+        if o.get('description'):
+            op['desc'] = o['description']
+        if o.get('constraints'):
+            op['constraints'] = o['constraints']
+        ops.append(op)
+    if ops:
+        rec['operands'] = ops
+    sem = r.get('semantics') or {}
+    rec['semantics'] = {k: sem[k] for k in ('description', 'execution', 'stateful', 'reset_behavior') if sem.get(k) not in (None, '')}
+    if r.get('constraints'):
+        rec['constraints'] = r['constraints']
+    seen, examples = set(), []
+    for e in r.get('examples', []):
+        if e.get('language') not in seen:
+            seen.add(e.get('language'))
+            examples.append(e)
+    if examples:
+        rec['examples'] = examples
+    rec['verified'] = (r.get('verification') or {}).get('status')
+    return rec
 
 
 def get_instruction(mnemonic: str = '', family: str | None = None, query: str | None = None, limit: int | None = None, full: bool | None = None) -> dict:
@@ -265,11 +303,14 @@ def get_instruction(mnemonic: str = '', family: str | None = None, query: str | 
     if limit is None:
         limit = 10 if by_mnemonic else 5
     hits = hits[:max(1, min(int(limit), 30))]
-    if full is None:  # exact mnemonic with few matches -> full record; searches -> summary
-        full = by_mnemonic and len(hits) <= 3
+    compact = full is None and by_mnemonic and len(hits) <= 3  # exact mnemonic -> compact record; full=true -> everything
+    if full is None:
+        full = compact
     out = []
     for r in hits:
-        if full:
+        if compact:
+            rec = _compact_instruction(r)
+        elif full:
             rec = {k: v for k, v in r.items() if not k.startswith('_')}
             rec['json_path'] = r['_path']
             rec['alias_en'] = aliases.get(r['id'])
@@ -401,8 +442,12 @@ def crossref_lookup(source_id: str | None = None, mnemonic: str | None = None,
 
         source_summary = _instruction_summary(source, detail)
         target_summary = _instruction_summary(target, detail)
-        source_sources = [{**item, 'role': 'source'} for item in source_summary['sources']]
-        target_sources = [{**item, 'role': 'target'} for item in target_summary['sources']]
+        source_sources = [{**item, 'role': 'source'} for item in source_summary.pop('sources')]
+        target_sources = [{**item, 'role': 'target'} for item in target_summary.pop('sources')]
+        for summary in (source_summary, target_summary):
+            if (summary.get('description') and
+                    summary['description'].rstrip('.') == summary.get('name', '').rstrip('.')):
+                del summary['description']
         results.append({
             'id': target.get('id'),
             'concept': mapping.get('concept'),
@@ -424,7 +469,7 @@ def crossref_lookup(source_id: str | None = None, mnemonic: str | None = None,
         'hint': None if results else
                 'No equivalent in the target vendor/family according to the cross-reference data.',
         'crossref_path': CROSSREF_PATH.relative_to(ROOT).as_posix(),
-        'note': 'Functional match only. Read note, operands and semantics of both instructions before converting code; detail=true or get_instruction(id) gives full records.',
+        'note': 'Functional match only; check differences and operands before conversion. Sources have source/target roles. detail=true adds semantics. ' + NOTE,
     }
 
 
@@ -586,6 +631,17 @@ _ADDRESS_RULES = (
 def map_address(address: str, family: str | None = None) -> dict:
     out = _map_address_core(address, family)
     results = out.get('results') if isinstance(out, dict) else None
+    seen_sources = {}
+    for index, result in enumerate(results or []):
+        if 'sources' in result:
+            key = json.dumps(result['sources'], sort_keys=True)
+            if key in seen_sources:
+                result['sources_from_result'] = seen_sources[key]
+                del result['sources']
+            else:
+                seen_sources[key] = index
+        if result.get('parsed') is not None and result['parsed'] == out.get('parsed'):
+            del result['parsed']
     if results and 'rule' not in out:
         map_id = results[0].get('map_id', '')
         for prefix, text in _ADDRESS_RULES:
@@ -748,9 +804,11 @@ def search_manual(query: str, vendor: str | None = None, family: str | None = No
         return {'error': f'Cannot open 60_index/library.db ({exc}).',
                 'fallback': 'Look up the doc_id in tracking/registry.csv, then search 10_processed/text/<group>/<doc_id>.md directly '
                             '(<!-- page: N --> markers give page numbers). State that you used this fallback.'}
-    return {'count': len(rows), 'results': rows,
-            'hint': None if rows else 'No results. Terms are ANDed: drop words or use the exact English manual term.',
-            'note': 'FTS5 keyword search (AND). page_start/page_end are PDF pages and may differ from printed page numbers.'}
+    fields = ('doc_id', 'page_start', 'page_end', 'vendor', 'family', 'section', 'snippet')
+    results = [{key: row[key] for key in fields} for row in rows]
+    return {'count': len(results), 'results': results,
+            'hint': None if results else 'No results. Terms are ANDed: drop words or use the exact English manual term.',
+            'note': 'Page numbers are PDF pages, which may differ from printed pages.'}
 
 
 _SEVERITY = {'info': 0, 'warning': 1, 'error': 2}
@@ -772,44 +830,58 @@ def validate_code(ladder_ir=None, template_id: str | None = None, testcases=None
     if hidden:
         out['lint'] = [f for f in out['lint'] if _SEVERITY.get(f.get('severity'), 0) >= floor]
         out['lint_hidden'] = f'{len(hidden)} findings below {lint_level} hidden (lint_level=info shows them).'
+    # Passing cases are represented by their count; keep actionable failures.
+    out['tests']['cases'] = [c for c in out['tests']['cases'] if c['status'] != 'pass']
+    out.pop('not_tested', None)
+    out['note'] = out['note'].replace(_validate.NOTE, 'Model checks only; verify safety, IDE build and real PLC timing/I/O.')
+    if 'st' in out:
+        # ST diagnostics are also reported in errors or lint; keep the latter as canonical.
+        out['st'].pop('diagnostics', None)
     return out
 
 
 def convert_ladder(ladder_ir=None, template_id: str | None = None, targets=None) -> dict:
-    return _convert.convert_ladder(ladder_ir=ladder_ir, template_id=_templates.normalize_template_id(template_id), targets=targets)
+    out = _convert.convert_ladder(ladder_ir=ladder_ir, template_id=_templates.normalize_template_id(template_id), targets=targets)
+    if 'outputs' in out:
+        if 'fx3u_il' not in out['outputs']:
+            out.pop('bindings_fx3u', None)
+        for output in out['outputs'].values():
+            output.pop('lines', None)
+        out['note'] = 'Generated from IR; templates software-checked (ST/IL). Conversion scan/XSD/IDE/PLC untested; review safety and test on target.'
+    return out
 
 
 STR = {'type': 'string'}
-IR_ARG = {'description': 'Ladder-IR (JSON object or JSON string) per 20_structured/schemas/ladder_ir.schema.json, profile core_scan_v1 or analog_v1.'}
+IR_ARG = {'description': 'Ladder-IR object/string (20_structured/schemas/ladder_ir.schema.json; core_scan_v1 or analog_v1).'}
 TOOLS = {
-    'list_sources': (list_sources, 'List the structured data available (instruction groups, memory maps, templates) and what is NOT covered yet. Call first to pick the right tool.',
+    'list_sources': (list_sources, 'List instruction groups, maps, templates and coverage gaps. Call first.',
                      {'type': 'object', 'properties': {'detail': {'type': 'boolean', 'default': False, 'description': 'true = include instruction categories'}}}),
-    'get_instruction': (get_instruction, 'Look up a normalized PLC instruction (IEC 61131-3, PLCopen Motion, Mitsubishi FX5, Siemens S7-1200, Veichi VC, Omron CP1E, Panasonic FP0R, AutomationDirect DL405): operands, data types, semantics, examples, source doc_id + page. Use English terms or a mnemonic. An exact mnemonic with few matches returns full records; a keyword query returns summaries (full=true for details).',
+    'get_instruction': (get_instruction, 'Look up a normalized PLC instruction (IEC 61131-3, PLCopen Motion, Mitsubishi FX5, Siemens S7-1200, Veichi VC, Omron CP1E, Panasonic FP0R, AutomationDirect DL405): operands, data types, semantics, examples, source doc_id + page. Use English terms or a mnemonic. An exact mnemonic returns compact records (operands, semantics, 1 example per language); a keyword query returns summaries; full=true returns raw JSON.',
                         {'type': 'object', 'properties': {
                             'mnemonic': {**STR, 'description': 'e.g. ADD, DMOV, TON, MC_MoveAbsolute'},
                             'family': {**STR, 'description': 'substring filter: FX5, iec, plcopen, s7-1200, omron'},
                             'query': {**STR, 'description': 'English keywords when the mnemonic is unknown (name, category, description)'},
                             'limit': {'type': 'integer', 'description': 'default 10 for mnemonic, 5 for query'},
                             'full': {'type': 'boolean', 'description': 'true = full record, false = summary; default depends on the lookup'}}}),
-    'crossref_lookup': (crossref_lookup, 'Find equivalent instructions across IEC, Mitsubishi FX5, Siemens S7-1200, Veichi VC, Omron CP1E, Panasonic FP0R and AutomationDirect DL405. Takes source_id or mnemonic plus optional source vendor/family; returns the target instruction, a note on differences and the sources of both sides. Brief by default; detail=true for full records.',
+    'crossref_lookup': (crossref_lookup, 'Equivalents across IEC, FX5, S7-1200, VC, CP1E, FP0R, DL405; differences and citations for both sides. detail=true adds operands/semantics.',
                         {'type': 'object', 'required': ['target_vendor'],
                          'anyOf': [{'required': ['source_id']}, {'required': ['mnemonic']}],
                          'properties': {
-                             'source_id': {**STR, 'description': 'source instruction id, e.g. iec1996_and or fx5_set'},
-                             'mnemonic': {**STR, 'description': 'source mnemonic, e.g. AND, R_TRIG, LDP'},
-                             'source_vendor': {**STR, 'description': 'source vendor, e.g. iec, mitsubishi, siemens, omron'},
-                             'source_family': {**STR, 'description': 'source family, e.g. IEC 61131-3 (1996 excerpt), iQ-F/FX5'},
-                             'target_vendor': {**STR, 'description': 'target vendor, e.g. mitsubishi, siemens, omron, veichi'},
-                             'target_family': {**STR, 'description': 'target family filter, e.g. iQ-F/FX5, S7-1200, CP1E'},
-                             'include_related': {'type': 'boolean', 'default': False, 'description': 'also return related instructions listed in the cross-reference'},
-                             'detail': {'type': 'boolean', 'default': False, 'description': 'true = full instruction records for both sides'},
+                             'source_id': {**STR, 'description': 'e.g. iec1996_and'},
+                             'mnemonic': {**STR, 'description': 'e.g. AND, R_TRIG'},
+                             'source_vendor': STR,
+                             'source_family': STR,
+                             'target_vendor': STR,
+                             'target_family': STR,
+                             'include_related': {'type': 'boolean', 'default': False},
+                             'detail': {'type': 'boolean', 'default': False},
                              'limit': {'type': 'integer', 'default': 10},
                          }}),
-    'get_error_code': (get_error_code, 'Look up a PLC error code and its source. For combined ErrorBits, returns the component bits.',
+    'get_error_code': (get_error_code, 'Error code, recovery and citations; combined ErrorBits return known bits.',
                        {'type': 'object', 'required': ['code'], 'properties': {
                            'code': {**STR, 'description': 'e.g. 16#0000_0001, 0000 0001, 1 or 0x1'},
                            'family': STR, 'block': {**STR, 'description': 'e.g. PID_Compact'}}}),
-    'map_address': (map_address, 'Look up a memory region for Mitsubishi FX, Siemens S7-1200, S7-200 SMART, Veichi VC, Omron CP1H/CP1L and Panasonic FP0R. Mitsubishi X/Y are octal. Siemens uses byte.bit and B/W/D; S7-1200 has :P and DBn.DBXb.bit; SMART has AIW/AQW and T/C/HC/AC elements. Omron uses word.bit (00-15) or word; CP1L L/M have different DM ranges.',
+    'map_address': (map_address, 'Memory regions and citations for FX, S7-1200/200 SMART, VC, CP1H/CP1L, FP0R. X/Y octal on FX/VC; Siemens byte.bit or B/W/D; Omron word.bit (0-15). Specify CPU/model. sources_from_result is a zero-based results index; shared parsed data is at top level.',
                     {'type': 'object', 'required': ['address'], 'properties': {
                         'address': {**STR, 'description': 'e.g. X17, I0.0, IW64, Q0.1:P, DB5.DBX2.1, VD100, AIW16, T37, CIO 0.00, W5.03, D200, A500.12'},
                         'family': {**STR, 'description': 'e.g. FX3U, FX1S, FX1N, FX2N, S7-1200, S7-200 SMART, SR20, CR40, VC1S, CP1H, CP1L, CP1L L, CP1L M, FP0R'}}}),
@@ -819,17 +891,17 @@ TOOLS = {
                           'family': {**STR, 'description': 'family substring, e.g. FX5, S7-1200'},
                           'doc_type': STR, 'priority': {**STR, 'description': 'A, B or C'},
                           'limit': {'type': 'integer', 'default': 5}}}),
-    'get_template': (get_template, 'Find and fetch software-checked PLC code templates (76: basic, timer/counter, sequence, analog, Modbus, drives, motion, system, integrated projects, textbook projects). Without template_id: keyword search returning a short list. With template_id: variables, assumptions, sources and file contents (ST, Ladder-IR, FX3U IL, PLCopen XML, Siemens LAD description, testcases).',
+    'get_template': (get_template, 'Search software-checked PLC templates or fetch by template_id. Default detail includes metadata, source pages, ST and an ordered rung_table for Ladder rendering. AND/OR represent series/parallel, NOT represents NC. TON/CTU are called every scan; CTU reset has priority.',
                      {'type': 'object', 'properties': {
                          'template_id': {**STR, 'description': 'e.g. star_delta, g01_star_delta, G01_basic/star_delta'},
                          'query': {**STR, 'description': 'e.g. star delta, pump duty standby, modbus timeout, recipe'},
                          'group': {**STR, 'description': 'group substring: G01..G10, analog, motion, projects, textbook...'},
                          'profile': {**STR, 'description': 'core_scan_v1 or analog_v1'},
-                         'formats': {'description': "List from readme, st, ladder_ir, fx3u_il, plcopen_xml, siemens_lad, testcases, vendor_notes; or 'all'. Default: readme, st, ladder_ir, fx3u_il",
+                         'formats': {'description': "Explicit files: readme, st, ladder_ir, fx3u_il, plcopen_xml, siemens_lad, testcases, vendor_notes; or 'all'. Omit for ST and rung_table.",
                                      'anyOf': [STR, {'type': 'array', 'items': STR}]},
                          'include_conformance': {'type': 'boolean', 'default': False},
                          'limit': {'type': 'integer', 'default': 10}}}),
-    'validate_code': (validate_code, 'Validate Ladder-IR: schema + semantics (all errors with paths), static lint (double coil, missing interlock, unguarded DIV, SET without RESET...) and testcases run on the ST + FX3U IL model. ok=true means software-level pass only, NOT compiled in an IDE or run on a real PLC. Hand-written ST (st_code) is parsed, semantically checked (CODESYS Standard subset) and run against testcases by an interpreter; errors carry line:column.',
+    'validate_code': (validate_code, 'Check Ladder-IR schema, semantics, lint and ST/FX3U IL model tests; or handwritten CODESYS Standard ST with line:column diagnostics and interpreter tests. Cases list failures/errors only; lint_level=info shows all warnings. Software checks only; no IDE/PLC test.',
                       {'type': 'object', 'properties': {
                           'ladder_ir': IR_ARG,
                           'template_id': {**STR, 'description': 'Re-check an existing template (instead of ladder_ir)'},
@@ -838,7 +910,7 @@ TOOLS = {
                           'lint_level': {**STR, 'enum': ['info', 'warning', 'error'], 'default': 'warning'},
                           'st_code': {**STR, 'description': 'Hand-written ST (PROGRAM ... END_PROGRAM), used instead of ladder_ir; add testcases to simulate'},
                           'interface': {'description': 'Optional for st_code: required variables {name,type,role} or a testcases.json object'}}}),
-    'convert_ladder': (convert_ladder, 'Convert valid Ladder-IR to ST (CODESYS), FX3U IL mnemonics (GX Works), PLCopen XML LD (CODESYS) and a Siemens LAD network description (built by hand in TIA). Validates the IR first; invalid IR produces no code. Also returns the FX3U address table and conversion warnings.',
+    'convert_ladder': (convert_ladder, 'Validate IR and emit requested ST (CODESYS), FX3U IL (GX Works), PLCopen LD XML or Siemens LAD (manual TIA networks), with warnings and FX3U bindings when requested.',
                        {'type': 'object', 'properties': {
                            'ladder_ir': IR_ARG,
                            'template_id': {**STR, 'description': 'Convert an existing template (instead of ladder_ir)'},
@@ -848,25 +920,30 @@ TOOLS = {
 
 
 def _compact(data):
-    """Move per-source titles into one top-level `docs` table and drop registry paths."""
+    """Deduplicate citation titles and omit optional empty metadata without mutating input."""
     docs: dict[str, str] = {}
+    optional = {'hint', 'note', 'alias_en', 'block', 'description', 'limitations',
+                'warnings', 'diagnostics', 'constraints', 'recovery_steps', 'origin',
+                'source_id', 'mnemonic', 'vendor', 'family',
+                'bit', 'byte', 'db_number', 'width_bits'}
 
     def walk(node):
         if isinstance(node, dict):
+            node = dict(node)
             if 'doc_id' in node and 'page_start' in node:
                 title = node.pop('title', None)
                 node.pop('path', None)
                 if title:
                     docs.setdefault(node['doc_id'], title)
-            for value in node.values():
-                walk(value)
+            return {key: walk(value) for key, value in node.items()
+                    if not (key in optional and (value is None or value == '' or value == [] or value == {}))}
         elif isinstance(node, list):
-            for value in node:
-                walk(value)
+            return [walk(value) for value in node]
+        return node
 
-    walk(data)
+    data = walk(data)
     if docs and isinstance(data, dict):
-        data['docs'] = docs
+        data['docs'] = {**data.get('docs', {}), **docs}
     return data
 
 
@@ -896,7 +973,7 @@ def call_tool(name: str, args: dict) -> dict:
 def _reply(id_, result=None, error=None):
     msg = {'jsonrpc': '2.0', 'id': id_}
     msg['error' if error else 'result'] = error or result
-    sys.stdout.write(json.dumps(msg, ensure_ascii=False) + '\n')
+    sys.stdout.write(dumps(msg) + '\n')
     sys.stdout.flush()
 
 
