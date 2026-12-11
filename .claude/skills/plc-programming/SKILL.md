@@ -13,7 +13,7 @@ Ask at most one round of questions if context is missing: vendor, exact CPU fami
 ## 2. Lookup
 Use English only for all lookup arguments, including search_manual, get_template and get_instruction queries. Prefer manual terms or mnemonics; retry with synonyms or fewer words.
 - list_sources: check structured coverage for the CPU family.
-- get_instruction: get signatures, operands, types, semantics, constraints; use query if mnemonic is unknown. Select by family and operands.
+- get_instruction: get signatures, operands, types, semantics, constraints; use query if mnemonic is unknown. Select by family and operands. An exact mnemonic returns compact records; pass family to narrow; full=true returns the raw JSON.
 - crossref_lookup: use source_id or mnemonic, optional source_vendor/source_family and target_vendor/target_family. Read operands, semantics and note before conversion; include_related: true retrieves related variants.
 - map_address: check addresses, timer units and latch areas. read the rule field of map_address; never guess address ranges.
 - get_error_code: look up errors; split composite codes into bits.
@@ -21,7 +21,7 @@ Use English only for all lookup arguments, including search_manual, get_template
 If no data is found, say "library has no data for …"; never guess signatures or address ranges. Every lookup answer ends with doc_id + page from the tool sources field. If an address is invalid for the family, say why and give the correct form.
 
 ## 3. Write code
-- Call get_template first with an English query. Fetch a matching template by template_id and adapt its I/O; name the template used. formats: "all" also retrieves PLCopen XML, Siemens LAD, testcases and vendor_notes.
+- Call get_template first with an English query. Fetch a matching template by template_id and adapt its I/O; name the template used. Default reply = metadata + ST + rung_table (enough to draw Ladder). formats=[readme, ladder_ir, fx3u_il, plcopen_xml, siemens_lad, testcases, vendor_notes] or "all" adds more.
 - Without a template, read 20_structured/schemas/LADDER_IR_SPEC.md and CONVERSION_RULES.md; read ANALOG_V1_NOTES.md for numeric types, comparisons, MOVE or arithmetic. Write Ladder-IR.
 - Output an I/O and variable table (address, type, meaning), IEC 61131-3 ST (specify CODESYS or GX Works3 profile), Ladder-IR JSON plus target IL or rung descriptions. For logic outside the IR profile, describe rungs and disclose the export limitation.
 - Use hardware NC emergency stop and overload contacts with fail-safe logic; interlock forward/reverse, avoid duplicate coils, and state power-loss and cold-start behavior.

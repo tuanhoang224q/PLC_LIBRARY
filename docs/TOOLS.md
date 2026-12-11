@@ -12,3 +12,9 @@
 ## Setup and rebuilding the index after a clone
 
 Create a Python environment and install the core dependencies with `python -m pip install -r requirements.txt`. For `tools/extract.py`, also run `python -m pip install "pymupdf4llm<2"`. OCR needs a separate Tesseract 5.4+ install and the language data kept in `tools/tessdata/`; `pytest` and `tiktoken` are only needed for tests and optional token counting. After cloning all data, rebuild the index with `python tools/index_library.py --session Sxx --rebuild`.
+
+## MCP response shape (S49)
+- get_template: default = metadata, ST, `rung_table`; extra files only via `formats`.
+- get_instruction: exact mnemonic = compact record (operands, semantics, 1 example per language); `full=true` = raw JSON.
+- search_manual: cleaned snippet, fields doc_id, page(s), vendor, family, section, snippet.
+- map_address: repeated citations use `sources_from_result`; validate_code: pass counts + failed cases only.

@@ -17,3 +17,8 @@ Nhật ký S00–S47 và S48 chi tiết: `tracking/history/` (SESSION_LOG_S*.md)
 - L8: git rm --cached (file còn trên đĩa) chi_sim 44 MB, _eval82, _prompts_s45/s47, audit_s46, ablation/runs, tracking/l4 (≈450 file) + .gitignore thêm l4m/l5m/l6/_parallel; md1_translate.py, translate_slice_041.py → tracking/history/. Người dùng: "gọn nhất, sửa ở trên máy trước". Giữ jpn (4 tài liệu ja). CI 26/26.
 - Tiếp theo: GĐ 5 còn lại / 7.2 (xem GOAL_MAP mục 3); chờ người dùng chốt commit.
 Chi tiết S48: tracking/history/SESSION_LOG_S48_L0-L5.md
+
+## S49 – 2026-12-11 – Rút gọn phản hồi MCP
+- get_template -73%, search_manual ~-50%, get_instruction -25%, map_address/validate/convert -23..-52%, tools/list -16%; bench MCP 85,9→90,6%; CI 26/26, harness 305/305. 4 luồng Codex (2 xong, 2 treo) + Claude sửa tay get_instruction.
+- Xóa 135 PDF Đức (00_raw) + text; registry giữ SKIP. Index không đổi (chưa từng được lập chỉ mục).
+- Còn: 6 ca bench FAIL, file Omron NEW.

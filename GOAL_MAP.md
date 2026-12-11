@@ -1,5 +1,5 @@
 # GOAL MAP – Thư viện AI lập trình PLC
-Cập nhật: 2026-12-11 (S48)
+Cập nhật: 2026-12-11 (S49)
 Registry: 775 tài liệu; 514 INDEXED / 42.679 trang / 65.680 đoạn.
 
 ## Quyết định đã chốt
@@ -36,7 +36,8 @@ Chống trùng: SHA-256; doc_code + revision (giữ bản mới); simhash 3 tran
   - 5.10 truyền thông; 5.11 tổng hợp, rà bảng đối chiếu hãng.
   - Sau mỗi gói GĐ 5, chạy build_aliases.py.
 - 7.2: đề code khó hơn; ablation chỉ dẫn.
-- Chờ người dùng chốt: giữ hay loại 135 tài liệu tiếng Đức khỏi chỉ mục; có chuyển tài liệu quản lý sang tiếng Anh không?
+- Sửa 6 ca FAIL của 50_eval/mcp_bench.json (hash mẫu cũ); nạp file Omron NEW (490 trang).
+- Chờ người dùng chốt: có chuyển tài liệu quản lý sang tiếng Anh không? (135 tài liệu Đức: ĐÃ XÓA S49, giữ hàng registry SKIP.)
 
 ## 4. Giai đoạn
 
