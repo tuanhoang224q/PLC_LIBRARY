@@ -1,29 +1,29 @@
 # Cold-start proposal — selective_branch
 
-## Thay đổi
+## Changes
 
-- Sao chép mẫu gốc vào thư mục đề xuất này, giữ mẫu gốc để chờ phê duyệt.
-- Thêm bit nội bộ không lưu Initialized (FX3U M19), mặc định FALSE. Rung r48 cuối chương trình SET bit này ở scan khởi tạo.
-- Rung r1 chỉ tạo StartPulse khi Initialized AND StartPB AND NOT StartPrev. StartPrev vẫn cập nhật ở mỗi scan, nên StartPB giữ TRUE khi CPU vừa RUN không tạo lệnh chạy, kể cả các scan tiếp theo. Chỉ nhả rồi nhấn lại mới tạo cạnh lên.
-- Xuất đồng bộ ST, Ladder-IR JSON, FX3U IL, PLCopen LD XML và mô tả Siemens LAD từ Ladder-IR đã sửa.
-- Thêm ca kiểm tra StartPB=TRUE ngay scan đầu, tiếp tục giữ, nhả rồi nhấn lại. Chèn một scan đầu với StartPB=FALSE vào 17 ca vốn giả định nhấn Start ngay scan đầu. Tổng 20 ca.
+- Copy the original template into this proposal folder and keep the original unchanged pending approval.
+- Add the non-retentive internal bit Initialized (FX3U M19), defaulting to FALSE. The final program rung r48 SETs this bit during the initialization scan.
+- Rung r1 generates StartPulse only when Initialized AND StartPB AND NOT StartPrev. StartPrev is still updated on every scan, so holding StartPB TRUE when the CPU enters RUN does not generate a run command, including on subsequent scans. Only releasing and pressing it again generates a rising edge.
+- Regenerate ST, Ladder-IR JSON, FX3U IL, PLCopen LD XML, and the Siemens LAD description from the modified Ladder-IR.
+- Add a test case with StartPB=TRUE on the first scan, held continuously, then released and pressed again. Insert an initial scan with StartPB=FALSE into the 17 cases that previously assumed Start was pressed on the first scan. Total 20 cases.
 
-## Kết quả kiểm
+## Verification results
 
-Lệnh đã chạy tại gốc repository:
+Command run from the repository root:
 
 ```text
 python tools/plc_validate.py tracking/proposals/coldstart/selective_branch/program.ladder.json --testcases tracking/proposals/coldstart/selective_branch/testcases.json
 ```
 
 - Exit code 0. valid=true; ok=true; errors=0.
-- Testcases: 20 passed, 0 failed, có ca cold-start 6 scans.
-- Lint: 0 error, 1 warning L003 tại r48 và 8 info L011.
-- Kiểm tra bổ sung: cả sáu tệp đã thay đổi so với mẫu gốc; ST/FX3U IL/XML/Siemens có Initialized, XML đọc được bằng ElementTree.
+- Testcases: 20 passed, 0 failed, including a 6-scan cold-start case.
+- Lint: 0 errors, 1 warning L003 at r48, and 8 info L011.
+- Additional checks: all six files differ from the original template; ST/FX3U IL/XML/Siemens include Initialized, and the XML can be read with ElementTree.
 
-## Rủi ro và giới hạn
+## Risks and limitations
 
-- L003 cảnh báo Initialized dùng SET một chiều, không RESET. Đây là chủ đích của bit khởi tạo một lần trong chu kỳ RUN. Phải bảo đảm M19/Initialized và bit bước không lưu qua STOP→RUN hoặc mất điện trên thiết bị đích.
-- L011 do đọc trạng thái cuối scan trước, gồm Initialized, StartPrev, ResetPrev và các bit bước. Thứ tự này có chủ đích theo core_scan_v1.
-- Validator chỉ kiểm chứng mô hình phần mềm ST-subset và FX3U IL-subset. Chưa import/compile trong GX Works, CODESYS hay TIA Portal, chưa thử PLC thật hoặc xác nhận cơ chế STOP→RUN/warm restart, trạng thái output khi CPU STOP và thiết bị thực.
-- Yêu cầu S-07 phải xác nhận startup và chính sách I/O/retentive trên CPU đích; S-01, S-04, S-22 yêu cầu đánh giá mạch safety độc lập, khóa chéo cứng và trạng thái an toàn cơ cấu trước triển khai.
+- L003 warns that Initialized uses a one-way SET without RESET. This is intentional for a one-time initialization bit during the RUN cycle. Verify that M19/Initialized and the step bits are non-retentive across STOP→RUN or power loss on the target device.
+- L011 results from reading the previous scan's final state, including Initialized, StartPrev, ResetPrev, and the step bits. This ordering is intentional under core_scan_v1.
+- The validator checks only the ST-subset and FX3U IL-subset software models. They have not been imported/compiled in GX Works, CODESYS, or TIA Portal, tested on a physical PLC, or verified for STOP→RUN/warm-restart behavior, output state while the CPU is in STOP, or actual hardware.
+- Requirement S-07 must verify startup and I/O/retentive policies on the target CPU; S-01, S-04, and S-22 require assessment of the independent safety circuit, hardwired interlocking, and mechanism safe state before deployment.

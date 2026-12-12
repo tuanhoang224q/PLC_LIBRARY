@@ -1,10 +1,10 @@
-# Kiểm kê chỉ dẫn agent – Luồng A
+# Agent instruction inventory – Flow A
 
-> Token là ước lượng chars/4, không phải số token thực của model. `static_reference_count` là số tham chiếu đường dẫn trong văn bản/mã nguồn, không phải telemetry.
+> Token is an estimate of chars/4, not the model's actual token count. `static_reference_count` is the number of path references in text/source code, not telemetry.
 
-## File agent có thể đọc
+## Files the agent can read
 
-| File | Bytes | Dòng | Token ước lượng | Heading | Tham chiếu tĩnh |
+| File | Bytes | Lines | Estimated tokens | Headings | Static references |
 |---|---:|---:|---:|---:|---:|
 | `.claude/skills/plc-programming/SKILL.md` | 7049 | 46 | 1473.2 | 6 | 3 |
 | `.mcp.json` | 197 | 10 | 46.8 | 0 | 3 |
@@ -56,95 +56,95 @@
 | `tracking/proposals/README.md` | 4336 | 64 | 917.0 | 5 | 1 |
 | `tracking/SESSION_LOG.md` | 98069 | 745 | 21096.8 | 56 | 3 |
 
-## Phân loại nội dung
+## Content classification
 
-| Class | Số block | Ý nghĩa |
+| Class | Number of blocks | Meaning |
 |---|---:|---|
-| `redundant` | 38 | Đã có trong code, schema, registry hoặc cấu trúc dữ liệu. |
-| `enforceable` | 14 | Có thể kiểm bằng script, schema, validator hoặc trạng thái máy đọc. |
-| `domain` | 37 | Tri thức PLC, ràng buộc hãng/model, mnemonic, địa chỉ và ngữ nghĩa. |
-| `judgment` | 44 | Quyết định kỹ thuật hoặc hướng dẫn cần phán đoán/người duyệt. |
-| `historical` | 319 | Mốc phiên, tiến độ, kết quả cũ và ghi chú phát triển. |
+| `redundant` | 38 | Already present in code, schemas, registry, or data structures. |
+| `enforceable` | 14 | Can be checked by a script, schema, validator, or machine-readable state. |
+| `domain` | 37 | PLC knowledge, vendor/model constraints, mnemonics, addresses, and semantics. |
+| `judgment` | 44 | Technical decisions or guidance requiring judgment/reviewer approval. |
+| `historical` | 319 | Session milestones, progress, past results, and development notes. |
 
-Chi tiết từng block nằm trong `inventory.json`, gồm file, section, loại block, class, evidence, bytes và số dòng.
+Details for each block are in `inventory.json`, including file, section, block type, class, evidence, bytes, and line count.
 
-## Đoạn trùng lặp từ 60 ký tự
+## Duplicate passages of 60 characters or more
 
-| Số file | Đoạn chuẩn hóa |
+| Number of files | Normalized passage |
 |---:|---|
-| 5 | Từ file này sinh ra ST (CODESYS), mnemonic FX3U, PLCopen XML và mô tả LAD cho Siemens. |
+| 5 | This file generates ST (CODESYS), FX3U mnemonics, PLCopen XML, and LAD descriptions for Siemens. |
   - File: `30_templates/G01_basic/README.md`, `30_templates/G02_timer_counter/README.md`, `30_templates/G03_sequence/README.md`, `30_templates/G04_analog/README.md`, `30_templates/G05_comm/README.md`
-| 4 | Mức kiểm chứng của bộ quy tắc: tối đa **software_checked**. Xem [README](README.md) để biết mức ưu tiên và phạm vi. |
+| 4 | Verification level of the rule set: up to **software_checked**. See [README](README.md) for priority levels and scope. |
   - File: `40_rules/CODE_OUTPUT_CHECKLIST.md`, `40_rules/NAMING.md`, `40_rules/PROGRAM_STRUCTURE.md`, `40_rules/SAFETY.md`
-| 4 | Chưa nhập/biên dịch trong IDE hãng và chưa chạy trên PLC thật. |
+| 4 | Not yet imported/compiled in the vendor IDE or run on a physical PLC. |
   - File: `30_templates/G01_basic/README.md`, `30_templates/G02_timer_counter/README.md`, `30_templates/G03_sequence/README.md`, `30_templates/G04_analog/README.md`
-| 4 | Ví dụ chưa được biên dịch trong GX Works3 hoặc chạy trên PLC. |
+| 4 | Examples have not been compiled in GX Works3 or run on a PLC. |
   - File: `20_structured/instructions/S12_MITSUBISHI_FX5_COMPARE_ARITHMETIC.md`, `20_structured/instructions/S13_MITSUBISHI_FX5_WORD_LOGIC_CONVERSION.md`, `20_structured/instructions/S14_MITSUBISHI_FX5_BIT_STANDARD_BLOCKS.md`, `tracking/SESSION_LOG.md`
-| 3 | - **Nguồn:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md) |
+| 3 | - **Source:** repo_convention — [G10_textbook_projects/motor_starter_permissive_reversing](../30_templates/G10_textbook_projects/motor_starter_permissive_reversing/README.md) |
   - File: `40_rules/CODE_OUTPUT_CHECKLIST.md`, `40_rules/NAMING.md`, `40_rules/SAFETY.md`
-| 3 | - **Nguồn:** repo_convention — [G01_basic/motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md) |
+| 3 | - **Source:** repo_convention — [G01_basic/motor_start_stop](../30_templates/G01_basic/motor_start_stop/README.md) |
   - File: `40_rules/NAMING.md`, `40_rules/PROGRAM_STRUCTURE.md`, `40_rules/SAFETY.md`
-| 3 | - **Nguồn:** repo_convention — [G03_sequence/step_sequence](../30_templates/G03_sequence/step_sequence/README.md) |
+| 3 | - **Source:** repo_convention — [G03_sequence/step_sequence](../30_templates/G03_sequence/step_sequence/README.md) |
   - File: `40_rules/CODE_OUTPUT_CHECKLIST.md`, `40_rules/PROGRAM_STRUCTURE.md`, `40_rules/SAFETY.md`
-| 3 | - Chỉ sửa `program.ladder.json`, rồi chạy `python tools/ladder_ir.py export <json> --out <thư mục>`. |
+| 3 | - Edit only `program.ladder.json`, then run `python tools/ladder_ir.py export <json> --out <thư mục>`. |
   - File: `30_templates/G07_motion/README.md`, `30_templates/G09_projects/README.md`, `30_templates/G10_textbook_projects/README.md`
-| 2 | - Project ở trực tiếp `00_raw/15_CoDeSys/<repository>/`; tra packages.csv.extracted_to. Ba ZIP ngoài đã xoá, ZIP lồng APPN0061 vẫn giữ. Bộ 5 file lồng đã giải nén vào thư mục cùng tên cạnh ZIP; đường dẫn registry và c... |
+| 2 | - Project is directly under `00_raw/15_CoDeSys/<repository>/`; check packages.csv.extracted_to. The three outer ZIPs have been deleted, while the nested APPN0061 ZIP remains. The five nested files have been extracted into a same-named folder beside the ZIP; registry paths and c... |
   - File: `CLAUDE.md`, `GOAL_MAP.md`
-| 2 | - **Nguồn:** repo_convention — [G10_textbook_projects/ultrasonic_hopper_level_station](../30_templates/G10_textbook_projects/ultrasonic_hopper_level_station/README.md) |
+| 2 | - **Source:** repo_convention — [G10_textbook_projects/ultrasonic_hopper_level_station](../30_templates/G10_textbook_projects/ultrasonic_hopper_level_station/README.md) |
   - File: `40_rules/PROGRAM_STRUCTURE.md`, `40_rules/SAFETY.md`
-| 2 | - **Nguồn:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md) |
+| 2 | - **Source:** repo_convention — [G09_projects/pneumatic_pick_place_station](../30_templates/G09_projects/pneumatic_pick_place_station/README.md) |
   - File: `40_rules/CODE_OUTPUT_CHECKLIST.md`, `40_rules/SAFETY.md`
-| 2 | - **Nguồn:** repo_convention — [G02_timer_counter/one_shot_toggle](../30_templates/G02_timer_counter/one_shot_toggle/README.md) |
+| 2 | - **Source:** repo_convention — [G02_timer_counter/one_shot_toggle](../30_templates/G02_timer_counter/one_shot_toggle/README.md) |
   - File: `40_rules/NAMING.md`, `40_rules/PROGRAM_STRUCTURE.md`
-| 2 | - **Nguồn:** repo_convention — [00_conformance/analog_real_math](../30_templates/00_conformance/analog_real_math/README.md) |
+| 2 | - **Source:** repo_convention — [00_conformance/analog_real_math](../30_templates/00_conformance/analog_real_math/README.md) |
   - File: `40_rules/PROGRAM_STRUCTURE.md`, `40_rules/SAFETY.md`
-| 2 | - **Nguồn:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json) |
+| 2 | - **Source:** repo_convention — [00_conformance/start_stop](../30_templates/00_conformance/start_stop/program.ladder.json) |
   - File: `40_rules/CODE_OUTPUT_CHECKLIST.md`, `40_rules/SAFETY.md`
-| 2 | Mức kiểm chứng là **software_checked**: mô hình ST + FX3U IL, XSD PLCopen TC6 2.01 và đột biến hệ thống. |
+| 2 | Verification level is **software_checked**: ST + FX3U IL models, PLCopen TC6 2.01 XSD, and system mutations. |
   - File: `30_templates/G09_projects/README.md`, `30_templates/G10_textbook_projects/README.md`
-| 2 | Bộ 5 file lồng đã giải nén vào thư mục cùng tên cạnh ZIP; đường dẫn registry và chỉ mục đã đồng bộ. |
+| 2 | The five nested files have been extracted into a same-named folder beside the ZIP; registry paths and the index are synchronized. |
   - File: `CLAUDE.md`, `GOAL_MAP.md`
-| 2 | Mỗi mẫu là một chương trình Ladder-IR (`program.ladder.json`, schema 1.1, profile `analog_v1`). |
+| 2 | Each template is a Ladder-IR program (`program.ladder.json`, schema 1.1, profile `analog_v1`). |
   - File: `30_templates/G04_analog/README.md`, `30_templates/G05_comm/README.md`
-| 2 | - Project ở trực tiếp `00_raw/15_CoDeSys/<repository>/`; tra packages.csv.extracted_to. |
+| 2 | - Project is directly under `00_raw/15_CoDeSys/<repository>/`; check packages.csv.extracted_to. |
   - File: `CLAUDE.md`, `GOAL_MAP.md`
-| 2 | Mỗi mẫu là một chương trình Ladder-IR (`program.ladder.json`, profile `core_scan_v1`). |
+| 2 | Each template is a Ladder-IR program (`program.ladder.json`, profile `core_scan_v1`). |
   - File: `30_templates/G02_timer_counter/README.md`, `30_templates/G03_sequence/README.md`
-| 2 | Chưa import hay build trong GX Works/TIA/CODESYS, chưa chạy PLC thật. |
+| 2 | Not yet imported or built in GX Works/TIA/CODESYS, and not yet run on a physical PLC. |
   - File: `30_templates/G09_projects/README.md`, `30_templates/G10_textbook_projects/README.md`
 
-## So sánh draft với nguồn
+## Draft-to-source comparison
 
-| Draft | Nguồn | Bytes draft / nguồn | Token ước lượng draft / nguồn | Tỷ lệ bytes | Tỷ lệ token |
+| Draft | Source | Draft / source bytes | Draft / source estimated tokens | Byte ratio | Token ratio |
 |---|---|---:|---:|---:|---:|
 | `CLAUDE_minimal.md` | `CLAUDE.md` | 2488 / 36871 | 510.8 / 8005.0 | 6.7% | 6.4% |
 | `CLAUDE_domain.md` | `CLAUDE.md` | 5141 / 36871 | 1087.0 / 8005.0 | 13.9% | 13.6% |
 | `DEVELOPMENT.md` | `CLAUDE.md` + `GOAL_MAP.md` + `.claude/skills/plc-programming/SKILL.md` | 15909 / 76113 | 3977.2 / 16308.2 | 20.9% | 24.4% |
 | `SKILL_compact.md` | `.claude/skills/plc-programming/SKILL.md` | 5690 / 7049 | 1221.2 / 1473.2 | 80.7% | 82.9% |
 
-## Coverage CLAUDE.md gốc
+## Coverage of the original CLAUDE.md
 
-So khớp doc_id, tên file có phần mở rộng, mnemonic trong code span (loại đường dẫn/tên file và mã phiên/eval), cùng địa chỉ PLC theo mẫu thiết bị phổ biến từ CLAUDE.md với DEVELOPMENT.md ∪ CLAUDE_domain.md. Đây là kiểm tra bao phủ identifier, không chứng minh ngữ nghĩa.
+Matched doc_id values, filenames with extensions, mnemonics in code spans (excluding paths/filenames and session/eval IDs), and PLC addresses for common device families from CLAUDE.md against DEVELOPMENT.md ∪ CLAUDE_domain.md. This checks identifier coverage and does not prove semantic equivalence.
 
-| Nhóm | Nguồn | Có trong draft | Thiếu |
+| Group | Source | Present in draft | Missing |
 |---|---:|---:|---:|
 | `doc_ids` | 4 | 2 | 2 |
 | `filenames` | 104 | 45 | 59 |
 | `mnemonics` | 7 | 2 | 5 |
 | `addresses` | 21 | 5 | 16 |
 
-Thiếu `doc_ids`: `22256a8f4e25`, `6a68d631c972`
+Missing `doc_ids`: `22256a8f4e25`, `6a68d631c972`
 
-Thiếu `filenames`: `.mcp.json`, `analog_v1_notes.md`, `approvals.csv`, `classification_overrides.csv`, `classification_review.csv`, `conversion_rules.md`, `eval_baseline.json`, `eval_baseline_v0.json`, `eval_s19.json`, `eval_v0.json`, `evidence.schema.json`, `file.json`, `instruction_equivalents.json`, `knowledge_changes.csv`, `knowledge_issues.csv`, `knowledge_proposal.schema.json`, `ladder_ir_spec.md`, `omron_cp1_memory.json`, `panasonic_fp0r_devices.json`, `plc_convert.py`, `plc_io.py`, `plc_property.py`, `plc_templates.py`, `plc_validate.py`, `plclib.py`, `reference.ladder.json`, `rules.json`, `s08_iec_codesys_plcopen.md`, `s10_mitsubishi_fx5_sequence.md`, `s11_mitsubishi_fx5_shift_compare_data.md`, `s12_mitsubishi_fx5_compare_arithmetic.md`, `s13_mitsubishi_fx5_word_logic_conversion.md`, `s14_mitsubishi_fx5_bit_standard_blocks.md`, `s15_mitsubishi_fx3u_fx5u_device_comparison.md`, `s22_siemens_s7_1200_memory_areas.md`, `s23_siemens_s7_200_smart_s7_1500_memory.md`, `s26_veichi_vc_soft_elements.md`, `s42_review_sample.json`, `s45_review_sample.json`, `search_eval.json`, `siemens_s7_1200_memory.json`, `siemens_s7_200_smart_memory.json`, `skill.md`, `st_interp.py`, `st_parser.py`, `task.json`, `template_xml_validation.json`, `template_xml_validation_g02.json`, `template_xml_validation_g03.json`, `template_xml_validation_g04.json`, `template_xml_validation_g05.json`, `template_xml_validation_g06.json`, `template_xml_validation_g07.json`, `template_xml_validation_g08.json`, `template_xml_validation_g09.json`, `template_xml_validation_g10.json`, `testcases.json`, `veichi_vc_devices.json`, `vendor_project.md`
+Missing `filenames`: `.mcp.json`, `analog_v1_notes.md`, `approvals.csv`, `classification_overrides.csv`, `classification_review.csv`, `conversion_rules.md`, `eval_baseline.json`, `eval_baseline_v0.json`, `eval_s19.json`, `eval_v0.json`, `evidence.schema.json`, `file.json`, `instruction_equivalents.json`, `knowledge_changes.csv`, `knowledge_issues.csv`, `knowledge_proposal.schema.json`, `ladder_ir_spec.md`, `omron_cp1_memory.json`, `panasonic_fp0r_devices.json`, `plc_convert.py`, `plc_io.py`, `plc_property.py`, `plc_templates.py`, `plc_validate.py`, `plclib.py`, `reference.ladder.json`, `rules.json`, `s08_iec_codesys_plcopen.md`, `s10_mitsubishi_fx5_sequence.md`, `s11_mitsubishi_fx5_shift_compare_data.md`, `s12_mitsubishi_fx5_compare_arithmetic.md`, `s13_mitsubishi_fx5_word_logic_conversion.md`, `s14_mitsubishi_fx5_bit_standard_blocks.md`, `s15_mitsubishi_fx3u_fx5u_device_comparison.md`, `s22_siemens_s7_1200_memory_areas.md`, `s23_siemens_s7_200_smart_s7_1500_memory.md`, `s26_veichi_vc_soft_elements.md`, `s42_review_sample.json`, `s45_review_sample.json`, `search_eval.json`, `siemens_s7_1200_memory.json`, `siemens_s7_200_smart_memory.json`, `skill.md`, `st_interp.py`, `st_parser.py`, `task.json`, `template_xml_validation.json`, `template_xml_validation_g02.json`, `template_xml_validation_g03.json`, `template_xml_validation_g04.json`, `template_xml_validation_g05.json`, `template_xml_validation_g06.json`, `template_xml_validation_g07.json`, `template_xml_validation_g08.json`, `template_xml_validation_g09.json`, `template_xml_validation_g10.json`, `testcases.json`, `veichi_vc_devices.json`, `vendor_project.md`
 
-Thiếu `mnemonics`: `ax*exec`, `fx5`, `mc_*`, `or↑`, `st=`
+Missing `mnemonics`: `ax*exec`, `fx5`, `mc_*`, `or↑`, `st=`
 
-Thiếu `addresses`: `cio0.00`, `d200`, `d7000`, `d7999`, `db5.dbx2.1`, `i0.0`, `i0.3:p`, `iw64`, `m7000`, `m7679`, `md20`, `r10f`, `t0000`, `vb12281`, `vb12287`, `w5.03`
+Missing `addresses`: `cio0.00`, `d200`, `d7000`, `d7999`, `db5.dbx2.1`, `i0.0`, `i0.3:p`, `iw64`, `m7000`, `m7679`, `md20`, `r10f`, `t0000`, `vb12281`, `vb12287`, `w5.03`
 
-## Đề xuất
+## Recommendations
 
-- Dùng `CLAUDE_minimal.md` làm cấu hình gốc khi cần giảm context. Dùng `CLAUDE_domain.md` khi agent cần sẵn các khác biệt PLC phổ biến.
-- Đưa quy trình ingest, validator, Codex và lịch sử sang `DEVELOPMENT.md`. Khi phát triển thư viện, chỉ nạp tài liệu này theo nhu cầu.
-- Giữ `SKILL_compact.md` làm bản thay thế ứng viên sau khi đối chiếu với skill gốc. Kiểm thử bằng các câu hỏi/eval hiện có trước khi thay file thật.
-- Duy trì trích dẫn `doc_id` + trang và tách biệt vendor/family/model/firmware. Chỉ thêm tri thức sau validator và phê duyệt.
-- FTS qua `60_index/library.db` cần Claude chạy trong môi trường có DB. Sandbox Codex không mở được DB, nên khi cần đọc nguồn hãy dùng `10_processed/text/<nhóm>/<doc_id>.md` với marker `<!-- page: N -->`.
+- Use `CLAUDE_minimal.md` as the base configuration when context needs to be reduced. Use `CLAUDE_domain.md` when the agent needs common PLC differences readily available.
+- Move the ingest process, validator, Codex, and history to `DEVELOPMENT.md`. When developing the library, load this document only as needed.
+- Keep `SKILL_compact.md` as a candidate replacement after comparing it with the original skill. Test it with existing questions/evals before replacing the actual file.
+- Maintain `doc_id` + page citations and keep vendor/family/model/firmware distinct. Add knowledge only after validation and approval.
+- FTS through `60_index/library.db` requires Claude to run in an environment with DB access. The Codex sandbox cannot open the DB, so when source material is needed, use `10_processed/text/<nhóm>/<doc_id>.md` with the `<!-- page: N -->` marker.

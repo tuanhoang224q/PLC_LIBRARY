@@ -1,23 +1,23 @@
-# PLC_LIBRARY — cấu hình C
+# PLC_LIBRARY — configuration C
 
-## Giao tiếp và truy xuất
-- Giao tiếp với người dùng bằng tiếng Việt.
-- Chuyển yêu cầu thành thuật ngữ kỹ thuật tiếng Anh hoặc mnemonic đúng hãng trước khi tra cứu. Truy vấn chỉ dùng thuật ngữ tiếng Anh và mnemonic có trong nguồn. Không triển khai tìm kiếm tiếng Việt, embedding đa ngữ hoặc dịch tự động.
-- Trước mọi tra cứu PLC, gọi MCP `list_sources` để xác định vendor, family, CPU/model, firmware và tài liệu phù hợp. Sau đó dùng `get_instruction`, `map_address`, `search_manual` hoặc `get_error_code` theo nhu cầu.
-- Nếu thiếu hãng, CPU/model hoặc firmware làm thay đổi kết quả, hỏi thông tin tối thiểu hoặc nêu rõ phạm vi giả định.
-- Không suy diễn thông số ngoài nguồn. Nếu thư viện chưa có tài liệu phù hợp, nói rõ chưa có nguồn.
+## Communication and retrieval
+- Communicate with the user in Vietnamese.
+- Convert requests into English technical terms or vendor-specific mnemonics before research. Queries must use only English terms and mnemonics found in the sources. Do not implement Vietnamese search, multilingual embeddings, or automatic translation.
+- Before any PLC research, call MCP `list_sources` to identify the vendor, family, CPU/model, firmware, and relevant documentation. Then use `get_instruction`, `map_address`, `search_manual`, or `get_error_code` as needed.
+- If a missing vendor, CPU/model, or firmware value would change the result, ask for the minimum necessary information or state the assumed scope clearly.
+- Do not infer specifications beyond the sources. If the library has no relevant documentation, state clearly that no source is available.
 
-## Độ chính xác và truy vết
-- Mọi kết luận kỹ thuật, địa chỉ, chữ ký lệnh, tham số và ánh xạ phải dẫn `doc_id` cùng trang PDF 1-based, ví dụ `doc_id=...`, `tr. 12–14`.
-- Giữ riêng khác biệt hãng, family, CPU/model, firmware, IDE và version thư viện. Không gộp mnemonic, địa chỉ hoặc chữ ký giữa các nền tảng.
-- Nêu rõ mâu thuẫn, phần thiếu và giới hạn của manual. Ưu tiên declaration và cấu hình thực tế của đúng project khi xác minh API.
-- Phân biệt `source_checked`, `software_checked`, `IDE_compiled`, `simulated` và `hardware_tested`. Chỉ ghi mức đã có bằng chứng.
+## Accuracy and traceability
+- Every technical conclusion, address, instruction signature, parameter, and mapping must cite `doc_id` and the 1-based PDF page, for example `doc_id=...`, `pp. 12–14`.
+- Keep vendor, family, CPU/model, firmware, IDE, and library-version differences distinct. Do not merge mnemonics, addresses, or signatures across platforms.
+- State conflicts, missing information, and manual limitations clearly. Prefer declarations and the actual project configuration when verifying an API.
+- Distinguish `source_checked`, `software_checked`, `IDE_compiled`, `simulated`, and `hardware_tested`. Report only levels supported by evidence.
 
-## Đầu ra PLC
-- Khi được yêu cầu viết code, cung cấp cả ST và Ladder, kèm I/O, kiểu dữ liệu, địa chỉ, đơn vị/scale và giả định scan, reset, startup.
-- Dùng cú pháp native của PLC đích. Nếu manual hoặc nền tảng không hỗ trợ ST, ghi rõ ST là bản diễn giải IEC tham khảo và không tuyên bố compile được. Ladder phải theo instruction native.
-- Giữ interlock, permissive, timeout, fault/reset và trạng thái an toàn cần thiết. Không tự bỏ qua tín hiệu bảo vệ.
+## PLC output
+- When asked to write code, provide both ST and Ladder, along with I/O, data types, addresses, units/scaling, and scan, reset, and startup assumptions.
+- Use the target PLC's native syntax. If the manual or platform does not support ST, state clearly that ST is an IEC reference interpretation and do not claim it compiles. Ladder must use native instructions.
+- Preserve required interlocks, permissives, timeouts, fault/reset logic, and safe states. Do not omit protective signals.
 
-## Phạm vi
-- Tập trung thư viện tri thức PLC có nguồn cho AI agent, độ chính xác, truy vết `doc_id`/trang, token gọn và hiệu năng MCP.
-- Khi bảo trì cấu trúc, pipeline hoặc chỉ dẫn phát triển thư viện, xem `tracking/optimization/drafts/DEVELOPMENT.md`.
+## Scope
+- Focus on a sourced PLC knowledge library for AI agents, accuracy, `doc_id`/page traceability, compact token usage, and MCP performance.
+- When maintaining the library structure, pipeline, or development instructions, refer to `tracking/optimization/drafts/DEVELOPMENT.md`.

@@ -1,64 +1,65 @@
-# Đề xuất cập nhật tri thức (GĐ 7.4)
+# Knowledge Update Proposals (Phase 7.4)
 
-Mỗi issue có một đề xuất `tracking/proposals/KI-xxxx.json`, theo schema
+Each issue has one proposal at `tracking/proposals/KI-xxxx.json`, following the schema
 `20_structured/schemas/knowledge_proposal.schema.json` (Draft 2020-12).
-`source.pages` là cặp trang PDF vật lý `[trang_đầu, trang_cuối]`, tính từ 1.
-Nguồn phải có trong registry và có mốc trang trong bản trích MD.
+`source.pages` is a pair of physical PDF pages `[first_page, last_page]`, numbered from 1.
+The source must exist in the registry and have a page marker in the extracted Markdown.
 
-## Quy trình
+## Workflow
 
-1. Agent lập proposal, chạy `python tools/apply_proposal.py validate <file>` và
-   `python tools/apply_proposal.py plan <issue_id|file>`. Hai lệnh chỉ đọc dữ liệu.
-2. Chuyển issue sang `PROPOSED` qua `tools/knowledge_issues.py`.
-3. **Người dùng** xem diff và tự ghi quyết định vào `tracking/approvals.csv`
-   (`issue_id,decision,approver,date,note`). Agent không ghi dòng duyệt. Giữ nguyên
-   proposal sau khi duyệt, nếu thay đổi phải duyệt lại. CSV không có cơ chế chữ ký
-   xác thực danh tính hoặc hash proposal.
-4. Chuyển issue sang `APPROVED` qua công cụ sổ lỗi sau khi có duyệt hợp lệ.
-   Chạy `python tools/apply_proposal.py apply KI-xxxx --dry-run` để xem lại diff,
-   sau đó `python tools/apply_proposal.py apply KI-xxxx`.
-5. Nếu mọi validator đạt, công cụ ghi nhật ký và in lệnh chuyển sang `APPLIED`.
-   Chạy lại eval liên quan và ghi kết quả trước khi chuyển `VERIFIED`. Nếu eval
-   vẫn sai, chuyển `APPLIED` về `OPEN` theo quy trình sổ lỗi.
+1. The agent prepares a proposal, then runs `python tools/apply_proposal.py validate <file>` and
+   `python tools/apply_proposal.py plan <issue_id|file>`. Both commands are read-only.
+2. Move the issue to `PROPOSED` using `tools/knowledge_issues.py`.
+3. **The user** reviews the diff and records the decision in `tracking/approvals.csv`
+   (`issue_id,decision,approver,date,note`). The agent must not write approval rows. Keep the
+   proposal unchanged after approval. Any change requires approval again. The CSV has no
+   mechanism for verifying identity through a signature or proposal hash.
+4. Move the issue to `APPROVED` using the issue-tracker tool after valid approval is recorded.
+   Run `python tools/apply_proposal.py apply KI-xxxx --dry-run` to review the diff,
+   then run `python tools/apply_proposal.py apply KI-xxxx`.
+5. If all validators pass, the tool writes the audit log and prints the command to move the
+   issue to `APPLIED`. Rerun the relevant eval and record its result before moving it to
+   `VERIFIED`. If the eval still fails, move `APPLIED` back to `OPEN` using the issue-tracker workflow.
 
-## Các phép sửa JSON
+## JSON Operations
 
-- `set`: pointer đến giá trị hiện hữu, bắt buộc `old` khớp chính xác và có `value`.
-- `remove_field`: pointer đến trường/phần tử hiện hữu, bắt buộc `old` khớp.
-- `add_alias`: với `20_structured/instructions/aliases_en.json`, pointer là
-  `/instruction_id` chưa có và `value` gồm `text`, `doc_id`, `pages` khớp `source`.
-  Đối với mảng alias có sẵn, pointer kết thúc bằng `/aliases/-` hoặc `/aliases_en/-`,
-  `value` là chuỗi chưa trùng. Validator đích vẫn phải cho phép trường này.
-- `add_record`: pointer rỗng `""`, file JSON mới trong thư mục nhóm đã có,
-  `value` là bản ghi đầy đủ, ID khớp tên file và chưa trùng. Phải qua schema nhóm.
+ - `set`: pointer to an existing value. `old` is required and must match exactly, and `value` must be present.
+ - `remove_field`: pointer to an existing field or element. `old` is required and must match.
+ - `add_alias`: for `20_structured/instructions/aliases_en.json`, the pointer is a new
+   `/instruction_id`, and `value` contains `text`, `doc_id`, and `pages` matching `source`.
+   For an existing alias array, the pointer ends with `/aliases/-` or `/aliases_en/-`, and
+   `value` is a unique string. The target validator must allow this field.
+ - `add_record`: an empty pointer `""` for a new JSON file in an existing group directory.
+   `value` is a complete record with an ID matching the filename and no duplicate. It must
+   pass the group schema.
 
-Hỗ trợ bản ghi instructions, error_codes, memory_maps, aliases_en, crossref
-instruction_equivalents, template `program.ladder.json` và `40_rules/rules.json`.
-Nhóm validator lấy từ đường dẫn. File thiếu validator phù hợp bị từ chối.
-Không sửa schema, registry, nguồn gốc hoặc các đường dẫn ngoài phạm vi.
-Không nâng `target_tested` qua công cụ này; sử dụng quy trình bằng chứng GĐ 7.4.
+Supports records for instructions, error_codes, memory_maps, aliases_en, crossref
+instruction_equivalents, the `program.ladder.json` template, and `40_rules/rules.json`.
+The validator group is determined from the path. Files without a matching validator are rejected.
+Do not edit schemas, the registry, original sources, or paths outside the scope.
+Do not promote `target_tested` with this tool. Use the Phase 7.4 evidence process.
 
-## Nhật ký và hoàn tác
+## Audit Log and Rollback
 
-Mỗi lần apply có một `change_id` dùng chung cho các file của giao dịch. Mỗi file
-có một dòng CSV; nếu nhiều op trên cùng file, `pointer` rỗng biểu thị toàn file.
-`old` và `new` là JSON snapshot (giá trị tại pointer, cờ `present`, SHA-256 và
-byte UTF-8 gốc mã hoá Base64); `null` biểu thị file chưa tồn tại. `eval_result`
-được để trống để điền sau khi eval. `validator_result=PASS` chỉ xác nhận kiểm tra
-phần mềm/schema/nguồn, không phải bằng chứng chạy PLC.
+Each apply operation has one shared `change_id` for all files in the transaction. Each file
+has one CSV row. If multiple operations affect the same file, an empty `pointer` represents the entire file.
+`old` and `new` are JSON snapshots (the value at the pointer, the `present` flag, SHA-256, and
+the original UTF-8 bytes encoded as Base64). `null` means the file did not exist. `eval_result`
+is left blank for entry after the eval. `validator_result=PASS` confirms only software/schema/source
+checks and is not evidence that the program ran on a PLC.
 
-`python tools/apply_proposal.py revert <change_id>` hoàn tác toàn bộ giao dịch
-nếu byte hiện tại còn khớp snapshot mới và không có thay đổi mới hơn trong nhật
-ký trên các file đó. Công cụ ghi giao dịch `REVERTED` riêng, giữ lịch sử và khôi
-phục chính xác byte gốc. Người vận hành xử lý trạng thái issue phù hợp sau đó.
+`python tools/apply_proposal.py revert <change_id>` rolls back the entire transaction
+if the current bytes still match the new snapshot and no later changes exist in the audit
+log for those files. The tool writes a separate `REVERTED` transaction, preserves the history,
+and restores the exact original bytes. The operator then updates the issue to the appropriate status.
 
-Khi validator hoặc ghi nhật ký lỗi, công cụ khôi phục các file đã ghi từ bản sao
-tạm. Lệnh apply/revert có khóa giữa các tiến trình cùng công cụ. Không chạy đồng
-thời công cụ chỉnh sửa khác trên cùng file; sự cố mất điện hoặc kill cưỡng bức
-giữa giao dịch không có cơ chế khôi phục tự động.
+If validation or audit logging fails, the tool restores files already written from temporary
+copies. Apply/revert commands are locked across processes using the same tool. Do not run another
+editing tool against the same files concurrently. Power loss or a forced process termination
+mid-transaction has no automatic recovery mechanism.
 
-## Kiểm thử
+## Testing
 
-`python tools/apply_proposal.py --self-test` chỉ sửa bản sao trong thư mục tạm.
-Các fixture tại `tools/fixtures/proposals/` chỉ dùng kiểm tra, không phải proposal
-đang chờ duyệt và không được áp dụng vào dữ liệu thật.
+`python tools/apply_proposal.py --self-test` edits copies in a temporary directory only.
+Fixtures in `tools/fixtures/proposals/` are for testing only. They are not pending proposals
+and must not be applied to live data.

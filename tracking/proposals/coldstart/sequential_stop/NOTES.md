@@ -1,29 +1,29 @@
-# Đề xuất chặn cold start — sequential_stop
+# Cold-start prevention proposal — sequential_stop
 
-## Thay đổi
+## Changes
 
-- Sao chép mẫu từ 30_templates/G02_timer_counter/sequential_stop vào tracking/proposals/coldstart/sequential_stop.
-- Thêm bit Initialized, BOOL không lưu, mặc định FALSE, gán M5 trên FX3U.
-- Rung r1 chỉ tạo StartPulse nếu StartPB AND NOT StartPrev AND Initialized. Rung r2 ghi nhận StartPrev. Rung r2_init sau đó đặt Initialized = (StartPB OR NOT StartPB) để mở cổng từ scan tiếp theo. Phép OR hai tiếp điểm đối nhau tương đương TRUE trong Ladder-IR 1.0.
-- Start giữ TRUE ngay scan đầu được ghi nhận nhưng không tạo StartPulse, nên Run và ba đầu ra Motor không bật. Phải nhả Start rồi nhấn lại mới được khởi động.
-- Xuất đồng bộ program.st, program.fx3u.il, program.plcopen.xml và siemens_lad.md từ program.ladder.json bằng tools/ladder_ir.py. Đã đối chiếu cả bốn tệp với kết quả exporter: MATCH.
-- testcases.json thêm ca cold-start gồm scan đầu Start TRUE, giữ Start, nhả Start, nhấn lại. Bảy ca chạy bình thường được thêm một scan lấy mẫu Start FALSE trước lần nhấn Start nhằm giữ mốc timer. README.md bản sao được cập nhật.
+- Copy the template from 30_templates/G02_timer_counter/sequential_stop into tracking/proposals/coldstart/sequential_stop.
+- Add Initialized, a non-retentive BOOL bit defaulting to FALSE, mapped to M5 on FX3U.
+- Rung r1 generates StartPulse only if StartPB AND NOT StartPrev AND Initialized. Rung r2 records StartPrev. Rung r2_init then sets Initialized = (StartPB OR NOT StartPB) to open the gate from the next scan onward. The OR of two complementary contacts is equivalent to TRUE in Ladder-IR 1.0.
+- Start held TRUE during the first scan is sampled but does not generate StartPulse, so Run and the three Motor outputs remain off. Start must be released and pressed again to start.
+- Regenerate program.st, program.fx3u.il, program.plcopen.xml, and siemens_lad.md from program.ladder.json using tools/ladder_ir.py. All four files were compared with the exporter output and returned MATCH.
+- Add a cold-start case to testcases.json with Start TRUE on the first scan, Start held, Start released, and Start pressed again. Add an initial scan sampling Start FALSE before Start is pressed to each of the seven normal-run cases to preserve the timer reference point. The copied README.md was updated.
 
-## Kết quả kiểm
+## Verification results
 
-Ngày 2026-12-11, chỉ chạy validator trực tiếp trên bản sao, không chạy --self-test.
+On 2026-12-11, only the validator was run directly on the copy. --self-test was not run.
 
-- Lệnh: python tools/plc_validate.py tracking/proposals/coldstart/sequential_stop/program.ladder.json --testcases tracking/proposals/coldstart/sequential_stop/testcases.json
-  - valid=true, ok=true; 10/10 testcase đạt, 0 thất bại. Test cold-start đạt.
-  - lint: error=0, warning=0, info=3. Ba L011 liên quan đọc trạng thái scan trước (Initialized, StartPrev, Motor3) là chủ đích.
-  - Validator chạy mô hình ST-subset và FX3U IL-subset.
-- Lệnh: python tools/plc_validate.py tracking/proposals/coldstart/sequential_stop/program.st --testcases tracking/proposals/coldstart/sequential_stop/testcases.json
-  - valid=true, ok=true; 10/10 testcase đạt, 0 thất bại, ST parser không báo lỗi.
+- Command: python tools/plc_validate.py tracking/proposals/coldstart/sequential_stop/program.ladder.json --testcases tracking/proposals/coldstart/sequential_stop/testcases.json
+  - valid=true, ok=true; 10/10 test cases passed, 0 failed. The cold-start test passed.
+  - lint: error=0, warning=0, info=3. The three L011 notices for reading the previous scan state (Initialized, StartPrev, Motor3) are intentional.
+  - The validator runs the ST-subset and FX3U IL-subset models.
+- Command: python tools/plc_validate.py tracking/proposals/coldstart/sequential_stop/program.st --testcases tracking/proposals/coldstart/sequential_stop/testcases.json
+  - valid=true, ok=true; 10/10 test cases passed, 0 failed, and the ST parser reported no errors.
 
-## Rủi ro cần xác minh trên PLC đích
+## Risks to verify on the target PLC
 
-- Cơ chế dựa trên trạng thái cold_nonretentive. Trước khi triển khai, phải xác minh Initialized (M5), StartPrev (M1), Run (M4), Drain (M3), timer và lệnh Motor được khởi tạo khi PLC vào RUN. Đặc biệt kiểm tra STOP/RUN, warm restart và cấu hình vùng nhớ. Nếu CPU giữ các bit qua STOP/RUN, cần thêm cơ chế reset first-scan riêng của nền tảng (ví dụ M8002 ở FX3U).
-- Chưa import/compile trên GX Works, CODESYS hay TIA Portal; chưa kiểm trên PLC thật. Cần kiểm tra cấu hình output khi STOP, thực tế scan/timer, I/O và trạng thái sau mất nguồn.
-- Motor FALSE là lệnh phần mềm, chưa khẳng định máy đã an toàn về cơ khí. E-stop, quá tải, contactor và năng lượng tích trữ cần biện pháp độc lập theo đánh giá rủi ro và SAFETY.md (S-01, S-07, S-22).
+- The mechanism relies on the cold_nonretentive state. Before deployment, verify that Initialized (M5), StartPrev (M1), Run (M4), Drain (M3), timers, and Motor commands are initialized when the PLC enters RUN. In particular, check STOP/RUN, warm restart, and memory-area configuration. If the CPU retains these bits across STOP/RUN, add a platform-specific first-scan reset mechanism (for example, M8002 on FX3U).
+- Not yet imported/compiled in GX Works, CODESYS, or TIA Portal, and not tested on a physical PLC. Verify output configuration in STOP, actual scan/timer behavior, I/O, and state after power loss.
+- Motor FALSE is a software command and does not establish that the machine is mechanically safe. E-stop, overload, contactors, and stored energy require independent measures based on the risk assessment and SAFETY.md (S-01, S-07, S-22).
 
-Không git commit hoặc push. Mẫu gốc và approvals.csv được giữ nguyên.
+Do not git commit or push. The original template and approvals.csv remain unchanged.

@@ -1,10 +1,10 @@
 # MCP baseline
 
-- Tag: `pre-optimization`
-- Generated: `2026-12-09T22:44:33+07:00`
-- Python: `3.15.2`
+- Tag: `baseline`
+- Generated: `2026-12-12T08:28:11+07:00`
+- Python: `3.14.0`
 - Benchmark cases: 64
-- Passed: 60  | Failed: 0  | DB skipped: 4  | Errors: 0
+- Passed: 64  | Failed: 0  | DB skipped: 0  | Errors: 0
 - Accuracy: 100.0% (SKIP_DB excluded)
 - Tokenizer: chars/4 estimate
 - Latency is direct imported-function execution. It excludes JSON-RPC stdio and client transport overhead.
@@ -13,19 +13,19 @@
 
 | Tool | Calls | Pass | Fail | DB skip | Accuracy | Bytes median / p90 / max | Tokens median / p90 / max | Latency ms median / p90 / max |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `convert_ladder` | 5 | 5 | 0 | 0 | 100.0% | 1461 / 11034 / 11034 | 318.25 / 2699.25 / 2699.25 | 87.685 / 89.02 / 89.02 |
-| `get_error_code` | 4 | 4 | 0 | 0 | 100.0% | 2300.0 / 2317 / 2317 | 540.25 / 549.0 / 549.0 | 2.103 / 2.201 / 2.201 |
-| `get_instruction` | 20 | 20 | 0 | 0 | 100.0% | 2127.0 / 4419 / 12729 | 505.75 / 1035.75 / 2852.5 | 16.281 / 40.908 / 67.01 |
-| `get_template` | 13 | 13 | 0 | 0 | 100.0% | 5798 / 10574 / 22174 | 1274.0 / 2585.5 / 5269.25 | 6.305 / 17.815 / 46.362 |
-| `list_sources` | 1 | 1 | 0 | 0 | 100.0% | 6028 / 6028 / 6028 | 1448.0 / 1448.0 / 1448.0 | 19.02 / 19.02 / 19.02 |
-| `map_address` | 13 | 13 | 0 | 0 | 100.0% | 4817 / 8408 / 11926 | 1093.25 / 2084.5 / 2962.75 | 0.22 / 0.288 / 0.288 |
-| `search_manual` | 4 | 0 | 0 | 4 | — | 295.0 / 295 / 295 | 66.0 / 66.0 / 66.0 | 1456.235 / 1471.485 / 1471.485 |
-| `validate_code` | 4 | 4 | 0 | 0 | 100.0% | 822.5 / 1464 / 1464 | 180.75 / 324.0 / 324.0 | 42.371 / 99.3 / 99.3 |
+| `convert_ladder` | 5 | 5 | 0 | 0 | 100.0% | 1155 / 10822 / 10822 | 286.75 / 2703.5 / 2703.5 | 42.873 / 43.515 / 43.515 |
+| `get_error_code` | 4 | 4 | 0 | 0 | 100.0% | 2293.0 / 2329 / 2329 | 571.25 / 581.25 / 581.25 | 1.009 / 1.103 / 1.103 |
+| `get_instruction` | 20 | 20 | 0 | 0 | 100.0% | 1968.5 / 4276 / 11938 | 491.875 / 1069.0 / 2957.0 | 8.78 / 26.234 / 34.752 |
+| `get_template` | 13 | 13 | 0 | 0 | 100.0% | 2778 / 10530 / 22198 | 694.5 / 2632.5 / 5544.75 | 2.993 / 7.965 / 26.073 |
+| `list_sources` | 1 | 1 | 0 | 0 | 100.0% | 2616 / 2616 / 2616 | 654.0 / 654.0 / 654.0 | 8.706 / 8.706 / 8.706 |
+| `map_address` | 13 | 13 | 0 | 0 | 100.0% | 3604 / 3913 / 3973 | 901.0 / 978.25 / 987.5 | 0.131 / 0.166 / 0.185 |
+| `search_manual` | 4 | 4 | 0 | 0 | 100.0% | 7921.0 / 9335 / 9335 | 1934.75 / 2303.75 / 2303.75 | 3.146 / 3.565 / 3.565 |
+| `validate_code` | 4 | 4 | 0 | 0 | 100.0% | 408.0 / 1115 / 1115 | 102.0 / 278.75 / 278.75 | 21.748 / 45.965 / 45.965 |
 
 ## Database-dependent coverage
 
-- `search_manual`: 4 SKIP_DB calls.
-- Median JSON response size: 295.0 bytes. Median latency: 1456.235 ms.
+- `search_manual`: 0 SKIP_DB calls.
+- Median JSON response size: 7921.0 bytes. Median latency: 3.146 ms.
 - FTS result correctness remains unmeasured until Claude can run the calls with `60_index/library.db` accessible.
 - JSON database-error responses contribute bytes, characters, token estimates and latency. Raised database exceptions contribute latency only.
 
@@ -33,35 +33,35 @@
 
 | Case | Tool | Status | Bytes | Chars | chars/4 estimate | Median ms |
 |---|---|---|---:|---:|---:|---:|
-| `template_all` | `get_template` | PASS | 22174 | 21077 | 5269.25 | 6.102 |
-| `s7pid_pid_compact_full` | `get_instruction` | PASS | 12729 | 11410 | 2852.5 | 15.664 |
-| `map_FP0R_DT100` | `map_address` | PASS | 11926 | 11851 | 2962.75 | 0.048 |
-| `convert_all` | `convert_ladder` | PASS | 11034 | 10797 | 2699.25 | 89.02 |
-| `template_plcopen_xml` | `get_template` | PASS | 10574 | 10342 | 2585.5 | 6.433 |
-| `template_default` | `get_template` | PASS | 10448 | 9532 | 2383.0 | 6.083 |
-| `convert_plcopen_xml` | `convert_ladder` | PASS | 9236 | 9151 | 2287.75 | 87.685 |
-| `map_FP0R_R10F` | `map_address` | PASS | 8408 | 8338 | 2084.5 | 0.052 |
-| `map_CP1L_D200` | `map_address` | PASS | 7940 | 7851 | 1962.75 | 0.036 |
-| `template_search_axis_jog_manual` | `get_template` | PASS | 7051 | 6861 | 1715.25 | 17.815 |
+| `template_all` | `get_template` | PASS | 22198 | 22179 | 5544.75 | 3.284 |
+| `s7pid_pid_compact_full` | `get_instruction` | PASS | 11938 | 11828 | 2957.0 | 9.783 |
+| `convert_all` | `convert_ladder` | PASS | 10822 | 10814 | 2703.5 | 43.09 |
+| `template_plcopen_xml` | `get_template` | PASS | 10530 | 10530 | 2632.5 | 2.867 |
+| `fts_DMOV` | `search_manual` | PASS | 9335 | 9215 | 2303.75 | 3.548 |
+| `convert_plcopen_xml` | `convert_ladder` | PASS | 8981 | 8981 | 2245.25 | 42.873 |
+| `fts_PID_Compact` | `search_manual` | PASS | 8608 | 8344 | 2086.0 | 3.565 |
+| `fts_DRVA` | `search_manual` | PASS | 7234 | 7134 | 1783.5 | 2.744 |
+| `template_ladder_ir` | `get_template` | PASS | 6327 | 6327 | 1581.75 | 2.848 |
+| `template_readme` | `get_template` | PASS | 5826 | 5815 | 1453.75 | 2.993 |
 
 ## Largest repeated JSON fields
 
 | Field path | Cumulative bytes in measured calls |
 |---|---:|
-| `$.results` | 137553 |
-| `$.results[].sources` | 58103 |
-| `$.files` | 50582 |
-| `$.outputs` | 20861 |
-| `$.results[].verification` | 19930 |
-| `$.outputs.plcopen_xml` | 17230 |
-| `$.template` | 17102 |
+| `$.results` | 120493 |
+| `$.files` | 42831 |
+| `$.results[].sources` | 41001 |
+| `$.outputs` | 20717 |
+| `$.outputs.plcopen_xml` | 17236 |
+| `$.template` | 17074 |
 | `$.files.plcopen_xml` | 16782 |
 | `$.outputs.plcopen_xml.text` | 16782 |
-| `$.results[].verification.limitations` | 15743 |
+| `$.results[].snippet` | 12544 |
+| `$.files.ladder_ir` | 8380 |
 
 ## Repeated metadata
 
-- Repeated metadata occurrences across measured calls: 395.
+- Repeated metadata occurrences across measured calls: 329.
 
 | Case | Key | Repeated value | Count |
 |---|---|---|---:|
@@ -88,7 +88,7 @@
 
 ## Baseline analysis
 
-- Largest measured response: `template_all` from `get_template` at 22174 bytes. Inspect its top fields above to identify the dominant payload.
+- Largest measured response: `template_all` from `get_template` at 22198 bytes. Inspect its top fields above to identify the dominant payload.
 - Full instruction records can repeat source metadata, JSON paths, aliases and the global note across results. Compact instruction mode should be the first retrieval step.
 - `get_template` and `convert_ladder` can return several large code representations in one response. Requesting one format or target at a time limits payload growth.
 - `list_sources` includes a long coverage-gap narrative. Split coverage counts from detailed gap descriptions.
@@ -96,14 +96,14 @@
 
 ## Progressive disclosure proposals
 
-- `get_instruction` — Mặc định `full=false`. Bổ sung `fields` để chọn `semantics`, `operands`, `examples`, `constraints`, `sources`; `section` hoặc `detail_id` để lấy phần sâu của một mnemonic. Luôn giữ `id`, `doc_id`, `page_start`, `page_end`.
-- `map_address` — Mặc định trả `address`, `map_id`, `region.prefix`, `value`, `doc_id` và trang. Thêm `include_region_detail=false` và `fields` để chỉ lấy dải start/end, radix hoặc ghi chú khi cần.
-- `get_error_code` — Trả mã, family/block, mô tả ngắn và nguồn trước. Thêm `fields` hoặc `include_bit_components` để mở rộng diễn giải ErrorBits; giữ doc_id và trang trong mọi mức.
-- `list_sources` — Mặc định chỉ trả nhóm dữ liệu, số bản ghi, memory map và trạng thái index. Đưa phần `not_covered_yet` dài sang `include_gaps=true`, có thể lọc bằng `section` hoặc `family`.
-- `search_manual` — Sau khi DB truy cập được, giữ `limit` nhỏ mặc định và thêm `snippet_chars`, `fields`, `offset` hoặc `cursor`. Trả doc_id/trang trước, cho phép gọi lại một kết quả để lấy snippet dài hơn.
-- `get_template` — Tìm kiếm chỉ trả summary. Khi lấy chi tiết, yêu cầu một `formats` mỗi lần hoặc thêm `fields` cho metadata. Không mặc định trả nhiều nội dung code cùng lúc; hỗ trợ `section` cho variables, assumptions, sources và tests.
-- `validate_code` — Trả summary `valid`, `ok`, số lỗi/lint/test trước. Thêm `include` với `errors`, `lint`, `tests`, `diagnostics` và `max_findings`; chỉ lấy chi tiết khi có lỗi hoặc được yêu cầu.
-- `convert_ladder` — Yêu cầu `targets` tường minh và chỉ trả định dạng được chọn. Thêm `include_bindings` và `include_warnings`; cung cấp metadata/filename trước, nội dung code trong lần gọi riêng nếu caller cần.
+- `get_instruction` — Default to `full=false`. Add `fields` to select `semantics`, `operands`, `examples`, `constraints`, `sources`; use `section` or `detail_id` for detailed mnemonic information. Always retain `id`, `doc_id`, `page_start`, `page_end`.
+- `map_address` — Return `address`, `map_id`, `region.prefix`, `value`, `doc_id` and pages by default. Add `include_region_detail=false` and `fields` to retrieve only the start/end range, radix or notes as needed.
+- `get_error_code` — Return the code, family/block, short description and source first. Add `fields` or `include_bit_components` to expand ErrorBits explanations; retain doc_id and pages at every level.
+- `list_sources` — Return only data groups, record counts, memory maps and index status by default. Move the lengthy `not_covered_yet` section behind `include_gaps=true`, with optional filtering by `section` or `family`.
+- `search_manual` — Once the database is accessible, keep the default `limit` small and add `snippet_chars`, `fields`, `offset` or `cursor`. Return doc_id/pages first and allow a follow-up call for a longer snippet from one result.
+- `get_template` — Return summaries only for searches. For details, request one format via `formats` at a time or add `fields` for metadata. Avoid returning multiple code artifacts by default; support `section` for variables, assumptions, sources and tests.
+- `validate_code` — Return summary fields `valid`, `ok` and error/lint/test counts first. Add `include` with `errors`, `lint`, `tests`, `diagnostics` and `max_findings`; retrieve details only on errors or request.
+- `convert_ladder` — Require explicit `targets` and return only selected formats. Add `include_bindings` and `include_warnings`; provide metadata/filenames first and code in a separate call when needed.
 
 ## Measurement notes
 

@@ -1,37 +1,37 @@
 ---
 name: plc-programming
-description: Tra cứu PLC và hỗ trợ viết, sửa, giải thích ST/Ladder/IL cho Mitsubishi FX, IEC 61131-3/CODESYS, PLCopen Motion và hãng khác. Luôn có ST + Ladder, nguồn doc_id + trang.
+description: Research PLCs and assist with writing, editing, and explaining ST/Ladder/IL for Mitsubishi FX, IEC 61131-3/CODESYS, PLCopen Motion, and other vendors. Always include ST + Ladder, with source doc_id + page.
 ---
 
-# PLC_LIBRARY — Quy trình PLC
+# PLC_LIBRARY — PLC workflow
 
-Trả lời tiếng Việt. Tri thức kỹ thuật chỉ lấy từ MCP `plc-library`, không dùng trí nhớ. Mỗi dữ kiện (signature, address range, timer unit, latch...) phải có `doc_id` + trang PDF.
+Respond in Vietnamese. Obtain technical knowledge only from MCP `plc-library`, without relying on memory. Every fact (signature, address range, timer unit, latch...) must include `doc_id` + PDF page.
 
-## Bối cảnh
-- Thiếu hãng, CPU/model hoặc firmware thì hỏi tối đa một lượt. Khi viết code cần I/O (địa chỉ, NO/NC, ý nghĩa), trình tự và an toàn (dừng khẩn, quá tải, interlock). Không có phản hồi thì tự giả định hợp lý và ghi rõ ở đầu câu trả lời.
+## Context
+- If the vendor, CPU/model, or firmware is missing, ask at most once. When writing code, obtain the I/O (address, NO/NC, meaning), sequence, and safety requirements (emergency stop, overload, interlock). If there is no response, make reasonable assumptions and state them at the beginning of the answer.
 
-## Tra cứu
-- Tra cứu lệnh/manual chỉ dùng tiếng Anh, bằng mnemonic hoặc thuật ngữ trong manual. Không gửi câu tiếng Việt vào `search_manual`, không tìm kiếm tiếng Việt, embedding đa ngữ hay dịch tự động. Không có kết quả thì thử từ đồng nghĩa, rút gọn query hoặc mnemonic. Trả lời người dùng bằng tiếng Việt.
-- Gọi tool đúng thứ tự.
-  1. `list_sources` — kiểm tra CPU đã có dữ liệu cấu trúc.
-  2. `get_instruction` — lấy signature, operands, data types, semantics, constraints. Không biết mnemonic thì dùng `query`. Nhiều signature thì chọn theo `family` + `operands`.
-  3. `map_address` — kiểm tra mọi địa chỉ. FX X/Y bát phân (X10 sau X7), timer có time base theo dải và cần xét latch. Siemens S7-1200 dùng byte addressing (I0.0, IW64, MD20, I0.3:P, DB5.DBX2.1), Mitsubishi `M100` khác Siemens `MB100`. S7-200 SMART có VB/VW/VD, AIW ở byte chẵn, SM, T37/C10/HC0/AC0; truyền model vào `family` (ví dụ SR30). Veichi VC dùng X/Y bát phân, `family` VC1S hoặc VC1, T0–209 = 100 ms, T210–251 = 10 ms, T252–255 = 1 ms.
-  4. `get_error_code` — tra mã lỗi chuẩn hóa. ErrorBits hiện có cho PID_Compact, PID_3Step, PID_Temp. Tách mã tổ hợp thành từng bit.
-  5. `search_manual` — dùng khi thiếu dữ liệu cấu trúc hoặc cần chi tiết ngoài bản ghi (Siemens, Omron, Panasonic, Veichi, Inovance, AutomationDirect). Query ngắn bằng thuật ngữ tiếng Anh, các từ nối AND.
-- Không có MCP thì gọi `python tools/mcp_server.py call <tool> @args.json` hoặc `python tools/mcp_server.py call <tool> -` với JSON qua stdin. Tránh JSON nội dòng trong PowerShell vì dấu nháy dễ bị mất.
-- `search_manual` lỗi mở DB và có `fallback` thì tra `tracking/registry.csv` lấy `doc_id`, đọc `10_processed/text/<nhóm>/<doc_id>.md` theo `<!-- page: N -->` và nói rõ đã dùng fallback. Không có `rg` thì dùng Select-String/Python.
-- ST viết tay gọi `validate_code` với `st_code` + `testcases`, `interface` tùy chọn dạng `{"inputs":["A"],"outputs":{"Y":"BOOL"}}` hoặc `[{name,type,role}]`. Khai báo trong `VAR` thường được chấp nhận.
-- Kiểm `family`/title để lấy đúng manual và `doc_id` của CPU (FX5U khác FX3U/FX2N). Mọi câu trả lời tra cứu kết thúc bằng `doc_id` + trang, kể cả dữ liệu bảng địa chỉ/template, lấy từ `sources` của tool. Địa chỉ sai phải giải thích lý do và nêu dạng đúng nếu có nguồn (Q0.0 với FX3U, X18 do bát phân). Không tìm thấy thì nói thư viện chưa có dữ liệu, không đoán signature hoặc address range.
+## Research
+- Search for instructions/manuals only in English, using mnemonics or terms from the manual. Do not send Vietnamese sentences to `search_manual`, perform Vietnamese searches, use multilingual embeddings, or use automatic translation. If there are no results, try synonyms, shorten the query, or use a mnemonic. Respond to the user in Vietnamese.
+- Call tools in the following order.
+  1. `list_sources` — check whether structured data is available for the CPU.
+  2. `get_instruction` — retrieve signature, operands, data types, semantics, and constraints. If the mnemonic is unknown, use `query`. If there are multiple signatures, select by `family` + `operands`.
+  3. `map_address` — check every address. FX X/Y addresses are octal (X10 follows X7), timer time bases vary by range, and latch behavior must be considered. Siemens S7-1200 uses byte addressing (I0.0, IW64, MD20, I0.3:P, DB5.DBX2.1), while Mitsubishi `M100` differs from Siemens `MB100`. S7-200 SMART has VB/VW/VD, AIW at even byte offsets, SM, T37/C10/HC0/AC0. Pass the model in `family` (for example, SR30). Veichi VC uses octal X/Y, `family` VC1S or VC1, T0–209 = 100 ms, T210–251 = 10 ms, T252–255 = 1 ms.
+  4. `get_error_code` — look up normalized error codes. ErrorBits are available for PID_Compact, PID_3Step, and PID_Temp. Split combined codes into individual bits.
+  5. `search_manual` — use when structured data is missing or details beyond the records are needed (Siemens, Omron, Panasonic, Veichi, Inovance, AutomationDirect). Use a short query with English technical terms and AND-connected terms.
+- If MCP is unavailable, call `python tools/mcp_server.py call <tool> @args.json` or `python tools/mcp_server.py call <tool> -` with JSON via stdin. Avoid inline JSON in PowerShell because quotation marks can be lost.
+- If `search_manual` fails to open the DB and provides a `fallback`, check `tracking/registry.csv` for the `doc_id`, read `10_processed/text/<nhóm>/<doc_id>.md` using `<!-- page: N -->`, and state clearly that the fallback was used. If `rg` is unavailable, use Select-String/Python.
+- For handwritten ST, call `validate_code` with `st_code` + `testcases`, and optionally provide `interface` in the form `{"inputs":["A"],"outputs":{"Y":"BOOL"}}` or `[{name,type,role}]`. Declarations in `VAR` are generally accepted.
+- Check `family`/title to obtain the correct manual and CPU `doc_id` (FX5U differs from FX3U/FX2N). End every research answer with `doc_id` + page, including address-table/template data, using the tool's `sources`. For an invalid address, explain why and give the correct form if a source is available (Q0.0 for FX3U, X18 due to octal addressing). If nothing is found, say the library has no data and do not guess the signature or address range.
 
-## Viết code
-- Tìm mẫu trước bằng `get_template` với `query` tiếng Việt hoặc tiếng Anh. Lấy bằng `template_id`, chỉnh theo I/O và nêu rõ mẫu đã dùng. Mặc định có README, ST, Ladder-IR, FX3U IL. `formats: "all"` thêm PLCopen XML, Siemens LAD, testcases, vendor_notes.
-- Không có mẫu thì đọc `20_structured/schemas/LADDER_IR_SPEC.md` và `CONVERSION_RULES.md`. Đọc thêm `ANALOG_V1_NOTES.md` khi dùng INT/DINT/REAL, compare, MOVE hoặc số học, rồi viết Ladder-IR.
-- Đầu ra gồm bảng I/O/biến (địa chỉ, kiểu, ý nghĩa), ST IEC 61131-3 (ghi profile CODESYS hoặc GX Works3) và Ladder. Trong profile, xuất Ladder-IR JSON với contact NO/NC, series/parallel, coil normal/SET/RESET, TON/CTU, kèm IL hoặc mô tả rung cho hãng đích. Ngoài phạm vi Ladder-IR, mô tả rung bằng văn bản và nói rõ chưa export được.
-- An toàn: E-stop/quá tải là NC phần cứng, xử lý fail-safe; có interlock thuận/nghịch; không dùng một coil ở hai rung; nêu trạng thái khi mất nguồn/cold start.
+## Writing code
+- First find a template using `get_template` with a Vietnamese or English `query`. Retrieve it by `template_id`, adapt it to the I/O, and state which template was used. By default, it includes README, ST, Ladder-IR, and FX3U IL. `formats: "all"` adds PLCopen XML, Siemens LAD, testcases, and vendor_notes.
+- If no template is available, read `20_structured/schemas/LADDER_IR_SPEC.md` and `CONVERSION_RULES.md`. Also read `ANALOG_V1_NOTES.md` when using INT/DINT/REAL, compare, MOVE, or arithmetic, then write Ladder-IR.
+- Output an I/O/variable table (address, type, meaning), ST IEC 61131-3 (specify the CODESYS or GX Works3 profile), and Ladder. In the profile, output Ladder-IR JSON with NO/NC contacts, series/parallel branches, normal/SET/RESET coils, TON/CTU, plus IL or a rung description for the target vendor. Outside the Ladder-IR scope, describe the rung in text and state clearly that it cannot be exported.
+- Safety: E-stop/overload are hardwired NC, use fail-safe handling, include forward/reverse interlocks, do not use one coil in two rungs, and state behavior on power loss/cold start.
 
-## Kiểm tra và giới hạn
-- Có Ladder-IR thì gọi `validate_code` với `ladder_ir`, thêm `testcases` theo `testcases.json` nếu viết được ca kiểm thử. Sửa đến `ok: true`. Warning (thiếu khóa chéo, DIV chưa chặn 0, SET thiếu RESET...) phải sửa hoặc giải thích.
-- ST viết tay truyền `st_code` + `testcases`. Parser, semantics, simulation chỉ hỗ trợ tập con CODESYS Standard (GĐ 7.3).
-- Trước khi trả code, đối chiếu `40_rules/CODE_OUTPUT_CHECKLIST.md` và `40_rules/SAFETY.md`. Dùng `map_address` cho từng địa chỉ, `get_instruction` cho từng lệnh.
-- `convert_ladder` sinh ST, Mitsubishi IL, PLCopen XML, mô tả Siemens từ IR hợp lệ, không chép tay. Nêu `warnings` và `format_note`.
-- Mục cuối **Nguồn** ghi `doc_id`, tên tài liệu, trang. **Giới hạn** ghi `source_checked` là đã đối chiếu manual. Code chưa biên dịch trong IDE, chưa chạy PLC thật; người dùng phải kiểm thử trước vận hành.
+## Validation and limitations
+- If Ladder-IR is available, call `validate_code` with `ladder_ir`, and add `testcases` from `testcases.json` if test cases can be written. Fix issues until `ok: true`. Warnings (missing cross-interlocks, DIV without zero protection, SET without RESET...) must be fixed or explained.
+- For handwritten ST, pass `st_code` + `testcases`. The parser, semantics, and simulation support only the CODESYS Standard subset (Phase 7.3).
+- Before returning code, check `40_rules/CODE_OUTPUT_CHECKLIST.md` and `40_rules/SAFETY.md`. Use `map_address` for every address and `get_instruction` for every instruction.
+- `convert_ladder` generates ST, Mitsubishi IL, PLCopen XML, and Siemens descriptions from valid IR. Do not copy these manually. State `warnings` and `format_note`.
+- The final **Sources** section must list `doc_id`, document name, and page. **Limitations** must state that `source_checked` means the manual was cross-checked. Code has not been compiled in the IDE or run on a physical PLC. The user must test it before operation.

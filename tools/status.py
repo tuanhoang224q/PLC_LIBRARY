@@ -104,7 +104,7 @@ def brief() -> int:
     print("\n".join(log[heads[-1]:]).strip() if heads else "(empty)")
     goal = (root / "GOAL_MAP.md").read_text(encoding="utf-8").split("\n")
     print("\n=== NEXT PACKAGE (GOAL_MAP.md queue) ===")
-    start = next((i for i, line in enumerate(goal) if line.startswith("## ") and "ng đợi" in line), None)
+    start = next((i for i, line in enumerate(goal) if line.startswith("## ") and ("ng đợi" in line or "queue" in line.lower())), None)
     nxt = None
     if start is not None:
         for line in goal[start + 1:]:

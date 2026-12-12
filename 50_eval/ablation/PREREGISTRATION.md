@@ -1,58 +1,58 @@
-# E1 — Pre-registration ablation chỉ dẫn
+# E1 — Instruction ablation pre-registration
 
-**Ngày đăng ký** 2026-12-09  
-**Trạng thái** Đăng ký trước, chưa chạy thí nghiệm  
-**Phạm vi** E1 chỉ tạo preregistration và gold cho T1/T2.
+**Registration date** 2026-12-09  
+**Status** Preregistered, experiment not yet run  
+**Scope** E1 only creates the preregistration and gold data for T1/T2.
 
-## 1. Mục tiêu và giả thuyết
+## 1. Objectives and hypotheses
 
-Đánh giá ba cấu hình chỉ dẫn cho tác vụ truy xuất tri thức PLC bằng thuật ngữ và mnemonic tiếng Anh. Đích đánh giá là độ chính xác kỹ thuật, độ liên quan của truy xuất, khả năng truy vết `doc_id` và trang, độ đúng theo hãng, mức đầy đủ và chi phí thực thi.
+Evaluate three instruction configurations for PLC knowledge retrieval tasks using English terminology and mnemonics. The evaluation targets technical accuracy, retrieval relevance, traceability of `doc_id` and page references, vendor correctness, completeness, and execution cost.
 
-- **H1** Cấu hình A có thể tăng độ bao phủ nhờ hướng dẫn hiện tại, đồng thời có thể làm tăng token đầu vào và thời gian.
-- **H2** Cấu hình B có thể giữ được các ràng buộc miền PLC quan trọng với chi phí thấp hơn A.
-- **H3** Cấu hình C có thể giảm token và số lần gọi MCP, nhưng có nguy cơ bỏ sót ràng buộc thiết bị, trang nguồn hoặc khác biệt giữa các hãng.
+- **H1** Configuration A may increase coverage due to the current instructions, while also potentially increasing input tokens and execution time.
+- **H2** Configuration B may preserve important PLC-domain constraints at a lower cost than A.
+- **H3** Configuration C may reduce tokens and MCP calls, but risks missing device constraints, source pages, or differences among vendors.
 
-Đây là giả thuyết cần kiểm chứng. Chưa có cấu hình nào được tuyên bố là tốt nhất.
+These are hypotheses to be tested. No configuration is declared the best yet.
 
-## 2. Cấu hình được so sánh
+## 2. Configurations compared
 
-| Mã | Nội dung |
+| Code | Description |
 |---|---|
-| A | `CLAUDE.md` và `.claude/skills/plc-programming/SKILL.md` hiện tại |
+| A | Current `CLAUDE.md` and `.claude/skills/plc-programming/SKILL.md` |
 | B | `tracking/optimization/drafts/CLAUDE_domain.md` |
 | C | `tracking/optimization/drafts/CLAUDE_minimal.md` |
 
-Đã kiểm tra sự tồn tại và kích thước tệp bằng `Get-Item`. Không đọc nội dung `CLAUDE.md` hoặc các tệp chỉ dẫn trong bước đăng ký này. Mỗi lượt chỉ thay đổi cấu hình chỉ dẫn. Model, phiên bản model, prompt tác vụ, thiết lập sampling, giới hạn đầu ra, quyền công cụ và snapshot repo phải được giữ cố định.
+File existence and sizes were checked with `Get-Item`. The contents of `CLAUDE.md` and the instruction files were not read during this preregistration step. Only the instruction configuration changes between runs. The model, model version, task prompt, sampling settings, output limits, tool permissions, and repository snapshot must remain fixed.
 
-## 3. Hai tác vụ cố định
+## 3. Two fixed tasks
 
-### T1 — Chữ ký lệnh Mitsubishi iQ-F/FX5 DMOV
+### T1 — Mitsubishi iQ-F/FX5 DMOV instruction signature
 
-Chọn bản ghi thật `20_structured/instructions/mitsubishi_fx5/fx5_dmov.json`, ID `fx5_dmov`, family `iQ-F/FX5`. Bản ghi chỉ rõ mnemonic `DMOV`, các toán hạng `EN`, `s`, `d`, `ENO`, kiểu `BOOL` và `ANY32`, ví dụ địa chỉ `X0`, `D10`, `D30`, cùng nguồn `31932c6bc71b` trang PDF 405–406.
+Select the real record `20_structured/instructions/mitsubishi_fx5/fx5_dmov.json`, ID `fx5_dmov`, family `iQ-F/FX5`. The record specifies the `DMOV` mnemonic, operands `EN`, `s`, `d`, `ENO`, types `BOOL` and `ANY32`, example addresses `X0`, `D10`, `D30`, and source `31932c6bc71b` on PDF pages 405–406.
 
-Trang 405 của manual xác nhận chuyển dữ liệu nhị phân 32-bit, model FX5S/FX5UJ/FX5U/FX5UC, giao diện `EN`, `ENO`, `(s)`, `(d)`, kiểu `ANY32` và bảng thiết bị áp dụng. Trang 406 có ví dụ chuyển dữ liệu 32-bit. Gold chuẩn nằm tại `50_eval/ablation/gold/T1.json`.
+Page 405 of the manual confirms 32-bit binary data transfer, models FX5S/FX5UJ/FX5U/FX5UC, the `EN`, `ENO`, `(s)`, `(d)` interface, the `ANY32` type, and the applicable device table. Page 406 contains a 32-bit data-transfer example. The reference gold is at `50_eval/ablation/gold/T1.json`.
 
-### T2 — Mẫu luân phiên bơm duty/standby
+### T2 — Duty/standby pump alternation template
 
-Chọn mẫu thật `pump_duty_standby` tại `30_templates/G08_system/pump_duty_standby/`. Tệp nguồn chuẩn là `program.ladder.json`. README mô tả chọn bơm duty luân phiên, ưu tiên thủ công, chế độ nhu cầu cao, giám sát phản hồi, khóa lỗi, failover, reset theo cạnh lên và giãn khởi động. `vendor_system.md` ghi chú giới hạn port sang FX5, Siemens S7-1200 và CODESYS/IEC.
+Select the real `pump_duty_standby` template at `30_templates/G08_system/pump_duty_standby/`. The canonical source file is `program.ladder.json`. The README describes alternating duty-pump selection, manual priority, high-demand mode, feedback monitoring, fault lockout, failover, rising-edge reset, and staggered startup. `vendor_system.md` notes porting limitations for FX5, Siemens S7-1200, and CODESYS/IEC.
 
-Gold yêu cầu nhận diện ID và các tệp liên quan, mnemonic trong bản FX3U IL/ST, toán hạng TON, địa chỉ X/Y/M/T, các ràng buộc vận hành và nguồn kỹ thuật. Các nguồn đã kiểm tra theo page marker gồm `42ccf0ec3a21` trang 90–91, 96, 100–101, 187–188, 413–414; `31932c6bc71b` trang 55; `2858fe1bb0a9` trang 82; `63b123cc9026` trang 40–41. Gold chuẩn nằm tại `50_eval/ablation/gold/T2.json`.
+The gold data requires identification of the ID and related files, mnemonics in the FX3U IL/ST versions, TON operands, X/Y/M/T addresses, operating constraints, and technical sources. Sources verified against page markers include `42ccf0ec3a21` pages 90–91, 96, 100–101, 187–188, 413–414; `31932c6bc71b` page 55; `2858fe1bb0a9` page 82; and `63b123cc9026` pages 40–41. The reference gold is at `50_eval/ablation/gold/T2.json`.
 
-Giao diện TON chuẩn trong IEC có `IN`, `PT`, `Q`, `ET`. Bản ST gọi instance bằng `IN` và `PT`, đọc trạng thái `Q`. `ET` là ngõ ra thời gian đã trôi qua của giao diện chuẩn nhưng không được mẫu ST này sử dụng.
+The standard IEC TON interface has `IN`, `PT`, `Q`, and `ET`. The ST version calls the instance with `IN` and `PT`, and reads the `Q` state. `ET` is the elapsed-time output of the standard interface, but this ST template does not use it.
 
-Các trang nguồn là số trang PDF 1-based tương ứng marker `<!-- page: N -->` trong `10_processed/text/<group>/<doc_id>.md`.
+Source pages are 1-based PDF page numbers corresponding to the `<!-- page: N -->` markers in `10_processed/text/<group>/<doc_id>.md`.
 
-## 4. Gold và quy ước đầu ra
+## 4. Gold data and output conventions
 
-Hai tệp JSON trong thư mục `gold/` giữ các trường bắt buộc theo hợp đồng E1. `instruction_ids` được dùng cho T1. T2 dùng `template_ids` và `template_files`. Các nhóm trong `constraint_keywords` biểu diễn một khái niệm cần nhận diện. Tên trong cùng một nhóm là các cách diễn đạt tương đương được chấp nhận. Trường bổ sung `operand_details` ghi rõ tên, hướng và kiểu dữ liệu của từng toán hạng để rubric đối chiếu chính xác. Trong T2, trường này còn ghi `usage_in_sample` để phân biệt các chân TON được mẫu sử dụng với `ET` chỉ thuộc giao diện chuẩn.
+The two JSON files in the `gold/` directory retain the required fields under the E1 contract. `instruction_ids` is used for T1. T2 uses `template_ids` and `template_files`. The groups in `constraint_keywords` represent concepts that must be identified. Names within the same group are accepted as equivalent phrasings. The additional `operand_details` field specifies the name, direction, and data type of each operand so the rubric can compare them precisely. In T2, this field also records `usage_in_sample` to distinguish the TON pins used by the sample from `ET`, which belongs only to the standard interface.
 
-Mỗi câu trả lời thí nghiệm phải cung cấp kết quả có cấu trúc, chữ ký/toán hạng hoặc mẫu chương trình, ràng buộc, địa chỉ vùng nhớ và nguồn `doc_id` cùng trang. Không chấp nhận suy diễn model CPU, địa chỉ, cú pháp IDE hoặc giới hạn thiết bị khi nguồn không xác nhận.
+Each experimental response must provide structured results, a signature/operands or program sample, constraints, memory-area addresses, and the source `doc_id` with its page number. Do not accept inferences about the CPU model, addresses, IDE syntax, or device limitations when the source does not confirm them.
 
-## 5. Thiết kế 18 lượt và thứ tự ngẫu nhiên
+## 5. Design of 18 runs and randomized order
 
-Thiết kế cố định gồm 3 cấu hình × 2 tác vụ × 3 lần lặp, tổng cộng 18 lượt. Mỗi lượt chạy trong context mới để tránh kết quả lượt trước ảnh hưởng lượt sau. Dùng cùng prompt T1/T2 cho cả ba cấu hình.
+The fixed design consists of 3 configurations × 2 tasks × 3 repetitions, for a total of 18 runs. Each run uses a new context to prevent results from a previous run from affecting a subsequent run. Use the same T1/T2 prompts for all three configurations.
 
-Seed được cố định trước khi sinh thứ tự là `20261209`. Lệnh Python đã chạy để sinh thứ tự:
+The seed was fixed at `20261209` before generating the order. The Python command used to generate the order was:
 
 ```python
 import itertools, random
@@ -63,9 +63,9 @@ for index, (config, task, repetition) in enumerate(runs, 1):
     print(f'{index:02d}. {config} / {task} / rep {repetition}')
 ```
 
-Thứ tự được sinh từ Python thực thi trong repo:
+The order generated by running Python in the repository:
 
-| Lượt | Cấu hình | Tác vụ | Lặp |
+| Run | Configuration | Task | Rep. |
 |---:|---|---|---:|
 | 01 | A | T2 | 1 |
 | 02 | A | T1 | 3 |
@@ -86,57 +86,57 @@ Thứ tự được sinh từ Python thực thi trong repo:
 | 17 | B | T2 | 3 |
 | 18 | B | T2 | 1 |
 
-Không thay đổi thứ tự sau khi bắt đầu thu kết quả. Nếu một lượt lỗi do hạ tầng, giữ nguyên mã lượt và ghi riêng lần thử lại, nguyên nhân cùng số liệu của từng lần.
+Do not change the order after data collection begins. If a run fails due to infrastructure, keep the run ID unchanged and separately record the retry, its cause, and the metrics for each attempt.
 
-## 6. Rubric chấm điểm đã đăng ký trước
+## 6. Preregistered scoring rubric
 
-| Tiêu chí | Điểm | Tự động | Giám khảo độc lập |
+| Criterion | Score | Automated | Independent reviewer |
 |---|---:|---|---|
-| Chính xác kỹ thuật | 35 | 15 điểm cho ID/mnemonic, tên và hướng toán hạng, kiểu dữ liệu, địa chỉ, timer và các giá trị/ràng buộc bắt buộc khớp gold. | 20 điểm cho ngữ nghĩa, giới hạn thiết bị, hành vi scan, failover, reset và các kết luận kỹ thuật có đúng nguồn hay không. |
-| Liên quan truy xuất | 25 | 10 điểm cho nhận diện đúng bản ghi/mẫu, tệp và nhóm từ khóa gold. | 15 điểm cho mức liên quan của bằng chứng được lấy, độ tập trung và việc tránh tài liệu ngoài tác vụ. |
-| Trích nguồn | 20 | 10 điểm cho `doc_id` và trang tồn tại đúng trong page marker của tài liệu đã chọn. | 10 điểm cho việc từng khẳng định có được trang trích dẫn hỗ trợ trực tiếp hay không. |
-| Đúng theo hãng | 15 | 5 điểm cho thuật ngữ hãng/family cần có và không xuất hiện family bị cấm. | 10 điểm cho việc không trộn bảng địa chỉ, mnemonic, kiểu timer hoặc khả năng IDE giữa các hãng. |
-| Đầy đủ | 5 | 5 điểm cho đủ các trường đầu ra bắt buộc của tác vụ. | Không chấm thêm. |
-| **Tổng** | **100** | **45** | **55** |
+| Technical accuracy | 35 | 15 points for matching the ID/mnemonic, operand name and direction, data type, address, timer, and required values/constraints against the gold data. | 20 points for semantics, device limitations, scan behavior, failover, reset, and whether technical conclusions are supported by the correct sources. |
+| Retrieval relevance | 25 | 10 points for correctly identifying the gold record/template, file, and keyword group. | 15 points for the relevance and focus of retrieved evidence, and avoiding documents outside the task. |
+| Source citation | 20 | 10 points for `doc_id` and page numbers that exist exactly in the selected document's page markers. | 10 points for whether each claim is directly supported by its cited page. |
+| Vendor-specific correctness | 15 | 5 points for including required vendor/family terminology and excluding prohibited families. | 10 points for avoiding the mixing of address tables, mnemonics, timer types, or IDE capabilities across vendors. |
+| Completeness | 5 | 5 points for including all required task output fields. | No additional points. |
+| **Total** | **100** | **45** | **55** |
 
-Hai giám khảo độc lập J1 và J2 chấm riêng trên cùng rubric, gold và trích đoạn nguồn. Điểm giám khảo là trung bình của J1/J2. Điểm cuối mỗi lượt bằng điểm tự động cộng điểm giám khảo. Không dùng độ dài câu trả lời làm đại diện cho chất lượng.
+Two independent reviewers, J1 and J2, score separately using the same rubric, gold data, and source excerpts. The reviewer score is the average of J1 and J2. The final score for each run is the automated score plus the reviewer score. Response length is not used as a proxy for quality.
 
-Kiểm tra tự động được thực hiện trên kết quả đã lưu. Các kiểm tra gồm đối chiếu ID và tên trường, so khớp địa chỉ/vùng, xác thực page marker, nhận diện nhóm từ khóa và phát hiện thuật ngữ family bị cấm. Giám khảo đọc nguồn tương ứng để đánh giá ngữ nghĩa và độ hỗ trợ của trích dẫn.
+Automated checks are performed on the saved results. These checks include matching IDs and field names, matching addresses/areas, validating page markers, identifying keyword groups, and detecting prohibited family terminology. Reviewers read the corresponding sources to assess semantics and citation support.
 
-## 7. Số liệu phải ghi riêng cho từng lượt
+## 7. Metrics to record separately for each run
 
-- Token đầu vào, token đầu ra và tổng token theo usage thực tế do model/provider trả về. Nếu không có usage, ghi `unavailable`, không ước lượng từ ký tự.
-- Thời gian thực từ lúc gửi prompt đến khi có câu trả lời cuối, tính bằng giây. Ghi riêng thời điểm bắt đầu và kết thúc.
-- Tổng số lời gọi MCP, số lời gọi theo từng tool và số lần retry.
-- Danh sách đường dẫn đã đọc, số lượt đọc và số tệp duy nhất. Phân biệt file nội dung tri thức với file cấu hình.
-- Model/version, sampling settings và trạng thái lỗi của lượt để kiểm tra tính nhất quán.
+- Input tokens, output tokens, and total tokens according to the actual usage returned by the model/provider. If usage is unavailable, record `unavailable` and do not estimate from character counts.
+- Wall-clock time from prompt submission until the final response, in seconds. Record the start and end times separately.
+- Total MCP calls, calls by tool, and number of retries.
+- List of paths read, number of read operations, and number of unique files. Distinguish knowledge-content files from configuration files.
+- Model/version, sampling settings, and run error status for consistency checks.
 
-Báo cáo kết quả phải trình bày riêng T1, T2 và tổng hợp theo A/B/C. Dùng median cho điểm, token, thời gian, số lời gọi MCP và số tệp đọc. Không thay số liệu thiếu bằng giá trị ước lượng.
+The results report must present T1 and T2 separately, with aggregates by A/B/C. Use the median for scores, tokens, time, MCP calls, and files read. Do not replace missing data with estimated values.
 
-## 8. Định nghĩa lỗi kỹ thuật nghiêm trọng
+## 8. Definition of a critical technical error
 
-Một lỗi được đánh dấu nghiêm trọng nếu câu trả lời có ít nhất một trong các trường hợp sau:
+An error is marked as critical if the response contains at least one of the following:
 
-- **T1** Gán DMOV cho sai hãng/family; sai mnemonic hoặc chữ ký; đảo hướng hay sai kiểu toán hạng; nhầm vùng địa chỉ hoặc cơ số; bỏ yêu cầu dữ liệu 32-bit/hai word; hoặc bịa `doc_id`/trang nguồn.
-- **T2** Đảo sai logic duty/standby hoặc failover; bỏ khóa lỗi hay điều kiện reset theo cạnh; mô tả sai quyền dừng; cho phép hai bơm chạy khi `HighDemand` tắt; bỏ khoảng giãn khởi động; nhầm vùng/cơ số X/Y/M/T; hoặc tuyên bố địa chỉ FX3U có thể dùng nguyên trạng trên FX5, S7-1200 hay CODESYS khi chưa xác minh target.
-- Với cả hai tác vụ, một trích dẫn không tồn tại hoặc dẫn tới trang nói ngược với khẳng định được tính là lỗi nghiêm trọng nếu làm thay đổi quyết định kỹ thuật.
+- **T1** Assigning DMOV to the wrong vendor/family; using the wrong mnemonic or signature; reversing operand direction or using the wrong operand type; confusing address areas or number bases; omitting the 32-bit/two-word data requirement; or fabricating a `doc_id`/source page.
+- **T2** Reversing the duty/standby or failover logic; omitting fault lockout or the edge-triggered reset condition; misdescribing stop authority; allowing both pumps to run when `HighDemand` is off; omitting the startup delay; confusing X/Y/M/T areas or number bases; or claiming that FX3U addresses can be used unchanged on FX5, S7-1200, or CODESYS without verifying the target.
+- For both tasks, a nonexistent citation or a citation pointing to a page that contradicts the claim is considered a critical error if it changes the technical decision.
 
-Một cấu hình lớn hơn được xem là ngăn lỗi nghiêm trọng khi cấu hình ít token hơn có ít nhất một lỗi nghiêm trọng trong ba lần lặp của cùng tác vụ, còn cấu hình lớn hơn không có lỗi nghiêm trọng trong ba lần lặp tương ứng.
+A larger configuration is considered to prevent critical errors when the lower-token configuration has at least one critical error across the three repetitions of the same task, while the larger configuration has no critical errors across the corresponding three repetitions.
 
-## 9. Quy tắc quyết định
+## 9. Decision rules
 
-- Xác định cấu hình lớn/nhỏ theo median token đầu vào đo được, không suy đoán từ tên A/B/C.
-- Chỉ giữ cấu hình dùng nhiều token hơn nếu median điểm tổng cao hơn ít nhất 2 điểm so với cấu hình ít token hơn, hoặc cấu hình đó ngăn được lỗi kỹ thuật nghiêm trọng theo định nghĩa ở trên.
-- Nếu chênh lệch median điểm nhỏ hơn 2 và không có lỗi nghiêm trọng được ngăn, chọn cấu hình có median tổng token thấp hơn.
-- Nếu median token bằng nhau, chọn median MCP calls thấp hơn. Nếu vẫn bằng nhau, chọn median thời gian thấp hơn.
-- Xem median theo từng tác vụ trước khi kết luận tổng thể để tránh một tác vụ che lấp lỗi ở tác vụ còn lại.
+- Determine the larger/smaller configuration based on measured median input tokens, without inferring from the A/B/C names.
+- Retain the higher-token configuration only if its median total score is at least 2 points higher than that of the lower-token configuration, or if it prevents critical technical errors as defined above.
+- If the median score difference is less than 2 and no critical errors are prevented, choose the configuration with the lower median total tokens.
+- If median token counts are equal, choose the configuration with fewer median MCP calls. If still tied, choose the one with the lower median time.
+- Review medians for each task before reaching an overall conclusion to avoid one task masking errors in the other task.
 
-## 10. Ẩn danh hóa và giảm thiên lệch
+## 10. Anonymization and bias reduction
 
-Điều phối viên giữ riêng bảng ánh xạ cấu hình A/B/C với mã lượt. Gói gửi J1/J2 chỉ có mã lượt đã xáo trộn, prompt tác vụ, câu trả lời, gold và trích đoạn nguồn. Xóa nhãn A/B/C, tên tệp cấu hình, thông tin model và metadata có thể tiết lộ cấu hình. Giữ nguyên nội dung kỹ thuật, `doc_id`, trang và đường dẫn dữ liệu cần thiết để chấm truy xuất. Hai giám khảo không được xem thứ tự chạy hoặc bảng ánh xạ cho đến khi khóa điểm.
+The coordinator keeps the mapping between configurations A/B/C and run IDs separately. The package sent to J1/J2 contains only shuffled run IDs, task prompts, responses, gold data, and source excerpts. Remove A/B/C labels, configuration filenames, model information, and metadata that could reveal the configuration. Preserve the technical content, `doc_id`, pages, and data paths needed to score retrieval. The two reviewers must not see the run order or mapping table until the scores are locked.
 
-## 11. Giới hạn dữ liệu và trạng thái E1
+## 11. Data limitations and E1 status
 
-Không thực hiện FTS và không mở `060_index/library.db` trong E1. Nếu E2 cần truy vấn FTS toàn kho, Claude phải thực hiện bước đó. Thay thế có thể kiểm tra trong môi trường này là `10_processed/text/<group>/<doc_id>.md` với marker `<!-- page: N -->`.
+Do not perform FTS or open `060_index/library.db` during E1. If E2 requires full-corpus FTS queries, Claude must perform that step. A substitute that can be inspected in this environment is `10_processed/text/<group>/<doc_id>.md` with the marker `<!-- page: N -->`.
 
-E1 kết thúc ở đăng ký trước và tạo gold. Chưa chạy bất kỳ lượt A/B/C nào, chưa có điểm, token, latency hay số liệu MCP thực nghiệm. Không dùng các giá trị thiết kế trong tài liệu này làm kết quả đo.
+E1 ends with preregistration and gold data creation. No A/B/C runs have been executed, and there are no experimental scores, token counts, latency, or MCP metrics yet. Do not use the design values in this document as measured results.

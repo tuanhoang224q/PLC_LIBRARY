@@ -1,43 +1,43 @@
-# PLC_LIBRARY – Thư viện tri thức cho AI lập trình PLC
+# PLC_LIBRARY – Knowledge library for PLC-programming AI
 
-Giao tiếp với người dùng bằng **tiếng Việt**.
+Talk to the user in **Vietnamese** (all files in the repo are English).
 
-## Bắt đầu mỗi phiên (bắt buộc)
-1. Chạy `python tools/status.py --brief` (mục log cuối, gói kế tiếp, cảnh báo) rồi đọc `GOAL_MAP.md` (~3 KB). Nếu có `!!` chạy `python tools/ingest.py --session Sxx` trước.
-2. Chỉ làm **1 gói việc** của giai đoạn hiện tại, theo hạn mức trong GOAL_MAP.
+## Start of every session (mandatory)
+1. Run `python tools/status.py --brief` (last log entry, next package, warnings), then read `GOAL_MAP.md` (~3 KB). If there is a `!!`, run `python tools/ingest.py --session Sxx` first.
+2. Do only **1 work package** of the current phase, within the limits in GOAL_MAP.
 
-## Kết thúc mỗi phiên (bắt buộc)
-1. Cập nhật trạng thái trong `tracking/registry.csv` qua script, không sửa tay hàng loạt.
-2. Cập nhật `tracking/instructions_done.csv`, `tracking/templates_done.csv` nếu có.
-3. Thêm 1 mục vào `tracking/SESSION_LOG.md`.
-4. Tick tiến độ mục 5 của `GOAL_MAP.md`.
+## End of every session (mandatory)
+1. Update status in `tracking/registry.csv` through scripts; do not hand-edit in bulk.
+2. Update `tracking/instructions_done.csv` and `tracking/templates_done.csv` if applicable.
+3. Add 1 entry to `tracking/SESSION_LOG.md`.
+4. Tick progress in section 5 of `GOAL_MAP.md`.
 
-## Cấu trúc
-| Thư mục | Nội dung |
+## Structure
+| Folder | Content |
 |---|---|
-| `00_raw/` | Tài liệu gốc – **không sửa, không xóa** (project giải nén ở `00_raw/21_PROJECTS/`; tra `packages.csv.extracted_to`) |
-| `00_inbox/` | Thả file mới vào đây rồi chạy `ingest.py` |
-| `10_processed/` | Văn bản trích xuất (`text/<group>/<doc_id>.md`, trang `<!-- page: N -->`) |
-| `20_structured/` | JSON lệnh, vùng nhớ, mã lỗi, schema |
-| `30_templates/` | Mẫu ST + Ladder-IR (G01–G10) |
-| `40_rules/`, `50_eval/` | Quy tắc an toàn/coding, bộ đề |
-| `60_index/` | Chỉ mục tìm kiếm (không ở Git) |
-| `tools/`, `tracking/` | Script; registry, checklist, nhật ký |
+| `00_raw/` | Original documents – **do not edit, do not delete** (projects are unpacked in `00_raw/21_PROJECTS/`; look up `packages.csv.extracted_to`) |
+| `00_inbox/` | Drop new files here, then run `ingest.py` |
+| `10_processed/` | Extracted text (`text/<group>/<doc_id>.md`, pages `<!-- page: N -->`) |
+| `20_structured/` | JSON instructions, memory areas, error codes, schemas |
+| `30_templates/` | ST + Ladder-IR templates (G01–G10) |
+| `40_rules/`, `50_eval/` | Safety/coding rules, test sets |
+| `60_index/` | Search index (not in Git) |
+| `tools/`, `tracking/` | Scripts; registry, checklists, logs |
 
-## Quy tắc dữ liệu
-- Khóa tài liệu `doc_id` = 12 ký tự đầu sha256; bản trùng `<doc_id>~N`, `status=DUP`.
-- Trạng thái: `NEW → EXTRACTED → CLASSIFIED → INDEXED → STRUCTURED → VERIFIED`; nhánh: `DUP`, `OLD_REV`, `SKIP`, `ERROR`.
-- Script chỉ xử lý file ở trạng thái liền trước → không làm lại việc đã xong.
-- Mọi tri thức trích xuất ghi nguồn: `doc_id` + số trang PDF (1-based).
-- Đường dẫn trong registry tương đối, dùng `/`.
-- Đầu ra code PLC luôn gồm **ST** và **Ladder** (đọc `20_structured/schemas/LADDER_IR_SPEC.md`).
-- Tri thức chỉ sửa qua `tools/apply_proposal.py` khi `tracking/approvals.csv` có duyệt của NGƯỜI; AI không ghi approvals.
-- Mức kiểm chứng hiện tại: `source_checked` / `software_checked`, chưa có `target_tested`.
+## Data rules
+- Document key `doc_id` = first 12 characters of sha256; duplicates are `<doc_id>~N`, `status=DUP`.
+- Status: `NEW → EXTRACTED → CLASSIFIED → INDEXED → STRUCTURED → VERIFIED`; branches: `DUP`, `OLD_REV`, `SKIP`, `ERROR`.
+- Scripts process only files in the immediately preceding status → finished work is never redone.
+- All extracted knowledge cites its source: `doc_id` + PDF page number (1-based).
+- Paths in the registry are relative and use `/`.
+- PLC code output always includes **ST** and **Ladder** (read `20_structured/schemas/LADDER_IR_SPEC.md`).
+- Knowledge is changed only through `tools/apply_proposal.py` when `tracking/approvals.csv` holds an approval by a HUMAN; the AI does not write approvals.
+- Current verification levels: `source_checked` / `software_checked`; no `target_tested` yet.
 
 ## Git
-Không commit `60_index/library.db`, `10_processed/chunks/`, `__pycache__/`, `*.log`, `tracking/logs/`, `.claude/settings.local.json`. File >100 MB bị GitHub chặn. Sau clone: `python tools/index_library.py --session Sxx --rebuild`.
+Do not commit `60_index/library.db`, `10_processed/chunks/`, `__pycache__/`, `*.log`, `tracking/logs/`, `.claude/settings.local.json`. Files >100 MB are blocked by GitHub. After cloning: `python tools/index_library.py --session Sxx --rebuild`.
 
-## Tra cứu khi cần (không đọc trước)
-- Công cụ pipeline và lệnh: `docs/TOOLS.md`
-- Ghi chú theo gói/giai đoạn (GĐ 3 → 7.4, lệnh kiểm tra từng nhóm, bẫy đã gặp): `tracking/optimization/CLAUDE_archive/PHASE_NOTES.md`
-- Tri thức PLC: dùng MCP `plc-library` và skill `plc-programming`; tự động chạy dự án: skill `library-autopilot`.
+## Look up when needed (do not read upfront)
+- Pipeline tools and commands: `docs/TOOLS.md`
+- Notes per package/phase (phase 3 → 7.4, check commands per group, traps met): `tracking/optimization/CLAUDE_archive/PHASE_NOTES.md`
+- PLC knowledge: use the MCP `plc-library` and the skill `plc-programming`; automatic project run: skill `library-autopilot`.

@@ -1,60 +1,60 @@
-# Rẽ nhánh chọn lọc và hợp nhánh
+# Selective branching and branch recombination
 
 `selective_branch` · GĐ 6.3 · S35 · `core_scan_v1` · `software_checked`
 
-## Dùng cho
+## Use case
 
-Idle → StartStep 1 s → chọn A1 2 s → A2 2 s hoặc B1 4 s → Finish 1 s → Idle. RecipeA TRUE chọn A, FALSE chọn B. Đổi Recipe trước thời điểm chuyển StartStep có hiệu lực; sau đó không đổi nhánh.
+Idle → StartStep 1 s → select A1 2 s → A2 2 s or B1 4 s → Finish 1 s → Idle. RecipeA TRUE selects A, FALSE selects B. Changing Recipe before the StartStep transition takes effect. The branch cannot be changed afterward.
 
-Khung học tập, sa bàn và điểm khởi đầu cho kỹ sư nhân bản. Logic ứng dụng, thời gian đặt và cách xử lý lỗi là thiết kế nội bộ; không phải chương trình máy được hãng chứng nhận.
+An educational framework, bench setup, and starting point for engineers to adapt. The application logic, preset times, and fault handling are internal designs, not a vendor-certified machine program.
 
-## Biến và ánh xạ FX3U
+## Variables and FX3U mapping
 
-| Biến | Kiểu | Vai trò | FX3U ví dụ | Ý nghĩa |
+| Variable | Type | Role | FX3U example | Meaning |
 |---|---|---|---|---|
-| StartPB | BOOL | input | X000 | Nút Start, cạnh lên bằng bit nhớ |
-| StopOK | BOOL | input | X001 | TRUE khi tiếp điểm dừng NC khoẻ |
-| OverloadOK | BOOL | input | X002 | TRUE khi bảo vệ tải khoẻ; FALSE giữ Alarm |
-| ResetPB | BOOL | input | X003 | Cạnh xác nhận lỗi; mức TRUE cũng huỷ chu trình |
-| RecipeA | BOOL | input | X004 | Công tắc recipe, chốt bằng bước nhánh khi rời StartStep |
-| OutStart | BOOL | output | Y000 | Lệnh đầu ra cho bước tương ứng, không phải phản hồi tải |
-| OutA1 | BOOL | output | Y001 | Lệnh đầu ra cho bước tương ứng, không phải phản hồi tải |
-| OutA2 | BOOL | output | Y002 | Lệnh đầu ra cho bước tương ứng, không phải phản hồi tải |
-| OutB1 | BOOL | output | Y003 | Lệnh đầu ra cho bước tương ứng, không phải phản hồi tải |
-| OutFinish | BOOL | output | Y004 | Lệnh đầu ra cho bước tương ứng, không phải phản hồi tải |
-| Running | BOOL | output | Y005 | Đèn báo bước làm việc active |
-| Alarm | BOOL | output | Y006 | Lỗi tự giữ, không lưu qua mất điện |
-| Idle | BOOL | internal | M0 | Bước chờ/khởi tạo |
-| StartStep | BOOL | internal | M1 | Bit bước one-hot tại cuối scan |
-| A1 | BOOL | internal | M2 | Bit bước one-hot tại cuối scan |
-| A2 | BOOL | internal | M3 | Bit bước one-hot tại cuối scan |
-| B1 | BOOL | internal | M4 | Bit bước one-hot tại cuối scan |
-| Finish | BOOL | internal | M5 | Bit bước one-hot tại cuối scan |
-| StartPulse | BOOL | internal | M6 | Xung cạnh lên một scan |
-| StartPrev | BOOL | internal | M7 | Nhớ mức nút từ scan trước |
-| ResetPulse | BOOL | internal | M8 | Xung cạnh lên một scan |
-| ResetPrev | BOOL | internal | M9 | Nhớ mức nút từ scan trước |
-| Permit | BOOL | internal | M10 | Cho phép sau kiểm tra Stop, bảo vệ, Alarm và Reset |
-| Abort | BOOL | internal | M11 | Huỷ chu trình khi không Permit |
-| GoStart | BOOL | internal | M12 | Bit chuyển tiếp chụp trước SET/RST |
-| ChooseA | BOOL | internal | M13 | Bit chuyển tiếp chụp trước SET/RST |
-| ChooseB | BOOL | internal | M14 | Bit chuyển tiếp chụp trước SET/RST |
-| GoA2 | BOOL | internal | M15 | Bit chuyển tiếp chụp trước SET/RST |
-| AJoin | BOOL | internal | M16 | Bit chuyển tiếp chụp trước SET/RST |
-| BJoin | BOOL | internal | M17 | Bit chuyển tiếp chụp trước SET/RST |
-| GoIdle | BOOL | internal | M18 | Bit chuyển tiếp chụp trước SET/RST |
-| Initialized | BOOL | internal | M19 | TRUE sau scan đầu, không lưu |
+| StartPB | BOOL | input | X000 | Start button, rising edge detected by a memory bit |
+| StopOK | BOOL | input | X001 | TRUE when the NC stop contact is healthy |
+| OverloadOK | BOOL | input | X002 | TRUE when overload protection is healthy; FALSE latches Alarm |
+| ResetPB | BOOL | input | X003 | Rising edge acknowledges the fault; TRUE level also aborts the cycle |
+| RecipeA | BOOL | input | X004 | Recipe selector, latched by the branch step when leaving StartStep |
+| OutStart | BOOL | output | Y000 | Output command for the corresponding step, not load feedback |
+| OutA1 | BOOL | output | Y001 | Output command for the corresponding step, not load feedback |
+| OutA2 | BOOL | output | Y002 | Output command for the corresponding step, not load feedback |
+| OutB1 | BOOL | output | Y003 | Output command for the corresponding step, not load feedback |
+| OutFinish | BOOL | output | Y004 | Output command for the corresponding step, not load feedback |
+| Running | BOOL | output | Y005 | Indicator that a work step is active |
+| Alarm | BOOL | output | Y006 | Latched fault, not retained through power loss |
+| Idle | BOOL | internal | M0 | Idle/initialization step |
+| StartStep | BOOL | internal | M1 | One-hot step bit at the end of the scan |
+| A1 | BOOL | internal | M2 | One-hot step bit at the end of the scan |
+| A2 | BOOL | internal | M3 | One-hot step bit at the end of the scan |
+| B1 | BOOL | internal | M4 | One-hot step bit at the end of the scan |
+| Finish | BOOL | internal | M5 | One-hot step bit at the end of the scan |
+| StartPulse | BOOL | internal | M6 | One-scan rising-edge pulse |
+| StartPrev | BOOL | internal | M7 | Stores the button state from the previous scan |
+| ResetPulse | BOOL | internal | M8 | One-scan rising-edge pulse |
+| ResetPrev | BOOL | internal | M9 | Stores the button state from the previous scan |
+| Permit | BOOL | internal | M10 | Permission after checking Stop, protection, Alarm, and Reset |
+| Abort | BOOL | internal | M11 | Aborts the cycle when Permit is false |
+| GoStart | BOOL | internal | M12 | Transition bit captured before SET/RST |
+| ChooseA | BOOL | internal | M13 | Transition bit captured before SET/RST |
+| ChooseB | BOOL | internal | M14 | Transition bit captured before SET/RST |
+| GoA2 | BOOL | internal | M15 | Transition bit captured before SET/RST |
+| AJoin | BOOL | internal | M16 | Transition bit captured before SET/RST |
+| BJoin | BOOL | internal | M17 | Transition bit captured before SET/RST |
+| GoIdle | BOOL | internal | M18 | Transition bit captured before SET/RST |
+| Initialized | BOOL | internal | M19 | TRUE after the first scan, non-retentive |
 | StartTimer | TON | instance | T0 | TON 1000 ms |
 | A1Timer | TON | instance | T1 | TON 2000 ms |
 | A2Timer | TON | instance | T2 | TON 2000 ms |
 | B1Timer | TON | instance | T3 | TON 4000 ms |
 | FinishTimer | TON | instance | T4 | TON 1000 ms |
 
-## Sơ đồ bước và chuyển tiếp
+## Step and transition diagram
 
-Mọi chuyển tiếp yêu cầu Permit. Stop, bảo vệ lỗi hoặc Reset đưa mọi bước về Idle và tắt các lệnh tải cùng scan. Alarm vẫn sáng để báo lỗi; đây là ngoại lệ có chủ đích đối với đầu ra báo trạng thái.
+Every transition requires Permit. Stop, a protection fault, or Reset returns all steps to Idle and turns off load commands in the same scan. Alarm remains on to indicate the fault. This is an intentional exception for the status output.
 
-| Bước | Điều kiện chuyển | Bước sau |
+| Step | Transition condition | Next step |
 |---|---|---|
 | Idle | `StartPulse` | StartStep |
 | StartStep | `(StartTimer.Q AND RecipeA)` | A1 |
@@ -64,96 +64,96 @@ Mọi chuyển tiếp yêu cầu Permit. Stop, bảo vệ lỗi hoặc Reset đ�
 | B1 | `B1Timer.Q` | Finish |
 | Finish | `FinishTimer.Q` | Idle |
 
-## Hoạt động theo scan
+## Scan operation
 
-Tất cả TON được gọi trước khi chụp các điều kiện chuyển. Sau đó SET bước đích và RST bước nguồn bằng cùng bit chuyển tiếp. Vì mọi điều kiện được chụp trước, không có chuyển dây chuyền qua nhiều bước trong một scan. Đầu ra chỉ được tính sau toàn bộ SET/RST và xử lý Abort.
+All TONs are called before transition conditions are captured. The destination step is then SET and the source step RST using the same transition bit. Because all conditions are captured first, there are no cascading transitions across multiple steps in one scan. Outputs are calculated only after all SET/RST operations and Abort handling.
 
-Bất biến one-hot là tại ranh giới scan/ảnh output: trong khoảng giữa SET bước sau và RST bước trước có hai bit bước TRUE tạm thời. Không đặt lệnh output hay task khác đọc các bit bước giữa các rung này. Cold start ban đầu mọi bit FALSE, rung khởi tạo đặt Idle ở scan đầu. Initialized chỉ SET ở rung cuối; StartPB giữ TRUE ở scan đầu không tạo StartPulse, StartPrev vẫn lấy mẫu.
+The one-hot invariant applies at the scan boundary/output image. Between SET of the next step and RST of the previous step, two step bits are temporarily TRUE. Do not place output commands or other tasks that read step bits between these rungs. At cold start, all bits are initially FALSE and the initialization rung sets Idle in the first scan. Initialized is SET only in the final rung. If StartPB is held TRUE in the first scan, no StartPulse is generated, while StartPrev is still sampled.
 
-Mốc timer: scan vào bước chưa bắt đầu TON; scan kế tiếp là t=0. StartStep/Finish dài 11 khoảng 100 ms từ scan vào đến scan rời bước; A1/A2 dài 21 khoảng, B1 dài 41 khoảng. Đây là độ trễ mô hình do thứ tự rung, không phải cam kết thời gian PLC thật.
+Timer timing: the TON does not start in the scan that enters a step. The next scan is t=0. StartStep/Finish last 11 intervals of 100 ms from the scan entering the step to the scan leaving it. A1/A2 last 21 intervals and B1 lasts 41 intervals. This is model latency caused by rung order, not a real-PLC timing guarantee.
 
-## Rung (Ladder-IR)
+## Rungs (Ladder-IR)
 
-| Rung | Hành động | Điều kiện | Mô tả |
+| Rung | Action | Condition | Description |
 |---|---|---|---|
-| r1 | NORMAL StartPulse | `(Initialized AND StartPB AND NOT StartPrev)` | Chặn cạnh Start ở scan đầu. |
-| r2 | NORMAL StartPrev | `StartPB` | Cập nhật nhớ cạnh, kể cả khi dừng/lỗi. |
-| r3 | NORMAL ResetPulse | `(ResetPB AND NOT ResetPrev)` | Tạo cạnh lên từ bit nhớ scan trước. |
-| r4 | NORMAL ResetPrev | `ResetPB` | Cập nhật nhớ cạnh, kể cả khi dừng/lỗi. |
-| r5 | SET Idle | `(NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish)` | Khởi tạo Idle khi không có bước nào active. |
-| r6 | RESET Alarm | `(ResetPulse AND Idle AND StopOK AND OverloadOK AND NOT StartPB)` | Xác nhận lỗi khi đã Idle và Start nhả. |
-| r7 | TON StartTimer 1000 ms | `(StartStep AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON StartStep: 1000 ms; luôn gọi mỗi scan để reset khi IN FALSE. |
-| r8 | TON A1Timer 2000 ms | `(A1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON A1: 2000 ms; luôn gọi mỗi scan để reset khi IN FALSE. |
-| r9 | TON A2Timer 2000 ms | `(A2 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON A2: 2000 ms; luôn gọi mỗi scan để reset khi IN FALSE. |
-| r10 | TON B1Timer 4000 ms | `(B1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON B1: 4000 ms; luôn gọi mỗi scan để reset khi IN FALSE. |
-| r11 | TON FinishTimer 1000 ms | `(Finish AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON Finish: 1000 ms; luôn gọi mỗi scan để reset khi IN FALSE. |
-| r12 | SET Alarm | `NOT OverloadOK` | Lỗi ưu tiên sau reset; tự giữ đến cạnh Reset hợp lệ. |
-| r13 | NORMAL Permit | `(StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | Cho phép chuyển bước và đầu ra. |
-| r14 | NORMAL Abort | `NOT Permit` | Huỷ chu trình khi dừng, lỗi hoặc Reset. |
-| r15 | NORMAL GoStart | `(Permit AND Idle AND StartPulse)` | Chụp điều kiện Idle -> StartStep trước khi ghi bất kỳ bước nào. |
-| r16 | NORMAL ChooseA | `(Permit AND StartStep AND (StartTimer.Q AND RecipeA))` | Chụp điều kiện StartStep -> A1 trước khi ghi bất kỳ bước nào. |
-| r17 | NORMAL ChooseB | `(Permit AND StartStep AND (StartTimer.Q AND NOT RecipeA))` | Chụp điều kiện StartStep -> B1 trước khi ghi bất kỳ bước nào. |
-| r18 | NORMAL GoA2 | `(Permit AND A1 AND A1Timer.Q)` | Chụp điều kiện A1 -> A2 trước khi ghi bất kỳ bước nào. |
-| r19 | NORMAL AJoin | `(Permit AND A2 AND A2Timer.Q)` | Chụp điều kiện A2 -> Finish trước khi ghi bất kỳ bước nào. |
-| r20 | NORMAL BJoin | `(Permit AND B1 AND B1Timer.Q)` | Chụp điều kiện B1 -> Finish trước khi ghi bất kỳ bước nào. |
-| r21 | NORMAL GoIdle | `(Permit AND Finish AND FinishTimer.Q)` | Chụp điều kiện Finish -> Idle trước khi ghi bất kỳ bước nào. |
-| r22 | SET StartStep | `GoStart` | SET bước sau StartStep bằng GoStart. |
-| r23 | RESET Idle | `GoStart` | RST bước trước Idle bằng cùng bit chuyển tiếp GoStart. |
-| r24 | SET A1 | `ChooseA` | SET bước sau A1 bằng ChooseA. |
-| r25 | RESET StartStep | `ChooseA` | RST bước trước StartStep bằng cùng bit chuyển tiếp ChooseA. |
-| r26 | SET B1 | `ChooseB` | SET bước sau B1 bằng ChooseB. |
-| r27 | RESET StartStep | `ChooseB` | RST bước trước StartStep bằng cùng bit chuyển tiếp ChooseB. |
-| r28 | SET A2 | `GoA2` | SET bước sau A2 bằng GoA2. |
-| r29 | RESET A1 | `GoA2` | RST bước trước A1 bằng cùng bit chuyển tiếp GoA2. |
-| r30 | SET Finish | `AJoin` | SET bước sau Finish bằng AJoin. |
-| r31 | RESET A2 | `AJoin` | RST bước trước A2 bằng cùng bit chuyển tiếp AJoin. |
-| r32 | SET Finish | `BJoin` | SET bước sau Finish bằng BJoin. |
-| r33 | RESET B1 | `BJoin` | RST bước trước B1 bằng cùng bit chuyển tiếp BJoin. |
-| r34 | SET Idle | `GoIdle` | SET bước sau Idle bằng GoIdle. |
-| r35 | RESET Finish | `GoIdle` | RST bước trước Finish bằng cùng bit chuyển tiếp GoIdle. |
-| r36 | RESET StartStep | `Abort` | Dừng/bảo vệ ưu tiên, xoá bước đang chạy. |
-| r37 | RESET A1 | `Abort` | Dừng/bảo vệ ưu tiên, xoá bước đang chạy. |
-| r38 | RESET A2 | `Abort` | Dừng/bảo vệ ưu tiên, xoá bước đang chạy. |
-| r39 | RESET B1 | `Abort` | Dừng/bảo vệ ưu tiên, xoá bước đang chạy. |
-| r40 | RESET Finish | `Abort` | Dừng/bảo vệ ưu tiên, xoá bước đang chạy. |
-| r41 | SET Idle | `Abort` | Dừng/bảo vệ đưa về Idle trong cùng scan. |
-| r42 | NORMAL OutStart | `(Permit AND StartStep AND NOT Idle AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish)` | Lệnh StartStep; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước. |
-| r43 | NORMAL OutA1 | `(Permit AND A1 AND NOT Idle AND NOT StartStep AND NOT A2 AND NOT B1 AND NOT Finish)` | Lệnh A1; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước. |
-| r44 | NORMAL OutA2 | `(Permit AND A2 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT B1 AND NOT Finish)` | Lệnh A2; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước. |
-| r45 | NORMAL OutB1 | `(Permit AND B1 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT Finish)` | Lệnh B1; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước. |
-| r46 | NORMAL OutFinish | `(Permit AND Finish AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1)` | Lệnh Finish; khoá chéo mọi bước còn lại, sau toàn bộ chuyển bước. |
-| r47 | NORMAL Running | `(Permit AND (StartStep OR A1 OR A2 OR B1 OR Finish))` | Đèn báo có bước làm việc active. |
-| r48 | SET Initialized | `NOT Initialized` | Đánh dấu kết thúc scan khởi tạo. |
+| r1 | NORMAL StartPulse | `(Initialized AND StartPB AND NOT StartPrev)` | Blocks a Start edge in the first scan. |
+| r2 | NORMAL StartPrev | `StartPB` | Updates edge memory, including during stop/fault conditions. |
+| r3 | NORMAL ResetPulse | `(ResetPB AND NOT ResetPrev)` | Generates a rising edge from the previous-scan memory bit. |
+| r4 | NORMAL ResetPrev | `ResetPB` | Updates edge memory, including during stop/fault conditions. |
+| r5 | SET Idle | `(NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish)` | Initializes Idle when no step is active. |
+| r6 | RESET Alarm | `(ResetPulse AND Idle AND StopOK AND OverloadOK AND NOT StartPB)` | Acknowledges the fault when Idle and Start is released. |
+| r7 | TON StartTimer 1000 ms | `(StartStep AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON StartStep: 1000 ms; called every scan to reset when IN is FALSE. |
+| r8 | TON A1Timer 2000 ms | `(A1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON A1: 2000 ms; called every scan to reset when IN is FALSE. |
+| r9 | TON A2Timer 2000 ms | `(A2 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON A2: 2000 ms; called every scan to reset when IN is FALSE. |
+| r10 | TON B1Timer 4000 ms | `(B1 AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON B1: 4000 ms; called every scan to reset when IN is FALSE. |
+| r11 | TON FinishTimer 1000 ms | `(Finish AND StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | TON Finish: 1000 ms; called every scan to reset when IN is FALSE. |
+| r12 | SET Alarm | `NOT OverloadOK` | Fault takes priority after reset and remains latched until a valid Reset edge. |
+| r13 | NORMAL Permit | `(StopOK AND OverloadOK AND NOT Alarm AND NOT ResetPB)` | Permits step transitions and outputs. |
+| r14 | NORMAL Abort | `NOT Permit` | Aborts the cycle on stop, fault, or Reset. |
+| r15 | NORMAL GoStart | `(Permit AND Idle AND StartPulse)` | Captures the Idle -> StartStep condition before writing any step. |
+| r16 | NORMAL ChooseA | `(Permit AND StartStep AND (StartTimer.Q AND RecipeA))` | Captures the StartStep -> A1 condition before writing any step. |
+| r17 | NORMAL ChooseB | `(Permit AND StartStep AND (StartTimer.Q AND NOT RecipeA))` | Captures the StartStep -> B1 condition before writing any step. |
+| r18 | NORMAL GoA2 | `(Permit AND A1 AND A1Timer.Q)` | Captures the A1 -> A2 condition before writing any step. |
+| r19 | NORMAL AJoin | `(Permit AND A2 AND A2Timer.Q)` | Captures the A2 -> Finish condition before writing any step. |
+| r20 | NORMAL BJoin | `(Permit AND B1 AND B1Timer.Q)` | Captures the B1 -> Finish condition before writing any step. |
+| r21 | NORMAL GoIdle | `(Permit AND Finish AND FinishTimer.Q)` | Captures the Finish -> Idle condition before writing any step. |
+| r22 | SET StartStep | `GoStart` | SETs the step after StartStep using GoStart. |
+| r23 | RESET Idle | `GoStart` | RSTs the previous step Idle using the same GoStart transition bit. |
+| r24 | SET A1 | `ChooseA` | SETs the step after A1 using ChooseA. |
+| r25 | RESET StartStep | `ChooseA` | RSTs the previous step StartStep using the same ChooseA transition bit. |
+| r26 | SET B1 | `ChooseB` | SETs the step after B1 using ChooseB. |
+| r27 | RESET StartStep | `ChooseB` | RSTs the previous step StartStep using the same ChooseB transition bit. |
+| r28 | SET A2 | `GoA2` | SETs the step after A2 using GoA2. |
+| r29 | RESET A1 | `GoA2` | RSTs the previous step A1 using the same GoA2 transition bit. |
+| r30 | SET Finish | `AJoin` | SETs the step after Finish using AJoin. |
+| r31 | RESET A2 | `AJoin` | RSTs the previous step A2 using the same AJoin transition bit. |
+| r32 | SET Finish | `BJoin` | SETs the step after Finish using BJoin. |
+| r33 | RESET B1 | `BJoin` | RSTs the previous step B1 using the same BJoin transition bit. |
+| r34 | SET Idle | `GoIdle` | SETs the step after Idle using GoIdle. |
+| r35 | RESET Finish | `GoIdle` | RSTs the previous step Finish using the same GoIdle transition bit. |
+| r36 | RESET StartStep | `Abort` | Stop/protection has priority and clears the active step. |
+| r37 | RESET A1 | `Abort` | Stop/protection has priority and clears the active step. |
+| r38 | RESET A2 | `Abort` | Stop/protection has priority and clears the active step. |
+| r39 | RESET B1 | `Abort` | Stop/protection has priority and clears the active step. |
+| r40 | RESET Finish | `Abort` | Stop/protection has priority and clears the active step. |
+| r41 | SET Idle | `Abort` | Stop/protection returns the sequence to Idle in the same scan. |
+| r42 | NORMAL OutStart | `(Permit AND StartStep AND NOT Idle AND NOT A1 AND NOT A2 AND NOT B1 AND NOT Finish)` | StartStep command; interlocks all other steps, after all step transitions. |
+| r43 | NORMAL OutA1 | `(Permit AND A1 AND NOT Idle AND NOT StartStep AND NOT A2 AND NOT B1 AND NOT Finish)` | A1 command; interlocks all other steps, after all step transitions. |
+| r44 | NORMAL OutA2 | `(Permit AND A2 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT B1 AND NOT Finish)` | A2 command; interlocks all other steps, after all step transitions. |
+| r45 | NORMAL OutB1 | `(Permit AND B1 AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT Finish)` | B1 command; interlocks all other steps, after all step transitions. |
+| r46 | NORMAL OutFinish | `(Permit AND Finish AND NOT Idle AND NOT StartStep AND NOT A1 AND NOT A2 AND NOT B1)` | Finish command; interlocks all other steps, after all step transitions. |
+| r47 | NORMAL Running | `(Permit AND (StartStep OR A1 OR A2 OR B1 OR Finish))` | Indicator that a work step is active. |
+| r48 | SET Initialized | `NOT Initialized` | Marks the end of the initialization scan. |
 
-## Đấu nối, an toàn và giới hạn
+## Wiring, safety, and limitations
 
-- Thiết kế ứng dụng nội bộ cho học tập và sa bàn; software_checked, chưa IDE/PLC thật.
-- Cold start không lưu. Start TRUE trong scan đầu bị bỏ qua; phải nhả và nhấn lại để khởi động. Alarm không lưu qua mất điện.
-- StopOK/OverloadOK TRUE khi khoẻ. Stop, lỗi hoặc Reset đưa về Idle; giữ Start không tự chạy lại.
-- Reset chỉ xoá Alarm bằng cạnh lên khi đầu scan đã Idle, bảo vệ khoẻ và Start nhả; sau đó nhả Reset và nhấn Start mới.
-- Chụp tất cả chuyển tiếp trước SET/RST: tối đa một chuyển mỗi scan. One-hot kiểm tại cuối scan; SET bước sau rồi RST bước trước tạo chồng bit nội bộ tạm thời giữa hai rung, chưa cập nhật đầu ra.
-- Timer chạy trước chuyển tiếp nên bắt đầu ở scan sau scan vào bước. Q đạt sau P/100+1 lần gọi TRUE, scan mô hình 100 ms.
-- E-Stop là mạch an toàn cứng độc lập. Đầu ra có khoá chéo bằng các bit bước khác; tải loại trừ nhau cần khoá chéo cứng và thời gian nhả cơ khí phù hợp.
-- Start 1 s; A1/A2 mỗi bước 2 s; B1 4 s; Finish 1 s. Recipe chỉ đọc tại chuyển khỏi StartStep. Không có bước chờ cảm biến nên không thêm watchdog timer; OverloadOK tạo Alarm giữ.
+- Internal application design for learning and a bench setup; software_checked, not tested in a real IDE/PLC.
+- Cold start is non-retentive. Start TRUE during the first scan is ignored; release and press it again to start. Alarm is not retained through a power loss.
+- StopOK/OverloadOK are TRUE when healthy. Stop, a fault, or Reset returns the sequence to Idle; holding Start does not restart it automatically.
+- Reset clears Alarm only on a rising edge when the scan begins in Idle, protection is healthy, and Start is released; then release Reset and press Start again.
+- Capture all transitions before SET/RST. At most one transition occurs per scan. Check one-hot at the end of the scan; SETting the next step and then RSTing the previous step temporarily overlaps internal bits between the two rungs, before the output image is updated.
+- Timers execute before transitions, so they start in the scan after entering a step. Q becomes TRUE after P/100+1 TRUE calls, with a 100 ms model scan.
+- E-Stop is an independent hardwired safety circuit. Outputs are interlocked by the other step bits; mutually exclusive loads require hardwired interlocking and an appropriate mechanical release time.
+- Start 1 s; A1/A2 2 s per step; B1 4 s; Finish 1 s. Recipe is read only when transitioning out of StartStep. There is no sensor-wait step, so no watchdog timer is added; OverloadOK latches Alarm.
 
-Các tiếp điểm NC của các bước khác tạo khoá chéo logic cho từng đầu ra. Không có thời gian chết giữa hai lệnh liên tiếp: nếu nhân bản thành van hai cuộn hoặc đảo chiều, phải bổ sung bước trung gian và xác nhận thời gian nhả thực tế. Giữ khoá chéo điện/cơ độc lập. E-Stop phải dùng mạch an toàn cứng; StopOK chỉ là lệnh điều khiển thông thường.
+The NC contacts of the other steps provide logical interlocking for each output. There is no dead time between consecutive commands. If adapting this for a double-solenoid valve or reversing drive, add an intermediate step and verify the actual release time. Keep electrical/mechanical interlocking independent. E-Stop must use a hardwired safety circuit; StopOK is an ordinary control command.
 
-Reset giữa chu trình huỷ bước nhưng không tự khởi động. Reset giữ trước lúc có lỗi không tự xác nhận lỗi: cần nhả rồi nhấn lại trong Idle. OverloadOK FALSE đặt Alarm cả khi Idle; khi phục hồi vẫn cần Reset rồi Start mới.
+Reset during a cycle cancels the step but does not restart the sequence. Holding Reset before a fault occurs does not acknowledge the fault automatically. Release it, then press it again while in Idle. OverloadOK FALSE sets Alarm even in Idle; after recovery, a new Reset followed by Start is still required.
 
-## Ánh xạ sang SFC/STL thật
+## Mapping to actual SFC/STL implementations
 
-| Nền tảng | Cách dựng tương ứng |
+| Platform | Corresponding implementation |
 |---|---|
-| FX3U STL/RET | Gán Idle cho S0, các bước làm việc cho S20 trở đi; khởi tạo S0 bằng mạch khởi tạo dự án. Dùng STL Sx cho thân bước, điều kiện và SET bước kế; kết thúc vùng bằng RET. Với nhảy/lặp về bước trước, dùng quy tắc OUT state của manual tr.791, không thay máy móc mọi SET/RST M thành SET/RST S. |
-| FX5 SFC | Tạo initial step Idle, action cho đầu ra và transition theo bảng; rẽ chọn lọc bằng RecipeA/NOT RecipeA, hợp hai đường vào Finish. FX5 có SFC theo 51d7829ad405 tr.7. |
-| S7-1500 GRAPH | Dựng initial step, actions, transitions và nhánh chọn lọc trong GRAPH. Hỗ trợ ngôn ngữ được xác nhận ở fed04eaddbee tr.11; cấu hình giám sát/lỗi/reset phải được kiểm thử theo phiên bản TIA. |
-| CODESYS SFC | Ánh xạ đề xuất: initial step Idle, action không lưu cho lệnh tải, alternative branch với RecipeA và NOT RecipeA, hai đường hợp trước Finish. Phần này là hướng dẫn thiết kế, chưa kiểm chứng cú pháp/import hay thứ tự thực thi của runtime CODESYS đích. |
+| FX3U STL/RET | Assign Idle to S0 and work steps to S20 onward; initialize S0 using the project's initialization circuit. Use STL Sx for the step body, conditions, and next-step SET; end the region with RET. For jumps/repeats to a previous step, use the manual's OUT state rule on page 791. Do not mechanically replace every SET/RST M with SET/RST S. |
+| FX5 SFC | Create the Idle initial step, output actions, and transitions according to the table; use RecipeA/NOT RecipeA for the selective branch and merge both paths into Finish. FX5 supports SFC according to 51d7829ad405 page 7. |
+| S7-1500 GRAPH | Build the initial step, actions, transitions, and selective branch in GRAPH. Language support is confirmed in fed04eaddbee page 11; monitoring/fault/reset configuration must be tested against the TIA version. |
+| CODESYS SFC | Proposed mapping: Idle initial step, non-retentive actions for load commands, an alternative branch using RecipeA and NOT RecipeA, and two paths merging before Finish. This section is design guidance. The syntax/import and execution order of the target CODESYS runtime have not been verified. |
 
-Dùng SFC gốc khi chuỗi có nhiều bước, cần giám sát trực quan hoặc bảo trì transition/action. Khi chuyển đổi phải kiểm lại thứ tự action/transition, nhiều chuyển trong một scan, reset timer, lưu bước và phục hồi lỗi. File FX3U hiện tại dùng M với SET/RST, không chứa STL/RET; file PLCopen là LD, không phải SFC. Nhánh chọn lọc chỉ một đường chạy; không dùng parallel split/join để thay thế.
+Use native SFC when the sequence has many steps or requires visual monitoring or transition/action maintenance. During conversion, recheck action/transition order, multiple transitions in one scan, timer reset, step retention, and fault recovery. The current FX3U file uses M with SET/RST and does not contain STL/RET; the PLCopen file is LD, not SFC. A selective branch has only one active path; do not replace it with a parallel split/join.
 
-## File và sinh lại
+## Files and regeneration
 
-`program.ladder.json` là nguồn chuẩn. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, `siemens_lad.md` chỉ được sinh bằng exporter. `testcases.json` là kịch bản độc lập.
+`program.ladder.json` is the canonical source. `program.st`, `program.fx3u.il`, `program.plcopen.xml`, and `siemens_lad.md` are generated only by the exporter. `testcases.json` is an independent test scenario set.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -162,42 +162,42 @@ python tools/ladder_ir.py validate tracking/proposals/coldstart/selective_branch
 python tools/plc_validate.py tracking/proposals/coldstart/selective_branch/program.ladder.json --testcases tracking/proposals/coldstart/selective_branch/testcases.json
 ```
 
-## Kiểm thử
+## Testing
 
-19 case, 604 scan mỗi mô hình, 40 invariant kiểm từng scan; ST/IL đối chiếu mọi biến. Schema/ngữ nghĩa, export ổn định, liên kết XML và XSD được kiểm riêng. Đột biến 3/3 bị bắt: timer sớm 100 ms, bỏ StopOK khỏi Permit, bỏ RST bước nguồn. Không dùng đột biến bỏ khoá chéo dư thừa làm bằng chứng test mạnh.
+19 cases, 604 scans per model, and 40 invariants checked on every scan; every variable is cross-checked against ST/IL. Schema/semantics, stable export, XML links, and XSD are checked separately. All 3/3 mutations were caught: timer 100 ms too early, StopOK removed from Permit, and source-step RST removed. Do not use a mutation that removes redundant interlocking as evidence of strong test coverage.
 
-- Nhánh A: đổi Recipe trước/sau chọn; biên mọi timer; restart
-- Nhánh B: đổi Recipe trước/sau chọn; biên mọi timer; restart
-- StopOK tại StartStep; giữ Start qua phục hồi rồi khởi động mới
-- OverloadOK tại StartStep; giữ Start qua phục hồi rồi khởi động mới
-- ResetPB tại StartStep; giữ Start qua phục hồi rồi khởi động mới
-- StopOK tại A1; giữ Start qua phục hồi rồi khởi động mới
-- OverloadOK tại A1; giữ Start qua phục hồi rồi khởi động mới
-- ResetPB tại A1; giữ Start qua phục hồi rồi khởi động mới
-- StopOK tại A2; giữ Start qua phục hồi rồi khởi động mới
-- OverloadOK tại A2; giữ Start qua phục hồi rồi khởi động mới
-- ResetPB tại A2; giữ Start qua phục hồi rồi khởi động mới
-- StopOK tại B1; giữ Start qua phục hồi rồi khởi động mới
-- OverloadOK tại B1; giữ Start qua phục hồi rồi khởi động mới
-- ResetPB tại B1; giữ Start qua phục hồi rồi khởi động mới
-- StopOK tại Finish; giữ Start qua phục hồi rồi khởi động mới
-- OverloadOK tại Finish; giữ Start qua phục hồi rồi khởi động mới
-- ResetPB tại Finish; giữ Start qua phục hồi rồi khởi động mới
-- Stop thắng Start; không tự chạy khi phục hồi
-- Bảo vệ lỗi; Reset giữ qua phục hồi không xoá; Start cùng Reset bị chặn
+- Branch A: change Recipe before/after selection; test every timer boundary; restart
+- Branch B: change Recipe before/after selection; test every timer boundary; restart
+- StopOK at StartStep; hold Start through recovery, then perform a new start
+- OverloadOK at StartStep; hold Start through recovery, then perform a new start
+- ResetPB at StartStep; hold Start through recovery, then perform a new start
+- StopOK at A1; hold Start through recovery, then perform a new start
+- OverloadOK at A1; hold Start through recovery, then perform a new start
+- ResetPB at A1; hold Start through recovery, then perform a new start
+- StopOK at A2; hold Start through recovery, then perform a new start
+- OverloadOK at A2; hold Start through recovery, then perform a new start
+- ResetPB at A2; hold Start through recovery, then perform a new start
+- StopOK at B1; hold Start through recovery, then perform a new start
+- OverloadOK at B1; hold Start through recovery, then perform a new start
+- ResetPB at B1; hold Start through recovery, then perform a new start
+- StopOK at Finish; hold Start through recovery, then perform a new start
+- OverloadOK at Finish; hold Start through recovery, then perform a new start
+- ResetPB at Finish; hold Start through recovery, then perform a new start
+- Stop takes priority over Start; no automatic restart after recovery
+- Protection fault; Reset held through recovery does not clear it; Start while Reset is held is blocked
 
-Chưa nhập/biên dịch trên GX Works, TIA Portal, CODESYS hay chạy PLC thật. Không nâng mức quá software_checked.
+Not yet imported/compiled in GX Works, TIA Portal, or CODESYS, and not run on a physical PLC. Do not raise the status above software_checked.
 
-## Nguồn
+## Sources
 
-Đã đọc các trang sau trong `10_processed/text/<group>/<doc_id>.md` có dấu `<!-- page: n -->`; toàn bộ số trang là PDF 1-based. Không đọc library.db.
-- `42ccf0ec3a21` tr.97: State relay S, STL và SFC.
-- `42ccf0ec3a21` tr.100: Timer thường và cơ sở thời gian FX3U.
-- `42ccf0ec3a21` tr.102: Preset K và sai số timer theo scan.
-- `42ccf0ec3a21` tr.216–217: SET/RST giữ và xoá bit theo thứ tự thực thi.
-- `42ccf0ec3a21` tr.762: Gán bước ban đầu S0-S9, bước sau và điều kiện chuyển.
-- `42ccf0ec3a21` tr.766: Khoá chéo trong chương trình và ngoài PLC; timer ở bước kề nhau.
-- `42ccf0ec3a21` tr.773–774: Selective branch và selective recombination khác nhánh song song.
-- `42ccf0ec3a21` tr.790–791: STL/RET, chuyển trạng thái và OUT cho jump/repeat.
-- `51d7829ad405` tr.7: FX5 hỗ trợ SFC theo bước và điều kiện thực thi.
-- `fed04eaddbee` tr.11: GRAPH được hỗ trợ trên S7-1500, không trên S7-1200.
+The following pages were read in `10_processed/text/<group>/<doc_id>.md` with `<!-- page: n -->` markers; all page numbers are 1-based PDF pages. library.db was not read.
+- `42ccf0ec3a21` p.97: State relay S, STL, and SFC.
+- `42ccf0ec3a21` p.100: Standard timers and the FX3U time base.
+- `42ccf0ec3a21` p.102: K presets and timer scan-related error.
+- `42ccf0ec3a21` pp.216–217: SET/RST bit retention and clearing according to execution order.
+- `42ccf0ec3a21` p.762: Assigning initial steps S0-S9, subsequent steps, and transition conditions.
+- `42ccf0ec3a21` p.766: Interlocking inside and outside the PLC program; timers in adjacent steps.
+- `42ccf0ec3a21` pp.773–774: How selective branching and selective recombination differ from parallel branching.
+- `42ccf0ec3a21` pp.790–791: STL/RET, state transitions, and OUT for jump/repeat.
+- `51d7829ad405` p.7: FX5 SFC support for steps and execution conditions.
+- `fed04eaddbee` p.11: GRAPH is supported on S7-1500, not S7-1200.
